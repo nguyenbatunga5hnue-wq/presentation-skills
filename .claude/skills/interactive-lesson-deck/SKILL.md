@@ -1,6 +1,6 @@
 ---
 name: interactive-lesson-deck
-description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
+description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
 ---
 
 # Interactive lesson deck (teacher's house style)
@@ -12,6 +12,10 @@ everything; students watch the projector. Reference builds:
   paragraphs, two modules: trend / no trend). Copy it for any chart, table or writing lesson:
   it holds the chart engines with zoom, the one-block-at-a-time layout, the guided sentence
   writing and the teacher edit mode described below.
+- `lessons/speaking-u2-leisure/` (IELTS Speaking Part 1, Leisure activities). Copy it for any
+  vocabulary or speaking lesson: vocab-check packs with a timer, illustrated word cards,
+  picture guessing games, matching, a speaking challenge with must-use words. See
+  "Vocabulary and speaking lessons" below.
 
 ## House style (what the user has asked for, in their words, over several rounds)
 
@@ -52,6 +56,63 @@ everything; students watch the projector. Reference builds:
   is ONE deck with a dark title slide per module; `data-title` starts with `M1 ·` / `M2 ·` so
   the jump list reads by module. Each module runs: recognise → overview formula → worked
   analysis → language (flip cards) → quick practice → body-paragraph methods → guided writing.
+
+## Vocabulary and speaking lessons (Speaking U1–U2 pattern)
+
+What the user asked for, in their words: "Bỏ qua các chỗ hướng dẫn, tips, focus vào phần dạy
+từ - thực hành. Bỏ tất cả các bài điền từ, làm từ vựng kiểu explicit và tương tác"; "tham
+khảo cách dạy từ mới ở slide html trước tôi gửi" (the Unit 1 deck). Build in
+`lessons/speaking-u2-leisure/` shows every piece below.
+
+- **No gap-fill exercises** (no blanks in sentences or passages, no missing-letter
+  collocations), and no instruction / tips / definition slides. Keep every speaking task.
+  The book's gap-fill passages become **model answers**: full text, the target words
+  underlined; clicking a word shows its Vietnamese meaning in a chip above it and reads it
+  aloud; "🔊 Nghe cả đoạn" reads the whole answer.
+- **Part 1 of every lesson = vocabulary check of the previous unit**, as three packs on one
+  "Chọn gói câu hỏi" slide (big coloured cards; clicking one opens its quiz slide):
+  | Pack | Task per word | Points | Words | Time |
+  |---|---|---|---|---|
+  | Beginner | meaning + first letter shown → say the word | 1 | 5 | 5 s |
+  | Intermediate | word + IPA + 🔊 → say the meaning (½) and a sentence (½) | 1 | 7 | 5 s |
+  | Advanced | audio only (🔊, 0.6×) → meaning (½), synonym (½), sentence (1) | 2 | 5 | 10 s |
+  Max 5 / 7 / 10. **Each time a pack is chosen, its words are drawn at random** from a pool
+  of the previous unit's words (pool ≈ 3× the pack size; Advanced only from words with a
+  synonym); "🔀 Bộ từ mới" redraws. The quiz card copies a TikTok "guess the word" card:
+  dark rounded card, "WORD 2 OF 5 · GUESS THE WORD", first letter + one dash per letter,
+  the meaning in yellow italics, a white bar running down, "You have N seconds".
+  **The timer runs by itself once started** (asked for, the one exception to "nothing
+  autoplays"): ▶ / Space starts the run, the bar shrinks continuously (one CSS transition of
+  the remaining seconds), tick sounds in the last 3 s, buzzer at 0, then the answer shows
+  by itself; → moves to the next word and its countdown starts automatically. The panel
+  on the right: one toggle per task with its points, running total, group chips, "Cộng vào
+  bảng điểm" (adds the total to the scoreboard by clicking a hidden `[data-sc][data-gi]`
+  button the scoreboard runtime already listens to).
+- **Teaching new words explicitly** (as in Unit 1): flip cards, 4–5 per row, two rows:
+  front = an animated SVG picture of the word, the word, part of speech · IPA, a 🔊 icon
+  (speechSynthesis, en-GB voice); back = Vietnamese meaning + an example sentence, taken
+  from the book's own exercises where possible. Activities that the book shows as photos
+  keep the photos (photo front, word + meaning back).
+- **Pictures**: `pics.js` in the lesson folder (`window.PICS[key]` → SVG). Copy the drawing
+  kit from `lessons/speaking-u2-leisure/pics.js` (palette `K`, `A()` animated group,
+  `person()`, `book/openBook/note/heart/cloud/star/phone/clock/tree/bike/ball…`, `svg()`;
+  viewBox 400×300, ground at y = 250) and add one entry per word; the `.a-*` animation
+  classes are in that lesson's `extra.css`. A collocation gets its own picture.
+- **Games after the cards**, all teacher-driven:
+  - *Lật ô đoán từ*: the picture under 12 numbered tiles; click tiles to uncover, buttons
+    Mở hết tranh / Chữ cái đầu / Nghĩa / Đáp án (fills the letters, reads the word), dots to
+    jump between words.
+  - *Soi đèn pin*: the picture in the dark under a wandering torch circle that follows the
+    pointer; Bật đèn turns the lights on.
+  - *Nối từ – nghĩa*: shuffled words left, meanings right; click one on each side; right →
+    both turn green and fade, wrong → shake + buzz; "Đã nối n / 8"; ↺ reshuffles.
+- **Speaking challenge** ("Thử thách nói · 3 từ bắt buộc") replaces the book's practice
+  pages: one slide, all the book's Part 1 questions (dots 1–N, ‹ ›, 🎲 Bốc thăm), each with
+  three must-use words of the unit as big chips (click when said: +1 each, cheer at 3/3)
+  and the unit's discourse markers in rows Opening / Clarifying / Adding (click when used:
+  +1 each, bonus capped at +3). Score panel (Từ bắt buộc · Bonus DM · Tổng), group chips,
+  "Cộng vào bảng điểm", a 1-minute timer that resets on each new question, "Gợi ý" shows a
+  model answer that uses the three words, markers highlighted.
 
 ## Chart analysis (WT1 pattern)
 
@@ -123,6 +184,8 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
 | Map data | `maps.js` in the lesson (`window.MAPDATA`): roads `{id,name,c:[x1,y1,x2,y2]}` (horizontal or vertical), buildings `{name,x,y,w,h,road,letter?,hide?}`, areas `park/water/square` |
 | Controller patterns | `examples/map-labelling/main.js`: steps (`STEP[id]=(slide,n)=>…`, `data-steps`), 3D POV plane (CSS `@property --rz`), IN/ON/AT overlays, walker on a path, flip cards, draggable figure + start marker, timers, exercise audio with seek/speed/CC, A/B/C picking |
 | Book exercise slides | `examples/map-labelling/exercises.py` (`html()` builds them from data: page image, options, answer index, transcript lines with `K()` answer / `T()` trap / `P()` paraphrase marks) |
+| Vocabulary lesson controller | `lessons/speaking-u2-leisure/main.js`: word cards from data (`V`), `speak()`, timed quiz packs (`QUIZ`, `deal`, `goT`, `reveal`), picture games (`GSET`, `gShow`), matching (`buildMatch`), speaking challenge (`CH`, `DMK`) |
+| Word pictures | `pics.js` in the lesson folder (`window.PICS`); `build_deck.py` loads it before `main.js` |
 
 ## Workflow
 
@@ -166,3 +229,13 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
   Test with `file://` (then `fetch('edits.json')` fails, which the page tolerates).
 - Shell heredocs that contain `rm` or odd quoting can be refused by the safety check; write
   test scripts with the Write tool into the scratchpad instead.
+- The edit-mode code already defines `say(msg)` for its status line; a read-aloud function
+  must use another name (`speak`), or one silently replaces the other.
+- `.lt` (letter boxes of the picture games) is global: the quiz card's letters override
+  colour and size under `.lts .lt`.
+- Images whose file name sits only in JavaScript data (photo cards built by JS) are not
+  `src="…"` in the HTML; `pack_offline.py` inlines any quoted local file name it finds, so
+  keep them as plain `'name.jpg'` strings.
+- The teacher may save edits from the page while you work: a publish then fails with a
+  conflict on `edits.json`. Read it, keep the slide structure the keys (`slideId:index`)
+  point at, and republish `index.html` alone on the live version.

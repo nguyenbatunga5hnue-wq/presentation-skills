@@ -23,6 +23,16 @@ def inline(m):
     return f'{attr}="data:{mime};base64,' + base64.b64encode(open(p, 'rb').read()).decode() + '"'
 src = re.sub(r'\b(src|data-audio)="([^"]+)"', inline, src)
 
+def inline_js(m):
+    q, f = m.group(1), m.group(2)
+    p = os.path.join(base, f)
+    if not os.path.exists(p):
+        return m.group(0)
+    mime = mimetypes.guess_type(p)[0] or 'application/octet-stream'
+    return q + f'data:{mime};base64,' + base64.b64encode(open(p, 'rb').read()).decode() + q
+# media named only inside JavaScript data, e.g. ['painting','vẽ tranh','ex1-8.jpg']
+src = re.sub(r"""(['"])([\w./-]+\.(?:jpe?g|png|webp|gif|svg|mp3))\1""", inline_js, src)
+
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 m = re.search(r'<link rel="stylesheet" href="(https://fonts.googleapis.com/css2\?[^"]+)">', src)
 if m:

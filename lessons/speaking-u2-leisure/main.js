@@ -54,30 +54,57 @@ const V={
   ['a big fan of','','/ə bɪɡ fæn ɒv/','rất thích, là fan của','I am a big fan of science and technology.'],
   ['blow off some steam','','/bləʊ ɒf sʌm stiːm/','giải toả căng thẳng','Children enjoy blowing off some steam playing games.'],
   ['have a memory like a sieve','','/ə ˈmeməri laɪk ə sɪv/','hay quên','I have a memory like a sieve – I always lose my keys.']]};
+V.C=[...V.C1,...V.C2];
 const MATCH={W:[...V.W1,...V.W2].filter(x=>['bookworm','knack','avid','nerve-racking','time-consuming','captivating','nourish','recharge'].includes(x[0])),
- C:[...V.C1,...V.C2].filter(x=>!/collector|semester/.test(x[0]))};
-/* Phần 1 checks Unit 1 words; the "u2" set practises this unit's words */
+ C:V.C.filter(x=>!/collector|semester/.test(x[0]))};
+/* picture key for a card word */
+const PK=w=>({'have a knack for / of':'have a knack for','an avid reader / collector':'an avid reader','immerse oneself in something':'immerse oneself in','have a memory like a sieve':'a memory like a sieve'})[w]||w;
+/* guessing games (tiles = topic words, torch = collocations) */
+const GSET={W:[...V.W1,...V.W2].map(x=>({w:x[0],vi:x[3],p:x[0]})),
+ C:V.C.map(x=>({w:x[0].replace(/ \/ .*/,'').replace(' something',''),vi:x[3],p:PK(x[0])}))};
+/* Phần 1 checks Unit 1 words. Each time a pack is chosen, n words are drawn at random from its pool. */
+const U1={ /* word: [ipa, meaning, example, synonyms] — from the Unit 1 deck */
+ 'mouth-watering':['/ˈmaʊθ wɔːtərɪŋ/','trông rất ngon, thèm chảy nước miếng','The smell of grilled pork is mouth-watering.','delicious · appetising'],
+ 'nutritious':['/njuˈtrɪʃəs/','bổ dưỡng','Eggs are cheap and nutritious.','healthy · nourishing'],
+ 'adore':['/əˈdɔːr/','rất thích, yêu','I adore my mum’s cooking.','love · be crazy about'],
+ 'sweet tooth':['/swiːt tuːθ/','người hảo ngọt','My sister is a real sweet tooth.'],
+ 'texture':['/ˈtekstʃər/','kết cấu (độ giòn, mềm…)','I love the crunchy texture of fried chicken.'],
+ 'ready meal':['/ˈredi miːl/','đồ ăn chế biến sẵn','I buy a ready meal when I’m busy.'],
+ 'junk food':['/ˈdʒʌŋk fuːd/','đồ ăn có hại cho sức khoẻ','Try not to eat too much junk food.'],
+ 'beverage':['/ˈbevərɪdʒ/','đồ uống','Tea is the most popular beverage in my family.','drink'],
+ 'appetite':['/ˈæpɪtaɪt/','cảm giác thèm ăn','Swimming gives me a big appetite.'],
+ 'picky eater':['/ˈpɪki ˈiːtər/','người kén ăn','My little brother is a picky eater.','fussy eater'],
+ 'traditional cuisine':['/trəˈdɪʃənəl kwɪˈziːn/','ẩm thực truyền thống','Pho is part of Vietnam’s traditional cuisine.'],
+ 'diet':['/ˈdaɪət/','chế độ ăn uống','A good diet keeps you healthy.'],
+ 'recipe':['/ˈresəpi/','công thức nấu ăn','This is my grandma’s recipe.'],
+ 'ingredient':['/ɪnˈɡriːdiənt/','nguyên liệu','Rice is the main ingredient.','component'],
+ 'productive':['/prəˈdʌktɪv/','làm việc hiệu quả, năng suất','I’m most productive in the morning.','efficient'],
+ 'spontaneous':['/spɒnˈteɪniəs/','tự phát, ngẫu hứng','We made a spontaneous trip to the beach.','impulsive · unplanned'],
+ 'energetic':['/ˌenəˈdʒetɪk/','đầy năng lượng','I feel energetic after a cold shower.','lively · active'],
+ 'unwind':['/ˌʌnˈwaɪnd/','thư giãn','I listen to music to unwind.','relax · chill out'],
+ 'rush':['/rʌʃ/','vội vã, gấp gáp','Don’t rush your breakfast.','hurry'],
+ 'carry out':['/ˈkæri aʊt/','thực hiện','We carried out a survey at school.','conduct · perform'],
+ 'devote':['/dɪˈvəʊt/','dành (thời gian, công sức) cho','She devotes her evenings to studying.','dedicate'],
+ 'binge-watch':['/ˈbɪndʒ wɒtʃ/','xem liền nhiều tập','I binge-watched a whole series last weekend.'],
+ 'accomplish':['/əˈkʌmplɪʃ/','hoàn thành','I accomplished all my tasks today.','achieve · complete'],
+ 'concentrate':['/ˈkɒnsntreɪt/','tập trung','I can’t concentrate when it’s noisy.','focus'],
+ 'kick-start':['/ˈkɪk stɑːt/','khởi động, bắt đầu','A cup of coffee kick-starts my day.','launch · get going'],
+ 'quality time':['/ˈkwɒləti taɪm/','thời gian ý nghĩa bên người thân','I spend quality time with my family on Sundays.'],
+ 'daily chores':['/ˈdeɪli tʃɔːz/','việc nhà hằng ngày','I do the daily chores after dinner.','housework'],
+ 'hectic':['/ˈhektɪk/','bận rộn, hối hả','People in big cities have a hectic life.','busy · frantic'],
+ 'bad habit':['/bæd ˈhæbɪt/','thói quen xấu','Staying up late is a bad habit.'],
+ 'an early bird':['/ən ˈɜːli bɜːd/','người dậy sớm','My dad is an early bird; he gets up at 5.','early riser'],
+ 'a night owl':['/ə naɪt aʊl/','người hay thức khuya','I’m a night owl, so I study at night.'],
+ 'let off steam':['/let ɒf stiːm/','xả hơi, giải toả','I play football to let off steam.','unwind · relax'],
+ 'in a good mood':['/ɪn ə ɡʊd muːd/','tâm trạng tốt','Sunny days put me in a good mood.','cheerful'],
+ 'get the munchies':['/ɡet ðə ˈmʌntʃiz/','thèm ăn vặt','I always get the munchies at night.'],
+ 'follow a recipe':['/ˈfɒləʊ ə ˈresəpi/','nấu ăn theo công thức','I follow a recipe when I make cakes.']};
+const qi=w=>({w,ipa:U1[w][0],vi:U1[w][1],ex:U1[w][2],syn:U1[w][3]||''});
 const QUIZ={
- beg:{lv:'Beginner',sec:10,kind:'guess',max:5,items:[
-  {w:'junk food',vi:'đồ ăn có hại cho sức khoẻ'},{w:'recipe',vi:'công thức nấu ăn'},{w:'beverage',vi:'đồ uống'},
-  {w:'daily chores',vi:'việc nhà hằng ngày'},{w:'bad habit',vi:'thói quen xấu'}]},
- int:{lv:'Intermediate',sec:30,kind:'mean',max:7,items:[
-  {w:'picky eater',ipa:'/ˈpɪki ˈiːtər/',vi:'người kén ăn',ex:'My little brother is a picky eater.'},
-  {w:'appetite',ipa:'/ˈæpɪtaɪt/',vi:'cảm giác thèm ăn',ex:'Swimming gives me a big appetite.'},
-  {w:'ingredient',ipa:'/ɪnˈɡriːdiənt/',vi:'nguyên liệu',ex:'Rice is the main ingredient.'},
-  {w:'energetic',ipa:'/ˌenərˈdʒetɪk/',vi:'đầy năng lượng',ex:'I feel energetic after a cold shower.'},
-  {w:'binge-watch',ipa:'/ˈbɪndʒ wɒtʃ/',vi:'xem liền nhiều tập',ex:'I binge-watched a whole series last weekend.'},
-  {w:'a night owl',ipa:'/ə naɪt aʊl/',vi:'người hay thức khuya',ex:'I’m a night owl, so I study at night.'},
-  {w:'quality time',ipa:'/ˈkwɒləti taɪm/',vi:'thời gian ý nghĩa bên người thân',ex:'I spend quality time with my family on Sundays.'}]},
- adv:{lv:'Advanced',sec:45,kind:'listen',max:10,items:[
-  {w:'nutritious',ipa:'/njuˈtrɪʃəs/',vi:'bổ dưỡng',syn:'healthy · nourishing',ex:'Eggs are cheap and nutritious.'},
-  {w:'hectic',ipa:'/ˈhektɪk/',vi:'bận rộn, hối hả',syn:'busy · frantic',ex:'People in big cities have a hectic life.'},
-  {w:'accomplish',ipa:'/əˈkʌmplɪʃ/',vi:'hoàn thành',syn:'achieve · complete',ex:'I accomplished all my tasks today.'},
-  {w:'concentrate',ipa:'/ˈkɒnsntreɪt/',vi:'tập trung',syn:'focus',ex:'I can’t concentrate when it’s noisy.'},
-  {w:'spontaneous',ipa:'/spɒnˈteɪniəs/',vi:'tự phát, ngẫu hứng',syn:'impulsive · unplanned',ex:'We made a spontaneous trip to the beach.'}]},
- u2:{lv:'Unit 2',sec:10,kind:'guess',max:8,items:[
-  {w:'bookworm',vi:'mọt sách'},{w:'knack',vi:'sở trường, năng khiếu'},{w:'avid',vi:'say mê, ham thích'},{w:'me-time',vi:'thời gian cho riêng mình'},
-  {w:'nerve-racking',vi:'căng thẳng'},{w:'captivating',vi:'thu hút, làm say đắm'},{w:'recharge',vi:'nạp lại'},{w:'page-turner',vi:'cuốn sách cuốn hút'}]}};
+ beg:{lv:'Beginner',sec:10,kind:'guess',max:5,n:5,pool:['junk food','recipe','beverage','daily chores','bad habit','diet','ingredient','ready meal','sweet tooth','picky eater','an early bird','a night owl','quality time','rush','unwind','appetite','adore','texture'].map(qi)},
+ int:{lv:'Intermediate',sec:30,kind:'mean',max:7,n:7,pool:['mouth-watering','nutritious','adore','texture','appetite','picky eater','traditional cuisine','ingredient','productive','energetic','unwind','rush','binge-watch','quality time','daily chores','a night owl','an early bird','get the munchies','follow a recipe','in a good mood','let off steam','bad habit'].map(qi)},
+ adv:{lv:'Advanced',sec:45,kind:'listen',max:10,n:5,pool:Object.keys(U1).filter(w=>U1[w][3]).map(qi)}};
+Object.values(QUIZ).forEach(Q=>Q.items=Q.pool.slice(0,Q.n));
 const TASKS={guess:[['Đúng từ',1]],mean:[['Nghĩa',.5],['Đặt câu',.5]],listen:[['Nghĩa',.5],['Đồng nghĩa',.5],['Đặt câu',1]]};
 const HEAD={guess:'GUESS THE WORD',mean:'MEANING + SENTENCE',listen:'LISTEN & ANSWER'};
 
@@ -88,16 +115,28 @@ if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice
 function speak(t,rate){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.9;speechSynthesis.speak(u)}
 LEAVE.push(()=>{window.speechSynthesis&&speechSynthesis.cancel()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ================= vocabulary cards ================= */
+/* ================= vocabulary cards (picture + word + IPA + audio / meaning + example) ================= */
 $$('[data-vset]').forEach(g=>{const set=g.dataset.vset;
-  g.innerHTML=V[set].map(it=>{
-    if(set==='ACT'){const [w,vi,img]=it;return `<div class="fc vc ph"><div class="in2"><div class="f"><img src="${img}" alt=""><span class="say" data-say="${esc(w)}" role="button" aria-label="Nghe">${SPK}</span></div><div class="bk"><span><b>${esc(w)}</b><i>${esc(vi)}</i></span></div></div></div>`}
-    const [w,pos,ipa,vi,ex]=it;
-    return `<div class="fc vc"><div class="in2"><div class="f"><b>${esc(w)}</b><span class="ipa">${pos?pos+' · ':''}${esc(ipa)}</span><span class="say" data-say="${esc(w.replace(/ \/ .*/,''))}" role="button" aria-label="Nghe">${SPK}</span></div><div class="bk"><span><b>${esc(vi)}</b><i>${esc(ex)}</i></span></div></div></div>`}).join('')});
+  g.innerHTML=V[set].map(x=>{
+    if(set==='ACT'){const [w,vi,img]=x;return `<div class="fc vc ph"><div class="in2"><div class="f"><img src="${img}" alt=""><span class="say" data-say="${esc(w)}" role="button" aria-label="Nghe">${SPK}</span></div><div class="bk"><span><b>${esc(w)}</b><i>${esc(vi)}</i></span></div></div></div>`}
+    const [w,pos,ipa,vi,ex]=x;
+    return `<div class="fc vc"><div class="in2"><div class="f"><span class="pic">${(window.PICS||{})[PK(w)]||''}</span><b>${esc(w)}</b><span class="ipa">${pos?pos+' · ':''}${esc(ipa)}</span><span class="say" data-say="${esc(w.replace(/ \/ .*/,''))}" role="button" aria-label="Nghe">${SPK}</span></div><div class="bk"><span><b>${esc(vi)}</b><i>${esc(ex)}</i></span></div></div></div>`}).join('')});
+
+/* ================= guess the word from a picture (tiles / torch), as in Unit 1 ================= */
+function gData(s){return GSET[s.dataset.gset]}
+function gShow(s,i){const D=gData(s);i=(i+D.length)%D.length;s.dataset.gi=i;const d=D[i];
+  $('.gimg',s).innerHTML=(window.PICS||{})[d.p]||'';$$('.tile',s).forEach(t=>t.classList.remove('off'));s.classList.remove('lit','ans');
+  $('.gword',s).innerHTML=d.w.split(' ').map(w=>`<span class="wd">${[...w].map(c=>/[a-z]/i.test(c)?`<span class="lt" data-c="${esc(c)}"></span>`:`<span class="pc">${esc(c)}</span>`).join('')}</span>`).join('');
+  $('.gvi',s).textContent=d.vi;$('.gvi',s).classList.remove('in');
+  $$('.gdot',s).forEach((b,k)=>b.classList.toggle('on',k===i))}
+$$('.gslide').forEach(s=>{$('.gdots',s).innerHTML=gData(s).map((_,k)=>`<span class="gdot" data-gd="${k}">${k+1}</span>`).join('');gShow(s,0)});
+$$('.g-spot .gpic').forEach(g=>{g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),sp=$('.spot',g);g.classList.add('manual');
+  sp.style.setProperty('--sx',((e.clientX-r.left)/r.width*100)+'%');sp.style.setProperty('--sy',((e.clientY-r.top)/r.height*100)+'%')});
+  g.addEventListener('pointerleave',()=>g.classList.remove('manual'))});
 
 /* ================= matching game ================= */
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildMatch(m){const set=MATCH[m.dataset.mset];
   const L=shuffle(set.map((x,i)=>[i,x[0]])),R=shuffle(set.map((x,i)=>[i,x[3]]));
   m.innerHTML=`<div class="mcol">${L.map(([i,t])=>`<div class="mi en" data-k="${i}">${esc(t)}</div>`).join('')}</div>
@@ -105,22 +144,27 @@ function buildMatch(m){const set=MATCH[m.dataset.mset];
    <div class="mcount">Đã nối <b>0</b> / ${set.length}</div>`}
 $$('.match').forEach(buildMatch);
 
-/* ================= timed quiz (vocab check packs) ================= */
+/* ================= timed quiz (vocab check packs) =================
+   Choosing a pack draws n random words from its pool. ▶ starts the run: the bar runs down,
+   at 0 the answer shows by itself, and every next word starts its own countdown. */
 const QS={};
-function letters(w,show){return w.split('').map((c,i)=>c===' '?'<span class="sp2"></span>':(c==='-'||c==='’'||c==='\''?`<span class="pn">${c}</span>`:`<span class="lt${i===0||show?' on':''}">${i===0||show?esc(c.toUpperCase()):''}</span>`)).join('')}
+function letters(w,show){return w.split('').map((c,i)=>c===' '?'<span class="sp2"></span>':(/[a-z]/i.test(c)?`<span class="lt${i===0||show?' on':''}">${i===0||show?esc(c.toUpperCase()):''}</span>`:`<span class="pn">${esc(c)}</span>`)).join('')}
 function groups(){try{const v=JSON.parse(localStorage.getItem('c19t3:score'));if(v&&v.groups)return v.groups.map(g=>g.name)}catch(e){}return ['Nhóm 1','Nhóm 2','Nhóm 3','Nhóm 4']}
+function deal(s){const Q=QUIZ[s.dataset.quiz],st=QS[s.id];stopT(s);Q.items=shuffle(Q.pool).slice(0,Q.n);
+  Object.assign(st,{i:0,shown:false,left:Q.sec,auto:false,marks:Q.items.map(()=>({})),added:false});s.dataset.step=0;paintQ(s)}
 $$('.qz').forEach(s=>{const key=s.dataset.quiz,Q=QUIZ[key],wrap=$('.qwrap',s);
-  const st=QS[s.id]={i:0,shown:false,left:Q.sec,iv:null,marks:Q.items.map(()=>({})),gi:0,added:false};
-  s.dataset.steps=Q.items.length-1;
+  QS[s.id]={i:0,shown:false,left:Q.sec,iv:null,auto:false,marks:[],gi:0,added:false};
+  s.dataset.steps=Q.n-1;
   wrap.innerHTML=`<div class="qcard"><p class="qh"></p><div class="qw"></div><div class="qm"></div><div class="qbar"><i></i></div><p class="qs"></p></div>
    <div class="qpanel"><div class="qbtns"><button class="b pri" data-q="go">▶ Bắt đầu (Space)</button><button class="b" data-q="ans">Đáp án</button></div>
     <div class="qmark"></div><div class="qtot"></div>
-    ${key==='u2'?'':`<div class="qgrp"></div><button class="b" data-q="add">Cộng vào bảng điểm</button>`}
-    <div class="qnav"><button class="b sm" data-q="prev">‹ Trước</button><button class="b sm" data-q="reset">↺ Làm lại</button><button class="b sm" data-q="next">Sau ›</button></div></div>`;
-  STEP[s.id]=(s,n)=>{stopT(s);st.i=n;st.shown=false;st.left=Q.sec;paintQ(s);SFX.whoosh()};
+    <div class="qgrp"></div><button class="b" data-q="add">Cộng vào bảng điểm</button>
+    <div class="qnav"><button class="b sm" data-q="prev">‹ Trước</button><button class="b sm" data-q="reset">🔀 Bộ từ mới</button><button class="b sm" data-q="next">Sau ›</button></div></div>`;
+  STEP[s.id]=(s,n)=>{const st=QS[s.id];stopT(s);st.i=n;st.shown=false;st.left=Q.sec;paintQ(s);SFX.whoosh();
+    if(st.auto)setTimeout(()=>{if(slides[cur]===s&&st.i===n&&!st.iv)goT(s)},450)};
   ENTER[s.id]=s=>paintQ(s);
-  LEAVE.push(()=>stopT(s));
-  paintQ(s)});
+  LEAVE.push(()=>{stopT(s);QS[s.id].auto=false});
+  deal(s)});
 function total(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz],T=TASKS[Q.kind];return st.marks.reduce((a,m)=>a+T.reduce((b,[,p],k)=>b+(m[k]?p:0),0),0)}
 function fmt(x){return String(x).replace('.',',')}
 function paintQ(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz],it=Q.items[st.i],T=TASKS[Q.kind];
@@ -131,23 +175,28 @@ function paintQ(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz],it=Q.items[st.i],T=T
     qm.innerHTML=st.shown?`<p class="vi">${esc(it.vi)}</p><p class="exs">${esc(it.ex)}</p>`:`<p class="task">① Nghĩa là gì? &nbsp; ② Đặt một câu với từ này</p>`}
   else{qw.innerHTML=st.shown?`<div class="bigw">${esc(it.w)}</div><div class="ipa2">${esc(it.ipa)}</div>`:`<div class="listen"><span class="say big2" data-say="${esc(it.w)}" role="button" aria-label="Nghe">${SPK}</span><span class="say slow" data-say="${esc(it.w)}" data-rate=".6" role="button" aria-label="Nghe chậm">0.6×</span></div>`;
     qm.innerHTML=st.shown?`<p class="vi">${esc(it.vi)}</p><p class="syn">≈ ${esc(it.syn)}</p><p class="exs">${esc(it.ex)}</p>`:`<p class="task">① Nghĩa &nbsp; ② Từ đồng nghĩa &nbsp; ③ Đặt câu</p>`}
+  const bar=$('.qbar i',s);if(!st.iv){bar.style.transition='none';bar.style.width=(st.left/Q.sec*100)+'%'}
   paintT(s);
-  const m=st.marks[st.i];
+  const m=st.marks[st.i]||{};
   $('.qmark',s).innerHTML=T.map(([n,p],k)=>`<div class="mk2${m[k]?' on':''}" data-mk="${k}"><span>${n}</span><b>+${fmt(p)}</b></div>`).join('');
   $('.qtot',s).innerHTML=`Điểm: <b>${fmt(total(s))}</b> / ${Q.max}`;
-  const g=$('.qgrp',s);if(g)g.innerHTML=groups().map((n,k)=>`<span class="gp${k===st.gi?' on':''}" data-g="${k}">${esc(n)}</span>`).join('');
-  const add=$('[data-q="add"]',s);if(add){add.disabled=st.added;add.textContent=st.added?'Đã cộng ✓':'Cộng vào bảng điểm'}}
+  $('.qgrp',s).innerHTML=groups().map((n,k)=>`<span class="gp${k===st.gi?' on':''}" data-g="${k}">${esc(n)}</span>`).join('');
+  const add=$('[data-q="add"]',s);add.disabled=st.added;add.textContent=st.added?'Đã cộng ✓':'Cộng vào bảng điểm'}
 function paintT(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz];
-  $('.qbar i',s).style.width=(st.left/Q.sec*100)+'%';$('.qcard',s).classList.toggle('low',st.left<=3);
+  $('.qcard',s).classList.toggle('low',st.left<=3);
   $('.qs',s).textContent=st.left>0?`You have ${st.left} second${st.left===1?'':'s'}`:'Time’s up!';
-  $('[data-q="go"]',s).textContent=st.iv?'❚❚ Dừng':(st.left<Q.sec&&st.left>0?'▶ Tiếp tục':'▶ Bắt đầu (Space)')}
-function stopT(s){const st=QS[s.id];if(st&&st.iv){clearInterval(st.iv);st.iv=null;paintT(s)}}
-function goT(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz];if(st.iv){stopT(s);return}
-  if(st.left<=0)st.left=Q.sec;
-  if(Q.kind==='listen'&&!st.shown&&st.left===Q.sec)speak(Q.items[st.i].w);
+  $('[data-q="go"]',s).textContent=st.iv?'❚❚ Dừng (Space)':(st.left<Q.sec&&st.left>0?'▶ Tiếp tục':'▶ Bắt đầu (Space)')}
+function stopT(s){const st=QS[s.id];if(!st||!st.iv)return;clearInterval(st.iv);st.iv=null;
+  const bar=$('.qbar i',s),w=bar.getBoundingClientRect().width/bar.parentNode.getBoundingClientRect().width*100;bar.style.transition='none';bar.style.width=w+'%';paintT(s)}
+function goT(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz];if(st.iv){stopT(s);st.auto=false;return}
+  if(st.left<=0||st.shown){st.left=Q.sec;st.shown=false;paintQ(s)}
+  st.auto=true;
+  if(Q.kind==='listen'&&st.left===Q.sec)speak(Q.items[st.i].w);
+  const bar=$('.qbar i',s);bar.style.transition='none';bar.style.width=(st.left/Q.sec*100)+'%';void bar.offsetWidth;
+  bar.style.transition=`width ${st.left}s linear`;bar.style.width='0%';
   SFX.pop(3);st.iv=setInterval(()=>{st.left--;if(st.left<=3&&st.left>0)SFX.tick();
-    if(st.left<=0){st.left=0;clearInterval(st.iv);st.iv=null;SFX.buzz()}paintT(s)},1000);paintT(s)}
-function reveal(s){const st=QS[s.id];stopT(s);st.shown=!st.shown;paintQ(s);if(st.shown){SFX.chime();if(QUIZ[s.dataset.quiz].kind!=='mean')speak(QUIZ[s.dataset.quiz].items[st.i].w)}}
+    if(st.left<=0){st.left=0;clearInterval(st.iv);st.iv=null;SFX.buzz();setTimeout(()=>{if(!st.shown)reveal(s)},400)}paintT(s)},1000);paintT(s)}
+function reveal(s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz];if(st.iv)stopT(s);st.shown=!st.shown;paintQ(s);if(st.shown){SFX.chime();if(Q.kind!=='mean')speak(Q.items[st.i].w)}}
 document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='a'&&e.key!=='A')return;if(e.target.closest('input,textarea,select,[contenteditable="true"],button'))return;
   const s=slides[cur];if(!s.classList.contains('qz'))return;e.preventDefault();if(e.key===' ')goT(s);else reveal(s)});
 
@@ -156,25 +205,34 @@ document.addEventListener('click',e=>{
   const sy=e.target.closest('.say');if(sy){e.stopImmediatePropagation();speak(sy.dataset.say,+sy.dataset.rate||0);SFX.tick();return}
   if(document.body.classList.contains('editing'))return;
   const s=e.target.closest('.slide');
-  const pk=e.target.closest('.pack');if(pk){SFX.whoosh();show(DECK.indexOf(pk.dataset.go));return}
+  const pk=e.target.closest('.pack');if(pk){const q=$('#'+pk.dataset.go);deal(q);SFX.whoosh();show(DECK.indexOf(pk.dataset.go));return}
   const q=e.target.closest('[data-q]');
   if(q&&s){const st=QS[s.id],Q=QUIZ[s.dataset.quiz];
     switch(q.dataset.q){
      case 'go':goT(s);break;case 'ans':reveal(s);break;
      case 'next':if(st.i<Q.items.length-1)setStep(s,st.i+1);break;
      case 'prev':if(st.i>0)setStep(s,st.i-1);break;
-     case 'reset':stopT(s);st.marks=Q.items.map(()=>({}));st.added=false;setStep(s,0);break;
+     case 'reset':deal(s);SFX.zip();break;
      case 'add':{if(st.added)break;const b=document.createElement('button');b.dataset.sc=total(s);b.dataset.gi=st.gi;b.hidden=true;document.body.appendChild(b);b.click();b.remove();st.added=true;paintQ(s);break}}
     return}
   const mk=e.target.closest('[data-mk]');if(mk&&s){const st=QS[s.id],m=st.marks[st.i],k=mk.dataset.mk;m[k]=!m[k];m[k]?SFX.ding():SFX.minus();paintQ(s);return}
   const gp=e.target.closest('[data-g]');if(gp&&s){QS[s.id].gi=+gp.dataset.g;SFX.tick();paintQ(s);return}
+  const tile=e.target.closest('.tile');if(tile){tile.classList.add('off');SFX.pop(4);return}
+  const gd=e.target.closest('[data-gd]');if(gd){gShow(s,+gd.dataset.gd);SFX.whoosh();return}
   const b=e.target.closest('[data-act]');
-  if(b){
-    if(b.dataset.act==='to-pack'){show(DECK.indexOf('sPack'));SFX.whoosh(false)}
-    if(b.dataset.act==='dm-all'){const d=$$('.dm',s),on=!d.every(x=>x.classList.contains('on'));d.forEach((x,i)=>setTimeout(()=>x.classList.toggle('on',on),i*200));SFX.chime()}
-    if(b.dataset.act==='m-reset'){buildMatch($('.match',s));SFX.whoosh()}
-    if(b.dataset.act==='vw-all'){const d=$$('.vw',s),on=!d.every(x=>x.classList.contains('on'));d.forEach((x,i)=>setTimeout(()=>x.classList.toggle('on',on),i*150));SFX.chime()}
-    if(b.dataset.act==='read-all'){speak($('.model',s).textContent.trim(),.95)}
+  if(b){const a=b.dataset.act;
+    if(a==='to-pack'){show(DECK.indexOf('sPack'));SFX.whoosh(false)}
+    if(a==='dm-all'){const d=$$('.dm',s),on=!d.every(x=>x.classList.contains('on'));d.forEach((x,i)=>setTimeout(()=>x.classList.toggle('on',on),i*200));SFX.chime()}
+    if(a==='m-reset'){buildMatch($('.match',s));SFX.whoosh()}
+    if(a==='vw-all'){const d=$$('.vw',s),on=!d.every(x=>x.classList.contains('on'));d.forEach((x,i)=>setTimeout(()=>x.classList.toggle('on',on),i*150));SFX.chime()}
+    if(a==='read-all'){speak($('.model',s).textContent.trim(),.95)}
+    if(a==='g-open'){$$('.tile',s).forEach((t,i)=>setTimeout(()=>t.classList.add('off'),i*40));s.classList.add('lit');SFX.whoosh()}
+    if(a==='g-first'){$$('.wd',s).forEach(w=>{const l=$('.lt',w);if(l){l.textContent=l.dataset.c;l.classList.add('in')}});SFX.pop(3)}
+    if(a==='g-vi'){$('.gvi',s).classList.add('in');SFX.pop(2)}
+    if(a==='g-ans'){$$('.lt',s).forEach((l,i)=>setTimeout(()=>{l.textContent=l.dataset.c;l.classList.add('in')},i*45));$$('.tile',s).forEach(t=>t.classList.add('off'));
+      s.classList.add('lit','ans');$('.gvi',s).classList.add('in');SFX.chime();speak(gData(s)[+s.dataset.gi].w)}
+    if(a==='g-prev'){gShow(s,+s.dataset.gi-1);SFX.whoosh(false)}
+    if(a==='g-next'){gShow(s,+s.dataset.gi+1);SFX.whoosh()}
     return}
   const vw=e.target.closest('.vw');if(vw){vw.classList.toggle('on');vw.classList.contains('on')?(SFX.ding(),speak(vw.textContent)):SFX.tick();return}
   const mi=e.target.closest('.mi');if(mi&&!mi.classList.contains('done')){const m=mi.closest('.match'),side=mi.classList.contains('en')?'en':'vi';
@@ -222,7 +280,7 @@ $$('.fc .bk').forEach(b=>{if(!b.firstElementChild||b.children.length>1||b.firstE
 const EDSEL='h1,h2,h3,p,li,td,th,.lab,.fc .f b,.fc .f span,.fc .bk>span,.fix>span,.choice>span,.bank span,.pg2>span,.chain>span,.dmr,.vn';
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(s.id==='sScore')return;
-  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
+  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match,.gwrap,.pic')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
   cand.forEach((e,i)=>{const k=s.id+':'+i;e.dataset.ek=k;e._orig=e.innerHTML;BYK[k]=e});
   $$('.wbox',s).forEach((w,i)=>{const k=s.id+':w'+i;w.dataset.ek=k;w._orig='';w.contentEditable='true';w.spellcheck=false;BYK[k]=w})});
 function clean(html){const t=document.createElement('template');t.innerHTML=String(html);

@@ -101,9 +101,9 @@ const U1={ /* word: [ipa, meaning, example, synonyms] — from the Unit 1 deck *
  'follow a recipe':['/ˈfɒləʊ ə ˈresəpi/','nấu ăn theo công thức','I follow a recipe when I make cakes.']};
 const qi=w=>({w,ipa:U1[w][0],vi:U1[w][1],ex:U1[w][2],syn:U1[w][3]||''});
 const QUIZ={
- beg:{lv:'Beginner',sec:10,kind:'guess',max:5,n:5,pool:['junk food','recipe','beverage','daily chores','bad habit','diet','ingredient','ready meal','sweet tooth','picky eater','an early bird','a night owl','quality time','rush','unwind','appetite','adore','texture'].map(qi)},
- int:{lv:'Intermediate',sec:30,kind:'mean',max:7,n:7,pool:['mouth-watering','nutritious','adore','texture','appetite','picky eater','traditional cuisine','ingredient','productive','energetic','unwind','rush','binge-watch','quality time','daily chores','a night owl','an early bird','get the munchies','follow a recipe','in a good mood','let off steam','bad habit'].map(qi)},
- adv:{lv:'Advanced',sec:45,kind:'listen',max:10,n:5,pool:Object.keys(U1).filter(w=>U1[w][3]).map(qi)}};
+ beg:{lv:'Beginner',sec:5,kind:'guess',max:5,n:5,pool:['junk food','recipe','beverage','daily chores','bad habit','diet','ingredient','ready meal','sweet tooth','picky eater','an early bird','a night owl','quality time','rush','unwind','appetite','adore','texture'].map(qi)},
+ int:{lv:'Intermediate',sec:5,kind:'mean',max:7,n:7,pool:['mouth-watering','nutritious','adore','texture','appetite','picky eater','traditional cuisine','ingredient','productive','energetic','unwind','rush','binge-watch','quality time','daily chores','a night owl','an early bird','get the munchies','follow a recipe','in a good mood','let off steam','bad habit'].map(qi)},
+ adv:{lv:'Advanced',sec:10,kind:'listen',max:10,n:5,pool:Object.keys(U1).filter(w=>U1[w][3]).map(qi)}};
 Object.values(QUIZ).forEach(Q=>Q.items=Q.pool.slice(0,Q.n));
 const TASKS={guess:[['Đúng từ',1]],mean:[['Nghĩa',.5],['Đặt câu',.5]],listen:[['Nghĩa',.5],['Đồng nghĩa',.5],['Đặt câu',1]]};
 const HEAD={guess:'GUESS THE WORD',mean:'MEANING + SENTENCE',listen:'LISTEN & ANSWER'};
@@ -244,6 +244,73 @@ document.addEventListener('click',e=>{
     return}
   const dm=e.target.closest('.dm');if(dm){dm.classList.toggle('on');dm.classList.contains('on')?SFX.zip():SFX.tick();return}});
 
+/* ================= speaking challenge: 3 must-use words + discourse-marker bonus ================= */
+const CH=[
+ ['Taking photos','What kind of photos do you like to take?',['avid','captivating','me-time'],
+  'Well, I’m an avid photographer, and I love taking photos of landscapes. A sunset over the sea is so captivating. On top of that, going out with my camera is my favourite me-time.'],
+ ['Taking photos','Do you prefer taking photos with the camera or by phone?',['time-consuming','appealing','a big fan of'],
+  'Honestly, I’m a big fan of my phone camera. Carrying a big camera around is time-consuming. What’s more, the photo filters on my phone are really appealing.'],
+ ['Having a barbecue','Would you like to have a barbecue with your family or your friends?',['recreational activity','blow off some steam','nerve-racking'],
+  'I would say with my friends. After a nerve-racking exam week, a barbecue is the perfect recreational activity. Also, we can blow off some steam and laugh together.'],
+ ['Having a barbecue','Did you have barbecue when you were a child?',['a big fan of','appealing','recharge one’s battery'],
+  'Yes, I did. I was a big fan of the barbecues in my grandparents’ garden. The smell of grilled meat was so appealing. What I mean is, those weekends really recharged my battery.'],
+ ['Writing','Do you write a lot?',['time-consuming','have a knack for','me-time'],
+  'Not really, to be honest. I don’t have a knack for writing, and I find it quite time-consuming. Another thing is, I prefer to spend my me-time listening to music.'],
+ ['Writing','What do you like to write?',['immerse oneself in','recharge','captivating'],
+  'Well, I like writing short stories. I can immerse myself in a captivating world of my own. Furthermore, it helps me recharge after a long day.'],
+ ['Handwriting','Do you often write with your hand(s)?',['have a memory like a sieve','a boon to','me-time'],
+  'Yes, I do, because I have a memory like a sieve! A small notebook is a real boon to me. Also, writing a diary by hand is my me-time.'],
+ ['Handwriting','Do you prefer to write by hand or on a computer?',['time-consuming','appealing','have a knack for'],
+  'I guess on a computer. Handwriting is quite time-consuming, and I don’t have a knack for neat handwriting. On top of that, typing is more appealing because I can edit easily.'],
+ ['Reading books','How often do you read books?',['bookworm','page-turner','avid reader'],
+  'Well, I’m a real bookworm, so I read almost every day. In other words, I’m an avid reader. What’s more, when I find a page-turner, I can’t put it down.'],
+ ['Reading books','What was your favorite type of book as a child?',['captivating','intrigue','immerse oneself in'],
+  'As a child, fairy tales always intrigued me. The stories were so captivating. What I mean is, I could immerse myself in them for hours.'],
+ ['Cinema','Did you usually go to the cinema when you were a kid?',['captivating','a big fan of','recreational activity'],
+  'Not very often, but I was a big fan of cartoons. Going to the cinema was a special recreational activity for my family. Also, the big screen was really captivating.'],
+ ['Cinema','Do you usually go to the cinema with your friends?',['blow off some steam','nerve-racking','appealing'],
+  'Yes, I do. After a nerve-racking week, watching a film with friends helps me blow off some steam. On top of that, the new cinema near my house is very appealing.'],
+ ['Colours','What colours do you want to paint your house with?',['appealing','recharge one’s battery','me-time'],
+  'I would say light blue. It’s a really appealing colour. What I mean is, a calm room helps me recharge my battery during my me-time.'],
+ ['Colours','What colour makes you feel uncomfortable in your room?',['nerve-racking','appealing','me-time'],
+  'Honestly, dark red. It isn’t appealing to me at all. In other words, a red room would make my me-time feel nerve-racking.'],
+ ['Watching sports','Do you like watching sports programmes on TV?',['avid','appealing','blow off some steam'],
+  'Yes, definitely. I’m an avid football fan, and I find live matches extremely appealing. What’s more, cheering for my team helps me blow off some steam.'],
+ ['Watching sports','Who do you like to watch sports games with?',['a big fan of','recreational activity','recharge one’s battery'],
+  'Well, I usually watch with my dad, who is also a big fan of football. It’s our favourite recreational activity. Another thing is, it really recharges my battery at the weekend.']];
+const DMK=[['Opening',['Well,','I would say','I guess','Honestly,']],['Clarifying',['What I mean is','I mean','In other words']],['Adding',['What’s more','On top of that','Also','Another thing is','Furthermore']]];
+const CS={i:0,w:new Set(),d:new Set(),gi:0,added:false,sug:false};
+function chEsc(t){return esc(t)}
+function chMark(text,words){let h=esc(text);
+  DMK.forEach(([,l])=>l.forEach(m=>{h=h.split(esc(m)).join(`<em class="dmk">${esc(m)}</em>`)}));
+  return h}
+function chScore(){return CS.w.size+Math.min(3,CS.d.size)}
+function chPaint(){const s=$('#sChal');if(!s)return;const [top,q,ws,model]=CH[CS.i];
+  $('.ctop',s).textContent=`${top} · câu ${CS.i+1}/${CH.length}`;$('.cq',s).textContent=q;
+  $('.cwords',s).innerHTML=ws.map((w,k)=>`<span class="cw${CS.w.has(k)?' on':''}" data-cw="${k}">${esc(w)}</span>`).join('');
+  $('.cdm',s).innerHTML=DMK.map(([t,l],a)=>`<div class="crow"><b>${t}</b>${l.map((m,k)=>`<span class="cm${CS.d.has(a+':'+k)?' on':''}" data-cm="${a}:${k}">${esc(m)}</span>`).join('')}</div>`).join('');
+  const sg=$('.csug',s);sg.innerHTML=chMark(model);sg.classList.toggle('on',CS.sug);$('[data-act="c-sug"]',s).classList.toggle('on',CS.sug);
+  $('.cscore',s).innerHTML=`<div><span>Từ bắt buộc</span><b>${CS.w.size}/3</b></div><div><span>Bonus DM</span><b>+${Math.min(3,CS.d.size)}</b></div><div class="tot"><span>Tổng</span><b>${chScore()}</b></div>`;
+  $('.qgrp',s).innerHTML=groups().map((n,k)=>`<span class="gp${k===CS.gi?' on':''}" data-cg="${k}">${esc(n)}</span>`).join('');
+  const add=$('[data-act="c-add"]',s);add.disabled=CS.added;add.textContent=CS.added?'Đã cộng ✓':'Cộng vào bảng điểm';
+  $('.cdots',s).innerHTML=CH.map((_,k)=>`<span class="gdot${k===CS.i?' on':''}" data-cd="${k}">${k+1}</span>`).join('')}
+function chGo(i){CS.i=(i+CH.length)%CH.length;CS.w=new Set();CS.d=new Set();CS.added=false;CS.sug=false;chPaint();
+  const r=$('#sChal [data-t="reset"]');if(r)r.click()}
+ENTER.sChal=()=>chPaint();
+document.addEventListener('click',e=>{if(document.body.classList.contains('editing'))return;const s=e.target.closest('#sChal');if(!s)return;
+  const cw=e.target.closest('[data-cw]');if(cw){const k=+cw.dataset.cw;CS.w.has(k)?(CS.w.delete(k),SFX.minus()):(CS.w.add(k),SFX.ding(),CS.w.size===3&&setTimeout(()=>SFX.cheer(),250));chPaint();return}
+  const cm=e.target.closest('[data-cm]');if(cm){const k=cm.dataset.cm;CS.d.has(k)?(CS.d.delete(k),SFX.minus()):(CS.d.add(k),SFX.zip());chPaint();return}
+  const cg=e.target.closest('[data-cg]');if(cg){CS.gi=+cg.dataset.cg;SFX.tick();chPaint();return}
+  const cd=e.target.closest('[data-cd]');if(cd){chGo(+cd.dataset.cd);SFX.whoosh();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  switch(b.dataset.act){
+   case 'c-prev':chGo(CS.i-1);SFX.whoosh(false);break;
+   case 'c-next':chGo(CS.i+1);SFX.whoosh();break;
+   case 'c-rand':{let k=CS.i;if(CH.length>1)while(k===CS.i)k=Math.floor(Math.random()*CH.length);chGo(k);SFX.zip();break}
+   case 'c-sug':CS.sug=!CS.sug;chPaint();if(CS.sug)SFX.chime();break;
+   case 'c-add':{if(CS.added)break;const t=chScore();if(t>0){const x=document.createElement('button');x.dataset.sc=t;x.dataset.gi=CS.gi;x.hidden=true;document.body.appendChild(x);x.click();x.remove()}CS.added=true;chPaint();break}}});
+chPaint();
+
 /* ================= timers ================= */
 $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const C=2*Math.PI*44;
   t.innerHTML=`<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><span class="tt"></span></div>
@@ -280,7 +347,7 @@ $$('.fc .bk').forEach(b=>{if(!b.firstElementChild||b.children.length>1||b.firstE
 const EDSEL='h1,h2,h3,p,li,td,th,.lab,.fc .f b,.fc .f span,.fc .bk>span,.fix>span,.choice>span,.bank span,.pg2>span,.chain>span,.dmr,.vn';
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(s.id==='sScore')return;
-  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match,.gwrap,.pic')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
+  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match,.gwrap,.pic,.ch')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
   cand.forEach((e,i)=>{const k=s.id+':'+i;e.dataset.ek=k;e._orig=e.innerHTML;BYK[k]=e});
   $$('.wbox',s).forEach((w,i)=>{const k=s.id+':w'+i;w.dataset.ek=k;w._orig='';w.contentEditable='true';w.spellcheck=false;BYK[k]=w})});
 function clean(html){const t=document.createElement('template');t.innerHTML=String(html);

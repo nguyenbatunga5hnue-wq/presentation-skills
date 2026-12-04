@@ -19,8 +19,6 @@ const SRCH={x:SX,max:70,step:10,unit:'% of internet searches',rot:true,series:[
   {k:'ms',name:'Microsoft',c:'#13968F',v:[15.2,14.3,13,12,11.5,11,10.5,10,9.5,9,8,10,12.5,12.4]},
   {k:'ao',name:'AOL',c:'#D9962A',v:[8.5,9.6,7,5.6,5.6,5.6,5.6,5.6,5.6,5.5,5,5,5,4.7]},
   {k:'as',name:'Ask Jeeves',c:'#C2410C',v:[5,6,5,3.5,3.5,3.5,3.5,3.5,3.5,3.4,3,3,2.8,2.6]}]};
-const LEAD={x:['2000','2002','2004','2006','2008','2010'],max:100,step:20,unit:'Number of students',series:[
-  {k:'st',name:'Number of students',c:'#1F5FD6',v:[40,48,55,63,75,90]}]};
 const XING=[9.59,104.8]; /* where Evening Paradise crosses Spicy Fortune (between Oct and Nov) */
 
 /* ================= svg zoom (animated viewBox) ================= */
@@ -41,7 +39,7 @@ function ringAt(ov,x,y,col,anim,r){E('circle',{cx:x,cy:y,r:r||13,stroke:col,clas
 
 /* ================= line chart (category x axis) ================= */
 function LineChart(svg,cfg){
-  const rot=!!cfg.rot,W=680,H=rot?436:398,L=58,R=622,TP=16,B=318;setFull(svg,W,H);svg.innerHTML='';
+  const rot=!!cfg.rot,W=680,H=rot?510:472,L=58,R=622,TP=16,B=392;setFull(svg,W,H);svg.innerHTML='';
   const n=cfg.x.length,X=i=>L+26+i/(n-1)*(R-L-52),Y=v=>B-v/cfg.max*(B-TP);
   const ax=E('g',{},svg);
   for(let v=0;v<=cfg.max;v+=cfg.step){E('line',{x1:L,x2:R,y1:Y(v),y2:Y(v),class:'grid'},ax);T(ax,L-10,Y(v)+5,v,{'text-anchor':'end',class:'tk'})}
@@ -61,6 +59,7 @@ function LineChart(svg,cfg){
     draw(){api.reset();svg.getBoundingClientRect();
       Object.values(S).forEach((q,i)=>{q.p.style.transition=`stroke-dashoffset 1.3s ease-in-out ${i*.2}s`;q.p.style.strokeDashoffset=0;
         q.dots.forEach((d,j)=>setTimeout(()=>d.classList.add('in'),(i*.2+j/(n-1)*1.3)*1000))});api.drawn=true;SFX.whoosh()},
+    show(){api.reset();Object.values(S).forEach(q=>{q.p.style.strokeDashoffset=0;q.dots.forEach(d=>d.classList.add('in'))});api.drawn=true},
     clear(){api.tok++;ov.innerHTML='';under.innerHTML='';xl.forEach(t=>t.classList.remove('xhi'))},
     focus(keys){Object.entries(S).forEach(([k,q])=>q.g.classList.toggle('dim',!!keys&&!keys.includes(k)))},
     pt(k,i){return S[k].pts[i]},
@@ -119,32 +118,28 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
   if(e.key==='ArrowRight'||e.key==='PageDown'){next();e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){prev();e.preventDefault()}
   else if((e.key==='e'||e.key==='E')&&!e.ctrlKey&&!e.metaKey){toggleEdit();e.preventDefault()}});
 
-/* chart slides: draw on enter, then replay the current step; each step = one function */
+/* chart slides. A dataset's line-drawing animation plays only the first time that chart appears;
+   after that the chart is shown at once, so moving between slides does not replay it. */
 function chartSlide(id,cfg,steps,base){const ch=LineChart($('#c'+id.slice(1)),cfg);
   const prevStep=STEP[id];
-  ENTER[id]=s=>{ch.reset();requestAnimationFrame(()=>{ch.draw();setTimeout(()=>{if(slides[cur]===s)run(s,stepOf(s))},1400)})};
+  ENTER[id]=s=>{ch.reset();
+    if(cfg._seen){ch.show();run(s,stepOf(s));return}
+    cfg._seen=true;requestAnimationFrame(()=>{ch.draw();setTimeout(()=>{if(slides[cur]===s)run(s,stepOf(s))},1400)})};
   STEP[id]=(s,n)=>{prevStep&&prevStep(s,n);if(!ch.drawn)return;run(s,n);SFX.pop(Math.min(n||1,6))};
   function run(s,n){ch.clear();base&&base(ch,n);const f=steps[n];if(f)f(ch,s);else ch.zoom(null)}
   return ch}
-
-/* ================= LEAD-IN + INTRO ================= */
-chartSlide('sLead',LEAD,{
-  1:c=>{c.zoom(null)},
-  2:c=>{c.mark('st',5,'90?',-32);c.xhi([5]);c.zoom(c.zb(3.2,5,50,100,50))},
-  3:c=>{c.seg('st',0,5);c.mark('st',5,'đỉnh',-32);c.zoom(null)}});
-chartSlide('sIntro',REST,{
-  1:c=>{c.focus(['sf','ep']);c.travel([{k:'sf',a:0,b:11},{k:'ep',a:0,b:11}],2600)},
-  2:c=>{REST.series.forEach((s,j)=>c.values(s.k,j*.5));SFX.pour&&SFX.pour()},
-  3:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'đổi chỗ','#16213A');c.zoom(null)}});
+/* the correction slides keep one unchanged chart: drawn once, no overlay, no zoom */
+function staticSlide(id,cfg){const ch=LineChart($('#c'+id.slice(1)),cfg);ch.show();ENTER[id]=()=>{ch.show()}}
 
 /* ================= ÔN: tuyến tính ================= */
 chartSlide('sLin',REST,{
   1:c=>{c.end('sf','B1',-14);c.end('ep','B1',14);c.end('gf','B2',-14);c.end('de','B2',0)},
   2:async c=>{c.focus(['sf','ep']);const t=c.tok;if(!await c.travel([{k:'ep',a:0,b:11}],1800)||c.tok!==t)return;
-    c.jump('ep',11,'sf',0,'quay về tháng 1');await wait(900);if(c.tok!==t)return;c.travel([{k:'sf',a:0,b:11,col:'#C0392B'}],1800)},
+    await wait(500);if(c.tok!==t)return;c.travel([{k:'sf',a:0,b:11}],1800)},
   3:async c=>{c.focus(['sf','ep']);const t=c.tok;if(!await c.travel([{k:'sf',a:0,b:9.59},{k:'ep',a:0,b:9.59}],2600)||c.tok!==t)return;
     c.at(XING[0],XING[1],'giao nhau','#16213A');SFX.ding();await wait(700);if(c.tok!==t)return;c.travel([{k:'sf',a:9.59,b:11},{k:'ep',a:9.59,b:11}],900)},
-  4:c=>{c.focus(['de']);c.end('de','✗ Body 1');c.zoom(null)}});
+  4:async c=>{c.focus(['sf']);const t=c.tok;if(!await c.travel([{k:'sf',a:0,b:5}],1400)||c.tok!==t)return;c.jump('sf',5,'sf',2,'lùi về T3')},
+  5:c=>{c.focus(['de']);c.end('de','✗ Body 1');c.zoom(null)}});
 
 /* ================= ÔN: theme–rheme arrows ================= */
 function drawArrows(card){const svg=$('svg.arw',card);if(!svg||!card.dataset.ar)return;svg.innerHTML='';
@@ -159,13 +154,6 @@ STEP.sTR=(s,n)=>{if(n)SFX.pop(Math.min(n,6));const c=$(`[data-o="${n}"]`,s);if(c
 ENTER.sTR=s=>{const n=stepOf(s),c=$(`[data-o="${n}"]`,s);if(c)setTimeout(()=>drawArrows(c),300)};
 
 /* ================= CHÍNH – PHỤ ================= */
-chartSlide('sCP2',REST,{
-  1:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'overtook','#1F5FD6');c.zoom(c.zb(8,11,40,200))},
-  2:c=>{c.focus(['sf','ep']);c.mark('ep',11,'peaked');c.mark('sf',2,'peaked');c.zoom(null)},
-  3:c=>{c.focus(['gf']);c.seg('gf',5,11);c.mark('gf',11,'rose steadily',-30,-60);c.zoom(c.zb(4,11,60,160))},
-  4:c=>{c.focus(['ep']);c.mark('ep',6,'$98,000',-30);c.xhi([6]);c.zoom(c.zb(4,8,40,120))},
-  5:c=>{c.focus(['de']);c.seg('de',0,6);c.zoom(c.zb(0,7,0,60))},
-  6:c=>{c.focus(['de','gf']);c.end('de','while…',0);c.zoom(null)}});
 chartSlide('sCP3',REST,{
   1:c=>{c.focus(['ep']);c.seg('ep',0,6);c.mark('ep',6,'$98,000 · phụ',-30);c.zoom(c.zb(0,8,30,120))},
   2:c=>{c.focus(['ep','sf']);c.mark('ep',11,'$190,000 · chính',-28,-60);c.zoom(c.zb(8,11,30,200))}});
@@ -178,50 +166,7 @@ chartSlide('sTask',REST,{
   3:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'tháng 11','#16213A');c.zoom(c.zb(8,11,40,200))},
   4:c=>{c.focus(['sf','ep']);c.mark('ep',11,'cao nhất',-30,-40);c.mark('sf',11,'thấp nhất',30,-40);c.zoom(c.zb(8,11,30,200))},
   5:c=>{c.end('sf','B1',-14);c.end('ep','B1',14);c.end('gf','B2',-14);c.end('de','B2',0)}});
-chartSlide('sCM2',REST,{
-  1:c=>{c.focus(['ep','sf'])},
-  2:c=>{c.focus(['ep']);c.seg('ep',0,6);c.seg('ep',6,8,'#C0392B')},
-  3:c=>{c.focus(['ep']);c.seg('ep',6,8);c.mark('ep',8,'ý phụ',30);c.mark('ep',11,'190 · ý chính',-28,-56);c.zoom(c.zb(5,11,40,200))},
-  4:c=>{c.focus(['ep']);c.mark('ep',0,'$50,000',-30,20);c.zoom(c.zb(0,4,20,90))}},(c,n)=>{if(!n)c.focus(['ep'])});
-chartSlide('sCM3',REST,{
-  1:async c=>{c.focus(['sf','ep']);const t=c.tok;if(!await c.travel([{k:'ep',a:0,b:11}],1500)||c.tok!==t)return;c.jump('ep',11,'sf',0,'lùi về T1')},
-  2:c=>{c.focus(['de','sf']);c.start('de','Body 2',-26);c.zoom(c.zb(0,3,0,180))},
-  3:c=>{c.focus(['sf']);c.mark('sf',0,'160')},
-  4:c=>{c.focus(['sf']);c.mark('sf',9,'138',-30);c.mark('sf',10,'82',30);c.mark('sf',11,'50',30);c.zoom(c.zb(8,11,30,170))},
-  5:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'giao nhau?','#C0392B');c.zoom(c.zb(8,11,40,200))},
-  6:c=>{c.focus(['sf'])},7:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'đổi chỗ','#16213A')}});
-chartSlide('sPT1',REST,{
-  1:c=>{c.zoom(c.yaxis())},2:c=>{c.focus(['sf','ep'])},
-  3:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'đổi chỗ','#16213A');c.zoom(c.zb(8,11,40,200))},
-  4:c=>{c.focus(['ep']);c.mark('ep',0,'50',-30,20);c.mark('ep',6,'98');c.zoom(c.zb(0,7,30,110))}},(c,n)=>{if(!n)c.focus(['sf','ep'])});
-chartSlide('sPT2',REST,{
-  1:async c=>{c.focus(['sf']);c.zoom(c.zb(0,6,100,180));const t=c.tok;if(!await c.travel([{k:'sf',a:0,b:5}],1400)||c.tok!==t)return;c.jump('sf',5,'sf',2,'lùi về T3')},
-  2:c=>{c.focus(['sf']);c.mark('sf',2,'~170',-30);c.zoom(c.zb(0,5,100,190))},
-  3:c=>{c.focus(['sf']);c.mark('sf',0,'January?',-30,30)}},(c,n)=>{if(!n)c.focus(['sf'])});
-chartSlide('sPT3',REST,{
-  1:c=>{c.focus(['sf']);c.seg('sf',5,8)},
-  2:c=>{c.focus(['ep','sf']);c.at(XING[0],XING[1],'surpassing = ý chính','#1F5FD6');c.zoom(c.zb(7,11,40,200))},
-  3:c=>{c.focus(['ep','sf']);c.seg('ep',9,11);c.seg('sf',9,11);c.at(XING[0],XING[1],'cùng 1 điểm','#16213A');c.zoom(c.zb(7,11,40,200))},
-  4:c=>{c.focus(['sf','de']);c.mark('sf',11,'50',30);c.mark('de',1,'~20',-28);c.zoom(null)}},(c,n)=>{if(!n)c.focus(['ep','sf'])});
-chartSlide('sPT4',REST,{
-  1:c=>{c.focus(['gf','de']);c.shade(0,0.15,'#E3F1DA');c.shade(0,6,'#EEF5E8');c.shade(6,11,'#E3F1DA');c.zoom(null)},
-  2:c=>{c.focus(['gf','de']);c.travel([{k:'gf',a:0,b:11},{k:'de',a:0,b:11}],2400)},
-  3:c=>{c.zoom(c.yaxis())}},(c,n)=>{if(!n)c.focus(['gf','de'])});
-chartSlide('sQM1',REST,{
-  1:c=>{c.focus(['ep','sf'])},
-  2:c=>{c.focus(['ep']);c.seg('ep',6,8);c.mark('ep',8,'ý phụ',30);c.mark('ep',11,'ý chính',-28,-40);c.zoom(c.zb(5,11,40,200))},
-  3:c=>{c.focus(['ep']);c.seg('ep',6,8,'#C0392B');c.mark('ep',6,'98');c.mark('ep',8,'60 · −40%',30);c.zoom(c.zb(5,9,40,110))},
-  4:c=>{c.focus(['ep','sf']);c.shade(0,9.6,'#FBE3E1');c.mark('ep',11,'chỉ tháng 12',-28,-50);c.zoom(null)}},(c,n)=>{if(!n)c.focus(['ep'])});
-chartSlide('sQM2',REST,{
-  1:async c=>{c.focus(['ep','sf']);const t=c.tok;if(!await c.travel([{k:'ep',a:0,b:11}],1400)||c.tok!==t)return;c.jump('ep',11,'sf',0,'lùi về T1')},
-  2:c=>{c.focus(['sf'])},
-  3:c=>{c.focus(['sf']);c.mark('sf',1,'Feb ~124',30);c.mark('sf',2,'Mar ~170',-30);c.xhi([1,2]);c.zoom(c.zb(0,4,100,190))},
-  4:c=>{c.focus(['sf']);c.values('sf');c.zoom(null)},
-  6:c=>{c.focus(['sf']);c.seg('sf',2,8);c.mark('sf',8,'this figure',30)}},(c,n)=>{if(!n)c.focus(['sf'])});
-chartSlide('sQM3',REST,{
-  1:c=>{c.focus(['gf','de'])},
-  2:c=>{c.focus(['gf','de']);c.seg('gf',0,5);c.start('gf','cao, giảm',-28);c.start('de','thấp nhất',28);c.zoom(c.zb(0,6,0,120))},
-  3:c=>{c.focus(['gf','de']);c.end('gf','B2',-14);c.end('de','B2',0)}},(c,n)=>{if(!n)c.focus(['gf','de'])});
+['sCM1','sCM2','sCM3','sPT1','sPT2','sPT3','sPT4','sQM1','sQM2','sQM3'].forEach(id=>staticSlide(id,REST));
 
 /* ================= CHỐT ================= */
 chartSlide('sFix',REST,{
@@ -291,7 +236,7 @@ KEY FEATURES: (1) tổng lượt tìm kiếm tăng hơn gấp ba; (2) Google d�
 const RUBRIC=`Bạn là trợ lý chấm IELTS của thầy (skill IELTS grader). Chấm bài Writing Task 1 dưới đây, TẬP TRUNG vào bài học hôm nay: tuyến tính, Theme–Rheme và chính – phụ. Viết như chính thầy: xưng "thầy", gọi "em", tiếng Việt chen thuật ngữ tiếng Anh, ngắn, cụ thể, trích đúng chữ của em.
 
 Tiêu chí:
-1. TUYẾN TÍNH: có tiêu chí xếp nhóm rõ không (Body 1: tổng + Google tăng; Body 2: 4 công cụ giảm, đi từ lớn đến nhỏ); trong đoạn thời gian có đi lùi không; có kể hết A rồi quay về đầu kể B không; đối tượng có lạc đoạn không; bảng và biểu đồ có bị tách rời không.
+1. TUYẾN TÍNH: có tiêu chí xếp nhóm rõ không (Body 1: tổng + Google tăng; Body 2: 4 công cụ giảm, đi từ lớn đến nhỏ); trong đoạn thời gian có đi lùi không; tả từng đối tượng một hay song song đều được, chỉ lỗi khi thời gian đi lùi TRONG cùng một đối tượng; đối tượng có lạc đoạn không; bảng và biểu đồ có bị tách rời không.
 2. THEME–RHEME: với MỖI câu thân bài, ghi Theme của câu và kiểu nối (RT = lấy lại Rheme câu trước, TT = giữ Theme, N = Theme mới không nối). Chỉ ra: marked theme thừa (In 2004… In 2005…), theme shift, lặp Rheme, reference shift (đổi tên cùng một đại lượng: searches/share/percentage/number), từ nối sai quan hệ (Moreover khi không có ý mới, Similarly cho hai xu hướng ngược, Meanwhile để chuyển nhóm, Unfortunately/Surprisingly là bình luận). Overview: Rheme có báo trước hai body không.
 3. CHÍNH – PHỤ: đọc riêng các mệnh đề chính, chép chúng ra thành một chuỗi; chuỗi đó có kể được câu chuyện không hay chỉ còn "was… was…". Thứ hạng, điểm ngoặt, xu hướng phải ở động từ chính; con số, năm, tháng ở phần phụ; đỉnh/đáy quan trọng không được nằm trong "which…", V-ing hay "before…". "which/this/that of" phải có danh từ rõ ràng để gắn vào.
 4. SỐ LIỆU & ĐƠN VỊ: số sai, nhầm số lượng (billion) với tỉ lệ (%, share), sai mốc thời gian, sai mức độ (slight cho thay đổi lớn), thiếu key feature nào ở trên.
@@ -425,3 +370,8 @@ slides.forEach(s=>{if(+s.dataset.steps)generic(s,0)});
 SFX.stop();
 const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
 })();
+
+/* no group scoreboard in this lesson: drop its bar buttons, the mini board and the B shortcut */
+document.querySelectorAll('[data-act="sc-goto"],[data-act="sc-mini"],#mini').forEach(e=>e.remove());
+window.addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.target.closest('input,textarea,select,[contenteditable]'))e.stopImmediatePropagation()},true);
+{const h=document.getElementById('help');if(h)h.textContent='← → slide/bước';}

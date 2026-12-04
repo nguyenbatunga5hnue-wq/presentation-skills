@@ -4,7 +4,7 @@ Claude Code skills for building teacher-controlled, interactive lesson slides.
 
 | Skill | Dùng khi |
 |---|---|
-| `interactive-lesson-deck` | Biến giáo án / bài trong sách thành slides tương tác theo phong cách của tôi: giáo viên điều khiển, hiệu ứng có âm thanh, bảng điểm nhóm (phím B), đồng hồ hoạt động, bản đồ minh hoạ, cảnh 3D theo góc nhìn, ô nhập mô tả đường đi có chấm tự động, slide luyện đề có audio, phụ đề, chọn A/B/C, bài từ vựng & speaking (kiểm tra từ vựng 3 gói có hẹn giờ, thẻ từ có hình minh hoạ động, trò lật ô / soi đèn pin / nối từ, thử thách nói với từ bắt buộc + điểm cộng discourse marker), xuất 1 file HTML offline |
+| `interactive-lesson-deck` | Biến giáo án / bài trong sách thành slides tương tác theo phong cách của tôi: giáo viên điều khiển, hiệu ứng có âm thanh, bảng điểm nhóm (phím B), đồng hồ hoạt động, bản đồ minh hoạ, cảnh 3D theo góc nhìn, ô nhập mô tả đường đi có chấm tự động, slide luyện đề có audio, phụ đề, chọn A/B/C, bài từ vựng & speaking (kiểm tra từ vựng 3 gói có hẹn giờ, thẻ từ có hình minh hoạ động, trò lật ô / soi đèn pin / nối từ, thử thách nói với từ bắt buộc + điểm cộng discourse marker), bài Reading Matching Headings (phương pháp 6 bước, nhóm headings giữ nguyên khi làm bài để loại trừ, câu chủ đề, tóm tắt ý chính, bẫy), hình động motion graphics thay icon, xuất 1 file HTML offline |
 | `ielts-listening-review` | Từ đề IELTS Listening (PDF + audio) làm slides chữa đề: audio từng câu, phụ đề, clue, bẫy, đánh số thứ tự trắc nghiệm, matching 2 vòng, kim tự tháp kỹ năng nghe, bảng điểm nhóm |
 
 ## Cài đặt
@@ -29,3 +29,4 @@ Cần: Python 3, ffmpeg, poppler-utils (`pdftotext`, `pdfimages`), và để phi
   Ảnh trang sách và audio không nằm trong repo; đặt chúng vào `media/` khi build.
 - `lessons/speaking-u2-leisure/`: Speaking Part 1 Unit 2 (Leisure activities). Ảnh trong sách không nằm trong repo.
 - `ielts-listening-review/examples/cam19_test3.py`: Cambridge 19, Listening Test 3.
+- `lessons/reading-matching-headings/`: Reading Matching Headings (5 bài đọc, phương pháp 6 bước).

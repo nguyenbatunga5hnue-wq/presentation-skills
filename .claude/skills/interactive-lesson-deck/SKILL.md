@@ -1,6 +1,6 @@
 ---
 name: interactive-lesson-deck
-description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
+description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
 ---
 
 # Interactive lesson deck (teacher's house style)
@@ -16,6 +16,9 @@ everything; students watch the projector. Reference builds:
   vocabulary or speaking lesson: vocab-check packs with a timer, illustrated word cards,
   picture guessing games, matching, a speaking challenge with must-use words. See
   "Vocabulary and speaking lessons" below.
+- `lessons/reading-matching-headings/` (IELTS Reading, Matching Headings, 5 passages of one
+  textbook unit). Copy it for any reading task that matches paragraphs to headings or
+  information to categories: see "Reading lessons" below.
 
 ## House style (what the user has asked for, in their words, over several rounds)
 
@@ -37,6 +40,11 @@ everything; students watch the projector. Reference builds:
   (lift, chemist, car park, toilets, petrol station).
 - Text must fit inside its panel at 1280×720; trim content before shrinking type.
   Readable labels on maps (road names on a dark pill, never on the lane markings).
+- **No emoji or icon glyphs as pictures** ("không sử dụng các icon, thay vào đó hãy sử dụng
+  motion graphics"): draw a small animated SVG for each idea instead (clock hands turning,
+  bars growing, a balance tilting, dominoes falling, a battery charging). Keep them in the
+  lesson's `pics.js` and fill `[data-mg]` spans from it; see "Motion graphics" below.
+  Text symbols (✗ ✓ → ①) are fine.
 - **The teacher can edit the deck** (✎ Sửa / phím E) and save it into the artifact; see
   "Teacher edit mode" below. Every new deck gets it.
 
@@ -114,6 +122,67 @@ khảo cách dạy từ mới ở slide html trước tôi gửi" (the Unit 1 de
   "Cộng vào bảng điểm", a 1-minute timer that resets on each new question, "Gợi ý" shows a
   model answer that uses the three words, markers highlighted.
 
+## Reading lessons (Matching Headings pattern)
+
+What the user asked for: "bỏ qua các phần tactics mà tập trung hướng dẫn cách làm, cách chọn ra
+main ideas"; method = "Đọc các headings trước – gạch keywords – nhóm và phân loại các headings
+(nếu được) – đọc đoạn văn – tóm tắt ý chính của đoạn văn – chọn heading tương ứng"; then "lúc
+làm bài, hãy giữ nguyên phần groups của các headings để học sinh có thể loại trừ và chọn trong
+groups trước". Build: `lessons/reading-matching-headings/`.
+
+- **Drop the book's Tips and tactics page; keep every passage and exercise** (sample task,
+  skills-building exercises, both practice tasks, the self-assessment).
+- **Part 1 · method, one concept per slide, all built step by step:**
+  1. *6 bước*: six cards in two rows, "Trước khi đọc đoạn văn" (1–3) and "Lặp lại với từng
+     đoạn" (4–6), each with its motion graphic.
+  2. *Ý chính = Chủ đề + Trọng tâm* (topic + focus): formula cards, a short demo paragraph
+     with topic words blue and focus phrases orange, the resulting heading, then "headings
+     share the topic, differ in the focus → the focus words are the keywords".
+  3. *Heading phải "che" cả đoạn*: an umbrella (the heading) over four sentence cards; four
+     steps try too narrow / off-topic / right topic wrong focus / just right; covered cards
+     turn green, uncovered ones wobble.
+  4. *Ý chính nằm ở đâu*: a paragraph drawn as bars (topic sentence, details, However/But
+     turn, closing sentence), one highlighted per step with its card.
+  5. *Các "họ" heading*: 8 flip cards (history, reasons, types, evidence, problems,
+     comparison, solutions/future, views); back = family name + the signal words to expect
+     in the paragraph.
+  The demo paragraph is invented so it does not give away an exercise answer; say so.
+- **Per passage with a shared heading list, three slides** (generated from data `T[task]`):
+  - *Bước 1–2 · keywords*: headings large; step 1 strikes the common topic words (markup
+    `{…}`), step 2 highlights the focus keywords (markup `[…]`); every word is clickable to
+    underline with the class. Timer 2′.
+  - *Bước 3 · nhóm*: group boxes (motion graphic, Vietnamese + English name, the headings'
+    numerals with their keywords, "Trong đoạn: …" signal words) appear one per step; each
+    heading row takes its group's colour and name. Groups are pairs that must be told
+    apart (age established vs disagreement about age), so the last choice is between 2–3.
+  - *Bước 4–6 · solver*: paragraph left (tabs A–E show the answer once found), right:
+    flow chips ④ Đọc · ⑤ Tóm tắt · ⑥ Chọn nhóm · → Heading, the class's summary box then
+    the suggested summary (focus word in bold capitals), the headings **listed under their
+    groups**. Steps per paragraph: plain → key sentences highlighted (`[[…]]`, rest greyed)
+    → suggested summary → correct group picked (others fade and collapse to one line of
+    numerals) → answer (correct heading green; trap headings dashed orange with a ✗ note;
+    trap phrases in the paragraph `{{…}}` wavy-underlined). Clicking a group header or a
+    heading checks it: right → ding and jump to that step; wrong → shake, buzz and a hint.
+    Headings used by finished paragraphs fade with the paragraph letter. Timers 5′/10′.
+- **Exercises with their own options per paragraph** ("which heading, i or ii?") use the
+  same solver without groups (`opts` per paragraph; Keywords button toggles highlighting).
+- Write a why-not note for every tempting wrong heading; these carry the book's pair
+  discussions ("why is the other heading wrong?"). Answers are derived when the PDF has no
+  key: list them to the user to check.
+- Paragraph text size steps down by length (`.long` > 780 chars, `.xlong` > 1000) so the
+  longest paragraph fits without scrolling at 1280×720.
+
+## Motion graphics
+
+`pics.js` defines `window.MG[key]` = an SVG string (viewBox 120×90, flat shapes in the deck's
+palette); `fillMG(root)` fills every empty `<span class="mg" data-mg="key">`, also inside
+content rendered later. Animations are `.m-*` classes in `extra.css`, looping slowly (2–4 s),
+off under `prefers-reduced-motion`. Size the span per place (`.st6 .mg`, `.fc .f .mg`,
+`.gt .mg`, `.hgh .mg`). Set `transform-box:fill-box` only on the animated `.m-*` elements:
+set on every child it also moves the origin of `transform="rotate(a cx cy)"` attributes
+(the clock's tick marks scattered). For a rotation about a fixed point use
+`transform-box:view-box;transform-origin:60px 24px`.
+
 ## Chart analysis (WT1 pattern)
 
 - **Redraw the task's charts as SVG from their numbers** (line, grouped bar, pies in
@@ -186,6 +255,8 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
 | Book exercise slides | `examples/map-labelling/exercises.py` (`html()` builds them from data: page image, options, answer index, transcript lines with `K()` answer / `T()` trap / `P()` paraphrase marks) |
 | Vocabulary lesson controller | `lessons/speaking-u2-leisure/main.js`: word cards from data (`V`), `speak()`, timed quiz packs (`QUIZ`, `deal`, `goT`, `reveal`), picture games (`GSET`, `gShow`), matching (`buildMatch`), speaking challenge (`CH`, `DMK`) |
 | Word pictures | `pics.js` in the lesson folder (`window.PICS`); `build_deck.py` loads it before `main.js` |
+| Motion graphics | `lessons/reading-matching-headings/pics.js` (`window.MG`, `fillMG`) + the `.m-*` keyframes in its `extra.css` |
+| Reading solver | `lessons/reading-matching-headings/main.js`: task data `T` (heading/paragraph markup), keyword slide, grouping slide, solver (`paintX`, `KX`, `GI`) |
 
 ## Workflow
 
@@ -223,7 +294,8 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
   "go straight on, take the first right" means the same junction.
 - Lesson CSS shares the global namespace with `base-head.html` / `components.css`. These
   names are taken there and broke the WT1 layout: `.ex` (grid), `.tag` (`display:none`),
-  `.ln`, `.opt`/`.opts`, `.gap`, `.chip`, `.g1–.g3`, `.mk`, `.card`, `.big`, `.hint`, `.w`, `.pp`.
+  `.ln`, `.opt`/`.opts`, `.gap`, `.chip`, `.g1–.g3`, `.mk`, `.card`, `.big`, `.hint`, `.w`, `.pp`,
+  `.fx`, `.w2`, `.plus`, `.legend2`, `.verdict`, `.hl`, `.why`.
   Grep the assets for a class before using it.
 - `python3 -m http.server` sends no charset: Vietnamese shows as mojibake in tests only.
   Test with `file://` (then `fetch('edits.json')` fails, which the page tolerates).

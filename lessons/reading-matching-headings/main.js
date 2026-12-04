@@ -38,10 +38,10 @@ const T={
    vi:'[Varieties] of {medical gloves} for [specific purposes]',
    vii:'[Evidence] for the [effectiveness] of {medical gloves}',
    viii:'[Resistance] to a [policy] promoting the use of {medical gloves}'},
-  groups:[['Lịch sử','History','🕰️',['v'],'năm (1880s), tên người, “first”'],
-   ['Lý do & bằng chứng','Why / Proof','❓',['iii','vii'],'protect, help · report, %, results'],
-   ['Loại & so sánh','Types / Compare','🧩',['ii','vi'],'not all … the same, while, more … than'],
-   ['Mặt trái','Negatives','⚠️',['i','iv','viii'],'but, however, ironically, believe']],
+  groups:[['Lịch sử','History','history',['v'],'năm (1880s), tên người, “first”'],
+   ['Lý do & bằng chứng','Why / Proof','reason',['iii','vii'],'protect, help · report, %, results'],
+   ['Loại & so sánh','Types / Compare','types',['ii','vi'],'not all … the same, while, more … than'],
+   ['Mặt trái','Negatives','problem',['i','iv','viii'],'but, however, ironically, believe']],
   paras:[
    {L:'A',a:'iii',t:'[[Medical gloves are disposable gloves that are worn to help reduce cross-contamination]] between doctors, nurses and other health professionals and patients during surgery, physical examinations and other medical procedures. When health professionals use gloves, [[they protect their patients from infection more {{effectively}}]] than if they simply wash their hands or, in the case of surgical teams, scrub up before operations. Likewise, [[health professionals are protected from being infected by their patients.]]',
     sum:'Găng tay y tế giúp chống lây nhiễm, bảo vệ cả bệnh nhân lẫn nhân viên y tế → <b>LÝ DO</b> cần dùng găng.',
@@ -106,10 +106,10 @@ const T={
    vi:'A [lack of evidence] to show the precise [way] in which the find was used',
    vii:'[Disagreement] about the [age] of some implements',
    viii:'The [age] of a find is [established]'},
-  groups:[['Tuổi','Age','🕰️',['vii','viii'],'radiocarbon dating, date back, years ago'],
-   ['Bằng chứng','Evidence','🔬',['ii','iii'],'shows, means, suggests, compared with'],
-   ['Bí ẩn & giải thích','Mystery / Explanation','❓',['i','iv'],'puzzle, why, because, may have'],
-   ['Nghi ngờ & thiếu','Doubt / Lack','⚠️',['v','vi'],'however, not clear, only speculate']],
+  groups:[['Tuổi','Age','age',['vii','viii'],'radiocarbon dating, date back, years ago'],
+   ['Bằng chứng','Evidence','evidence',['ii','iii'],'shows, means, suggests, compared with'],
+   ['Bí ẩn & giải thích','Mystery / Explanation','mystery',['i','iv'],'puzzle, why, because, may have'],
+   ['Nghi ngờ & thiếu','Doubt / Lack','lack',['v','vi'],'however, not clear, only speculate']],
   paras:[
    {L:'A',a:'viii',t:'Digging in the Jerimalai cave on the Southeast Asian island of East Timor, Professor Sue O’Connor of the Australian National University in Canberra and a team of scientists uncovered over 38,000 fish bones from 2,843 fish – dating back 42,000 years. [[More significant, though, was the unearthing of fish hooks made from seashells which date back up to 23,000 years, according to radiocarbon dating]] of the charcoal in the soil surrounding the specimens. {{The oldest previously known fish hooks}} are associated with the beginnings of agriculture, which in Southeast Asia was around 5,500 years ago, says O’Connor.',
     sum:'Lưỡi câu bằng vỏ sò có tuổi tới 23.000 năm, xác định bằng carbon phóng xạ → <b>TUỔI</b> của phát hiện được <b>XÁC LẬP</b>.',
@@ -135,10 +135,10 @@ const T={
    v:'How [different countries] [interpret] {malls} in new ways',
    vi:'The [ideas] behind the [original] {malls}',
    vii:'The [influence] [one type of shop] has had on {malls}'},
-  groups:[['Lịch sử','History','🕰️',['vi','iv'],'1950s, the first, decades, today'],
-   ['Kinh doanh','Business','🏬',['i','vii'],'publicity, events, supermarket, customers'],
-   ['Nghiên cứu','Research','🔬',['iii'],'studies, cameras, monitor, behaviour'],
-   ['Chính phủ & quốc gia','Government / Countries','🌍',['ii','v'],'government, nation, country names']],
+  groups:[['Lịch sử','History','history',['vi','iv'],'1950s, the first, decades, today'],
+   ['Kinh doanh','Business','shop',['i','vii'],'publicity, events, supermarket, customers'],
+   ['Nghiên cứu','Research','evidence',['iii'],'studies, cameras, monitor, behaviour'],
+   ['Chính phủ & quốc gia','Government / Countries','world',['ii','v'],'government, nation, country names']],
   paras:[
    {L:'A',a:'iv',t:'Today, shopping malls are found in almost every nation, in both the developed and developing world. Visitors to any city, from Auckland to Washington, and Beijing to Jogjakarta, can expect to find shopping malls in the suburban centres, and {{all of them will appear to be broadly similar}}. [[So it’s easy to forget that malls are actually a relatively recent development.]] The first suburban shopping malls as we would recognise them today only started to be built in America in the 1950s, and in most of the rest of the world in the decades after that [[as the craze for mall shopping went global]]. [[But 50 or so years on, while malls are still an important part of the retail economy, mall owners have little to celebrate as increased competition from the Internet means fewer and fewer people walk into their air-conditioned halls.]] In the U.S.A, few if any new malls have opened since 2006, and those already operating are having to work harder and harder to attract customers.',
     sum:'Mall ra đời 1950s, thành cơn sốt toàn cầu, nay bị Internet cạnh tranh, vắng khách → mall lúc <b>THỊNH</b> lúc <b>SUY</b>.',
@@ -162,6 +162,9 @@ function ptext(src){return src.split('¶').map(p=>'<p>'+esc(p).replace(/\[\[/g,'
 const ROM=['i','ii','iii','iv','v','vi','vii','viii','ix','x'];
 const GCOL=['#E2622D','#1F5FD6','#18794E','#8E3FB0','#C28A0C'];
 
+/* motion graphics (pics.js → window.MG) */
+function fillMG(r){$$('[data-mg]',r).forEach(e=>{if(!e.firstChild)e.innerHTML=(window.MG||{})[e.dataset.mg]||''})}
+
 /* ================= steps 1–2: read headings, keywords ================= */
 $$('.slide.kw').forEach(s=>{const D=T[s.dataset.task],common=Object.values(D.heads).some(h=>h.includes('{'));
   s.innerHTML=`<div class="hdr"><h2>Bước 1–2 · Đọc headings & gạch keywords</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Đọc & gạch"></div></div></div>
@@ -176,51 +179,67 @@ $$('.slide.kw').forEach(s=>{const D=T[s.dataset.task],common=Object.values(D.hea
 $$('.slide.gr').forEach(s=>{const D=T[s.dataset.task];
   s.innerHTML=`<div class="hdr"><h2>Bước 3 · Nhóm & phân loại headings</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Nhóm"></div></div></div>
    <div class="ggrid"><div class="glist">${Object.entries(D.heads).map(([r,h])=>`<div class="grow2" data-h="${r}"><span class="rn">${r}</span><span class="ht">${hwords(h)}</span><span class="gtag"></span></div>`).join('')}</div>
-   <div class="gboxes">${D.groups.map((g,k)=>`<div class="gbx" data-g="${k+1}" style="--gc:${GCOL[k]}"><div class="gt"><span class="gi">${g[2]}</span><b>${g[0]}</b><i>${g[1]}</i></div>
+   <div class="gboxes">${D.groups.map((g,k)=>`<div class="gbx" data-g="${k+1}" style="--gc:${GCOL[k]}"><div class="gt"><span class="mg gi" data-mg="${g[2]}"></span><b>${g[0]}</b><i>${g[1]}</i></div>
      <div class="gch">${g[3].map(r=>`<span class="gc2"><b>${r}</b>${esc((D.heads[r].match(/\[[^\]]+\]/g)||[]).map(x=>x.slice(1,-1)).join(' · '))}</span>`).join('')}</div><p class="gsig">Trong đoạn: <em>${g[4]}</em></p></div>`).join('')}</div></div>`;
   s.dataset.steps=D.groups.length;s.classList.add('kws');
   STEP[s.id]=(s,n)=>{$$('.gbx',s).forEach(b=>b.classList.toggle('in',+b.dataset.g<=n));
     $$('.grow2',s).forEach(r=>{const k=D.groups.findIndex(g=>g[3].includes(r.dataset.h));const on=k>=0&&k<n;r.classList.toggle('in',on);r.style.setProperty('--gc',on?GCOL[k]:'transparent');$('.gtag',r).textContent=on?D.groups[k][0]:''});
     n?SFX.pop(Math.min(n,6)):SFX.tick()}});
 
-/* ================= steps 4–6: per paragraph, read → summarise → choose ================= */
+/* ================= steps 4–6: per paragraph, read → summarise → (choose group) → choose heading =================
+   Tasks with a shared heading list keep the step-3 groups on screen: the class first picks the group the
+   main idea belongs to (the other groups fade out), then the heading inside it. */
 const XS={};
-$$('.slide.xs').forEach(s=>{const D=T[s.dataset.task],P=D.paras,shared=!!D.heads;
+const KX=D=>D.groups?5:4;               /* build steps per paragraph */
+const GI=(D,r)=>D.groups?D.groups.findIndex(g=>g[3].includes(r)):-1;
+$$('.slide.xs').forEach(s=>{const D=T[s.dataset.task],P=D.paras,shared=!!D.heads,K=KX(D);
   XS[s.id]={done:{},notes:P.map(()=>'')};
   const sec=+s.dataset.sec;
+  const flow=D.groups?'<span data-f="1">④ Đọc</span><span data-f="2">⑤ Tóm tắt</span><span data-f="3">⑥ Chọn nhóm</span><span data-f="4">→ Heading</span>':'<span data-f="1">④ Đọc</span><span data-f="2">⑤ Tóm tắt</span><span data-f="3">⑥ Chọn heading</span>';
   s.innerHTML=`<div class="hdr"><h2>${esc(D.title)}</h2><div class="tools">${sec?`<div class="timer sm2" data-sec="${sec}" data-label="Làm bài"></div>`:''}<button class="b sm" data-x="kw">Keywords</button><button class="b sm" data-x="all">Đáp án cả bài</button></div></div>
    <div class="xgrid"><div class="xp"><div class="xtabs">${P.map((p,k)=>`<div class="xt" data-p="${k}"><b>${p.L}</b><span></span></div>`).join('')}</div><div class="ptext"></div></div>
-    <div class="xr"><div class="flow"><span data-f="1">④ Đọc</span><span data-f="2">⑤ Tóm tắt</span><span data-f="3">⑥ Chọn</span></div>
-     <div class="xsec"><span class="lab">Ý chính của đoạn <b class="pl"></b></span><div class="sbox" contenteditable="true" spellcheck="false"></div><div class="sug2"></div></div>
-     <div class="xsec grow"><span class="lab">Chọn heading</span><div class="hlist"></div><div class="whyn"></div></div></div></div>`;
-  s.dataset.steps=P.length*4-1;if(shared)s.classList.add('kws');
-  STEP[s.id]=(s,n)=>{paintX(s,n);const sub=n%4;sub===0?SFX.whoosh():sub===3?SFX.chime():SFX.pop(sub+1)};
+    <div class="xr"><div class="flow">${flow}</div><div class="xsec"><span class="lab">Ý chính của đoạn <b class="pl"></b></span><div class="sbox" contenteditable="true" spellcheck="false"></div><div class="sug2"></div></div>
+     <div class="xsec grow"><span class="lab">${D.groups?'Chọn nhóm → chọn heading':'Chọn heading'}</span><div class="hlist"></div><div class="whyn"></div></div></div></div>`;
+  s.dataset.steps=P.length*K-1;if(shared)s.classList.add('kws');
+  STEP[s.id]=(s,n)=>{paintX(s,n);const sub=n%K;sub===0?SFX.whoosh():sub===K-1?SFX.chime():SFX.pop(sub+1)};
   ENTER[s.id]=s=>paintX(s,stepOf(s));
-  $('.sbox',s).addEventListener('input',e=>{XS[s.id].notes[Math.floor(stepOf(s)/4)]=e.target.innerHTML;e.target.classList.toggle('empty',!e.target.textContent.trim())});
+  $('.sbox',s).addEventListener('input',e=>{XS[s.id].notes[Math.floor(stepOf(s)/K)]=e.target.innerHTML;e.target.classList.toggle('empty',!e.target.textContent.trim())});
   paintX(s,0)});
-function paintX(s,n){const D=T[s.dataset.task],P=D.paras,st=XS[s.id],pi=Math.floor(n/4),sub=n%4,p=P[pi],opts=p.opts||D.heads;
-  if(sub===3)st.done[pi]=true;
+function hrow(r,h,p,ans,usedBy){return `<div class="hx${ans&&r===p.a?' ok':''}${usedBy[r]?' used':''}${ans&&p.why[r]?' trap':''}" data-h="${r}"><span class="rn">${r}</span><span class="ht">${hwords(h)}</span>${usedBy[r]?`<em class="ub">${usedBy[r]}</em>`:''}${ans&&p.why[r]?`<span class="wy">✗ ${esc(p.why[r])}</span>`:''}</div>`}
+function paintX(s,n){const D=T[s.dataset.task],P=D.paras,st=XS[s.id],K=KX(D),pi=Math.floor(n/K),sub=n%K,p=P[pi],opts=p.opts||D.heads,ans=sub===K-1,grp=!!D.groups&&sub>=3;
+  if(ans)st.done[pi]=true;
   const pt=$('.ptext',s);if(pt.dataset.pi!=pi){pt.innerHTML=ptext(p.t);pt.dataset.pi=pi;pt.classList.toggle('long',p.t.length>780&&p.t.length<=1000);pt.classList.toggle('xlong',p.t.length>1000);pt.classList.remove('fresh');void pt.offsetWidth;pt.classList.add('fresh');
     const sb=$('.sbox',s);sb.innerHTML=st.notes[pi]||'';}
-  s.classList.toggle('read',sub>=1);s.classList.toggle('sumd',sub>=2);s.classList.toggle('ansd',sub>=3);
+  s.classList.toggle('read',sub>=1);s.classList.toggle('sumd',sub>=2);s.classList.toggle('ansd',ans);
   $$('.flow span',s).forEach(f=>f.classList.toggle('on',+f.dataset.f<=sub));
   $('.pl',s).textContent=p.L;$('.sug2',s).innerHTML=p.sum;
   $$('.xt',s).forEach((t,k)=>{t.classList.toggle('on',k===pi);t.classList.toggle('done',!!st.done[k]);$('span',t).textContent=st.done[k]?P[k].a:''});
   const usedBy={};if(!p.opts)P.forEach((q,k)=>{if(st.done[k]&&k!==pi)usedBy[q.a]=q.L});
-  $('.hlist',s).innerHTML=Object.entries(opts).map(([r,h])=>`<div class="hx${sub>=3&&r===p.a?' ok':''}${usedBy[r]?' used':''}${sub>=3&&p.why[r]?' trap':''}" data-h="${r}"><span class="rn">${r}</span><span class="ht">${hwords(h)}</span>${usedBy[r]?`<em class="ub">${usedBy[r]}</em>`:''}${sub>=3&&p.why[r]?`<span class="wy">✗ ${esc(p.why[r])}</span>`:''}</div>`).join('');
-  $('.whyn',s).innerHTML='';const sb=$('.sbox',s);sb.classList.toggle('empty',!sb.textContent.trim());}
+  const hl=$('.hlist',s);
+  if(D.groups){const cg=GI(D,p.a);
+    hl.innerHTML=D.groups.map((g,k)=>`<div class="hg${grp?(k===cg?' pick':' dim'):''}" data-g="${k}" style="--gc:${GCOL[k]}"><div class="hgh"><span class="mg sm" data-mg="${g[2]}"></span><b>${esc(g[0])}</b><i>${esc(g[1])}</i></div>${g[3].map(r=>hrow(r,D.heads[r],p,ans,usedBy)).join('')}</div>`).join('')}
+  else hl.innerHTML=Object.entries(opts).map(([r,h])=>hrow(r,h,p,ans,usedBy)).join('');
+  fillMG(hl);
+  /* why-notes for traps in groups already ruled out (their rows are collapsed to numerals) */
+  const out=D.groups&&grp?Object.keys(p.why).filter(r=>GI(D,r)!==GI(D,p.a)):[];
+  $('.whyn',s).innerHTML=ans?out.map(r=>`<p><b>${r}</b> ✗ ${esc(p.why[r])}</p>`).join(''):'';const sb=$('.sbox',s);sb.classList.toggle('empty',!sb.textContent.trim());}
+function shake(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');SFX.buzz()}
 document.addEventListener('click',e=>{if(document.body.classList.contains('editing'))return;
   const s=e.target.closest('.slide');if(!s)return;
   if(s.classList.contains('kw')||s.classList.contains('gr')||s.classList.contains('xs')){const w=e.target.closest('.wd2');if(w){w.classList.toggle('u');w.classList.contains('u')?SFX.zip():SFX.tick();return}}
   if(!s.classList.contains('xs'))return;
-  const D=T[s.dataset.task],P=D.paras;
-  const t=e.target.closest('.xt');if(t){setStep(s,+t.dataset.p*4);return}
+  const D=T[s.dataset.task],P=D.paras,K=KX(D);
+  const t=e.target.closest('.xt');if(t){setStep(s,+t.dataset.p*K);return}
   const x=e.target.closest('[data-x]');if(x){if(x.dataset.x==='kw'){s.classList.toggle('kws');SFX.tick()}
-    else{P.forEach((_,k)=>XS[s.id].done[k]=true);setStep(s,Math.floor(stepOf(s)/4)*4+3);SFX.cheer()}return}
-  const h=e.target.closest('.hx');if(h){const n=stepOf(s),pi=Math.floor(n/4),p=P[pi],r=h.dataset.h;
-    if(r===p.a){setStep(s,pi*4+3);SFX.ding()}
-    else{h.classList.remove('bad');void h.offsetWidth;h.classList.add('bad');SFX.buzz();
-      const w=$('.whyn',s);w.innerHTML=`<p class="hint2"><b>${r}</b> ✗ ${esc(p.why[r]||'Heading này không “che” được ý chính của cả đoạn. Đọc lại câu chủ đề.')}</p>`}
+    else{P.forEach((_,k)=>XS[s.id].done[k]=true);setStep(s,Math.floor(stepOf(s)/K)*K+K-1);SFX.cheer()}return}
+  const n=stepOf(s),pi=Math.floor(n/K),p=P[pi],sub=n%K,w=$('.whyn',s);
+  const h=e.target.closest('.hx');if(h){const r=h.dataset.h;
+    if(r===p.a){setStep(s,pi*K+K-1);SFX.ding()}
+    else{shake(h);w.innerHTML=`<p class="hint2"><b>${r}</b> ✗ ${esc(p.why[r]||'Heading này không “che” được ý chính của cả đoạn. Đọc lại câu chủ đề.')}</p>`}
+    return}
+  const g=e.target.closest('.hgh');if(g&&D.groups){const hg=g.parentNode,k=+hg.dataset.g;
+    if(k===GI(D,p.a)){if(sub<3)setStep(s,pi*K+3);SFX.ding()}
+    else{shake(hg);w.innerHTML=`<p class="hint2">Nhóm <b>${esc(D.groups[k][0])}</b> chưa khớp. Đọc lại phần tóm tắt: trọng tâm của đoạn thuộc nhóm nào?</p>`}
     return}});
 
 /* ================= method slides ================= */
@@ -239,6 +258,8 @@ STEP.sUmb=(s,n)=>{const u=UMB[n],b=$('.brolly',s),v=$('.vd',s);
 STEP.sWhere=(s,n)=>{$$('.pb',s).forEach((b,k)=>b.classList.toggle('hi',(n===1&&k===0)||(n===2&&(k===1||k===2))||(n===3&&k===3)||(n===4&&k===4)));SFX.pop(n+1)};
 document.addEventListener('click',e=>{if(document.body.classList.contains('editing'))return;
   const sf=e.target.closest('.sf');if(sf){$$('.sf',sf.parentNode).forEach(x=>x.classList.toggle('on',x===sf&&!x.classList.contains('on')));SFX.ding();return}});
+
+fillMG(document);
 
 /* ================= timers ================= */
 $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const C=2*Math.PI*44;

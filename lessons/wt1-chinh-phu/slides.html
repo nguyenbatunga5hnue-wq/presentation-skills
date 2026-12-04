@@ -1,0 +1,501 @@
+<main id="viewport"><div id="stage">
+
+<section class="slide dark" id="sTitle" data-title="Writing Task 1" style="justify-content:center"><h1>Writing Task 1<br>Chính – phụ, Tuyến tính &amp; Theme–Rheme</h1></section>
+
+<section class="slide" id="sScore" data-title="Bảng điểm nhóm">
+ <div class="hdr"><h2>Bảng điểm nhóm</h2>
+  <div class="tools"><button class="b pri" id="scBack" hidden>↩ Quay lại</button><button class="b sm" data-act="sc-add">+ Thêm nhóm</button><button class="b sm" data-act="sc-del">− Bớt nhóm</button><button class="b sm" data-act="sc-reset">Về 0</button></div></div>
+ <div class="board" id="board"></div>
+</section>
+
+<!-- ======================= LEAD-IN ======================= -->
+<section class="slide" id="sLead" data-title="Lead-in · Câu này sai ở đâu?" data-steps="3">
+ <div class="hdr"><h2>Câu này có vấn đề gì?</h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cLead"></svg></div>
+  <div class="lead2">
+   <p class="leadS" data-s="1"><span class="mc">The number of students increased to <span class="q" data-q="90?">90</span> in <span class="q" data-q="2010?">2010</span></span>, <span class="wh">which</span> <span class="sc">was the highest figure</span>.</p>
+   <div class="leadQ" data-s="2"><span class="lab">“which” chỉ cái gì?</span><div class="qchips"><span>90?</span><span>2010?</span><span>cả mệnh đề?</span></div></div>
+   <div class="leadQ" data-s="3"><span class="lab">Ý quan trọng nhất của câu</span><p class="big">Đỉnh <b>90</b> nằm ở mệnh đề <b>chính</b> hay mệnh đề <b>phụ</b>?</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sIntro" data-title="Vào bài · Đọc đến đâu hiểu đến đó" data-steps="3">
+ <div class="hdr"><h2>Giám khảo đọc đến đâu hiểu đến đó</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cIntro"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">Đi một chiều</span><div class="eyeline ok"><span>Spicy Fortune</span><span>and Evening Paradise</span><span>swapped places</span><span>over the year.</span><i></i></div><p class="mid">Mắt giám khảo đi tới, không quay lại.</p></div>
+   <div data-o="2"><span class="lab">Thấy gì tả nấy</span><div class="eyeline bad"><span>Jan 50</span><span>Jul 98</span><span>Dec 190</span><span>Jan 160</span><span>Oct 50?</span><i></i></div><p class="mid">48 con số · 4 nhà hàng · 12 tháng → người đọc bị kéo qua lại.</p></div>
+   <div data-o="3"><span class="lab">Bài hôm nay</span><p class="big"><b>Động từ chính</b> kể câu chuyện,<br><b>con số</b> làm bằng chứng.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= ÔN NHANH ======================= -->
+<section class="slide dark" id="m1" data-title="ÔN NHANH · Tuyến tính & Theme–Rheme" style="justify-content:center"><p class="mod">Ôn nhanh</p><h1>Tuyến tính &amp; Theme–Rheme</h1></section>
+
+<section class="slide" id="sLin" data-title="Ôn · Tuyến tính trong Task 1" data-steps="4">
+ <div class="hdr"><h2>Tuyến tính trong Task 1</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cLin"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">1 · Chọn tiêu chí xếp nhóm</span><p class="big"><b>Body 1</b>: biến động mạnh<br><b>Body 2</b>: ổn định hơn</p><p class="mid">Theo xu hướng · theo thứ hạng · theo giai đoạn</p></div>
+   <div data-o="2"><span class="lab">2 · Đi một chiều trên một trục</span><p class="big"><span class="wrong">Kể hết A rồi quay về tháng 1 kể B</span></p><div class="tline bad"><span>T1</span><span>T12</span><span class="back">T1</span><span>T12</span></div></div>
+   <div data-o="3"><span class="lab">2 · Đi một chiều trên một trục</span><p class="big right2">Hai đối tượng đi cùng nhau theo thời gian</p><div class="tline"><span>T1</span><span>T7</span><span>T10</span><span>T11 ✕</span><span>T12</span></div></div>
+   <div data-o="4"><span class="lab">3 · Mỗi đoạn một ý</span><p class="big">Delicacy thuộc <b>Body 2</b> → không kéo vào Body 1</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sTR" data-title="Ôn · Theme–Rheme" data-steps="4">
+ <div class="hdr"><h2>Theme–Rheme trong Task 1</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="one" style="flex:1">
+  <div data-o="1"><span class="lab">Theme | Rheme</span>
+   <div class="trrow"><span class="zT">Evening Paradise</span><span class="zR">climbed steadily to almost $100,000 in July.</span></div>
+   <p class="mid">Theme = điểm xuất phát (đã biết) · Rheme = thông tin mới, tiêu điểm cuối câu</p></div>
+  <div data-o="2" data-ar="r1>t2"><span class="lab">RT · Rheme → Theme</span>
+   <div class="trrow"><span class="zT">By December, Evening Paradise</span><span class="zR">had reached <u id="r1">a peak of $190,000</u>.</span></div>
+   <div class="trrow"><span class="zT" id="t2">This peak</span><span class="zR">was the highest figure on the chart.</span></div><svg class="arw"></svg></div>
+  <div data-o="3" data-ar="t3>t4"><span class="lab">TT · giữ nguyên Theme</span>
+   <div class="trrow"><span class="zT" id="t3">Spicy Fortune</span><span class="zR">was the top earner in January.</span></div>
+   <div class="trrow"><span class="zT" id="t4">It</span><span class="zR">held this position until October, <em>while Evening Paradise stayed far behind</em>.</span></div><svg class="arw"></svg></div>
+  <div data-o="4" data-ar="o1>b1,o2>b2"><span class="lab">Overview giống thesis</span>
+   <div class="trrow"><span class="zT">Overall, Google</span><span class="zR"><u id="o1">extended its lead</u>, while <u id="o2">the other engines lost share</u>.</span></div>
+   <div class="bodies"><span id="b1">Body 1 · Google</span><span id="b2">Body 2 · 4 công cụ còn lại</span></div><svg class="arw"></svg></div>
+ </div>
+</section>
+
+<section class="slide" id="sTRerr" data-title="Ôn · 5 lỗi Theme–Rheme">
+ <div class="hdr"><h2>Năm lỗi Theme–Rheme hay gặp ở Task 1</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid c3">
+  <div class="fc err"><div class="in2"><div class="f"><b>Marked theme thừa</b><span>In January… In March… In June…</span></div><div class="bk"><span>Gộp theo giai đoạn: <em>over the first half of the year</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Theme shift</b><span>Đang tả A thì mở câu bằng B, rồi quay lại A</span></div><div class="bk"><span>Giữ Theme khi còn tả A; nhường B cho mệnh đề <em>while</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Lặp Rheme</b><span>Câu sau nói lại ý câu trước bằng chữ khác</span></div><div class="bk"><span>Mỗi câu phải thêm <em>một ý mới</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Reference shift</b><span>figure / incomes / sales / starting point</span></div><div class="bk"><span>Một tên duy nhất + <em>this figure</em>, <em>that of + danh từ</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Từ nối sai quan hệ</b><span>Moreover · Similarly · Meanwhile · Unfortunately</span></div><div class="bk"><span>Từ nối phải đúng quan hệ; không có quan hệ thì <em>nối bằng Theme</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>“which” mơ hồ</b><span>…50 dollars, which then surged…</span></div><div class="bk"><span>Người Anh link với <em>thứ gần nhất</em>: “lady with thick legs”</span></div></div></div>
+ </div>
+</section>
+
+<!-- ======================= CHÍNH – PHỤ ======================= -->
+<section class="slide dark" id="m2" data-title="MỚI · Chính – phụ" style="justify-content:center"><p class="mod">Lý thuyết mới</p><h1>Chính – phụ trong câu</h1></section>
+
+<section class="slide" id="sCP1" data-title="Chính – phụ · Nguyên tắc" data-steps="3">
+ <div class="hdr"><h2>Ý quan trọng nhất nằm ở mệnh đề chính</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="one" style="flex:1">
+  <div data-o="1"><div class="anat"><div class="ma"><small>CHÍNH</small><b>Key feature</b><span>thứ hạng · điểm ngoặt · xu hướng</span></div><div class="mb"><small>PHỤ</small><b>Số liệu minh hoạ</b><span>con số · năm · tháng</span></div></div></div>
+  <div data-o="2"><span class="lab">Giải phẫu một câu</span><p class="anS"><span class="a1">The number of students</span> <span class="a2">rose steadily</span> <span class="a3">to a peak of 90 in 2010.</span></p><div class="anL"><span class="l1">chủ ngữ</span><span class="l2">động từ chính = câu chuyện</span><span class="l3">phần phụ = bằng chứng</span></div></div>
+  <div data-o="3"><span class="lab">Cách kiểm tra</span><p class="big">Đọc riêng các <b>mệnh đề chính</b>: có kể được câu chuyện của biểu đồ không?</p><p class="mid">Nếu chỉ còn <i>was 50… was 98… was 190</i> → sai.</p></div>
+ </div>
+</section>
+
+<section class="slide" id="sCP2" data-title="Chính – phụ · Thứ tự ưu tiên" data-steps="6">
+ <div class="hdr"><h2>Thông tin nào chính, thông tin nào phụ?</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cCP2"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">1 · Thứ hạng, so sánh, đổi hạng</span><span class="pillx dy">ĐỘNG TỪ CHÍNH</span><p class="big eg">overtook · remained the top earner · ranked last · earned three times as much as</p></div>
+   <div data-o="2"><span class="lab">2 · Điểm ngoặt</span><span class="pillx dy">ĐỘNG TỪ CHÍNH</span><p class="big eg">peaked · bottomed out · the two lines crossed</p></div>
+   <div data-o="3"><span class="lab">3 · Xu hướng cả giai đoạn</span><span class="pillx dy">ĐỘNG TỪ CHÍNH</span><p class="big eg">rose steadily · fluctuated · remained stable</p></div>
+   <div data-o="4"><span class="lab">4 · Con số, năm, tháng</span><span class="pillx st">PHẦN PHỤ</span><p class="big eg">at 90 · from 50 to 98 · in July</p></div>
+   <div data-o="5"><span class="lab">5 · Dao động nhỏ</span><span class="pillx st">PHẦN PHỤ / BỎ</span><p class="big eg">despite minor fluctuations · after a slight dip</p></div>
+   <div data-o="6"><span class="lab">6 · Đối tượng kém quan trọng</span><span class="pillx st">MỆNH ĐỀ WHILE</span><p class="big eg">…, while Delicacy stayed below $60,000</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sCP3" data-title="Chính – phụ · Tùy đoạn" data-steps="2">
+ <div class="hdr"><h2>Ý nào chính tùy vào đoạn đang nói gì</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cCP3"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">Evening Paradise · tháng 7</span><p class="big"><b>$98,000</b> chỉ là một bước trên đường đi</p><span class="pillx st">PHẦN PHỤ</span><p class="mid eg">…climbed steadily <u>to almost $100,000 in July</u>…</p></div>
+   <div data-o="2"><span class="lab">Evening Paradise · tháng 12</span><p class="big"><b>$190,000</b> là lúc vượt lên dẫn đầu</p><span class="pillx dy">Ý CHÍNH</span><p class="mid eg">By December, Evening Paradise <u>had become the highest earner</u>…</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sCP4" data-title="Chính – phụ · Một ví dụ, nhiều cách viết" data-steps="5">
+ <div class="hdr"><h2>Quay lại câu lúc đầu: một ví dụ, nhiều cách viết</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="vers">
+  <div class="vr" data-s="1"><p class="eg">The number of students increased to 90 in 2010, <u>which was the highest figure</u>.</p><div class="rv x"><span>✗ Đỉnh nằm ở mệnh đề phụ; <i>which</i> gắn vào 90, 2010 hay cả mệnh đề? “highest” của đường này hay cả biểu đồ?</span></div></div>
+  <div class="vr" data-s="2"><p class="eg">The number of students increased and reached the highest figure of 90 in 2010.</p><div class="rv m"><span>~ Đỉnh ngang hàng xu hướng; câu cồng kềnh, “the highest figure” vẫn mơ hồ.</span></div></div>
+  <div class="vr" data-s="3"><p class="eg">The number of students increased, reaching its peak of 90 in 2010.</p><div class="rv"><span>✓ Khi <b>xu hướng</b> là ý chính, đỉnh là điểm kết thúc. Nên thêm điểm đầu (from 40 in 2000).</span></div></div>
+  <div class="vr" data-s="4"><p class="eg">The number of students rose steadily to a peak of 90 in 2010.</p><div class="rv"><span>✓ Một động từ chính gánh xu hướng; “peak” đứng cuối câu (Rheme) làm tiêu điểm.</span></div></div>
+  <div class="vr" data-s="5"><p class="eg">The number of students peaked at 90 in 2010, the highest figure on the chart.</p><div class="rv"><span>✓ Khi <b>đỉnh</b> là ý chính và cao nhất cả biểu đồ; cụm đồng vị gắn thẳng vào 90.</span></div></div>
+ </div>
+</section>
+
+<section class="slide" id="sCP5" data-title="Chính – phụ · Đọc riêng mệnh đề chính" data-steps="4">
+ <div class="hdr"><h2>Đọc riêng các mệnh đề chính</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="strip2">
+  <div class="spanel" data-s="1" id="spA"><span class="lab">Bài A</span><p><span class="sb">In January,</span> <span class="mn">Evening Paradise's income was</span> <span class="sb">$50,000.</span> <span class="sb">In July,</span> <span class="mn">it was</span> <span class="sb">$98,000.</span> <span class="sb">In December,</span> <span class="mn">it was</span> <span class="sb">$190,000.</span></p><div class="verd bad">was… was… was… → không có câu chuyện</div></div>
+  <div class="spanel" data-s="3" id="spB"><span class="lab">Bài B</span><p><span class="mn">Evening Paradise's income climbed steadily</span> <span class="sb">from $50,000 in January to almost $100,000 in July.</span> <span class="mn">It then fell back,</span> <span class="mn">before surging past Spicy Fortune</span> <span class="sb">in November</span> <span class="mn">to finish as the highest earner</span><span class="sb">, at $190,000.</span></p><div class="verd ok">tăng đều → giảm lại → vượt lên → dẫn đầu</div></div>
+ </div>
+</section>
+
+<!-- ======================= CHỮA BÀI ======================= -->
+<section class="slide dark" id="m3" data-title="CHỮA BÀI · Income of four restaurants" style="justify-content:center"><p class="mod">Chữa bài</p><h1>Income of four restaurants</h1></section>
+
+<section class="slide" id="sTask" data-title="Chữa bài · Hiểu biểu đồ trước" data-steps="5">
+ <div class="hdr"><h2>Hiểu trước, viết sau</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cTask"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">Đơn vị</span><p class="big">Income in <b>000s</b> Dollars</p><p class="mid">160 = <b>$160,000</b>, không phải 160 million</p></div>
+   <div data-o="2"><span class="lab">Tháng 1 → tháng 10</span><p class="big">Spicy Fortune <b>luôn dẫn đầu</b></p></div>
+   <div data-o="3"><span class="lab">Tháng 11</span><p class="big">Hai đường <b>cắt nhau</b></p></div>
+   <div data-o="4"><span class="lab">Tháng 12</span><p class="big">Evening Paradise <b>cao nhất</b><br>Spicy Fortune <b>thấp nhất</b></p><p class="card y">Key feature: hai nhà hàng <b>đổi chỗ</b></p></div>
+   <div data-o="5"><span class="lab">Cả ba bài đều chia nhóm đúng</span><p class="big"><b>Body 1</b>: Spicy Fortune + Evening Paradise<br><b>Body 2</b>: Grand Fiesta + Delicacy</p><p class="mid">Lỗi nằm ở <b>cách đi bên trong Body 1</b>.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- Chi Mai -->
+<section class="slide" id="sCM1" data-title="Chi Mai · Overview" data-steps="4">
+ <div class="hdr"><h2>Bài 1 · Chi Mai · Overview</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2 nochart">
+  <div class="stu"><p>Overall, while the amount of revenue the Delicacy, Evening Paradise, Grand Fiesta earns increased to varying extent, that of Spicy Fortune restaurant fell dramatically over the period of time. <mark class="hm tr" data-h="2">Besides</mark>, <mark class="hm tr" data-h="1">the most noticeable category is the figure for Spicy Fortune that started with the highest incomes but in the end of the period it <mark class="hm cp" data-h="3">hit a low and became a restaurant earning the least profit</mark></mark>.</p></div>
+  <div class="one">
+   <div data-o="1"><span class="ty tr">Theme–Rheme</span><p class="big">Lặp Rheme</p><p class="mid">Câu 2 nói lại “Spicy Fortune fell dramatically” của câu 1, chỉ thêm điểm đầu và điểm cuối.</p></div>
+   <div data-o="2"><span class="ty tr">Từ nối</span><p class="big">“Besides” báo hiệu <b>ý mới</b></p><p class="mid">… nhưng câu sau không có ý mới nào.</p></div>
+   <div data-o="3"><span class="ty cp">Chính – phụ</span><p class="big">Ý mới thật nằm ở đây</p><p class="mid">Spicy Fortune tụt từ đầu xuống cuối, <b>trong khi Evening Paradise vượt lên dẫn đầu</b>. Bài bỏ mất nửa sau.</p></div>
+   <div data-o="4"><span class="ty ok">Sửa</span><p class="card g eg">Overall, three of the restaurants saw their incomes rise, while Spicy Fortune's fell sharply. The most striking change was that Spicy Fortune and Evening Paradise swapped places, the former dropping from first to last and the latter climbing to the top.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sCM2" data-title="Chi Mai · Body 1 (đoạn 1)" data-steps="4">
+ <div class="hdr"><h2>Bài 1 · Chi Mai · Body 1</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm tr" data-h="1">Considering categories with highly fluctuating data, in January,</mark> the figure of Evening Paradise only <mark class="hm lx" data-h="4">accounted for</mark> nearly 50,000 dollars but then rose significantly, reaching 100,000 dollars in July. <mark class="hm tr" data-h="2">Moreover</mark> the incomes of this restaurant <mark class="hm cp" data-h="3">witnessed a downward trend</mark> before <mark class="hm cp" data-h="3">soaring and peaking at approximately 190,000 dollars in December</mark>.</p></div>
+   <div class="cbox"><svg id="cCM2"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty tr">Theme–Rheme</span><p class="big">Hai marked theme chồng nhau</p><p class="mid">“Considering…”, “in January” mở câu, nhưng câu chủ đề không nói ra ý chính của đoạn.</p></div>
+   <div data-o="2"><span class="ty tr">Từ nối</span><p class="big">“Moreover” sai quan hệ</p><p class="mid">Câu 2 chỉ kể tiếp mốc thời gian của câu 1, không phải ý mới.</p></div>
+   <div data-o="3"><span class="ty cp">Chính – phụ</span><p class="big">Chính – phụ ngược</p><p class="mid">Mệnh đề chính mang ý phụ (giảm T7 → T9). Ý quan trọng nhất (đỉnh 190, cao nhất biểu đồ) bị nhét vào “before soaring and peaking”.</p></div>
+   <div data-o="4"><span class="ty lx">Từ vựng</span><p class="big">“accounted for” dùng cho <b>tỉ lệ</b></p><p class="mid">Không dùng cho số tiền → <i>earned</i>, <i>stood at</i>.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sCM3" data-title="Chi Mai · Body 1 (đoạn 2)" data-steps="7">
+ <div class="hdr"><h2>Bài 1 · Chi Mai · Body 1 (tiếp)</h2><div class="tools"><div class="timer sm2" data-sec="150" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm ln2" data-h="1">By contrast, the starting point of Spicy Fortune is highest</mark>, <mark class="hm tr" data-h="3">reaching</mark> 160, 000 dollars <mark class="hm tr" data-h="3">being</mark> more than 5 times compared to that of <mark class="hm tr" data-h="2">Delicacy</mark>. In <mark class="hm nm" data-h="4">the first few months</mark> of the year, the figure for Spicy Fortune still remained ranked first <mark class="hm nm" data-h="4">until in October</mark> that of the restaurant dropped to only approximately 50,000 dollars.</p></div>
+   <div class="cbox"><svg id="cCM3"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty ln2">Tuyến tính</span><p class="big">Đi lùi</p><p class="mid">Người đọc vừa đến tháng 12 thì bị kéo về tháng 1.</p><div class="tline bad"><span>T1</span><span>T7</span><span>T12</span><span class="back">T1</span><span>T10</span></div></div>
+   <div data-o="2"><span class="ty tr">Theme shift</span><p class="big">Delicacy thuộc <b>Body 2</b></p><p class="mid">… nhưng bị kéo vào đây.</p></div>
+   <div data-o="3"><span class="ty tr">Linking</span><p class="big">“reaching” gắn vào “starting point”</p><p class="mid">“being” bị treo, không gắn vào đâu.</p></div>
+   <div data-o="4"><span class="ty nm">Số liệu</span><p class="big">Tháng 10 vẫn ~138</p><p class="mid">Tháng 11 mới tụt (~82), tháng 12 còn 50. Spicy Fortune đứng đầu <b>10 tháng</b>, không phải “the first few months”.</p></div>
+   <div data-o="5"><span class="ty cp">Thiếu key feature</span><p class="big">Điểm giao nhau <b>tháng 11</b></p></div>
+   <div data-o="6"><span class="ty tr">Reference shift</span><p class="mid eg">the figure of → the incomes of this restaurant → the starting point of → the figure for → that of the restaurant</p><p class="mid">5 tên cho cùng một đại lượng.</p></div>
+   <div data-o="7"><span class="ty ok">Thầy</span><p class="card y">Câu chuyện thật của hai nhà hàng này là <b>ĐỔI CHỖ</b>. Con viết điều đó thành câu chủ đề luôn, rồi đi theo thời gian, hai nhà hàng đi cùng nhau nhé.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- Phương Thảo -->
+<section class="slide" id="sPT1" data-title="Phương Thảo · Body 1 (câu 1–2)" data-steps="4">
+ <div class="hdr"><h2>Bài 2 · Phương Thảo · Body 1</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm tr" data-h="2">Looking first at Spicy Fortune and Evening Paradise, they</mark> both experienced <mark class="hm cp" data-h="3">dramatic fluctuations</mark> in their incomes. In January, Evening Paradise earned about <mark class="hm nm" data-h="1">50 million dollars</mark>, <mark class="hm tr" data-h="4">which then surged</mark> to 100 <mark class="hm nm" data-h="1">million</mark> dollars in July.</p></div>
+   <div class="cbox"><svg id="cPT1"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty nm">Đơn vị</span><p class="big">Trục tung là <b>nghìn đô</b></p><p class="mid">“50 million” → mọi con số to gấp <b>1.000 lần</b>. Luôn đọc tên trục và đơn vị trước khi viết.</p></div>
+   <div data-o="2"><span class="ty tr">Linking</span><p class="big">“Looking first…” bị treo</p><p class="mid">Cụm này gắn vào “they” → hai nhà hàng đang “looking”.</p></div>
+   <div data-o="3"><span class="ty cp">Câu chủ đề</span><p class="big">“fluctuations” chưa phải ý chính</p><p class="mid">Câu chuyện chính là <b>đổi chỗ</b>.</p></div>
+   <div data-o="4"><span class="ty tr">Linking</span><p class="big">“which” gắn vào cụm gần nhất</p><p class="mid">→ “con số 50 tự tăng lên 100”. Như ví dụ “lady with thick legs”.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sPT2" data-title="Phương Thảo · Body 1 (Spicy Fortune)" data-steps="3">
+ <div class="hdr"><h2>Bài 2 · Phương Thảo · Thời gian đi lùi trong một câu</h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p>Regarding Spicy Fortune, it started off the highest point with an income of 160 million dollars in January, <mark class="hm tr" data-h="3">which</mark> then sharply fluctuated <mark class="hm ln2" data-h="1">in June</mark> and reached a peak at <mark class="hm nm" data-h="2">almost 180 million dollars</mark> <mark class="hm ln2" data-h="1">in March</mark>.</p></div>
+   <div class="cbox"><svg id="cPT2"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty ln2">Tuyến tính</span><p class="big">T1 → T6 → <b>lùi về T3</b></p><p class="mid">Lỗi nặng nhất của bài.</p><div class="tline bad"><span>T1</span><span>T6</span><span class="back">T3</span></div></div>
+   <div data-o="2"><span class="ty nm">Số liệu</span><p class="big">Đỉnh tháng 3 là <b>~170</b></p><p class="mid">không phải “almost 180”.</p></div>
+   <div data-o="3"><span class="ty tr">Linking</span><p class="big">“which” lại gắn vào “January”</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sPT3" data-title="Phương Thảo · Body 1 (cuối đoạn)" data-steps="4">
+ <div class="hdr"><h2>Bài 2 · Phương Thảo · Một sự kiện bị tách đôi</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p>By the end of the year, the sales of Evening Paradise <mark class="hm cp" data-h="2">recovered</mark>, <mark class="hm cp" data-h="2 3">surpassing the other restaurants</mark>, ending at nearly 200 million dollars. Regarding Spicy Fortune, […] <mark class="hm tr" data-h="1">Unfortunately</mark>, between June and September, the income decreased slightly. In November and December, <mark class="hm ln2" data-h="3">it fell significantly</mark>, <mark class="hm nm" data-h="4">becoming the lowest point all over the period</mark> at around 50 million dollars.</p></div>
+   <div class="cbox"><svg id="cPT3"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty tr">Từ nối</span><p class="big">“Unfortunately” là lời bình</p><p class="mid">Task 1 chỉ báo số liệu, không bình luận.</p></div>
+   <div data-o="2"><span class="ty cp">Chính – phụ</span><p class="big">“recovered” (phụ) ở mệnh đề chính</p><p class="mid">“surpassing the other restaurants” (chính) bị đẩy xuống cụm V-ing.</p></div>
+   <div data-o="3"><span class="ty ln2">Tuyến tính</span><p class="big">Một sự kiện bị tách đôi</p><p class="mid">Evening Paradise vượt lên và Spicy Fortune tụt xuống là <b>cùng một điểm giao tháng 11</b>, nhưng nằm ở hai đầu đoạn.</p></div>
+   <div data-o="4"><span class="ty nm">Số liệu</span><p class="big">50 không phải thấp nhất cả giai đoạn</p><p class="mid">Delicacy từng xuống <b>~20</b> vào tháng 2.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sPT4" data-title="Phương Thảo · Body 2 viết tốt" data-steps="3">
+ <div class="hdr"><h2>Bài 2 · Phương Thảo · Body 2: đoạn mẫu</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu good"><p><mark class="hm ok" data-h="1">In January</mark>, the revenue of Grand Fiesta started at 100 <mark class="hm nm" data-h="3">million</mark> dollars, which was much higher than that of <mark class="hm nm" data-h="3">Delidacy</mark>, at only 30 million dollars. <mark class="hm ok" data-h="1">Over the next six months</mark>, Grand Fiesta's income experienced a slight decrease to 80 million dollars in July, <mark class="hm ok" data-h="2">while</mark> the figure for Delidacy fluctuated gently and rose to nearly 40 million dollars. <mark class="hm ok" data-h="1">In the second half of the year</mark>, <mark class="hm ok" data-h="2">both restaurants</mark> witnessed steady growth.</p></div>
+   <div class="cbox"><svg id="cPT4"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty ok">✓ Tuyến tính</span><p class="big">Đi theo giai đoạn</p><div class="tline"><span>T1</span><span>6 tháng tiếp</span><span>nửa cuối năm</span></div></div>
+   <div data-o="2"><span class="ty ok">✓ Hai đối tượng đi cùng nhau</span><p class="big">nối bằng <b>while</b>, kết bằng <b>both</b></p><p class="mid">Đây chính là cách Body 1 nên viết.</p></div>
+   <div data-o="3"><span class="ty nm">Sửa nhỏ</span><p class="big">million → <b>thousand</b><br>Delidacy → <b>Delicacy</b></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- Quang Minh -->
+<section class="slide" id="sQM1" data-title="Quang Minh · Body 1 (Evening Paradise)" data-steps="4">
+ <div class="hdr"><h2>Bài 3 · Quang Minh · Body 1</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm tr" data-h="1">Looking at the details,</mark> Evening Paradise started the year at $50,000 in January,followed by a steady rise to about $98,000 in July. However , the income of Evening Paradise <mark class="hm cp" data-h="2">saw a <mark class="hm nm" data-h="3">slight</mark> decline</mark> to about $60,000 in September, before recovering strongly and <mark class="hm cp" data-h="2">surpassing the others to become the most generating restaurant <mark class="hm nm" data-h="4">over the period</mark></mark>, at about $190,000.</p></div>
+   <div class="cbox"><svg id="cQM1"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty tr">Theme–Rheme</span><p class="big">Vào thẳng chi tiết</p><p class="mid">Không có câu nói vì sao gom hai nhà hàng này. “Looking at the details” là marked theme chung chung và bị treo.</p></div>
+   <div data-o="2"><span class="ty cp">Chính – phụ</span><p class="big">Chính – phụ ngược</p><p class="mid">Ý phụ (giảm) ở mệnh đề chính; ý chính (vượt lên dẫn đầu) bị nhét vào mệnh đề <i>before</i>.</p></div>
+   <div data-o="3"><span class="ty nm">Mức độ</span><p class="big">98 → 60 là giảm gần <b>40%</b></p><p class="mid">không phải “slight”.</p></div>
+   <div data-o="4"><span class="ty nm">Phạm vi</span><p class="big">Chỉ cao nhất <b>vào tháng 12</b></p><p class="mid">không phải “over the period”.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sQM2" data-title="Quang Minh · Body 1 (Spicy Fortune)" data-steps="6">
+ <div class="hdr"><h2>Bài 3 · Quang Minh · Body 1 (tiếp)</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm ln2" data-h="1">In contrast to <mark class="hm tr" data-h="2">that of</mark> Evening Paradise, Spicy Fortune began at $160,000</mark>,becoming the most profitable in January among 4 restaurants. <mark class="hm nm" data-h="3">In March</mark>, <mark class="hm tr" data-h="2">that of</mark> Spicy Fortune dropped <mark class="hm lx" data-h="5">minorly</mark>, but bounced significantly back to about $171,000, the <mark class="hm lx" data-h="5">most earning</mark> of Spicy Fortune over the year.</p></div>
+   <div class="cbox"><svg id="cQM2"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty ln2">Tuyến tính</span><p class="big">Đi lùi</p><p class="mid">Câu trước ở tháng 12, câu này về tháng 1.</p><div class="tline bad"><span>T1</span><span>T12</span><span class="back">T1</span></div></div>
+   <div data-o="2"><span class="ty tr">Reference</span><p class="big">“that of” thay cho danh từ nào?</p><p class="mid">Không có danh từ nào đứng trước để “that” thay.</p></div>
+   <div data-o="3"><span class="ty nm">Sai tháng</span><p class="big">Giảm vào <b>tháng 2</b> (~124)</p><p class="mid">tháng 3 mới bật lên ~170.</p></div>
+   <div data-o="4"><span class="ty cp">Quá chi tiết</span><p class="big">Gần như tháng nào cũng có số</p><p class="mid eg">“recounting of detail is mainly mechanical”</p></div>
+   <div data-o="5"><span class="ty lx">Từ vựng</span><p class="big"><span class="wrong">minorly</span> · <span class="wrong">most generating</span> · <span class="wrong">most earning</span></p><p class="mid eg">slightly · the highest earner · its highest figure</p></div>
+   <div data-o="6"><span class="ty ok">✓ Điểm tốt</span><p class="card g eg">However, <b>this figure</b> soon decreased gradually to about $120,000 in September…</p><p class="mid">Nối RT đúng. <b>Thầy:</b> Con đọc số rất kỹ 👍, nhưng chỗ đắt nhất là tháng 11 hai đường CẮT NHAU thì con không nói.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sQM3" data-title="Quang Minh · Body 2" data-steps="3">
+ <div class="hdr"><h2>Bài 3 · Quang Minh · Body 2: từ nối sai quan hệ</h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Suy nghĩ"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="fx2">
+  <div class="lcol"><div class="stu"><p><mark class="hm tr" data-h="1">Meanwhile</mark>, <mark class="hm tr" data-h="3">the details in 2 restaurants remaining experienced</mark> mild changes.</p><p><mark class="hm tr" data-h="2">Similarly with Delicacy</mark>, Grand Fiesta started the year with $100,000, Before experiencing a steady decrease to about $77,000 in June.</p></div>
+   <div class="cbox"><svg id="cQM3"></svg></div></div>
+  <div class="one">
+   <div data-o="1"><span class="ty tr">Từ nối</span><p class="big">“Meanwhile” = cùng lúc đó</p><p class="mid">Ở đây là chuyển nhóm →</p><p class="card g eg">Turning to the other two restaurants, …</p></div>
+   <div data-o="2"><span class="ty tr">Từ nối</span><p class="big">“Similarly” sai</p><p class="mid">Grand Fiesta bắt đầu cao rồi giảm; Delicacy bắt đầu thấp nhất. Hai nhà hàng này đâu có giống nhau.</p></div>
+   <div data-o="3"><span class="ty tr">Chủ ngữ</span><p class="big"><span class="wrong">the details… experienced</span></p><p class="card g eg">the other two restaurants experienced…</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= CHỐT ======================= -->
+<section class="slide dark" id="m4" data-title="CHỐT · Report data chuẩn hơn" style="justify-content:center"><p class="mod">Rút ra</p><h1>Report data chuẩn hơn</h1></section>
+
+<section class="slide" id="sSum" data-title="Chốt · Lỗi chung của 3 bài" data-steps="6">
+ <div class="hdr"><h2>Lỗi chung của cả ba bài</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <table class="pc sumt">
+  <tr><th class="c1">Lỗi</th><th class="c2">Chi Mai</th><th class="c2">Phương Thảo</th><th class="c2">Quang Minh</th></tr>
+  <tr data-s="1"><td class="rh">Kể hết nhà A rồi quay về tháng 1 kể nhà B</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+  <tr data-s="2"><td class="rh">Bỏ / làm mờ điểm giao nhau tháng 11</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+  <tr data-s="3"><td class="rh">Ý dẫn đầu nằm ở phần phụ (V-ing, <i>before</i>)</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+  <tr data-s="4"><td class="rh">Từ nối sai quan hệ</td><td>Moreover, Besides</td><td>Unfortunately</td><td>Meanwhile, Similarly</td></tr>
+  <tr data-s="5"><td class="rh">Reference shift / “that of” không có danh từ</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+  <tr data-s="6"><td class="rh">Sai số liệu hoặc đơn vị</td><td>tháng 10</td><td>đơn vị, đỉnh 180</td><td>tháng 3, “slight”</td></tr>
+ </table>
+</section>
+
+<section class="slide" id="sFix" data-title="Chốt · Viết lại Body 1" data-steps="8">
+ <div class="hdr"><h2>Viết lại Body 1 cho cả ba bài</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="wr">
+  <div class="left"><div class="cbox"><svg id="cFix"></svg></div></div>
+  <div class="one">
+   <div data-o="0" class="wcard in"><span class="lab">Lớp thử trước</span><p class="plan">Câu chủ đề của Body 1 nên nói gì?</p><div class="wbox"></div></div>
+   <div data-o="1"><span class="lab">Câu 1 · Câu chủ đề</span><p class="card y eg"><span class="sj">Spicy Fortune and Evening Paradise</span>, whose incomes changed most dramatically, <b class="mv">swapped places over the year</b>.</p></div>
+   <div data-o="2"><span class="lab">Câu 2 · Bắt đầu cuộc đổi chỗ</span><p class="card y eg"><span class="dz">In January,</span> Spicy Fortune <b class="mv">was the top earner</b> <span class="dz">at $160,000, more than three times as much as Evening Paradise ($50,000)</span>.</p></div>
+   <div data-o="3"><span class="lab">Câu 3 · RT: this position</span><p class="card y eg">Spicy Fortune <b class="mv">held this position until October</b> <span class="dz">despite considerable fluctuations, peaking at about $170,000 in March before drifting down to about $120,000 in September</span>.</p></div>
+   <div data-o="4"><span class="lab">Câu 4 · Thời gian đi tiếp</span><p class="card y eg"><span class="dz">Over the same period,</span> Evening Paradise <b class="mv">climbed steadily</b> <span class="dz">to almost $100,000 in July</span>, <b class="mv">then fell back</b> <span class="dz">to about $60,000 in September</span>.</p></div>
+   <div data-o="5"><span class="lab">Câu 5 · Điểm giao</span><p class="card y eg"><b class="mv">The turning point came in November</b>, <span class="dz">when Evening Paradise's income surged past that of Spicy Fortune, which dropped to around $80,000</span>.</p></div>
+   <div data-o="6"><span class="lab">Câu 6 · Kết cuộc đổi chỗ</span><p class="card y eg"><span class="dz">By December,</span> Evening Paradise <b class="mv">had become the highest earner</b> <span class="dz">at about $190,000</span>, <b class="mv">while Spicy Fortune ranked last</b> <span class="dz">at $50,000</span>.</p></div>
+   <div data-o="7"><span class="lab">Đọc riêng các mệnh đề chính</span><div class="chain"><span>swapped places</span><span>was the top earner</span><span>held this position until October</span><span>climbed steadily, then fell back</span><span>the turning point came in November</span><span>had become the highest earner, while Spicy Fortune ranked last</span></div></div>
+   <div data-o="8"><span class="lab">Chuỗi Theme–Rheme</span><div class="chain2"><p><b>Rheme câu 1</b> swapped places</p><p><b>Câu 2</b> bắt đầu cuộc đổi chỗ → Rheme <i>top earner</i></p><p><b>Câu 3</b> lấy lại: held <i>this position</i></p><p><b>Câu 4</b> <i>Over the same period</i>: đi tiếp, không lùi</p><p><b>Câu 5</b> <i>The turning point</i></p><p><b>Câu 6</b> <i>By December</i></p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sSort" data-title="Chốt · Chính hay phụ?">
+ <div class="hdr"><h2>Chính hay phụ?</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Thời gian"></div><button class="b" data-act="sort-all">Hiện tất cả</button><button class="b" data-act="sort-reset">↺</button></div></div>
+ <div class="sortg">
+  <div class="pool" id="sortPool"></div>
+  <div class="bins"><div class="bin c"><b>Động từ chính</b><div class="bi"></div></div><div class="bin p"><b>Phần phụ</b><div class="bi"></div></div></div>
+ </div>
+</section>
+
+<section class="slide" id="sRole" data-title="Chốt · Cấu trúc theo vai trò" data-steps="8">
+ <div class="hdr"><h2>Cấu trúc report data theo vai trò</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="one" style="flex:1">
+  <div data-o="1"><span class="lab">Xu hướng cả giai đoạn</span><p class="role2"><b>X rose steadily</b> <span>from A in 2004 to B in 2010</span></p></div>
+  <div data-o="2"><span class="lab">Đỉnh, đáy</span><p class="role2"><b>X peaked / bottomed out</b> <span>at 90 in 2010</span></p></div>
+  <div data-o="3"><span class="lab">Xu hướng kết thúc bằng đỉnh</span><p class="role2"><b>X rose steadily</b> <span>, peaking at 90 in 2010 / to a peak of 90</span></p></div>
+  <div data-o="4"><span class="lab">Vượt, đổi hạng</span><p class="role2"><b>X overtook Y</b> <span>in November, when Y dropped to 80</span></p></div>
+  <div data-o="5"><span class="lab">Giữ hạng</span><p class="role2"><b>X remained the largest</b> <span>throughout the period, at between 120 and 170</span></p></div>
+  <div data-o="6"><span class="lab">So sánh hai đối tượng</span><p class="role2"><b>X was three times as large as Y</b> <span>(160 compared with 50)</span></p></div>
+  <div data-o="7"><span class="lab">Hai đối tượng cùng giai đoạn</span><p class="role2"><b>X rose</b> <span>, while Y remained stable at around 10%</span></p></div>
+  <div data-o="8"><span class="lab">Cao nhất cả biểu đồ</span><p class="role2"><b>X peaked at 190</b> <span>, the highest figure on the chart</span></p><p class="mid">Cụm đồng vị, không dùng <i>which</i>.</p></div>
+ </div>
+</section>
+
+<section class="slide" id="sRules" data-title="Chốt · Năm nguyên tắc" data-steps="5">
+ <div class="hdr"><h2>Năm nguyên tắc</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="one" style="flex:1">
+  <div data-o="1"><span class="lab">1</span><p class="big"><b>Hiểu trước, viết sau.</b> Đọc tên trục, đơn vị, mốc thời gian. Lập 3–5 key features trước chữ đầu tiên.</p></div>
+  <div data-o="2"><span class="lab">2</span><p class="big"><b>Động từ chính kể câu chuyện,</b> con số làm bằng chứng (<i>at, from…to, peaking at, with, while</i>).</p></div>
+  <div data-o="3"><span class="lab">3</span><p class="big"><b>Một đoạn, một nhóm, một trục.</b> Thời gian chỉ đi tới. Hai đối tượng đi cùng nhau.</p></div>
+  <div data-o="4"><span class="lab">4</span><p class="big"><b>Câu sau nối từ câu trước:</b> <i>this figure, this position, this peak, the latter</i>. Mỗi đối tượng một tên.</p></div>
+  <div data-o="5"><span class="lab">5</span><p class="big"><b>Không thêm gì ngoài biểu đồ.</b> Không <i>Unfortunately</i>, không đoán nguyên nhân, không <i>As a result</i> khi không có nhân quả.</p></div>
+ </div>
+</section>
+
+<section class="slide" id="sAvoid" data-title="Chốt · Những thứ nên tránh">
+ <div class="hdr"><h2>Tránh → thay bằng</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid c4">
+  <div class="fc err"><div class="in2"><div class="f"><b>…was 90 in 2010, which was the highest</b></div><div class="bk"><span><em>…peaked at 90 in 2010</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>In Jan… In Feb… In March…</b></div><div class="bk"><span><em>over the first half of the year</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Moreover / Besides</b><span>giữa hai câu cùng một mạch</span></div><div class="bk"><span>Không cần từ nối; dùng RT: <em>this figure</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Similarly</b><span>cho hai xu hướng ngược nhau</span></div><div class="bk"><span><em>By contrast / whereas</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Meanwhile</b><span>để chuyển nhóm</span></div><div class="bk"><span><em>Turning to… / As for…</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Unfortunately, Surprisingly</b></div><div class="bk"><span>Bỏ: Task 1 không bình luận</span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>figure / sales / income / profit</b></div><div class="bk"><span>Một tên duy nhất; <em>profit ≠ income</em></span></div></div></div>
+  <div class="fc err"><div class="in2"><div class="f"><b>Dao động nhỏ ở mệnh đề chính</b></div><div class="bk"><span><em>despite minor fluctuations</em>, hoặc bỏ</span></div></div></div>
+ </div>
+</section>
+
+<section class="slide" id="sCheck" data-title="Chốt · Checklist 3 phút cuối">
+ <div class="hdr"><h2>Checklist soát bài · 3 phút cuối</h2></div>
+ <div class="chk">
+  <div><p>Đơn vị, tên trục đã đúng? (nghìn / triệu / %, income / profit)</p></div>
+  <div><p>Rheme của overview báo trước hai đoạn thân bài?</p></div>
+  <div><p>Mỗi đoạn một tiêu chí nhóm? Có đối tượng nào lạc đoạn?</p></div>
+  <div><p>Trong đoạn, thời gian có lúc nào đi lùi?</p></div>
+  <div><p>Đọc riêng mệnh đề chính: ra câu chuyện hay toàn con số?</p></div>
+  <div><p>Mỗi <i>which / this / that of</i> có danh từ rõ ràng?</p></div>
+  <div><p>Mỗi từ nối đúng quan hệ? Có từ nào chỉ đứng cho có?</p></div>
+ </div>
+</section>
+
+<!-- ======================= NGHIỆM THU ======================= -->
+<section class="slide dark" id="m5" data-title="NGHIỆM THU · Internet searches in the US" style="justify-content:center"><p class="mod">Nghiệm thu</p><h1>Internet searches in the US, 2004–2010</h1></section>
+
+<section class="slide" id="sN1" data-title="Nghiệm thu · Đọc đề, đọc đơn vị" data-steps="5">
+ <div class="hdr"><h2>Bước 1 · Đọc đề, đọc đơn vị</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cN1"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">Bảng · số lượng tuyệt đối</span><table class="tot"><tr><th>November 2004</th><td>4.5 billion</td></tr><tr><th>September 2010</th><td>16 billion</td></tr></table><p class="mid">Tổng số lượt tìm kiếm · đơn vị <b>tỉ lượt</b> · chỉ 2 mốc</p></div>
+   <div data-o="2"><span class="lab">Biểu đồ · tỉ lệ</span><p class="big"><b>% lượt tìm kiếm</b> của 5 công cụ</p></div>
+   <div data-o="3"><span class="lab">Bẫy 1 · số lượng ≠ tỉ lệ</span><p class="big"><span class="wrong">Google's searches rose from 35 to 66</span></p><p class="big right2">Google's share rose from about 35% to 66%</p></div>
+   <div data-o="4"><span class="lab">Bẫy 2 · trục thời gian không đều</span><p class="big">Nov 04 → Jul 05 → Nov 05 → Jul 06 → … <b>nhảy cóc</b></p><p class="mid">Không suy ra “tăng đều mỗi tháng” từ khoảng cách trên hình.</p></div>
+   <div data-o="5"><span class="lab">Thì</span><p class="big">Toàn bộ là quá khứ → <b>thì quá khứ</b></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sN2" data-title="Nghiệm thu · Key features" data-steps="5">
+ <div class="hdr"><h2>Bước 2–3 · Key features</h2><div class="tools"><div class="timer sm2" data-sec="180" data-label="Nhóm tìm"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cN2"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">1 · Bảng</span><div class="grow2"><div><i style="--w:28%"></i><span>2004 · 4.5 bn</span></div><div><i style="--w:100%"></i><span>2010 · 16 bn</span></div></div><p class="big">Tổng lượt tìm kiếm <b>tăng hơn gấp ba</b></p></div>
+   <div data-o="2"><span class="lab">2 · Google</span><p class="big">Dẫn đầu suốt giai đoạn và <b>nới rộng khoảng cách</b></p><p class="mid">~1/3 → ~2/3 lượt tìm kiếm</p></div>
+   <div data-o="3"><span class="lab">3 · Bốn công cụ còn lại</span><p class="big">Đều <b>mất thị phần</b></p><p class="mid">Yahoo, luôn thứ hai: ~32% → ~18%</p></div>
+   <div data-o="4"><span class="lab">4 · Ba công cụ nhỏ</span><p class="big">Luôn <b>dưới 16%</b></p><p class="mid">Microsoft: đáy ~8% (Apr 09) rồi hồi phục ~12%</p></div>
+   <div data-o="5"><span class="lab">5 · Nâng cao · ghép bảng + biểu đồ</span><p class="big">66% × 16 bn ≈ <b>10.6 bn</b></p><p class="mid">Năm 2010, riêng Google đã hơn gấp đôi <b>tổng</b> lượt tìm kiếm năm 2004.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sN3" data-title="Nghiệm thu · Chọn tiêu chí nhóm" data-steps="4">
+ <div class="hdr"><h2>Bước 4 · Chọn tiêu chí nhóm</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ana">
+  <div class="cbox"><svg id="cN3"></svg></div>
+  <div class="one">
+   <div data-o="1"><span class="lab">Tiêu chí</span><p class="big">Người <b>thắng</b> / người <b>thua</b></p></div>
+   <div data-o="2"><span class="lab">Body 1 · cùng là “tăng”</span><p class="big">Tổng lượt tìm kiếm + Google</p><p class="mid">Nối bằng RT: <i>these searches</i> → Google</p></div>
+   <div data-o="3"><span class="lab">Body 2 · cùng là “giảm”</span><p class="big">Lớn → nhỏ: Yahoo → Microsoft → AOL, Ask Jeeves</p></div>
+   <div data-o="4"><span class="lab">Không nên</span><p class="big"><span class="wrong">Mỗi công cụ một câu theo chú thích</span></p><p class="big"><span class="wrong">Bảng một đoạn, biểu đồ một đoạn</span></p><p class="mid">Tổng tăng <b>và</b> Google chiếm phần ngày càng lớn trong tổng đó.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sN4" data-title="Nghiệm thu · Lập câu" data-steps="4">
+ <div class="hdr"><h2>Bước 5 · Lập câu</h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="plan2">
+  <div class="pp ov" data-s="1"><b>Intro</b><p>① Bảng: tổng lượt tìm kiếm · biểu đồ: % của 5 công cụ, nối bằng <i>these searches</i></p></div>
+  <div class="pp ov" data-s="2"><b>Overview</b><p>① Tổng tăng mạnh + Google nới rộng khoảng cách, <i>while</i> 4 công cụ còn lại mất thị phần · không số</p></div>
+  <div class="pp" data-s="3"><b>Body 1</b><p>① Tổng ×3 · ② RT: these searches → Google · ③ Google 35% → 55% → ~2/3 · ④ Google &gt; 10 bn</p></div>
+  <div class="pp b2" data-s="4"><b>Body 2</b><p>① 4 công cụ mất thị phần · ② Yahoo 32% → 18% · ③ 3 công cụ nhỏ &lt; 1/6 · ④ Microsoft đáy rồi hồi phục, <i>whereas</i> AOL, Ask Jeeves giảm một nửa</p></div>
+ </div>
+</section>
+
+<section class="slide" id="sN5" data-title="Nghiệm thu · Viết Intro + Overview" data-steps="3">
+ <div class="hdr"><h2>Bước 6 · Intro + Overview</h2><div class="tools"><div class="timer sm2" data-sec="300" data-label="Viết"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="wr">
+  <div class="left"><div class="cbox"><svg id="cN5"></svg></div></div>
+  <div class="one">
+   <div data-o="1" class="wcard"><span class="lab">Intro · paraphrase đề</span><p class="plan">Bảng: <b>tổng</b> lượt tìm kiếm (2 mốc) · biểu đồ: <b>tỉ lệ</b> của 5 công cụ. Nối hai phần bằng <b>these searches</b>.</p><p class="hint">The table shows …, while the line graph illustrates the proportion of these searches …</p><div class="wbox" data-part="intro"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">The table shows the total number of Internet searches made in the US in November 2004 and September 2010, while the line graph illustrates the proportion of these searches carried out on five search engines over the same period.</p></div></div>
+   <div data-o="2" class="wcard"><span class="lab">Overview · Rheme báo trước 2 body</span><p class="plan">Mệnh đề chính: <b>tổng tăng mạnh</b> + <b>Google nới rộng khoảng cách</b>; <i>while</i>: 4 công cụ còn lại mất thị phần. Không số.</p><p class="hint">Overall, the number of … rose sharply, and Google, which …, extended …, while …</p><div class="wbox" data-part="overview"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">Overall, the number of searches rose sharply, and Google, which was already the most popular search engine at the start of the period, extended its lead considerably, while the other four engines all lost market share.</p></div></div>
+   <div data-o="3" class="wcard"><span class="lab">Cả hai đoạn</span><div class="whole"><div><span class="lab">Bài của lớp</span><div class="wpara"></div></div><div><span class="lab">Bài gợi ý</span><p class="sug">The table shows the total number of Internet searches made in the US in November 2004 and September 2010, while the line graph illustrates the proportion of these searches carried out on five search engines over the same period. Overall, the number of searches rose sharply, and Google, which was already the most popular search engine at the start of the period, extended its lead considerably, while the other four engines all lost market share.</p></div></div><button class="b" data-act="sug" style="align-self:flex-start">Hiện bài gợi ý</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sN6" data-title="Nghiệm thu · Viết Body 1" data-steps="5">
+ <div class="hdr"><h2>Bước 7 · Body 1: tổng lượt tìm kiếm + Google</h2><div class="tools"><div class="timer sm2" data-sec="420" data-label="Viết"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="wr">
+  <div class="left"><div class="cbox"><svg id="cN6"></svg></div></div>
+  <div class="one">
+   <div data-o="1" class="wcard"><span class="lab">Câu 1 / 4 · Mở đoạn</span><p class="plan">Tổng lượt tìm kiếm <b>tăng hơn gấp ba</b> (động từ chính); số liệu làm phần phụ.</p><p class="hint">The total number of … more than tripled …, from … to …</p><div class="wbox" data-part="b1"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">The total number of US searches more than tripled over the period, from 4.5 billion in November 2004 to 16 billion in September 2010.</p></div></div>
+   <div data-o="2" class="wcard"><span class="lab">Câu 2 / 4 · RT</span><p class="plan">Theme lấy lại <b>these searches</b> → Rheme <b>Google</b>.</p><p class="hint">An increasing share of these searches went to …</p><div class="wbox" data-part="b1"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">An increasing share of these searches went to Google.</p></div></div>
+   <div data-o="3" class="wcard"><span class="lab">Câu 3 / 4 · RT: Its share</span><p class="plan">Tăng <b>mạnh</b> đến 7/2006 rồi <b>chậm lại</b>, ~2/3 năm 2010. Thời gian chỉ đi tới.</p><p class="hint">Its share rose sharply from … to … by …, and then continued to climb at a slower pace, reaching …</p><div class="wbox" data-part="b1"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">Its share rose sharply from about 35% to roughly 55% by July 2006, and then continued to climb at a slower pace, reaching around two-thirds of all searches by 2010.</p></div></div>
+   <div data-o="4" class="wcard"><span class="lab">Câu 4 / 4 · Nâng cao, có thể bỏ</span><p class="plan">Ghép bảng + biểu đồ: 66% × 16 bn ≈ 10 bn &gt; 2 × tổng năm 2004.</p><p class="hint">By the end of the period, therefore, Google alone was handling …, over twice …</p><div class="wbox" data-part="b1"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">By the end of the period, therefore, Google alone was handling more than ten billion searches, over twice the total for all search engines six years earlier.</p></div></div>
+   <div data-o="5" class="wcard"><span class="lab">Cả đoạn</span><div class="whole"><div><span class="lab">Bài của lớp</span><div class="wpara"></div></div><div><span class="lab">Bài gợi ý</span><p class="sug">The total number of US searches more than tripled over the period, from 4.5 billion in November 2004 to 16 billion in September 2010. An increasing share of these searches went to Google. Its share rose sharply from about 35% to roughly 55% by July 2006, and then continued to climb at a slower pace, reaching around two-thirds of all searches by 2010. By the end of the period, therefore, Google alone was handling more than ten billion searches, over twice the total for all search engines six years earlier.</p></div></div><button class="b" data-act="sug" style="align-self:flex-start">Hiện bài gợi ý</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sN7" data-title="Nghiệm thu · Viết Body 2" data-steps="5">
+ <div class="hdr"><h2>Bước 8 · Body 2: bốn công cụ còn lại</h2><div class="tools"><div class="timer sm2" data-sec="420" data-label="Viết"></div><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="wr">
+  <div class="left"><div class="cbox"><svg id="cN7"></svg></div></div>
+  <div class="one">
+   <div data-o="1" class="wcard"><span class="lab">Câu 1 / 4 · Nối overview</span><p class="plan">Lấy lại Rheme của overview: <b>the other four</b> → đều mất thị phần.</p><p class="hint">The other four … all lost ground.</p><div class="wbox" data-part="b2"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">The other four search engines all lost ground.</p></div></div>
+   <div data-o="2" class="wcard"><span class="lab">Câu 2 / 4 · Lớn nhất trước</span><p class="plan">Yahoo, thứ hai suốt giai đoạn: 32% → ~18%.</p><p class="hint">Yahoo, Google's closest rival, saw its share fall …</p><div class="wbox" data-part="b2"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">Yahoo, Google's closest rival, saw its share fall gradually from 32% to about 18%.</p></div></div>
+   <div data-o="3" class="wcard"><span class="lab">Câu 3 / 4 · Phần còn lại</span><p class="plan">Ba công cụ nhỏ nhất luôn <b>dưới 1/6</b>.</p><p class="hint">The three smallest engines each accounted for less than …</p><div class="wbox" data-part="b2"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">The three smallest engines each accounted for less than a sixth of searches throughout the period.</p></div></div>
+   <div data-o="4" class="wcard"><span class="lab">Câu 4 / 4 · Điểm ngoặt + whereas</span><p class="plan">Microsoft: đáy 8% rồi <b>hồi phục</b> (động từ); AOL, Ask Jeeves ít quan trọng → mệnh đề <i>whereas</i>.</p><p class="hint">Microsoft's share declined from … to a low of … before recovering …, whereas …</p><div class="wbox" data-part="b2"></div><div class="sugrow"><button class="b" data-act="sug">Gợi ý</button><p class="sug">Microsoft's share declined from around 15% to a low of 8% in April 2009, before recovering to about 12% in 2010, whereas the figures for AOL and Ask Jeeves both roughly halved, ending at under 5% and around 2.5% respectively.</p></div></div>
+   <div data-o="5" class="wcard"><span class="lab">Cả đoạn</span><div class="whole"><div><span class="lab">Bài của lớp</span><div class="wpara"></div></div><div><span class="lab">Bài gợi ý</span><p class="sug">The other four search engines all lost ground. Yahoo, Google's closest rival, saw its share fall gradually from 32% to about 18%. The three smallest engines each accounted for less than a sixth of searches throughout the period. Microsoft's share declined from around 15% to a low of 8% in April 2009, before recovering to about 12% in 2010, whereas the figures for AOL and Ask Jeeves both roughly halved, ending at under 5% and around 2.5% respectively.</p></div></div><button class="b" data-act="sug" style="align-self:flex-start">Hiện bài gợi ý</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sGrade" data-title="Nghiệm thu · Bài của em + chấm">
+ <div class="hdr"><h2>Bài của em · chấm Tuyến tính &amp; Theme–Rheme</h2><div class="tools"><div class="timer sm2" data-sec="1200" data-label="Viết"></div></div></div>
+ <div class="grade">
+  <div class="gL">
+   <textarea id="essay" spellcheck="false" placeholder="Dán hoặc viết cả bài ở đây (intro, overview, 2 body)…"></textarea>
+   <div class="gBar"><span id="wc">0 từ</span><button class="b sm" data-act="g-collect">Lấy câu từ các slide viết</button><button class="b sm" data-act="g-clear">Xoá</button></div>
+  </div>
+  <div class="gR">
+   <div class="gBtns"><button class="b pri" data-act="g-grade" id="gGo">Chấm bằng Claude · IELTS grader</button><button class="b" data-act="g-copy">Sao chép bài + đề để chấm</button><a class="b" href="https://claude.ai/new" target="_blank" rel="noopener">Mở Claude ↗</a></div>
+   <div id="gOut" class="gOut"></div>
+  </div>
+ </div>
+</section>
+

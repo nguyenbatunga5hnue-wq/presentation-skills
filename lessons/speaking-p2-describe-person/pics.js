@@ -96,6 +96,7 @@ const balance=(x,y,lt,rt,cl=K.orange,cr=K.blue)=>re(x-5,y-140,10,140,K.dark,3)+r
    re(x-122,y-112,84,28,cl,8)+tx(x-80,y-92,lt,13,K.white)+re(x+38,y-112,84,28,cr,8)+tx(x+80,y-92,rt,13,K.white),0,4);
 const thought=(x,y,rx,ry,tx2,ty2)=>el(x,y,rx,ry,K.white,st(K.gray,3))+ci((x+tx2)/2+6,(y+ry+ty2)/2,7,K.white,st(K.gray,3))+ci(tx2,ty2,4,K.white,st(K.gray,3));
 const JK={c:'#5B87CF',leg:'#3E6FB8',tank:1,tat:1,ear:1,fringe:1};
+const photo=(x,y,w,h,id,r=14)=>`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath><image href="jungkook.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${K.white}" stroke-width="6"/>`;
 const jk=(x,y,o={})=>person(x,y,Object.assign({},JK,o));
 const note=(x,y,c=K.purple,sc=1)=>el(x,y,7*sc,5.5*sc,c,`transform="rotate(-20 ${x} ${y})"`)+ln(x+6*sc,y-2*sc,x+6*sc,y-26*sc,c,3*sc)+`<path d="M${x+6*sc} ${y-26*sc}q${10*sc} ${5*sc} ${8*sc} ${14*sc}" fill="none" ${st(c,3*sc)}/>`;
 const stick2=(x,y,c)=>ln(x,y,x,y-30,K.dark,4)+ci(x,y-36,9,c);
@@ -109,8 +110,8 @@ p_linh:bg(K.purple)+ground()+sh(200)+person(200,250,{c:K.purple,style:'long',hai
   A('a-float',110,170,heart(110,170,.9),0,3)+A('a-float',300,150,star(300,150,12),1,3)+A('a-float',90,120,star(90,120,9,K.sky),2,3),
 p_gp:bg(K.green)+ground()+sun(330,62)+house(110,250,96,74,K.paper,K.red)+tree(330,250,.8,1)+sh(205,252,70)+
   person(180,250,{c:K.green,style:'bun',hair:'#D7DCE3',face:'calm',s:.95})+person(232,250,{c:K.brown,style:'bald',hair:'#D7DCE3',glasses:1,old:1,arms:'wave',anim:[null,'a-wave']}),
-p_jk:bg(K.blue)+ground()+A('a-glow',200,40,pa('M170 20h60l60 230h-180z','#FFF3C9','opacity=".55"'),0,3)+sh(200)+jk(200,250,{arms:'front',mic:1,face:'calm'})+
-  A('a-float',110,160,note(110,160,K.purple,1.4),0,2.6)+A('a-float',300,150,note(300,150,K.pink,1.2),1,2.6)+A('a-float',320,90,note(320,90,K.blue,1),1.8,2.6),
+p_jk:`<clipPath id="jkc"><ellipse cx="200" cy="150" rx="170" ry="150"/></clipPath><image href="jungkook.jpg" x="30" y="0" width="340" height="300" preserveAspectRatio="xMidYMin slice" clip-path="url(#jkc)"/>`+
+  A('a-float',40,200,note(40,200,K.purple,1.4),0,2.6)+A('a-float',360,190,note(360,190,K.pink,1.2),1,2.6)+A('a-float',370,90,note(370,90,K.blue,1),1.8,2.6),
 
 /* ================= Group 1 · Mum ================= */
 mum1:ground()+house(70,250,80,60,K.paper,K.red)+tx(70,276,'home kitchen',15,K.dark)+
@@ -197,9 +198,8 @@ gp7:ground(K.leaf)+A('a-breathe',160,170,ci(160,170,70,K.sky,'opacity=".25"'),0,
   coin(300,110,18)+cross(300,110,22)+A('a-pulse',320,190,heart(320,190,1.6),0,1.2),
 
 /* ================= Group 4 · Jungkook ================= */
-jk1:ground()+[0,1,2,3,4,5,6].map(i=>i===6?'':person(40+i*42,250,{c:K.gray,s:.55,face:'calm'})).join('')+
-  A('a-glow',300,180,ci(300,180,46,K.yellow,'opacity=".35"'),0,1.6)+jk(300,250,{s:.8,arms:'wave',anim:[null,'a-wave']})+A('a-blink',300,96,star(300,96,12),0,1.4)+
-  re(60,40,190,40,K.white,10,st(K.ink,2))+tx(155,67,'born 1997 · Busan',17)+tx(300,284,'the youngest',15,K.dark),
+jk1:A('a-sway',115,20,`<g transform="rotate(-3 115 140)">${re(14,14,202,262,K.white,16,'filter="drop-shadow(0 4px 6px rgba(0,0,0,.15))"')+photo(24,24,182,242,'jkp1',10)}</g>`,0,6)+re(92,8,46,16,K.yellow,3,'opacity=".8"')+
+  [['born 1997',K.orange],['Busan, South Korea',K.green],['BTS · main vocalist',K.blue],['the youngest member',K.purple]].map((t,i)=>A('a-rise',310,60+i*56,re(232,40+i*56,160,38,t[1],19)+tx(312,65+i*56,t[0],14,K.white),i*.5,6)).join(''),
 jk2:ground()+house(70,250,76,56,K.paper,K.red)+tx(70,284,'Busan',15,K.dark)+re(296,170,90,30,K.blue,4)+tx(341,191,'SEOUL',15,K.white)+ln(341,200,341,250,K.dark,5)+
   A('a-commute',140,250,jk(140,250,{s:.62,walk:.7,face:'flat',tat:0,ear:0,bag:K.orange}),0,5)+re(150,40,120,44,K.white,10,st(K.ink,2))+tx(210,70,'age 13',20),
 jk3:ground()+[60,100,140,180].map((h,i)=>A('a-grow',40+i*42,250,re(24+i*42,250-h,32,h,i===3?K.yellow:K.sky,5),i*.3,4)).join('')+tx(166,52,'#1',26,K.orange)+
@@ -208,7 +208,7 @@ jk3:ground()+[60,100,140,180].map((h,i)=>A('a-grow',40+i*42,250,re(24+i*42,250-h
 jk4:ground()+re(210,60,170,190,'#E8F0FB',6,st(K.gray,3))+jk(250,250,{s:.8,arms:'out',anim:['a-sway','a-sway'],adur:1,tat:1})+jk(335,250,{s:.8,arms:'out',anim:['a-sway','a-sway'],adur:1,face:'calm','c':'#7FA3DD'})+
   A('a-bob',80,90,ln(30,90,130,90,K.dark,6)+re(16,72,16,36,K.ink,4)+re(128,72,16,36,K.ink,4),0,1.2)+
   A('a-shake',80,200,pa('M60 180q0-26 24-26q26 0 26 30v20q0 14-14 14h-22q-14 0-14-14z',K.red)+el(58,192,9,13,'#B83A35')+re(62,210,40,12,K.white,3,st(K.gray,2))+pa('M70 168q12-8 26 0',`none`,st('#F2A09C',3)),0,.5)+tx(80,252,'boxing',14,K.dark),
-jk5:ground()+phone(30,40,100,170,re(40,60,46,20,K.red,6)+tx(63,75,'LIVE',13,K.white)+jk(80,190,{s:.5,arms:'front',mic:1}))+[0,1,2].map(i=>A('a-float',90+i*14,80,heart(90+i*14,70,.5,K.pink),i*.8,2.4)).join('')+
+jk5:ground()+re(16,24,128,196,K.ink,10)+photo(22,30,116,150,'jkp5',6)+tx(80,204,'Calvin Klein',13,K.white)+ln(80,220,80,250,K.dark,6)+re(150,40,60,24,K.red,8)+tx(180,57,'LIVE',14,K.white)+[0,1,2].map(i=>A('a-float',170+i*14,90,heart(170+i*14,90,.5,K.pink),i*.8,2.4)).join('')+
   [0,1,2,3].map(i=>A('a-sway',180+i*55,200,stick2(180+i*55,200,[K.purple,K.yellow,K.pink,K.purple][i]),i*.3,1.4)+ci(180+i*55,214,14,K.ink)+re(166+i*55,226,28,24,K.dark,8)).join('')+
   tx(275,80,'ARMY',30,K.purple),
 jk6:ground()+re(240,100,130,150,K.white,6,st(K.ink,3))+A('a-pulse',305,150,heart(305,150,1.4,K.red),0,1.2)+re(290,200,30,50,K.sky,3)+

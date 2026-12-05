@@ -8,6 +8,7 @@ LESSON_DIR holds (see examples/map-labelling):
   main.js        the lesson controller (navigation, steps, interactions)
   maps.js        optional: window.MAPDATA for the town-map engine
   pics.js        optional: window.PICS (animated SVG illustrations keyed by word)
+  data.js        optional: lesson data loaded before main.js
   exercises.py   optional: html() returns the book-exercise slides that replace {{EXERCISES}}
   extra.css      optional: lesson-specific styles
   media/         optional: images and audio the slides reference (copied next to the page)
@@ -53,6 +54,7 @@ runtime = rd(os.path.join(A, 'runtime-sfx-scoreboard.html'))
 scripts = []
 if os.path.exists(L('maps.js')): scripts.append(rd(L('maps.js')))
 if os.path.exists(L('pics.js')): scripts.append(rd(L('pics.js')))
+if os.path.exists(L('data.js')): scripts.append(rd(L('data.js')))
 if 'TownMap' in rd(L('main.js')): scripts.append(rd(os.path.join(A, 'townmap-engine.js')))
 scripts.append(rd(L('main.js')))
 page = head + slides + bar + runtime + ''.join(f'<script>\n{s}\n</script>\n' for s in scripts)

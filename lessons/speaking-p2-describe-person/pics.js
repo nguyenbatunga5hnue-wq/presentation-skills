@@ -28,7 +28,10 @@ function person(x,y,o={}){const s=o.s||1,c=o.c||K.blue,sk=K.skin,lc=o.leg||K.ink
   else legs=ln(x-6*s,hip,x-10*s,y,lc,w)+ln(x+6*s,hip,x+10*s,y,lc,w);
   const E={down:[[-22,-50],[22,-50]],up:[[-28,-140],[28,-140]],out:[[-46,-88],[46,-88]],front:[[22,-64],[30,-66]],hold:[[16,-70],[30,-74]],
     wave:[[-22,-50],[34,-140]],hips:[[-26,-60],[26,-60]],chest:[[8,-76],[-6,-74]],point:[[-22,-50],[50,-100]],siu:[[-40,-58],[40,-58]]}[o.arms||'down'];
-  const arm=i=>{const sx=x+(i?13:-13)*s,e=E[i],L=ln(sx,sy,x+e[0]*s,y+e[1]*s,sk,w),an=o.anim&&o.anim[i];return an?A(an,sx,sy,L,i*.25,o.adur):L};
+  const arm=i=>{const sx=x+(i?13:-13)*s,e=E[i],ex1=x+e[0]*s,ey1=y+e[1]*s;let L=ln(sx,sy,ex1,ey1,sk,w);
+    if(o.tat&&i===1)L+=`<line x1="${sx}" y1="${sy}" x2="${sx+(ex1-sx)*.85}" y2="${sy+(ey1-sy)*.85}" stroke="#4A5670" stroke-width="${w*.7}" stroke-dasharray="${3*s} ${2*s}" stroke-linecap="round"/>`;
+    if(o.mic&&i===1)L+=re(ex1-3*s,ey1-14*s,6*s,14*s,K.dark,2*s)+ci(ex1,ey1-16*s,5*s,K.ink);
+    const an=o.anim&&o.anim[i];return an?A(an,sx,sy,L,i*.25,o.adur):L};
   const m=o.face||'smile',ex=x-6*s,ex2=x+6*s,ey=hy-1*s;
   const eyes=(m==='calm'||m==='grin')?`<path d="M${ex-3*s} ${ey+1*s}q${3*s} -${4*s} ${6*s} 0M${ex2-3*s} ${ey+1*s}q${3*s} -${4*s} ${6*s} 0" fill="none" ${st(K.ink,2*s)}/>`:ci(ex,ey,2.4*s,K.ink)+ci(ex2,ey,2.4*s,K.ink);
   const mouth={smile:`<path d="M${x-6*s} ${hy+6*s} Q${x} ${hy+12*s} ${x+6*s} ${hy+6*s}" fill="none" ${st(K.ink,2.2*s)}/>`,
@@ -49,8 +52,11 @@ function person(x,y,o={}){const s=o.s||1,c=o.c||K.blue,sk=K.skin,lc=o.leg||K.ink
   const num=o.num?tx(x,y-58*s,o.num,18*s,K.white):'';
   const steth=o.steth?`<path d="M${x-8*s} ${y-96*s} q-2 ${22*s} ${8*s} ${26*s} q${10*s} -${4*s} ${8*s} -${26*s}" fill="none" ${st(K.ink,2.4*s)}/>`+ci(x,y-68*s,3.5*s,K.dark):'';
   const stick=o.old?ln(x+30*s,y-56*s,x+34*s,y,K.brown,5*s):'';
+  const tank=o.tank?re(x-7*s,y-95*s,14*s,46*s,K.white,3*s)+ln(x-15*s,y-50*s,x+15*s,y-50*s,'#2E4E8F',3*s):'';
+  const ear=o.ear?ci(x-15*s,hy+5*s,2*s,K.gold)+ci(x+15*s,hy+5*s,2*s,K.gold):'';
+  if(o.fringe)hair+=`<path d="M${x-17*s} ${hy+6*s}L${x-17*s} ${hy-6*s}Q${x} ${hy-20*s} ${x+17*s} ${hy-6*s}L${x+17*s} ${hy+6*s}L${x+13*s} ${hy-3*s}L${x+8*s} ${hy-6*s}L${x+3*s} ${hy-4*s}L${x-2*s} ${hy-7*s}L${x-7*s} ${hy-4*s}L${x-12*s} ${hy-6*s}L${x-14*s} ${hy-2*s}Z" fill="${hc}"/>`;
   const bag=o.bag?re(x-24*s,y-90*s,14*s,30*s,o.bag,4*s):'';
-  return back+legs+bag+body+apron+num+steth+arm(0)+arm(1)+stick+ci(x,hy,16*s,sk)+hair+eyes+gl+mouth;}
+  return back+legs+bag+body+tank+apron+num+steth+arm(0)+arm(1)+stick+ci(x,hy,16*s,sk)+hair+ear+eyes+gl+mouth;}
 
 /* ---- props ---- */
 const ball=(x,y,r=14)=>ci(x,y,r,K.white,st(K.ink,3))+pa(`M${x} ${y-r*.45}l${r*.42} ${r*.3}-${r*.16} ${r*.5}h-${r*.52}l-${r*.16}-${r*.5}z`,K.ink);
@@ -89,6 +95,10 @@ const balance=(x,y,lt,rt,cl=K.orange,cr=K.blue)=>re(x-5,y-140,10,140,K.dark,3)+r
   A('a-tilt',x,y-140,ln(x-80,y-140,x+80,y-140,K.dark,6)+ln(x-80,y-140,x-80,y-112,K.dark,2)+ln(x+80,y-140,x+80,y-112,K.dark,2)+
    re(x-122,y-112,84,28,cl,8)+tx(x-80,y-92,lt,13,K.white)+re(x+38,y-112,84,28,cr,8)+tx(x+80,y-92,rt,13,K.white),0,4);
 const thought=(x,y,rx,ry,tx2,ty2)=>el(x,y,rx,ry,K.white,st(K.gray,3))+ci((x+tx2)/2+6,(y+ry+ty2)/2,7,K.white,st(K.gray,3))+ci(tx2,ty2,4,K.white,st(K.gray,3));
+const JK={c:'#5B87CF',leg:'#3E6FB8',tank:1,tat:1,ear:1,fringe:1};
+const jk=(x,y,o={})=>person(x,y,Object.assign({},JK,o));
+const note=(x,y,c=K.purple,sc=1)=>el(x,y,7*sc,5.5*sc,c,`transform="rotate(-20 ${x} ${y})"`)+ln(x+6*sc,y-2*sc,x+6*sc,y-26*sc,c,3*sc)+`<path d="M${x+6*sc} ${y-26*sc}q${10*sc} ${5*sc} ${8*sc} ${14*sc}" fill="none" ${st(c,3*sc)}/>`;
+const stick2=(x,y,c)=>ln(x,y,x,y-30,K.dark,4)+ci(x,y-36,9,c);
 const tv=(x,y,w=130,h=90)=>re(x-w/2,y-h,w,h,K.ink,8)+re(x-w/2+8,y-h+8,w-16,h-16,K.sky,4)+ln(x-20,y,x-30,y+14,K.ink,4)+ln(x+20,y,x+30,y+14,K.ink,4);
 
 const P={
@@ -99,8 +109,8 @@ p_linh:bg(K.purple)+ground()+sh(200)+person(200,250,{c:K.purple,style:'long',hai
   A('a-float',110,170,heart(110,170,.9),0,3)+A('a-float',300,150,star(300,150,12),1,3)+A('a-float',90,120,star(90,120,9,K.sky),2,3),
 p_gp:bg(K.green)+ground()+sun(330,62)+house(110,250,96,74,K.paper,K.red)+tree(330,250,.8,1)+sh(205,252,70)+
   person(180,250,{c:K.green,style:'bun',hair:'#D7DCE3',face:'calm',s:.95})+person(232,250,{c:K.brown,style:'bald',hair:'#D7DCE3',glasses:1,old:1,arms:'wave',anim:[null,'a-wave']}),
-p_cr:bg(K.red)+ground(K.leaf)+sh(200)+person(200,250,{c:K.red,num:'7',leg:K.green,arms:'siu',face:'grin'})+A('a-hop',262,232,ball(262,236,14),0,1)+
-  A('a-blink',120,90,star(120,90,12),0,1.4)+A('a-blink',290,80,star(290,80,10),.5,1.4)+A('a-blink',320,140,star(320,140,8),.9,1.4),
+p_jk:bg(K.blue)+ground()+A('a-glow',200,40,pa('M170 20h60l60 230h-180z','#FFF3C9','opacity=".55"'),0,3)+sh(200)+jk(200,250,{arms:'front',mic:1,face:'calm'})+
+  A('a-float',110,160,note(110,160,K.purple,1.4),0,2.6)+A('a-float',300,150,note(300,150,K.pink,1.2),1,2.6)+A('a-float',320,90,note(320,90,K.blue,1),1.8,2.6),
 
 /* ================= Group 1 · Mum ================= */
 mum1:ground()+house(70,250,80,60,K.paper,K.red)+tx(70,276,'home kitchen',15,K.dark)+
@@ -186,28 +196,26 @@ gp7:ground(K.leaf)+A('a-breathe',160,170,ci(160,170,70,K.sky,'opacity=".25"'),0,
   [0,1,2].map(i=>A('a-rain2',60+i*50,30,leaf(60+i*90,30,i*40,[K.leaf,K.yellow,K.orange][i]),i*1.2,4)).join('')+
   coin(300,110,18)+cross(300,110,22)+A('a-pulse',320,190,heart(320,190,1.6),0,1.2),
 
-/* ================= Group 4 · Ronaldo ================= */
-cr1:ground(K.leaf)+pa('M40 150q30-40 80-24q40 10 30 40q-20 24-70 14q-50-6-40-30z',K.leaf)+tx(95,152,'Madeira',15,K.white)+tx(95,205,'born 1985',17,K.dark)+
-  A('a-sway',300,60,re(300,40,70,48,K.red,0)+re(300,40,28,48,K.green,0)+ci(298,64,8,K.yellow),0,2)+ln(300,40,300,250,K.dark,4)+
-  sh(220)+person(220,250,{c:K.red,num:'7',leg:K.green,arms:'hips'})+re(196,170,10,14,K.yellow,2)+tx(201,181,'C',10,K.ink),
-cr2:ground()+house(80,250,80,60,K.paper,K.red)+re(290,170,90,30,K.green,4)+tx(335,191,'LISBON',15,K.white)+ln(335,200,335,250,K.dark,5)+
-  A('a-commute',150,250,person(150,250,{c:K.red,s:.62,walk:.7,face:'sad',arms:'down'})+re(166,214,22,18,K.brown,4),0,5)+tx(150,290,'age 12',15,K.dark),
-cr3:ground()+[0,1,2,3,4].map(i=>A('a-grow',50+i*50,170,trophy(50+i*50,170,.8),i*.35,4)).join('')+
-  A('a-glow',330,120,ci(330,120,40,K.yellow,'opacity=".35"'),0,1.6)+ball(330,120,24)+
-  re(40,200,320,24,K.grey,12)+A('a-type',40,212,re(40,200,290,24,K.green,12),0,3)+tx(200,218,'900+ goals → 1,000',15,K.ink),
-cr4:ground()+el(70,226,40,14,K.white,st(K.ink,3))+veg(60,216,.6)+ci(84,214,6,K.red)+
-  re(140,170,26,66,K.sky,6,'opacity=".8"')+re(144,162,18,10,K.blue,3)+
-  re(196,200,30,36,'#F6D365',4,st(K.ink,2))+cross(211,218,20)+
-  re(260,214,110,22,K.blue,6)+re(256,200,28,18,K.white,6)+A('a-float',320,180,tx(320,180,'z z',20,K.dark),0,2.4)+
-  A('a-bob',200,90,ln(150,90,250,90,K.dark,6)+re(136,72,16,36,K.ink,4)+re(248,72,16,36,K.ink,4),0,1.2),
-cr5:ground()+phone(30,40,90,160,heart(75,96,1,K.red)+tx(75,140,'600M+',17,K.ink))+[0,1,2].map(i=>A('a-float',75+i*14,70,heart(75+i*14,60,.5,K.pink),i*.8,2.4)).join('')+
-  [0,1,2].map(i=>A('a-hop',190+i*70,250,person(190+i*70,250,{c:[K.red,K.blue,K.yellow][i],s:.7,arms:'siu',face:'grin'}),i*.3,1.2)).join('')+
-  A('a-pulse',260,70,tx(260,80,'SIUUU!',30,K.red),0,1),
-cr6:ground()+re(240,100,130,150,K.white,6,st(K.ink,3))+A('a-pulse',305,150,heart(305,150,1.4,K.red),0,1.2)+re(290,200,30,50,K.sky,3)+
+/* ================= Group 4 · Jungkook ================= */
+jk1:ground()+[0,1,2,3,4,5,6].map(i=>i===6?'':person(40+i*42,250,{c:K.gray,s:.55,face:'calm'})).join('')+
+  A('a-glow',300,180,ci(300,180,46,K.yellow,'opacity=".35"'),0,1.6)+jk(300,250,{s:.8,arms:'wave',anim:[null,'a-wave']})+A('a-blink',300,96,star(300,96,12),0,1.4)+
+  re(60,40,190,40,K.white,10,st(K.ink,2))+tx(155,67,'born 1997 · Busan',17)+tx(300,284,'the youngest',15,K.dark),
+jk2:ground()+house(70,250,76,56,K.paper,K.red)+tx(70,284,'Busan',15,K.dark)+re(296,170,90,30,K.blue,4)+tx(341,191,'SEOUL',15,K.white)+ln(341,200,341,250,K.dark,5)+
+  A('a-commute',140,250,jk(140,250,{s:.62,walk:.7,face:'flat',tat:0,ear:0,bag:K.orange}),0,5)+re(150,40,120,44,K.white,10,st(K.ink,2))+tx(210,70,'age 13',20),
+jk3:ground()+[60,100,140,180].map((h,i)=>A('a-grow',40+i*42,250,re(24+i*42,250-h,32,h,i===3?K.yellow:K.sky,5),i*.3,4)).join('')+tx(166,52,'#1',26,K.orange)+
+  A('a-spin',300,110,ci(300,110,46,K.ink)+ci(300,110,30,'none',st(K.dark,2))+ci(300,110,12,K.pink)+ci(300,110,3,K.white),0,4)+
+  ball(300,212,20)+tx(300,250,'World Cup 2022',14,K.dark),
+jk4:ground()+re(210,60,170,190,'#E8F0FB',6,st(K.gray,3))+jk(250,250,{s:.8,arms:'out',anim:['a-sway','a-sway'],adur:1,tat:1})+jk(335,250,{s:.8,arms:'out',anim:['a-sway','a-sway'],adur:1,face:'calm','c':'#7FA3DD'})+
+  A('a-bob',80,90,ln(30,90,130,90,K.dark,6)+re(16,72,16,36,K.ink,4)+re(128,72,16,36,K.ink,4),0,1.2)+
+  A('a-shake',80,200,pa('M60 180q0-26 24-26q26 0 26 30v20q0 14-14 14h-22q-14 0-14-14z',K.red)+el(58,192,9,13,'#B83A35')+re(62,210,40,12,K.white,3,st(K.gray,2))+pa('M70 168q12-8 26 0',`none`,st('#F2A09C',3)),0,.5)+tx(80,252,'boxing',14,K.dark),
+jk5:ground()+phone(30,40,100,170,re(40,60,46,20,K.red,6)+tx(63,75,'LIVE',13,K.white)+jk(80,190,{s:.5,arms:'front',mic:1}))+[0,1,2].map(i=>A('a-float',90+i*14,80,heart(90+i*14,70,.5,K.pink),i*.8,2.4)).join('')+
+  [0,1,2,3].map(i=>A('a-sway',180+i*55,200,stick2(180+i*55,200,[K.purple,K.yellow,K.pink,K.purple][i]),i*.3,1.4)+ci(180+i*55,214,14,K.ink)+re(166+i*55,226,28,24,K.dark,8)).join('')+
+  tx(275,80,'ARMY',30,K.purple),
+jk6:ground()+re(240,100,130,150,K.white,6,st(K.ink,3))+A('a-pulse',305,150,heart(305,150,1.4,K.red),0,1.2)+re(290,200,30,50,K.sky,3)+
   re(110,180,70,70,K.yellow,8,st(K.ink,3))+ln(130,186,160,186,K.ink,4)+[0,1].map(i=>A('a-drop',145,120,coin(145,130,10),i*1,2)).join('')+
-  person(60,250,{c:K.red,num:'7',leg:K.green,arms:'front',s:.9})+person(205,250,{c:K.teal,s:.6,face:'grin'}),
-cr7:ground()+table(80,250,120)+book(36,180,52,12,K.blue)+person(98,250,{c:K.blue,sit:true,arms:'front',anim:[null,'a-strum'],s:.9})+
-  balance(272,250,'TALENT','DISCIPLINE',K.gray,K.red),
+  jk(60,250,{arms:'front',s:.9})+person(205,250,{c:K.teal,s:.6,face:'grin'}),
+jk7:ground()+table(80,250,120)+book(36,180,52,12,K.blue)+person(98,250,{c:K.blue,sit:true,arms:'front',anim:[null,'a-strum'],s:.9})+
+  balance(272,250,'TALENT','PRACTICE',K.gray,K.blue),
 
 /* ================= framework (Part 2 structure) ================= */
 f1:sh(130)+person(130,250,{c:K.blue,arms:'wave',anim:[null,'a-wave']})+bubble(190,60,180,90)+A('a-type',210,95,re(210,88,140,12,K.gray,6),0,3)+A('a-type',210,115,re(210,110,100,12,K.gray,6),.5,3),

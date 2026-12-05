@@ -150,8 +150,6 @@ function drawArrows(card){const svg=$('svg.arw',card);if(!svg||!card.dataset.ar)
     const x0=(ra.left+ra.width/2-cr.left)/k,y0=(ra.bottom-cr.top)/k+2,x1=(rb.left+rb.width/2-cr.left)/k,y1=(rb.top-cr.top)/k-4;
     const p=E('path',{d:`M${x0} ${y0} C${x0} ${y0+60},${x1} ${y1-60},${x1} ${y1}`,class:'arp','marker-end':`url(#ah${card.dataset.o})`},svg);
     p.style.setProperty('--L',p.getTotalLength());p.style.animationDelay=(j*.35)+'s'})}
-STEP.sTR=(s,n)=>{if(n)SFX.pop(Math.min(n,6));const c=$(`[data-o="${n}"]`,s);if(c)setTimeout(()=>{if(stepOf(s)===n){drawArrows(c);if(c.dataset.ar)SFX.zip()}},520)};
-ENTER.sTR=s=>{const n=stepOf(s),c=$(`[data-o="${n}"]`,s);if(c)setTimeout(()=>drawArrows(c),300)};
 
 /* ================= CHÍNH – PHỤ ================= */
 chartSlide('sCP3',REST,{
@@ -164,19 +162,9 @@ chartSlide('sTask',REST,{
   1:c=>{c.zoom(c.yaxis())},
   2:c=>{c.focus(['sf']);c.shade(0,9,'#EDE5F7');c.seg('sf',0,9);c.zoom(null)},
   3:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'tháng 11','#16213A');c.zoom(c.zb(8,11,40,200))},
-  4:c=>{c.focus(['sf','ep']);c.mark('ep',11,'cao nhất',-30,-40);c.mark('sf',11,'thấp nhất',30,-40);c.zoom(c.zb(8,11,30,200))},
-  5:c=>{c.end('sf','B1',-14);c.end('ep','B1',14);c.end('gf','B2',-14);c.end('de','B2',0)}});
-['sCM1','sCM2','sCM3','sPT1','sPT2','sPT3','sPT4','sQM1','sQM2','sQM3'].forEach(id=>staticSlide(id,REST));
+  4:c=>{c.focus(['sf','ep']);c.mark('ep',11,'cao nhất',-30,-40);c.mark('sf',11,'thấp nhất',30,-40);c.zoom(c.zb(8,11,30,200))}});
+['sF1','sF2','sF3','sF4','sF5','sF6','sF7','sF8'].forEach(id=>staticSlide(id,REST));
 
-/* ================= CHỐT ================= */
-chartSlide('sFix',REST,{
-  1:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'swapped places','#16213A')},
-  2:c=>{c.focus(['sf','ep']);c.mark('sf',0,'top · 160',-30,30);c.mark('ep',0,'50',30,20);c.zoom(c.zb(0,3,30,180))},
-  3:c=>{c.focus(['sf']);c.seg('sf',0,9);c.mark('sf',2,'170');c.mark('sf',8,'120',30);c.zoom(c.zb(0,9.6,100,190))},
-  4:c=>{c.focus(['ep']);c.seg('ep',0,6);c.seg('ep',6,8);c.mark('ep',6,'~100');c.mark('ep',8,'60',30);c.zoom(c.zb(0,9,30,120))},
-  5:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'turning point','#16213A');c.mark('sf',10,'80',30);c.zoom(c.zb(8,11,40,200))},
-  6:c=>{c.focus(['sf','ep']);c.mark('ep',11,'highest',-28,-40);c.mark('sf',11,'last',30,-30);c.zoom(c.zb(8,11,30,200))},
-  7:c=>{c.focus(['sf','ep']);c.at(XING[0],XING[1],'đổi chỗ','#16213A')}},(c,n)=>{if(!n)c.focus(['sf','ep'])});
 const SORT=[['overtook','c'],['remained the top earner','c'],['peaked','c'],['the two lines crossed','c'],['rose steadily','c'],['earned three times as much as','c'],['at 90','p'],['from 50 to 98','p'],['in July','p'],['despite minor fluctuations','p'],['…, while Delicacy stayed below $60,000','p'],[', peaking at 190 in December','p']];
 function sortReset(){const pool=$('#sortPool');pool.innerHTML='';$$('#sSort .bi').forEach(b=>b.innerHTML='');
   [...SORT].sort(()=>Math.random()-.5).forEach(([t,k])=>{const d=document.createElement('div');d.className='sc2';d.dataset.k=k;d.textContent=t;pool.appendChild(d)})}

@@ -486,3 +486,12 @@ table.mtab th{font-weight:600}table.mtab td{font-weight:800;text-align:right}
 .fx3 .one .big{font-size:2.05cqi}.fx3 .one .mid{font-size:1.65cqi}.fx3 .one .card{font-size:1.55cqi}
 .lv{grid-template-columns:28cqi 22cqi 1fr}
 #sN5 .ana,#sN6 .ana,#sN7 .ana{grid-template-columns:1.4fr 1fr}
+/* ---------- round 3: one slide per chính–phụ error ---------- */
+.fstu{font-size:2.05cqi!important;line-height:1.6!important;padding:1.4cqi 1.8cqi!important}
+.fstu .mcx,.fstu .kx{border-radius:5px;padding:0 .12em;transition:background .4s,box-shadow .4s}
+.slide:is([data-step="1"],[data-step="2"],[data-step="3"]) .fstu .mcx{background:var(--blue-soft);box-shadow:inset 0 -.45cqi 0 var(--blue)}
+.slide:is([data-step="2"],[data-step="3"]) .fstu .kx{background:var(--orange-soft);box-shadow:inset 0 -.45cqi 0 var(--orange)}
+[id^="sF"] .one .big{font-size:2.2cqi}[id^="sF"] .one .mid{font-size:1.75cqi}
+[id^="sF"] .one .card{font-size:1.85cqi;line-height:1.55}
+.card .mv{color:var(--blue)}.card .dz{color:var(--ink-2)}
+[id="sF1"] .one .card,[id="sF3"] .one .card{font-size:1.7cqi}

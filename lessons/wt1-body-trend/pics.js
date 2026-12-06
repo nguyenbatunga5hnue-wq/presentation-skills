@@ -25,6 +25,9 @@ const MG={
  conv:svg(ax+ln('M20 14L60 30L104 44',K.blue)+ln('M20 72L60 58L104 46',K.ora,'d2')+`<circle class="m-pulse" cx="104" cy="45" r="8" fill="none" stroke="${K.ink}" stroke-width="3"/>`),
  /* far apart, no interaction */
  apart:svg(ax+ln('M20 18L46 22L72 16L104 20',K.blue)+ln('M20 66L46 62L72 68L104 64',K.ora,'d2')),
+ /* intensity: both rise, one steep, one gentle */
+ steep:svg(ax+ln('M20 70L46 58L72 38L104 12',K.pur)+ln('M20 62L46 58L72 55L104 50',K.grn,'d2')+
+  `<text x="108" y="16" font-size="11" font-weight="800" fill="${K.pur}" text-anchor="end">++</text>`),
  /* one object alone */
  single:svg(ax+ln('M20 60L46 44L72 50L104 22',K.blue)),
  /* time split: left half, right half */

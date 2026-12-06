@@ -433,3 +433,29 @@ table.pc.pl4 td{font-size:2.1cqi}
 #x6T .wr.full .whole .wpara,#x6T .wr.full .whole .sug{font-size:1.4cqi;min-height:0;line-height:1.45}
 .plan2 .pp{font-size:2.5cqi}
 .rwp{font:600 2.3cqi var(--f-head);background:var(--blue-soft);border-radius:12px;padding:.8cqi 1.4cqi;align-self:flex-start}
+/* ===== v2: focused deck ===== */
+.g3x{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqi;padding:1cqi 0}
+.g3x .gc .mg{width:20cqi;height:15cqi}
+.g3x .gc>b{font-size:3cqi}
+.gc>p.gw{font-size:2.1cqi;background:var(--blue-soft);border-radius:10px;padding:.8cqi 1cqi;width:100%}
+.gc>p.gu{font-size:1.75cqi;color:var(--ink-2)}
+.gc>p.gu i{color:var(--ink)}
+.pick{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqi;min-height:0}
+.pick>div{display:flex;flex-direction:column;gap:.8cqi;min-height:0}
+.pick .cbox{flex:1;min-height:0}
+.pa{background:var(--green-soft);border-radius:12px;padding:.8cqi 1.2cqi;display:flex;flex-direction:column;gap:.2cqi;opacity:0;transform:translateY(8px);transition:.45s}
+.pa.in{opacity:1;transform:none}
+.pa b{font:700 2.3cqi var(--f-head);color:var(--green)}
+.pa span{font-size:1.65cqi}
+.rep{display:flex;flex-direction:column;gap:.8cqi;border-left:.7cqi solid var(--k,var(--blue));padding-left:1cqi}
+.rr{display:grid;grid-template-columns:7cqi 1fr;gap:1cqi;align-items:center;border-radius:12px;padding:1cqi 1.2cqi;font-size:2cqi;line-height:1.4}
+.rr>b{font:800 1.9cqi var(--f-body);text-align:center;border-radius:99px;padding:.3cqi 0;color:#fff}
+.rr.s{background:var(--green-soft)}.rr.s>b{background:var(--green)}
+.rr.m{background:var(--yellow)}.rr.m>b{background:#B7791F}
+.rr.d{background:var(--paper);color:var(--ink-2)}.rr.d>b{background:#8A94A6}.rr.d>span{text-decoration:line-through;text-decoration-color:var(--red)}
+.card.bad{font-size:2cqi;text-decoration:line-through wavy var(--red);text-decoration-thickness:1px}
+.one .hint{font-size:2cqi;background:var(--blue-soft);border-radius:10px;padding:.8cqi 1.2cqi}
+.one .hint::before{content:"Khung câu: ";font-weight:800;color:var(--blue)}
+.wcard .hint::before{content:"Cấu trúc gợi ý: "}
+.card .lv{font-size:1.3cqi;padding:.1cqi .7cqi;vertical-align:middle}
+.one ol.rl2 li{font-size:2.2cqi}

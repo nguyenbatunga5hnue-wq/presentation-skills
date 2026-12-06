@@ -115,135 +115,107 @@ function chartSlide(id,cfg,steps,base){const ch=LineChart($('#c'+id),cfg);const 
   return ch}
 const ALL=c=>c.zoom(null);
 
-/* ---------- Part 1 ---------- */
-const tb=(c)=>{c.end('cd','TB1',12);c.end('dl','TB1',-10);c.end('st','TB2')};
 const th=(c)=>{c.shade(2011,2014,'#E3ECFC','TB1 · 2011–2014','#1F5FD6');c.shade(2014,2018,'#FCEBDD','TB2 · 2014–2018','#C25E0C');c.vline(2014)};
-chartSlide('Two',MUS,{1:c=>{c.seg('cd');c.seg('dl');tb(c)},2:c=>{tb(c)},3:c=>{th(c)},4:c=>{th(c)}});
+const g1=(c,l)=>c.shade(1990,2015,'#E3ECFC',l===false?'':'GĐ 1 · 1990–2015','#1F5FD6');
+const g2=(c,l)=>c.shade(2015,2025,'#FCEBDD',l===false?'':'GĐ 2 · 2015–2025','#C25E0C');
 
-/* ---------- Part 2 ---------- */
-chartSlide('One',EMP,{
-  1:c=>{c.focus(['a']);c.mark('a',0,'50%');c.zoom(c.zb(1988,2002,40,52))},
-  2:c=>{c.focus(['a']);c.seg('a',0,6);c.mark('a',5,'40%',28);c.mark('a',6,'42%');c.zoom(c.zb(1990,2022,36,52))},
-  3:c=>{c.focus(['a']);c.mark('a',7,'38%',28);c.zoom(c.zb(2013,2026,33,46))},
-  4:c=>{c.focus(['c','d']);c.at(X_CD,'C vượt D');c.zoom(c.zb(2003,2020,25,38))}},
+/* ---------- P1 · luyện chọn cách chia: three small invented charts ---------- */
+const PK=[
+ {years:[2000,2005,2010,2015,2020],min:0,max:60,step:10,unit:'Electricity (%)',series:[
+  {k:'co',name:'Coal',c:'#16213A',v:[50,45,38,30,22]},{k:'ga',name:'Gas',c:'#D49A1E',v:[40,36,33,28,25]},
+  {k:'so',name:'Solar',c:'#E2622D',v:[5,10,18,28,40]},{k:'wi',name:'Wind',c:'#1F5FD6',v:[8,12,17,22,30]}]},
+ {years:[2000,2005,2010,2015,2020],min:0,max:60,step:10,unit:'Visitors (thousands)',series:[
+  {k:'x',name:'Museum X',c:'#8E3FB0',v:[20,26,34,45,58]},{k:'y',name:'Museum Y',c:'#3E9B4F',v:[15,16,17,18,20]},{k:'z',name:'Museum Z',c:'#D92D20',v:[8,9,11,12,13]}]},
+ {years:[2000,2020,2040],min:0,max:60,step:10,unit:'Commuters (%)',series:[
+  {k:'car',name:'Car',c:'#16213A',v:[55,48,35]},{k:'bus',name:'Bus',c:'#D49A1E',v:[30,27,20]},{k:'bk',name:'Bike',c:'#3E9B4F',v:[15,25,45]}]}];
+{const pc=PK.map((cfg,i)=>LineChart($('#cPk'+(i+1)),cfg));
+ ENTER.sPick=s=>{pc.forEach(c=>c.reset());requestAnimationFrame(()=>{pc.forEach(c=>c.draw());setTimeout(()=>STEP.sPick(s,stepOf(s),true),1400)})};
+ STEP.sPick=(s,n,quiet)=>{pc.forEach(c=>{c.clear();c.focus(null)});
+  if(n>=1){pc[0].end('co','↓',0);pc[0].end('ga','↓',0);pc[0].end('so','↑',0);pc[0].end('wi','↑',0)}
+  if(n>=2){pc[1].seg('x');pc[1].end('x','mạnh',0);pc[1].end('y','nhẹ',-4);pc[1].end('z','nhẹ',8)}
+  if(n>=3){pc[2].shade(2000,2020,'#E3ECFC','TB1','#1F5FD6');pc[2].shade(2020,2040,'#FCEBDD','TB2','#C25E0C')}
+  if(n&&!quiet)SFX.ding()}}
+
+/* ---------- P2 · report ---------- */
+chartSlide('RA',EMP,{
+  1:c=>{c.focus(['a']);EMP.series[0].v.forEach((v,i)=>c.mark('a',i,v+'%',i%2?30:-30))},
+  2:c=>{c.focus(['a']);c.seg('a');c.mark('a',0,'50%');c.mark('a',7,'38%',30);c.end('a','↓',-14)},
+  3:c=>{c.focus(['a']);c.seg('a',2,3);c.seg('a',5,6);c.mark('a',3,'tăng nhẹ');c.mark('a',6,'tăng nhẹ')},
+  4:c=>{c.focus(['b']);c.seg('b');c.mark('b',5,'đỉnh 39%');c.zoom(c.zb(2003,2026,30,44))},
+  5:c=>{c.focus(['c','d']);c.seg('c');c.seg('d');c.at(X_CD,'C vượt D');c.zoom(c.zb(2003,2020,25,38))},
+  6:c=>{c.focus(['a']);c.seg('a');c.mark('a',0,'50%');c.mark('a',7,'38%',30);c.mark('a',3,'gộp');c.mark('a',6,'gộp')}},
   (c,n)=>{if(!n)c.focus(['a'])});
-chartSlide('Ways',EMP,{
-  1:c=>{c.focus(['a','d']);c.seg('a');c.mark('a',0,'①');c.mark('a',5,'②',28);c.mark('a',7,'③',-30)},
-  2:c=>{c.focus(['a','d']);c.seg('d');c.mark('d',0,'①');c.mark('d',7,'③',28)},
-  3:c=>{c.focus(['c','d']);c.mark('d',0,'40%');c.mark('c',0,'20%',28);c.zoom(c.zb(1988,2002,16,44))},
-  4:c=>{c.focus(['c','d']);c.seg('c');c.seg('d');c.at(X_CD,'C vượt D');c.zoom(c.zb(2003,2020,25,38))},
-  5:c=>{c.focus(['c','d']);c.mark('c',7,'33%');c.mark('d',7,'29%',28);c.zoom(c.zb(2014,2026,25,38))}},
-  (c,n)=>{if(!n)c.focus(['a','d'])});
-chartSlide('Squash',EMP,{
-  1:c=>{c.focus(['b']);c.mark('b',0,'30%',28);c.mark('b',5,'đỉnh 39%');c.mark('b',7,'38%',28)},
-  2:c=>{c.focus(['b']);c.seg('b',5,7);c.mark('b',5,'39%');c.mark('b',6,'36%',28);c.mark('b',7,'38%',-30)},
-  3:c=>{c.focus(['a']);c.seg('a',0,6);c.mark('a',0,'50%');c.mark('a',5,'40%',28);c.mark('a',6,'42%')},
-  4:c=>{c.focus(['c']);c.seg('c',0,7);c.mark('c',6,'34%');c.mark('c',7,'33%',28)},
-  5:c=>{c.focus(['a']);c.seg('a',2,4);c.mark('a',3,'47%');c.mark('a',4,'43%',28);c.zoom(c.zb(1997,2012,40,50))}},
-  (c,n)=>{if(!n)c.focus(['b'])});
 
-/* ---------- Part 3 ---------- */
-chartSlide('How',MUS,{
-  1:c=>{th(c);c.mark('dl',3,'đỉnh');c.mark('st',3,'bắt đầu vọt',28)},
-  2:c=>{c.shade(2011,2014,'#E3ECFC');c.mark('cd',0,'#1 · 55%',0,62);c.mark('dl',0,'#2 · 35%',0,62);c.mark('st',0,'#3 · 5%',0,56);c.at(X_DLCD,'DL vượt CD');c.zoom(c.zb(2010.6,2014.6,0,60,30))},
-  3:c=>{c.shade(2014,2018,'#FCEBDD');c.at(X_STCD,'');c.at(X_STDL,'');c.end('st','#1');c.end('dl','#2',-6);c.end('cd','#3',10);c.zoom(c.zb(2013.6,2018.6,0,50,30))},
-  4:c=>{th(c)}});
+/* ---------- P3 · two ways of writing ---------- */
+chartSlide('Seq',EMP,{
+  1:c=>{c.end('a','Đối tượng 1',-14);c.end('d','Đối tượng 2',12)},
+  2:c=>{c.focus(['a']);c.seg('a');c.mark('a',0,'50%');c.mark('a',7,'38%',30)},
+  3:c=>{c.focus(['d']);c.seg('d');c.mark('d',0,'40%');c.mark('d',7,'29%',30)},
+  4:c=>{c.seg('a');c.seg('d')}},
+  (c,n)=>{c.focus(['a','d'])});
+chartSlide('Par',EMP,{
+  1:c=>{g1(c);g2(c);c.vline(2015)},
+  2:c=>{c.mark('b',0,'30%');c.mark('c',0,'20%',30);c.zoom(c.zb(1988,2002,16,36))},
+  3:c=>{g1(c);c.seg('b',0,5);c.seg('c',0,5);c.mark('b',5,'39%');c.mark('c',5,'32%',30)},
+  4:c=>{g2(c,false);c.seg('b',5,7);c.seg('c',5,7);c.mark('b',6,'36%');c.mark('c',6,'34%',30);c.zoom(c.zb(2012,2026,28,42))},
+  5:c=>{c.mark('b',7,'38%');c.mark('c',7,'33%',30);c.zoom(c.zb(2017,2026,28,42))},
+  6:c=>{g1(c);g2(c);c.vline(2015)}},
+  (c)=>{c.focus(['b','c'])});
 
 /* ---------- Bài 1 ---------- */
 chartSlide('E1',EMP,{});
-chartSlide('5A',EMP,{
-  1:c=>{c.focus(['a']);c.seg('a');c.mark('a',0,'50%');c.mark('a',7,'38%',28);c.end('a','↓',-14)},
-  2:c=>{c.focus(['d']);c.seg('d');c.mark('d',0,'40%');c.mark('d',7,'29%',28);c.end('d','↓',12)},
-  3:c=>{c.focus(['b']);c.seg('b');c.mark('b',0,'30%',28);c.mark('b',5,'39%');c.mark('b',7,'38%',28);c.end('b','↑',14)},
-  4:c=>{c.focus(['c']);c.seg('c');c.mark('c',0,'20%',28);c.mark('c',7,'33%',28);c.at(X_CD,'vượt D');c.end('c','↑',-2)},
-  5:c=>{c.end('a','↓',-14);c.end('b','↑',14);c.end('c','↑',-2);c.end('d','↓',12)}});
-chartSlide('5D',EMP,{
-  1:c=>{c.focus(['a','d']);c.seg('a');c.seg('d');c.end('a','TB1 ↓',-14);c.end('d','TB1 ↓',12)},
-  2:c=>{c.focus(['b','c']);c.seg('b');c.seg('c');c.end('b','TB2 ↑',14);c.end('c','TB2 ↑',-2)},
-  3:c=>{c.end('a','TB1 ↓',-14);c.end('d','TB1 ↓',12);c.end('b','TB2 ↑',14);c.end('c','TB2 ↑',-2)}});
-chartSlide('5W1',EMP,{
-  1:c=>{c.focus(['a']);c.mark('a',0,'50% · cao nhất');c.zoom(c.zb(1988,2003,40,52))},
-  2:c=>{c.focus(['a']);c.seg('a',0,5);c.mark('a',5,'40%',28);c.zoom(c.zb(1990,2017,36,52))},
-  3:c=>{c.focus(['a']);c.seg('a',5,7);c.mark('a',6,'42%');c.mark('a',7,'38%',28);c.zoom(c.zb(2013,2026,33,46))},
-  4:c=>{c.focus(['d']);c.mark('d',0,'40%');c.zoom(c.zb(1988,2003,32,44))},
-  5:c=>{c.focus(['d']);c.seg('d');c.mark('d',7,'29%',28)}},
-  (c,n)=>{if(!n)c.focus(['a','d'])});
-chartSlide('5W2',EMP,{
-  1:c=>{c.focus(['b']);c.seg('b',0,5);c.mark('b',0,'30%',28);c.mark('b',5,'39%')},
-  2:c=>{c.focus(['a','b']);c.seg('b',5,7);c.mark('b',6,'36%',28);c.at(X_AB,'38% = A',null,-40);c.zoom(c.zb(2012,2026,32,46))},
-  3:c=>{c.focus(['c']);c.seg('c',0,6);c.mark('c',0,'20%',28);c.mark('c',6,'34%')},
-  4:c=>{c.focus(['c','d']);c.at(X_CD,'vượt D');c.mark('c',7,'33%');c.zoom(c.zb(2003,2026,25,38))}},
-  (c,n)=>{if(!n)c.focus(['b','c'])});
-chartSlide('6A',EMP,{
-  1:c=>{c.focus(['a','b']);c.mark('a',0,'50%');c.mark('b',0,'30%',28);c.zoom(c.zb(1988,2002,26,52))},
-  2:c=>{c.focus(['a','b']);c.seg('a');c.seg('b');c.at(X_AB,'gặp nhau 38%')},
-  3:c=>{c.focus(['c','d']);c.mark('d',0,'40%');c.mark('c',0,'20%',28);c.zoom(c.zb(1988,2002,16,44))},
-  4:c=>{c.focus(['c','d']);c.seg('c');c.seg('d');c.at(X_CD,'C vượt D');c.zoom(c.zb(2000,2022,20,42))},
-  5:c=>{c.focus(['c','d']);c.mark('c',7,'33%');c.mark('d',7,'29%',28);c.zoom(c.zb(2014,2026,25,38))}});
-const pair=c=>{c.end('a','TB1',-14);c.end('b','TB1',14);c.end('c','TB2',-2);c.end('d','TB2',12);c.at(X_AB,'');c.at(X_CD,'')};
-chartSlide('6D',EMP,{
-  1:c=>{c.end('a','TB1',-14);c.end('d','TB1',12);c.end('b','TB2',14);c.end('c','TB2',-2)},
-  2:c=>{pair(c)},3:c=>{pair(c)},4:c=>{pair(c)}});
-chartSlide('6W1',EMP,{
-  1:c=>{c.seg('a');c.seg('b');c.at(X_AB,'hội tụ')},
-  2:c=>{c.mark('a',0,'50%');c.mark('b',0,'30%',28);c.zoom(c.zb(1988,2002,26,52))},
-  3:c=>{c.seg('a');c.seg('b');c.mark('a',3,'2005');c.mark('a',6,'2020');c.mark('b',5,'39%',28)},
-  4:c=>{c.at(X_AB,'38% · 38%');c.zoom(c.zb(2014,2026,33,45))}},
-  (c)=>{c.focus(['a','b'])});
-chartSlide('6W2',EMP,{
-  1:c=>{c.seg('c');c.seg('d');c.at(X_CD,'đổi chỗ')},
-  2:c=>{c.mark('d',0,'40%');c.mark('c',0,'20%',28);c.zoom(c.zb(1988,2002,16,44))},
-  3:c=>{c.seg('c');c.seg('d');c.at(X_CD,'C vượt D');c.zoom(c.zb(2000,2022,20,42))},
-  4:c=>{c.mark('c',7,'33%');c.mark('d',7,'29% · thấp nhất',30,-30);c.zoom(c.zb(2013,2026,25,38))}},
-  (c)=>{c.focus(['c','d'])});
+const tbE=c=>{c.end('a','TB1 ↓',-14);c.end('d','TB1 ↓',12);c.end('b','TB2 ↑',14);c.end('c','TB2 ↑',-2)};
+chartSlide('E1A',EMP,{
+  1:c=>{c.focus(['a']);c.seg('a');c.mark('a',0,'50%');c.mark('a',7,'38%',30);c.mark('a',3,'gộp');c.mark('a',6,'gộp')},
+  2:c=>{c.focus(['d']);c.seg('d');c.mark('d',0,'40%');c.mark('d',7,'29%',30);c.at(X_CD,'C vượt')},
+  3:c=>{c.focus(['b']);c.seg('b');c.mark('b',0,'30%',30);c.mark('b',5,'đỉnh 39%');c.mark('b',7,'38%',30)},
+  4:c=>{c.focus(['c']);c.seg('c');c.mark('c',0,'20%',30);c.mark('c',6,'đỉnh 34%');c.mark('c',7,'33%',30)},
+  5:c=>{tbE(c)}});
+chartSlide('E1W1',EMP,{
+  1:c=>{c.seg('a');c.seg('d');c.end('a','↓',-14);c.end('d','↓',12)},
+  2:c=>{c.focus(['a']);c.mark('a',0,'50% · cao nhất');c.zoom(c.zb(1988,2003,40,52))},
+  3:c=>{c.focus(['a']);c.seg('a');c.mark('a',3,'tăng nhẹ');c.mark('a',6,'tăng nhẹ');c.mark('a',7,'38%',30)},
+  4:c=>{c.focus(['c','d']);c.seg('d');c.mark('d',0,'40%');c.mark('d',7,'29%',30);c.at(X_CD,'C vượt')}},
+  (c,n)=>{if(n<2)c.focus(['a','d'])});
+chartSlide('E1W2',EMP,{
+  1:c=>{c.mark('b',0,'30%');c.mark('c',0,'20%',30);c.zoom(c.zb(1988,2002,16,36))},
+  2:c=>{g1(c);c.seg('b',0,5);c.seg('c',0,5);c.mark('b',5,'39%');c.mark('c',5,'32%',30)},
+  3:c=>{g2(c,false);c.seg('b',5,7);c.seg('c',5,7);c.mark('b',6,'36%');c.mark('c',6,'34%',30);c.zoom(c.zb(2012,2026,28,42))},
+  4:c=>{c.mark('b',7,'38%');c.mark('c',7,'33%',30);c.zoom(c.zb(2017,2026,28,42))}},
+  (c)=>{c.focus(['b','c'])});
 
 /* ---------- Bài 2 ---------- */
 chartSlide('M2',MUS,{});
-chartSlide('5mA',MUS,{
-  1:c=>{c.focus(['cd']);c.seg('cd');c.mark('cd',0,'55%');c.mark('cd',4,'~30%',28);c.mark('cd',7,'25%',28)},
-  2:c=>{c.focus(['dl']);c.seg('dl');c.mark('dl',0,'35%',28);c.mark('dl',3,'đỉnh 43%');c.mark('dl',7,'30%',28)},
-  3:c=>{c.focus(['st']);c.seg('st');c.mark('st',0,'5%',-28);c.mark('st',3,'15%',28);c.mark('st',7,'42%')},
-  4:c=>{c.end('cd','TB1 ↓',12);c.end('dl','TB1 ↓',-8);c.end('st','TB2 ↑')}});
+chartSlide('M2A',MUS,{
+  1:c=>{c.focus(['cd']);c.seg('cd');c.mark('cd',0,'55%');c.mark('cd',7,'25%',30)},
+  2:c=>{c.focus(['dl']);c.seg('dl');c.mark('dl',0,'35%',30);c.mark('dl',3,'đỉnh 43%');c.mark('dl',7,'30%',30)},
+  3:c=>{c.focus(['st']);c.seg('st');c.mark('st',0,'5%',-28);c.mark('st',3,'15%',30);c.mark('st',7,'42%');c.at(X_STCD,'');c.at(X_STDL,'')},
+  4:c=>{th(c);c.mark('dl',3,'đổi hướng');c.mark('st',3,'tăng tốc',30)},
+  5:c=>{th(c)}});
 chartSlide('5mW1',MUS,{
   1:c=>{c.focus(['cd']);c.mark('cd',0,'55%');c.zoom(c.zb(2010.6,2013,38,60))},
-  2:c=>{c.focus(['cd']);c.seg('cd');c.mark('cd',4,'~30%',28);c.mark('cd',7,'25%',28)},
-  3:c=>{c.focus(['dl']);c.seg('dl',0,3);c.mark('dl',0,'35%',28);c.mark('dl',3,'đỉnh 43%')},
-  4:c=>{c.focus(['dl']);c.seg('dl',3,7);c.mark('dl',7,'30%',28)}},
+  2:c=>{c.focus(['cd']);c.seg('cd');c.mark('cd',7,'25%',30)},
+  3:c=>{c.focus(['dl']);c.seg('dl',0,3);c.mark('dl',0,'35%',30);c.mark('dl',3,'đỉnh 43%')},
+  4:c=>{c.focus(['dl']);c.seg('dl',3,7);c.mark('dl',7,'30%',30)}},
   (c,n)=>{if(!n)c.focus(['cd','dl'])});
-chartSlide('5mEx',MUS,{
-  1:c=>{c.seg('st');c.mark('st',0,'5%',-28);c.mark('st',3,'15%',28);c.mark('st',7,'42%')},
-  2:c=>{c.seg('st');c.at(X_STCD,'');c.at(X_STDL,'');c.mark('st',7,'42%')}},
-  (c)=>{c.focus(['st'])});
-chartSlide('6mA',MUS,{
-  1:c=>{c.mark('cd',0,'#1',0,30);c.mark('dl',0,'#2',0,30);c.mark('st',0,'#3',0,30);c.zoom(c.zb(2010.6,2012.6,0,60,30))},
-  2:c=>{c.focus(['dl','cd']);c.at(X_DLCD,'DL > CD');c.zoom(c.zb(2011.5,2014.5,30,50))},
-  3:c=>{c.focus(['st','cd']);c.at(X_STCD,'ST > CD',null,40);c.zoom(c.zb(2014.5,2017.5,18,40))},
-  4:c=>{c.focus(['st','dl']);c.at(X_STDL,'ST > DL');c.zoom(c.zb(2015.5,2018.4,24,44))},
-  5:c=>{c.end('st','#1');c.end('dl','#2',-6);c.end('cd','#3',10);c.zoom(c.zb(2016,2018.7,18,48))}});
-chartSlide('6mD',MUS,{
-  1:c=>{c.focus(['cd','st']);c.seg('cd');c.seg('st');c.at(X_STCD,'đổi chỗ');c.end('cd','TB1',8);c.end('st','TB1')},
-  2:c=>{c.focus(['dl']);c.seg('dl');c.mark('dl',3,'đỉnh');c.end('dl','TB2')},
-  3:c=>{th(c)}});
+chartSlide('5mW2',MUS,{
+  1:c=>{c.mark('st',0,'5%',-28);c.zoom(c.zb(2010.6,2013,0,20))},
+  2:c=>{c.seg('st',0,3);c.mark('st',3,'15%',30);c.zoom(c.zb(2010.6,2014.6,0,24))},
+  3:c=>{c.focus(null);c.seg('st',3,7);c.at(X_STCD,'');c.at(X_STDL,'')},
+  4:c=>{c.mark('st',7,'42%');c.zoom(c.zb(2016,2018.6,18,48))}},
+  (c,n)=>{if(n!==3)c.focus(['st'])});
 chartSlide('6mW1',MUS,{
-  1:c=>{c.mark('cd',0,'55%');c.mark('st',0,'5%',-28);c.zoom(c.zb(2010.6,2013,0,60))},
-  2:c=>{c.focus(['cd']);c.seg('cd',0,4);c.mark('cd',4,'~30%',28)},
-  3:c=>{c.focus(['st','cd']);c.seg('st');c.mark('st',3,'2014',28);c.at(X_STCD,'vượt CDs',null,40)},
-  4:c=>{c.mark('st',7,'42%');c.mark('cd',7,'25%',28);c.zoom(c.zb(2016,2018.6,18,48))}},
-  (c,n)=>{if(n!==3&&n!==2)c.focus(['cd','st'])});
+  1:c=>{},
+  2:c=>{c.mark('cd',0,'#1 · 55%',0,62);c.mark('dl',0,'#2 · 35%',0,62);c.mark('st',0,'#3 · 5%',0,56);c.zoom(c.zb(2010.6,2012.6,0,60,30))},
+  3:c=>{c.focus(['cd','dl']);c.seg('cd',0,3);c.seg('dl',0,3);c.mark('cd',3,'~36%',30);c.mark('dl',3,'đỉnh 43%');c.at(X_DLCD,'');c.zoom(c.zb(2010.6,2014.6,28,58))},
+  4:c=>{c.focus(['st']);c.seg('st',0,3);c.mark('st',3,'15%',-30);c.zoom(c.zb(2010.6,2014.6,0,24))}},
+  (c)=>{c.shade(2011,2014,'#E3ECFC','2011–2014','#1F5FD6')});
 chartSlide('6mW2',MUS,{
-  1:c=>{c.focus(['dl']);c.seg('dl')},
-  2:c=>{c.focus(['dl','cd']);c.seg('dl',0,3);c.mark('dl',0,'35%',28);c.mark('dl',3,'đỉnh 43%');c.at(X_DLCD,'',null)},
-  3:c=>{c.focus(['dl','st']);c.seg('dl',3,7);c.at(X_STDL,'bị vượt')},
-  4:c=>{c.focus(['dl']);c.mark('dl',0,'35%',28);c.mark('dl',7,'30%',28)}},
-  (c,n)=>{if(!n)c.focus(['dl'])});
-chartSlide('6T',MUS,{
-  1:c=>{c.shade(2011,2014,'#E3ECFC','TB1','#1F5FD6');c.mark('cd',0,'55%',0,40);c.mark('dl',0,'35%',0,40);c.mark('st',0,'5%',0,34);c.at(X_DLCD,'');c.zoom(c.zb(2010.6,2014.6,0,60,30))},
-  2:c=>{c.shade(2014,2018,'#FCEBDD','TB2','#C25E0C');c.at(X_STCD,'');c.at(X_STDL,'');c.end('st','#1');c.end('dl','#2',-6);c.end('cd','#3',10);c.zoom(c.zb(2013.6,2018.7,0,50,30))},
-  3:c=>{th(c)}});
-
-/* one paragraph = 5 bars: highlight the sentence the card talks about */
-STEP.oRole=(s,n)=>{$$('.pbars>div',s).forEach((b,i)=>{b.classList.toggle('on',i===n-1);b.classList.toggle('done',i<n-1)});if(n)SFX.pop(Math.min(n,6))};
-STEP.pTree=(s,n)=>{n&&SFX.zip()};
+  1:c=>{},
+  2:c=>{c.focus(['st']);c.seg('st',3,7);c.at(X_STCD,'');c.at(X_STDL,'');c.mark('st',7,'42%');c.zoom(c.zb(2013.6,2018.6,10,48))},
+  3:c=>{c.focus(['dl','cd']);c.seg('dl',3,7);c.seg('cd',3,7);c.mark('dl',7,'30%');c.mark('cd',7,'25%',30);c.zoom(c.zb(2013.6,2018.6,18,48))},
+  4:c=>{c.end('st','#1');c.end('dl','#2',-6);c.end('cd','#3',10)}},
+  (c)=>{c.shade(2014,2018,'#FCEBDD','2014–2018','#C25E0C')});
 
 /* writing slides: fill "Bài của lớp" on the last step */
 $$('.wr').forEach(w=>{const s=w.closest('.slide'),id=s.id,prevS=STEP[id];
@@ -288,7 +260,7 @@ document.addEventListener('click',e=>{
 
 /* ================= teacher edit mode ================= */
 $$('.fc .bk').forEach(b=>{if(!b.firstElementChild||b.children.length>1||b.firstElementChild.tagName!=='SPAN')b.innerHTML='<span>'+b.innerHTML+'</span>'});
-const EDSEL='h1,h2,h3,p,li,td,th,.lab,.fc .f b,.fc .f span,.fc .bk>span,.fix>span,.bank span,.chk div>p,.gc>b,.fr>b,.fr>span,.frq,.ta>span,.ask,.rank>div,.vs2>div';
+const EDSEL='h1,h2,h3,p,li,td,th,.lab,.rr>span,.pa>b,.pa>span,.fc .f b,.fc .f span,.fc .bk>span,.fix>span,.bank span,.chk div>p,.gc>b,.fr>b,.fr>span,.frq,.ta>span,.ask,.rank>div,.vs2>div';
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(s.id==='sScore')return;
   const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.wpara,.mg')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));

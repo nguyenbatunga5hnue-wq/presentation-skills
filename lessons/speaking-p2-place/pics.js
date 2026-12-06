@@ -166,7 +166,7 @@ const VIL=svgS(
    <path d="M660 34 L766 120 M766 34 L660 120" stroke="${K.red}" stroke-width="7" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="140">${A('stroke-dashoffset','140;0;0',2.4,'keyTimes="0;.4;1"')}</path>`)+
  F('nowhere',`<line x1="626" y1="398" x2="626" y2="470" stroke="#7A5230" stroke-width="5"/><path d="M586 380 H676 L692 394 L676 408 H586Z" fill="#fff" stroke="${K.ink}" stroke-width="2"/><text x="634" y="399" font-size="13" font-weight="800" text-anchor="middle" fill="${K.ink}" font-family="Arial">CITY 90 km</text>
    <circle cx="626" cy="470" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0">${A('r','10;60',2.6)}${A('opacity','.8;0',2.6)}</circle>`)+
- F('bored',`<g transform="translate(238 396)"><rect x="-14" y="-6" width="28" height="6" fill="#8B5A2B"/>${person(0,-6,K.pur,{s:.9})}</g>${[0,1,2].map(i=>`<text x="250" y="352" font-size="${12+i*3}" font-weight="800" fill="${K.blue}" font-family="Arial" opacity="0">Z${A('opacity','0;1;0',2.4,`begin="${i*.8}s"`)}${AT('translate','0 0;16 -30',2.4,`begin="${i*.8}s"`)}</text>`).join('')}`)
+ F('bored',`<g transform="translate(238 396)"><rect x="-14" y="-6" width="28" height="6" fill="#8B5A2B"/>${person(0,-6,K.pur,{s:.9})}</g>${[0,1,2].map(i=>`<text x="${250+i*14}" y="${356-i*16}" font-size="${12+i*3}" font-weight="800" fill="${K.blue}" font-family="Arial" opacity="0">Z${A('opacity','0;1;1;0',2.4,`begin="${i*.5}s" keyTimes="0;.2;.7;1"`)}</text>`).join('')}`)
 );
 
 /* ================= Place 4 · Australia ================= */

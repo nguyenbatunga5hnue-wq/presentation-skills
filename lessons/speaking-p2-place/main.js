@@ -45,7 +45,7 @@ function shake(el){el.classList.remove('bad');void el.offsetWidth;el.classList.a
    c: [cue card, what to stress, scene features, extra language, night?] */
 const PARTS=['Mở bài','Thân bài 1','Thân bài 2','Thân bài 3','Kết bài'],TIMES=[15,30,45,30,10];
 const PL={
-dn:{name:'Đà Nẵng',sc:'dn',q:'Đà Nẵng có gì?',tb:['Where it is and when I went','What I did there','Why it stands out'],
+dn:{name:'Đà Nẵng',sc:'dn',q:'Đà Nẵng có gì?',pn:['Mở bài','Giới thiệu chung','Trải nghiệm','Điểm nổi bật','Kết bài'],tb:['Where it is and when I went','What I did there','Why it stands out'],
  v:[['a coastal city','thành phố ven biển','Nha Trang is another *coastal city* with long sandy beaches.',['sea','city']],
   ['be nestled between','nằm nép mình giữa','The town *is nestled between* green hills and a quiet bay.',['mountains','sea']],
   ['a laid-back pace of life','nhịp sống thư thái','People there enjoy *a laid-back pace of life*, sipping coffee by the sea.',['hammock']],
@@ -85,7 +85,7 @@ dn:{name:'Đà Nẵng',sc:'dn',q:'Đà Nẵng có gì?',tb:['Where it is and whe
   ['a place you have travelled to that you would like to recommend to others','Thêm lời khuyên: đi mùa nào, nên làm gì.',['pin','path','dragon'],['recommend + V-ing','If you ever …, make sure …']],
   ['a place you would like to visit in your free time','Biển Mỹ Khê: lần sau muốn nghỉ ngơi cả ngày và học lướt sóng.',['beach','sea','hammock'],['would + V']]]},
 
-hk:{name:'Hồ Hoàn Kiếm',sc:'hk',q:'Quanh Hồ Gươm có gì?',tb:['Where it is and why it is important','Two sides of the lake','My favourite spot nearby'],
+hk:{name:'Hồ Hoàn Kiếm',sc:'hk',q:'Quanh Hồ Gươm có gì?',pn:['Mở bài','Vị trí & truyền thuyết','Hai mặt của hồ','Góc yêu thích','Kết bài'],tb:['Where it is and why it is important','Two sides of the lake','My favourite spot nearby'],
  v:[['in the heart of','ngay trung tâm','My school is right *in the heart of* the city.',['heart','oldquarter']],
   ['legend has it that','truyền thuyết kể rằng','*Legend has it that* a golden turtle took back the magic sword.',['legend']],
   ['symbolise / embody','tượng trưng / hiện thân cho','The white dove *symbolises* peace.',['dove','tower']],
@@ -125,7 +125,7 @@ hk:{name:'Hồ Hoàn Kiếm',sc:'hk',q:'Quanh Hồ Gươm có gì?',tb:['Where i
   ['a noisy place you have been to','Phố đi bộ buổi tối cuối tuần: âm thanh, cảm giác.',['noise','vendors','crowd'],[],1],
   ['a shop/store you enjoy visiting','Hiệu sách ở phố sách Đinh Lễ: không gian, việc mình làm ở đó.',['books','near'],[]]]},
 
-vil:{name:'Nhà ông bà ở quê',sc:'vil',q:'Ở quê có gì?',tb:['Where it is and what it looks like','Why I love visiting','Why I wouldn’t live there'],
+vil:{name:'Nhà ông bà ở quê',sc:'vil',q:'Ở quê có gì?',pn:['Mở bài','Giới thiệu chung','Vì sao thích về','Vì sao không ở lâu','Kết bài'],tb:['Where it is and what it looks like','Why I love visiting','Why I wouldn’t live there'],
  v:[['in the middle of nowhere','ở nơi hẻo lánh','The farm is *in the middle of nowhere*, 20 km from the nearest shop.',['nowhere']],
   ['as far as the eye can see','trải dài tới tận chân trời','Rice fields stretch *as far as the eye can see*.',['fields']],
   ['peace and quiet','sự yên bình, tĩnh lặng','I go to the countryside for some *peace and quiet*.',['quiet','sounds']],
@@ -164,7 +164,7 @@ vil:{name:'Nhà ông bà ở quê',sc:'vil',q:'Ở quê có gì?',tb:['Where it 
   ['somewhere near a natural place that you have been to','Tập trung vào cánh đồng và con sông, buổi dã ngoại.',['fields','river'],[]],
   ['a boring place','Chuyển trọng tâm sang phần nhàm chán: không có gì làm, đi ngủ lúc 9 giờ tối.',['bored','nomall','wifi','clock'],[]]]},
 
-au:{name:'Úc · sống ngắn hạn',sc:'au',q:'Ở Úc mình sẽ làm gì?',tb:['Where and for how long','What I would do there','Why Australia, and why only for a short time'],
+au:{name:'Úc · sống ngắn hạn',sc:'au',q:'Ở Úc mình sẽ làm gì?',pn:['Mở bài','Kế hoạch','Sẽ làm gì','Lý do & băn khoăn','Kết bài'],tb:['Where and for how long','What I would do there','Why Australia – and why not for long'],
  v:[['a working holiday','kỳ nghỉ vừa làm vừa du lịch','Many students go on *a working holiday* after graduating.',['flight','cafe']],
   ['immerse myself in the culture','đắm mình vào văn hoá','I want to *immerse myself in the culture* and talk to the locals.',['culture']],
   ['multicultural and diverse','đa văn hoá và đa dạng','Sydney is *multicultural and diverse*, with people from all over the world.',['culture','opera']],
@@ -261,7 +261,7 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('editi
 /* ================= building the talk, idea by idea ================= */
 $$('.ts').forEach(s=>{const P=PL[s.dataset.p],N=P.t.length;s.dataset.steps=N*2+1;
   s.innerHTML=`<div class="hdr"><h2>Xây bài nói · ${esc(P.name)}</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Nói cả bài"></div></div></div>
-   <div class="tbar">${PARTS.map((p,i)=>`<div class="tseg p${i}" style="flex:${TIMES[i]}" data-pt="${i}"><b>${p}</b><i>${i>=1&&i<=3?esc(P.tb[i-1]):TIMES[i]+'″'}</i></div>`).join('')}</div>
+   <div class="tbar">${PARTS.map((p,i)=>`<div class="tseg p${i}" style="flex:${TIMES[i]}" data-pt="${i}"><b>${esc(P.pn[i])}</b><i>${i>=1&&i<=3?esc(P.tb[i-1]):'~'+TIMES[i]+'″'}</i></div>`).join('')}</div>
    <div class="tsw">${SCN(P.sc)}<div class="tcard"></div></div><div class="tfull"></div>`;
   STEP[s.id]=(s,n)=>{paintT(s,n);n>N*2?SFX.cheer():n%2?SFX.pop(2):SFX.chime()};ENTER[s.id]=s=>paintT(s,stepOf(s))});
 function useChips(P,it){return it[5].map(i=>`<span class="uv"><b>${esc(P.v[i][0])}</b>${esc(P.v[i][1])}</span>`).join('')+
@@ -274,19 +274,19 @@ function paintT(s,n){const P=PL[s.dataset.p],T=P.t,N=T.length,full=n>N*2;
   const c=$('.tcard',s);
   if(!it&&!full){c.innerHTML=`<span class="lab">${esc(P.name)} · ${N} ý</span><p class="vq">1 bài nói → ${P.c.length} đề</p><div class="tlg"><span class="vh">từ vựng</span><span class="gh">ngữ pháp</span></div>`}
   else if(it){const same=T.filter(x=>x[0]===it[0]),k=same.indexOf(it)+1;
-    c.innerHTML=`<span class="lab pc${it[0]}">${PARTS[it[0]]}${it[0]>=1&&it[0]<=3?' · '+esc(P.tb[it[0]-1]):''} · ý ${k}/${same.length}</span>
+    c.innerHTML=`<span class="lab pc${it[0]}">${esc(P.pn[it[0]])} · ~${TIMES[it[0]]}″ · ý ${k}/${same.length}</span>
      <p class="tq">${esc(it[1])}</p><div class="kws">${it[2].map(w=>`<span class="kw">${esc(w)}</span>`).join('')}</div>
-     ${sub?`<div class="tsent">${markS(it[3])} ${sayBtn(it[3])}</div><div class="uses">${useChips(P,it)}</div>`:`<div class="ttry"><span class="mg" data-mg="intro"></span><span>Lớp thử nói ý này</span></div>`}`;
+     ${sub?`<div class="tsent${plain(it[3]).length>150?' long':''}${useChips(P,it).split('<span').length>4?' many':''}">${markS(it[3])} ${sayBtn(it[3])}</div><div class="uses">${useChips(P,it)}</div>`:`<div class="ttry"><span class="mg" data-mg="intro"></span><span>Lớp thử nói ý này</span></div>`}`;
     fillMG(c)}
   c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter');
   if(full){$('.tfull',s).innerHTML=`<div class="tfh">${sayBtn(T.map(x=>x[3]).join(' '))}<span>${T.map(x=>plain(x[3])).join(' ').split(/\s+/).length} từ</span></div>`+
-    PARTS.map((p,k)=>`<div class="tfr"><span class="lab pc${k}">${p}</span><p>${T.filter(x=>x[0]===k).map(x=>markS(x[3])).join(' ')}</p></div>`).join('')}}
+    PARTS.map((p,k)=>`<div class="tfr"><span class="lab pc${k}">${esc(P.pn[k])}</span><p>${T.filter(x=>x[0]===k).map(x=>markS(x[3])).join(' ')}</p></div>`).join('')}}
 
 /* ================= practice: pick a cue card of the cluster ================= */
 const PS={};
 $$('.ps').forEach(s=>{const P=PL[s.dataset.p];PS[s.id]={i:0,v:new Set(),g:new Set(),gi:0,added:false};
   s.innerHTML=`<div class="hdr"><h2>Luyện nói · ${esc(P.name)}</h2><div class="tools"><div class="timer sm2" data-sec="60" data-label="Chuẩn bị"></div><div class="timer sm2" data-sec="120" data-label="Nói"></div></div></div>
-   <div class="psw"><div class="pcl">${P.c.map((c,i)=>`<div class="pci" data-pc="${i}"><i>${i+1}</i><span>Describe ${esc(c[0])}</span></div>`).join('')}<div class="pscore"></div></div>
+   <div class="psw"><div class="pcl">${P.c.map((c,i)=>`<div class="pci" data-pc="${i}"><i>${i+1}</i><span>${esc(c[0])}</span></div>`).join('')}<div class="pscore"></div></div>
     <div class="pmain"><div class="ptop"><div class="pcard"></div>${SCN(P.sc)}</div>
      <div class="prow"><span class="plb vlb">Từ vựng</span><div class="pchips pv"></div></div>
      <div class="prow"><span class="plb glb">Ngữ pháp</span><div class="pchips pg"></div></div></div></div>`;

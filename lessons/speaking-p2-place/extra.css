@@ -227,3 +227,19 @@ body.editing [contenteditable="true"]:not(.wbx){outline:2px dashed var(--orange)
 .pcl .pscore button.b{font-size:1.4cqi;padding:.6cqi}
 .pq{font-size:2.4cqi}
 .mxinfo button.b{font-size:1.5cqi;padding:.5cqi 1.2cqi}
+/* overlap fixes */
+.vc2{flex:none}
+.vall .vlist{gap:.4cqi}.vall .vch{font-size:1.25cqi;padding:.22cqi .7cqi}
+.vall .vc2{min-height:0}
+.tsent.long{font-size:1.8cqi;line-height:1.5}
+.tsent.many{padding:.8cqi 1.1cqi}
+.tcard{gap:.8cqi}
+.pci{font-size:1.2cqi;padding:.55cqi .8cqi}
+.pcl{gap:.45cqi}
+.pcl .pscore{gap:.5cqi;padding:.7cqi}
+.pcl .ptot{font-size:1.2cqi}.pcl .ptot b{font-size:1.6cqi}.pcl .ptot .tt2 b{font-size:1.9cqi}
+.pcl .gp{font-size:1.1cqi;padding:.15cqi .6cqi}
+.pcl .pscore button.b{font-size:1.2cqi;padding:.4cqi}
+.vw2 b{font-size:2.4cqi}.vvi{font-size:1.8cqi}.vex{font-size:1.5cqi}
+.vch{font-size:1.2cqi;padding:.25cqi .75cqi}
+.vpan{gap:.9cqi}.vc2{padding:1.1cqi 1.4cqi;gap:.6cqi}

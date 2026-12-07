@@ -8,6 +8,11 @@ const head=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><path d="M${
 const building=(x,y,w,h,c)=>`<path d="M${x-4} ${y}L${x+w/2} ${y-14}L${x+w+4} ${y}Z" fill="${c||K.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${K.pap}" stroke="${K.ink}" stroke-width="3"/>`+
   [0,1,2].map(i=>`<rect x="${x+5+i*(w-10)/3}" y="${y+5}" width="${(w-10)/3-4}" height="${h-10}" fill="${K.sky}"/>`).join('');
 const MG={
+ /* ---------- council meeting ---------- */
+ delegate:svg(head(60,22,K.blue)+`<path d="M38 50h44l-6 34H44z" fill="${K.ink}"/><rect x="34" y="44" width="52" height="8" rx="3" fill="${K.ora}"/><path d="M70 44l8-14" stroke="${K.ink}" stroke-width="3" stroke-linecap="round"/><circle cx="79" cy="28" r="4" fill="${K.ink}"/>`+
+  `<g class="m-hop"><path d="M92 18q6 6 0 12M100 13q10 11 0 22" fill="none" stroke="${K.ora}" stroke-width="3" stroke-linecap="round"/></g>`),
+ chair:svg(head(46,22,K.ora)+`<rect x="14" y="52" width="92" height="10" rx="3" fill="#8A5A34"/><path d="M22 62v22M98 62v22" stroke="#8A5A34" stroke-width="5"/><rect x="72" y="46" width="22" height="6" rx="2" fill="${K.ink}"/>`+
+  `<g transform="translate(80 30)"><g class="m-gavel"><path d="M0 0l14 14" stroke="#7A4E2D" stroke-width="4" stroke-linecap="round"/><rect x="-10" y="-8" width="16" height="10" rx="2" transform="rotate(45)" fill="#7A4E2D"/></g></g>`),
  /* ---------- six axes ---------- */
  ax1:svg(building(62,40,46,40)+coin(26,18,8,'m-fall a')+coin(40,10,7,'m-fall b')+coin(22,2,6,'m-fall c')+
   `<path d="M8 82h104" stroke="${K.ink}" stroke-width="3"/><rect x="10" y="58" width="40" height="24" rx="4" fill="${K.ora}"/><rect x="22" y="54" width="16" height="6" rx="2" fill="${K.ink}"/>`),
@@ -76,3 +81,4 @@ const MG={
 window.MG=MG;
 window.fillMG=function(root){(root||document).querySelectorAll('.mg[data-mg]').forEach(e=>{if(!e.firstChild&&MG[e.dataset.mg])e.innerHTML=MG[e.dataset.mg]})};
 })();
+window.AUDIO={"public spending": "audio/public-spending.mp3", "allocate funds to": "audio/allocate-funds-to.mp3", "taxpayers' money": "audio/taxpayers-money.mp3", "opportunity cost": "audio/opportunity-cost.mp3", "cost-effective": "audio/cost-effective.mp3", "long-term investment": "audio/long-term-investment.mp3", "impose a tax on": "audio/impose-a-tax-on.mp3", "progressive taxation": "audio/progressive-taxation.mp3", "tax revenue": "audio/tax-revenue.mp3", "tax evasion": "audio/tax-evasion.mp3", "introduce legislation": "audio/introduce-legislation.mp3", "a ban on": "audio/a-ban-on.mp3", "infrastructure": "audio/infrastructure.mp3", "public services": "audio/public-services.mp3", "public goods": "audio/public-goods.mp3", "public amenities": "audio/public-amenities.mp3", "ease traffic congestion": "audio/ease-traffic-congestion.mp3", "renovate / restore": "audio/renovate-restore.mp3", "state intervention": "audio/state-intervention.mp3", "personal freedom": "audio/personal-freedom.mp3", "subsidise": "audio/subsidise.mp3", "government funding": "audio/government-funding.mp3", "personal income tax": "audio/personal-income-tax.mp3", "vat": "audio/vat.mp3"};

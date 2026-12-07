@@ -240,46 +240,66 @@ function drawSp(svg,n){svg.innerHTML='';const g=el('g',{},svg),u=80;
   if(n>=3)txt(g,320,40,'Gấp khoảng 4 lần',{class:'st1','text-anchor':'middle'})}
 STEP.sSpace=(s,n)=>{drawSp($('#spSvg'),n);SFX.pop(n+1)};ENTER.sSpace=s=>drawSp($('#spSvg'),stepOf(s));
 
-/* ================= P6 · Ideas Bank: picture + keywords first, sentence on the next step ================= */
-const IDEAS=[
- ['L','ruralroad.jpg','Thuế trả cho hàng hóa công',['street lighting','rural roads','no incentive'],'Taxes pay for <span class="vb">public goods</span> that private companies have no incentive to provide, such as street lighting and rural roads.'],
- ['L','hospital.jpg','Thu hẹp khoảng cách giàu nghèo',['the rich pay more','free healthcare','poorer families'],'<span class="vb">progressive taxation</span> means the rich contribute more, so that poorer families can still access free education and healthcare.'],
- ['L','metro.jpg','Metro: đắt nhưng dùng lâu',['expensive','millions of passengers','for decades'],'A metro line is expensive to build, but it is a <span class="vb">long-term investment</span> that serves millions of passengers for decades.'],
- ['L','soda','Thuế đổi thói quen',['sugary drinks','discourage','raise money'],'A tax on cigarettes or sugary drinks discourages unhealthy habits and raises money for the health system at the same time.'],
- ['L','nguyenhue.jpg','Văn hóa & không gian công cộng',['national identity','tourists','free places to relax'],'Museums, public art and parks strengthen national identity, attract tourists and give residents free places to relax.'],
- ['L','notax','Nếu không có thuế?',['only the rich','basic services','widen the gap'],'Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.'],
- ['R','mydinh.jpg','Tiền có hạn',['limited budget','prestige projects','schools and hospitals'],'Every budget is limited, so money spent on prestige projects such as stadiums is money not spent on schools or hospitals: this is the <span class="vb">opportunity cost</span>.'],
- ['R','nosmoke','Tự do cá nhân',['too much control','adults choose','harm others'],'Too much <span class="vb">state intervention</span> restricts <span class="vb">personal freedom</span>; adults should make their own choices as long as they do not harm others.'],
- ['R','opera.jpg','Cải tạo thay vì xây mới',['cheaper','sustainable','heritage'],'Renovating existing buildings is usually cheaper and more sustainable than building new ones, and it preserves a city’s heritage.'],
- ['R','private','Để tư nhân làm',['competition','efficient','regulate'],'Private companies may run some services more efficiently because competition pushes them to cut costs; the government should regulate, not run everything.']];
-(()=>{const s=$('#sIdeas');s.dataset.steps=IDEAS.length*2;
-  const pic=d=>/\.jpg$/.test(d[1])?`<img src="${d[1]}" alt="">`:`<span class="mg" data-mg="${d[1]}"></span>`;
-  s.innerHTML=`<div class="hdr"><h2>Ideas Bank</h2><div class="idots">${IDEAS.map((d,i)=>`<i class="${d[0]}" data-i="${i+1}"></i>`).join('')}</div></div>
-  <div class="idw"><div class="idf idf0 in"><span class="mg" data-mg="balance"></span><p class="big">Nhìn hình → nói → xem câu mẫu</p><div class="idleg"><span class="L">Vì sao cần thuế & chi tiêu công</span><span class="R">Giới hạn & phản biện</span></div></div>
-  ${IDEAS.map((d,i)=>`<div class="idf ${d[0]}" data-i="${i+1}"><div class="idpic">${pic(d)}</div><div class="idr"><span class="side">${d[0]==='L'?'Vì sao cần thuế':'Phản biện'} · ${i+1}/10</span><b class="idv">${d[2]}</b><div class="idk">${d[3].map(k=>`<span>${k}</span>`).join('')}</div><p class="ide">${d[4]}</p></div></div>`).join('')}</div>`})();
-STEP.sIdeas=(s,n)=>{const i=Math.ceil(n/2),rev=n>0&&n%2===0;
-  $$('.idf',s).forEach(f=>{const k=+(f.dataset.i||0);f.classList.toggle('in',k===i);f.classList.toggle('gone',k<i);f.classList.toggle('rev',k===i&&rev)});
-  $$('.idots i',s).forEach(d=>{const k=+d.dataset.i;d.classList.toggle('dn',k<i||(k===i&&rev));d.classList.toggle('cur',k===i)});
-  rev?SFX.ding():n?SFX.pop((i%6)+1):SFX.tick()};
+/* ================= P1 · the essay as a house: foundation = 6 axes, frame = thinking frame, bricks = lenses, roof = opinion ================= */
+(()=>{const svg=$('#houseSvg');const AXC=['#1F5FD6','#8E3FB0','#18794E','#C25E0C','#B42318','#0E7490'];
+  svg.innerHTML=`<g class="hfound" data-s="1">${[0,1,2,3,4,5].map(i=>`<g><rect x="${66+i*79}" y="352" width="73" height="46" rx="6" fill="${AXC[i]}"/><text x="${102+i*79}" y="383" text-anchor="middle" class="st1 w">${i+1}</text></g>`).join('')}<path d="M40 400h520" stroke="#16213A" stroke-width="5"/></g>
+  <g class="hframe" data-s="2"><path d="M90 350V130M510 350V130M300 350V130M90 350H510M90 277H510M90 204H510M90 131H510" stroke="#8A5A34" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+  <g class="hbricks" data-s="4">${[0,1,2].map(f=>[0,1].map(h=>[0,1].map(r=>[0,1,2].map(k=>{const x=98+h*210+k*66+(r?16:0),y=139+f*73+r*31;return `<rect class="hb" style="animation-delay:${(f*12+h*6+r*3+k)*.03}s" x="${x}" y="${y}" width="${r&&k===2?44:60}" height="26" rx="3" fill="${AXC[(f+h+r+k)%6]}" opacity=".6"/>`}).join('')).join('')).join('')).join('')}</g>
+  <g class="hroof" data-s="5"><path d="M60 132L300 22L540 132z" fill="#E2622D" stroke="#16213A" stroke-width="5" stroke-linejoin="round"/><text x="300" y="104" text-anchor="middle" class="st1 w">Quan điểm cá nhân</text></g>
+  <g class="hfl" data-s="3">${['① Ai hưởng lợi?','② Ai trả tiền?','③ Nhà nước hay tư nhân?'].map((t,i)=>`<g><rect x="170" y="${300-i*73-14}" width="260" height="34" rx="17" fill="#fff" stroke="#16213A" stroke-width="3"/><text x="300" y="${300-i*73+9}" text-anchor="middle" class="st2">${t}</text></g>`).join('')}</g>`})();
+STEP.sHouse=(s,n)=>{n===5?SFX.chime():n===4?SFX.zip():n?SFX.thud():SFX.tick()};
 
-/* ================= P7 · idea tree: roots = prompt, trunk = framework, branches = two sides, canopy = lenses, leaves = ideas, fruit = essay ================= */
+/* each prompt has its own frame: the same three floors, asked about this prompt */
+const FR=[['metro','Metro hay mở rộng đường?','Discuss both views',['Metro có lợi cho ai?','Ai chi tiền?','Nhà nước hay tư nhân làm?'],[1,3,5]],
+ ['salary','Giữ hết tiền, không đóng thuế?','Agree / Disagree',['Thuế có lợi cho ai?','Ai đóng nhiều nhất?','Không thuế, tư nhân lo được?'],[1,5]],
+ ['oldphone','Dạy máy tính cho người 65 tuổi?','Agree / Disagree',['Lớp học có lợi cho ai?','Ai chi tiền?','Nhà mạng, ngân hàng dạy được?'],[1,2,5]]];
+$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
+  <div class="ffl">${f[3].map((q,k)=>`<span><i>${k+1}</i>${q}</span>`).join('')}</div><div class="ffound">${[1,2,3,4,5,6].map(a=>`<i class="${f[4].includes(a)?'on':''}">${a}</i>`).join('')}<small>trục nền</small></div></div>`).join('');
+
+/* ================= P6 · Ideas Bank as a city-council meeting: motion → delegate → rebuttal → the chair's decision ================= */
+const MOT=[
+ ['museum.jpg','Chi 2.300 tỷ xây bảo tàng mới?',['Sở Văn hóa','Bảo tàng giữ bản sắc, hút du khách',['national identity','attract tourists']],['Sở Tài chính','Số tiền đó xây được hàng chục trường',['opportunity cost','schools and hospitals']],
+  'Museums matter, but every budget is limited, so the city must weigh the <span class="vb">opportunity cost</span> and put schools and hospitals first.'],
+ ['metro.jpg','Xây metro bằng tiền ngân sách?',['Sở Giao thông','Triệu người đi, dùng hàng chục năm',['long-term investment','ease traffic congestion']],['Đại biểu doanh nghiệp','Để tư nhân đầu tư rồi thu phí (BOT)',['private companies','efficient']],
+  'A metro line is a <span class="vb">long-term investment</span> that private firms will not fund alone, so the state should lead and let companies run some services.'],
+ ['coke.jpg','Đánh thuế nước ngọt có đường?',['Sở Y tế','Uống ít đi, thêm tiền cho y tế',['impose a tax on','tax revenue']],['Đại biểu cử tri','Người lớn tự chọn đồ uống',['personal freedom','state intervention']],
+  'A tax on sugary drinks is a reasonable form of <span class="vb">state intervention</span>: it changes habits without banning anyone’s choice.'],
+ ['hospital.jpg','Bỏ thuế thu nhập để dân giữ tiền?',['Sở Lao động – Xã hội','Thuế trả đường, trường, viện cho người nghèo',['public goods','progressive taxation']],['Đại biểu doanh nhân','Tiền tôi làm ra; thuế còn bị lãng phí',["taxpayers' money",'waste']],
+  'Taxes should stay, because <span class="vb">progressive taxation</span> pays for <span class="vb">public goods</span>, but the government must spend <span class="vb">taxpayers\' money</span> transparently.'],
+ ['opera.jpg','Trùng tu Nhà hát Lớn hay xây nhà hát mới?',['Sở Xây dựng','Nhà hát mới rộng, hiện đại hơn',['modern','more seats']],['Sở Văn hóa','Trùng tu rẻ hơn, giữ di sản',['renovate / restore','heritage']],
+  'The city should <span class="vb">renovate / restore</span> historic buildings, which is cheaper and preserves heritage, and build new ones only when necessary.']];
+(()=>{const s=$('#sIdeas');s.dataset.steps=MOT.length*4;
+  const del=(d,side)=>`<div class="dlg ${side}"><span class="mg" data-mg="delegate"></span><div class="bub"><span class="dn2">${d[0]}</span><p class="dv">${d[1]}</p><div class="idk">${d[2].map(k=>`<span>${k}</span>`).join('')}</div></div></div>`;
+  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
+  <div class="meet">${MOT.map((m,i)=>`<div class="mt" data-i="${i+1}">
+    <div class="mtop"><div class="motion"><img src="${m[0]}" alt=""><div><span class="lab">Nghị quyết ${i+1} / ${MOT.length}</span><p class="mq2">${m[1]}</p></div></div>
+     <div class="chair"><div class="chh"><span class="mg" data-mg="chair"></span><b>Chủ tịch thành phố</b></div><div class="chot"><span class="lab">Chốt</span><p>${m[4]}</p></div></div></div>
+    <div class="mbot">${del(m[2],'pro')}${del(m[3],'con')}</div></div>`).join('')}</div>`})();
+STEP.sIdeas=(s,n)=>{const i=Math.max(1,Math.ceil(n/4)),k=n?((n-1)%4)+1:0;
+  $$('.mt',s).forEach(m=>{const j=+m.dataset.i;m.classList.toggle('in',j===i);m.classList.toggle('gone',j<i);
+    m.classList.toggle('k2',j===i&&k>=2);m.classList.toggle('k3',j===i&&k>=3);m.classList.toggle('k4',j===i&&k>=4)});
+  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&k===4));d.classList.toggle('cur',j===i)});
+  k===4?SFX.chime():k===1?SFX.thud():n?SFX.pop(k+1):SFX.tick()};
+
+/* ================= P7 · idea tree: roots = prompt, trunk = thinking frame (sets the direction), leaves = ideas, summary, fruit = personal opinion ================= */
 const LN=['','Chính phủ & ngân sách','Công nghệ & công việc','Môi trường','Giáo dục & con người','Xã hội & sức khỏe','Văn hóa & toàn cầu hóa'];
-const FQ=['Ai hưởng lợi?','Ai trả tiền?','Tư nhân làm được không?'];
 const TREE={
- intro:{h:'Cây ý tưởng',root:'Đề bài',rootq:'dạng đề + từ khóa',br:['Ủng hộ','Phản biện'],
-  leaves:[['q',1,'L','Ý + ví dụ VN'],['q',2,'R','Ý + ví dụ VN'],['l',3,'L','Ý từ lăng kính'],['l',5,'R','Ý từ lăng kính']],fruit:'Lập trường → dàn ý → bài viết'},
+ intro:{h:'Cây ý tưởng',root:'Đề bài',rootq:'dạng đề + từ khóa',br:['Phía A','Phía B'],q:['Ai hưởng lợi?','Ai trả tiền?','Nhà nước hay tư nhân?'],
+  leaves:[['q',1,'L','Ý + ví dụ VN'],['q',2,'R','Ý + ví dụ VN'],['l',3,'L','Ý từ lăng kính'],['l',5,'R','Ý từ lăng kính']],sum:'Cân 2 phía',fruit:'Quan điểm cá nhân'},
  A:{h:'Đề 1 · Metro hay mở rộng đường?',root:'Discuss both views',rootq:'Metro hay mở rộng đường để giảm tắc?',br:['Metro','Mở rộng đường'],
+  q:['Có lợi cho ai?','Ai chi tiền?','Nhà nước hay tư nhân chịu trách nhiệm?'],
   leaves:[['q',1,'L','Triệu người đi làm, dùng hàng chục năm'],['q',1,'R','Người đi xe; nhanh nhưng ngắn hạn'],
-   ['q',2,'L','Rất đắt: ≈ 18.000 tỷ'],['q',2,'R','Rẻ hơn; thu phí BOT'],
-   ['q',3,'L','Tư nhân khó làm: lâu hoàn vốn'],['q',3,'R','Tư nhân làm được (BOT)'],
+   ['q',2,'L','Ngân sách: rất đắt ≈ 18.000 tỷ'],['q',2,'R','Rẻ hơn; người dùng trả phí BOT'],
+   ['q',3,'L','Nhà nước: tư nhân khó hoàn vốn'],['q',3,'R','Tư nhân làm được (BOT)'],
    ['l',3,'L','Ít khói bụi'],['l',5,'L','Người già, học sinh đi được'],['l',5,'R','Nông thôn vẫn cần đường']],
-  fruit:'Metro tốt hơn cho đô thị lớn; vẫn cần đường → kết hợp'},
+  sum:'Metro: nhiều người, lâu dài · Đường: nhanh, rẻ, ngắn hạn',fruit:'Ưu tiên metro; vẫn mở rộng đường ở nơi cần'},
  B:{h:'Đề 2 · Giữ hết tiền, không đóng thuế?',root:'Agree / Disagree',rootq:'Keep all the money you earn, pay no tax?',br:['Không đóng thuế','Đóng thuế'],
+  q:['Thuế có lợi cho ai?','Ai đóng nhiều nhất?','Không thuế, tư nhân lo được?'],
   leaves:[['q',1,'L','Người thu nhập cao giữ nhiều nhất'],['q',1,'R','Cả xã hội: đường, đèn, trường công'],
    ['q',2,'L','Mỗi người tự trả học, khám bệnh'],['q',2,'R','Người giàu đóng nhiều hơn (lũy tiến)'],
    ['q',3,'L','Trường tư, viện tư?'],['q',3,'R','Tư nhân không làm đèn đường'],
    ['l',1,'L','Thuế có lúc bị lãng phí'],['l',5,'R','Miễn học phí, BHYT hộ nghèo']],
-  fruit:'Không đồng ý: thuế cần, nhưng phải chi minh bạch'}};
+  sum:'Thuế: lợi cho cả xã hội · Rủi ro: lãng phí',fruit:'Không đồng ý: cần thuế, nhưng chi minh bạch'}};
 /* leaf slots in the 944×440 tree box: near the branch first, then upwards */
 const SLOT={L:[[345,182],[135,182],[345,112],[135,112],[345,42],[135,42]],R:[[600,182],[810,182],[600,112],[810,112],[600,42],[810,42]]};
 const LC=[[110,40],[240,26],[370,40],[574,40],[704,26],[834,40]];
@@ -292,22 +312,30 @@ function treeSVG(intro){return `<svg class="tsvg" viewBox="0 0 944 440" preserve
   <g class="tbr" data-s="3"><path d="M446 214C380 200 330 200 262 222" fill="none" stroke="#8A5A34" stroke-width="22" stroke-linecap="round"/><path d="M498 214C564 200 614 200 682 222" fill="none" stroke="#8A5A34" stroke-width="22" stroke-linecap="round"/></g>
   </svg>`}
 $$('.slide.tree').forEach(s=>{const D=TREE[s.dataset.task],intro=s.dataset.task==='intro';
-  const base=intro?5:4;const used={L:0,R:0};
+  const used={L:0,R:0};
   const leaves=D.leaves.map((l,k)=>{const[x,y]=SLOT[l[2]][used[l[2]]++],st=intro?5:4+k;
-    return `<span class="leaf ${l[2]}${l[0]==='l'?' lens':''}" data-s="${st}" style="${pc(x,y)}"><i>${l[0]==='q'?l[1]:l[1]}</i><span>${esc(l[3])}</span>${l[0]==='l'?`<em>${LN[l[1]]}</em>`:''}</span>`}).join('');
-  const nst=intro?6:4+D.leaves.length;s.dataset.steps=nst;
+    return `<span class="leaf ${l[2]}${l[0]==='l'?' lens':''}" data-s="${st}" style="${pc(x,y)}"><i>${l[1]}</i><span>${esc(l[3])}</span>${l[0]==='l'?`<em>${LN[l[1]]}</em>`:''}</span>`}).join('');
+  const sst=intro?6:4+D.leaves.length,nst=sst+1;s.dataset.steps=nst;
   const lens=intro?LC.map(([x,y],i)=>`<span class="lcir" data-s="4" style="${pc(x,y)};transition-delay:${i*.08}s"><i>${i+1}</i><span class="mg" data-mg="ax${i+1}"></span></span>`).join(''):'';
   const tag=(t,x,y,st)=>intro?`<span class="ttag" data-s="${st}" style="${pc(x,y)}">${t}</span>`:'';
   s.innerHTML=`<div class="hdr"><h2>${D.h}</h2>${intro?'':'<div class="timer sm2" data-sec="300" data-label="Nhóm"></div>'}</div>
   <div class="tbox">${treeSVG(intro)}
    <div class="troot2" data-s="1" style="${pc(472,408)}"><b>${D.root}</b><span>${esc(D.rootq)}</span></div>
-   ${FQ.map((q,i)=>`<span class="tpill" data-s="2" style="${pc(472,252+i*42)};transition-delay:${i*.15}s"><i>${i+1}</i>${q}</span>`).join('')}
+   ${D.q.map((q,i)=>`<span class="tpill" data-s="2" style="${pc(472,252+i*42)};transition-delay:${i*.15}s"><i>${i+1}</i>${q}</span>`).join('')}
    <span class="brp L" data-s="3" style="${pc(170,262)}">${D.br[0]}</span><span class="brp R" data-s="3" style="${pc(774,262)}">${D.br[1]}</span>
    ${lens}${leaves}
-   <div class="tfruit" data-s="${nst}" style="${pc(826,352)}"><span class="mg" data-mg="fruit"></span><p><b>Quả</b>${esc(D.fruit)}</p></div>
-   ${tag('Rễ',196,408,1)}${tag('Thân · khung tư duy',472,222,2)}${tag('Cành',262,300,3)}${tag('Tán · 6 lăng kính',472,6,4)}${tag('Lá · ý',240,148,5)}
+   <div class="tsum" data-s="${sst}" style="${pc(128,340)}"><span class="mg" data-mg="balance"></span><p><b>Tổng hợp</b>${esc(D.sum)}</p></div>
+   <div class="tfruit" data-s="${nst}" style="${pc(826,352)}"><span class="mg" data-mg="fruit"></span><p><b>Quả · quan điểm</b>${esc(D.fruit)}</p></div>
+   ${tag('Rễ',196,408,1)}${tag('Thân · khung tư duy: định hướng bài',472,222,2)}${tag('Cành',262,300,3)}${tag('Tán · 6 lăng kính',472,6,4)}${tag('Lá · ý',240,148,5)}
   </div>`;
-  STEP[s.id]=(s,n)=>{n===nst?SFX.cheer():n===1||n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop((n%6)+1)}});
+  STEP[s.id]=(s,n)=>{n===nst?SFX.cheer():n===sst?SFX.chime():n===1||n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop((n%6)+1)}});
+
+/* ================= Vocab Bank tracker: how many of the 24 terms the class has opened ================= */
+const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
+const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();
+const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{const k=(t.dataset.en||'').toLowerCase();if(VM[k])SEEN.add(k)});if(SEEN.size>n){paintVB();vbc.classList.remove('bump');void vbc.offsetWidth;vbc.classList.add('bump')}},0);
+document.addEventListener('click',syncVB);document.addEventListener('keydown',syncVB);
+vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.forEach(x=>{x.classList.add('show');const k=x.dataset.en.toLowerCase();if(VM[k])SEEN.add(k)});paintVB();if(all.length)SFX.whoosh()};
 
 /* ---------- "tree → one body paragraph": each part of the tree gives one sentence ---------- */
 const AP=[['br','Cành','Lập trường của phía này','Câu chủ đề','Metro is a better long-term investment.'],
@@ -317,7 +345,7 @@ const AP=[['br','Cành','Lập trường của phía này','Câu chủ đề','M
  ['ln','Lá lăng kính','Lăng kính 3 · 5','Ý mở rộng + ví dụ VN','It also cuts exhaust fumes…']];
 $('#sApply .apw').innerHTML=`<div class="aph"><span>Phần của cây</span><span></span><span>Vai trò câu</span><span>Đề 1 · Metro</span></div>`+
  AP.map((a,i)=>`<div class="apr ${a[0]}" data-s="${i+1}"><span class="apt"><b>${a[1]}</b><em>${a[2]}</em></span><span class="apa"></span><span class="apv">${a[3]}</span><span class="aps">${esc(a[4])}</span></div>`).join('')+
- `<div class="apend" data-s="6"><p class="big">Thân cây = <b>thứ tự câu</b> trong đoạn · lá = <b>nội dung</b></p></div>`;
+ `<div class="apend" data-s="6"><p class="big">Thân (khung) = <b>hướng + thứ tự câu</b> · lá = <b>nội dung</b> · quả = <b>quan điểm</b></p></div>`;
 
 /* guided writing, each sentence built from one part of the tree */
 const WR={
@@ -362,7 +390,7 @@ $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const
 fillMG(document);tagVB(document);
 
 /* ================= teacher edit mode ================= */
-const EDSEL='h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b';
+const EDSEL='h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.tsum p,.tfruit p,.ffl span,.froof b';
 const SKIP=new Set(['sWrite','sWriteB']);
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(SKIP.has(s.id))return;
@@ -381,7 +409,7 @@ const bEdit=document.createElement('button');bEdit.className='ebtn';bEdit.textCo
 const bSave=document.createElement('button');bSave.className='ebtn';bSave.textContent='Lưu';
 const bReset=document.createElement('button');bReset.className='ebtn';bReset.textContent='↺ Gốc slide này';
 const msg=document.createElement('span');msg.id='edmsg';
-[bEdit,bSave,bReset,msg].forEach(x=>bar.insertBefore(x,$('#help')));
+[vbc,bEdit,bSave,bReset,msg].forEach(x=>bar.insertBefore(x,$('#help')));
 bSave.hidden=bReset.hidden=true;$('#help').textContent='← → slide/bước · T tiếng Anh · E sửa';
 function paintSave(){const n=Object.keys(PEND).length;bSave.textContent=n?`Lưu (${n})`:'Lưu';bSave.classList.toggle('on',!!n)}
 function say(t){msg.textContent=t;clearTimeout(say._t);say._t=setTimeout(()=>msg.textContent='',6000)}

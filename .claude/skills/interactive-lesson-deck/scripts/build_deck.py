@@ -60,5 +60,9 @@ os.makedirs(a.out, exist_ok=True)
 open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(page)
 if os.path.isdir(L('media')):
     for f in os.listdir(L('media')):
-        shutil.copy(os.path.join(L('media'), f), a.out)
+        src = os.path.join(L('media'), f)
+        if os.path.isdir(src):  # e.g. media/audio/ → OUT_DIR/audio/
+            shutil.copytree(src, os.path.join(a.out, f), dirs_exist_ok=True)
+        else:
+            shutil.copy(src, a.out)
 print(f"{page.count('<section')} slides -> {os.path.join(a.out, 'index.html')}")

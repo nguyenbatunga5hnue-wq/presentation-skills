@@ -1,0 +1,496 @@
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slides=$$('.slide');let cur=0;
+const editing=()=>document.body.classList.contains('editing');
+
+/* ================= lesson data ================= */
+/* Vocab Bank (Chuyên đề 2 · Công nghệ, truyền thông & lao động): 25 terms */
+const VG={cv:['Công việc','#1F5FD6'],tt:['Truyền thông','#8E3FB0'],qc:['Quảng cáo','#C25E0C'],te:['Trẻ em & màn hình','#18794E'],dl:['Dữ liệu','#B42318']};
+const V=[
+ ['cv','remote working','làm việc từ xa','the rise of remote working'],
+ ['cv','commute','quãng đường đi làm','a long daily commute'],
+ ['cv','automation','tự động hóa','automation replaces repetitive jobs'],
+ ['cv','job displacement','mất việc do công nghệ','AI-driven job displacement'],
+ ['cv','boost productivity','tăng năng suất','technology can boost productivity'],
+ ['cv','work-life balance','cân bằng công việc – cuộc sống','maintain a healthy work-life balance'],
+ ['tt','misinformation','thông tin sai lệch','spread misinformation online'],
+ ['tt','algorithm','thuật toán','algorithms promote sensational content'],
+ ['tt','role model','hình mẫu','celebrities act as role models for the young'],
+ ['tt','influencer','người có sức ảnh hưởng','social media influencers'],
+ ['tt','digital divide','khoảng cách số','bridge the digital divide'],
+ ['qc','consumerism','chủ nghĩa tiêu dùng','a culture of consumerism'],
+ ['qc','targeted advertising','quảng cáo nhắm mục tiêu','targeted advertising aimed at children'],
+ ['qc','impulse buying','mua sắm bốc đồng','encourage impulse buying'],
+ ['qc','materialistic','chạy theo vật chất','a materialistic lifestyle'],
+ ['te','screen time','thời gian dùng màn hình',"limit children's screen time"],
+ ['te','addictive','gây nghiện','video games can be highly addictive'],
+ ['te','attention span','khả năng tập trung','a shorter attention span'],
+ ['te','sedentary','ít vận động','a sedentary lifestyle'],
+ ['te','face-to-face interaction','giao tiếp trực tiếp','less face-to-face interaction'],
+ ['te','literacy skills','kỹ năng đọc viết','a decline in literacy skills'],
+ ['dl','personal data','dữ liệu cá nhân','collect and store personal data'],
+ ['dl','data breach','rò rỉ dữ liệu','a major data breach'],
+ ['dl','privacy concerns','lo ngại về quyền riêng tư','raise serious privacy concerns'],
+ ['dl','personalised services','dịch vụ cá nhân hóa','personalised recommendations']];
+const VM={};V.forEach(v=>VM[v[1].toLowerCase()]=v);
+/* ================= navigation ================= */
+const STEP={},ENTER={},LEAVE=[];
+const jump=$('#jump');
+slides.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(s.dataset.title||'');jump.appendChild(o)});
+jump.onchange=()=>show(+jump.value);
+function show(i){LEAVE.forEach(f=>f());cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  $('#count').textContent=(cur+1)+' / '+slides.length;jump.value=cur;SFX.stop();
+  const s=slides[cur];if(s.id&&ENTER[s.id])ENTER[s.id](s);
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+  window.dispatchEvent(new Event('deck:show'))}
+window.DECK={show:i=>show(i),cur:()=>cur,indexOf:id=>slides.findIndex(s=>s.id===id)};
+const stepOf=s=>+(s.dataset.step||0);
+function generic(s,n){$$('[data-s]',s).forEach(e=>e.classList.toggle('in',+e.dataset.s<=n));
+  $$('[data-o]',s).forEach(e=>{const o=+e.dataset.o;e.classList.toggle('in',o===n);e.classList.toggle('gone',o<n)})}
+function setStep(s,n){s.dataset.step=n;generic(s,n);if(STEP[s.id])STEP[s.id](s,n);else if(n)SFX.pop(Math.min(n,6))}
+function next(){const s=slides[cur],m=+(s.dataset.steps||0);if(m&&stepOf(s)<m){setStep(s,stepOf(s)+1);return}show(cur+1)}
+function prev(){const s=slides[cur],m=+(s.dataset.steps||0);if(m&&stepOf(s)>0){setStep(s,stepOf(s)-1);return}show(cur-1)}
+$('#prev').onclick=prev;$('#next').onclick=next;
+$('#fs').onclick=()=>{const el=document.documentElement;if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen().catch(()=>{})}else if(el.requestFullscreen){el.requestFullscreen().catch(()=>{})}};
+/* no scoreboard in this lesson: swallow B before the scoreboard runtime sees it */
+window.addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.target.closest('input,textarea,[contenteditable="true"]'))e.stopImmediatePropagation()},true);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){next();e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){prev();e.preventDefault()}
+  else if((e.key==='e'||e.key==='E')&&!e.ctrlKey&&!e.metaKey){toggleEdit();e.preventDefault()}});
+
+
+/* ================= read aloud + Vietnamese term → English term ================= */
+/* voice: recorded clips in window.AUDIO (term → file) when present; otherwise the most natural English voice the browser has */
+let VOICE=null;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const score=v=>(/natural|neural|online/i.test(v.name)?40:0)+(/google uk english|daniel|serena|libby|sonia|ryan|kate|arthur|martha/i.test(v.name)?25:0)+(/en-GB/i.test(v.lang)?15:0)+(/google/i.test(v.name)?8:0)+(v.localService?0:4);
+  VOICE=vs.sort((a,b)=>score(b)-score(a))[0]||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const AUD=window.AUDIO||{};let CLIP=null;
+function speak(t){const key=t.trim().toLowerCase();
+  if(CLIP){CLIP.pause();CLIP=null}
+  if(AUD[key]){const c=new Audio(AUD[key]);CLIP=c;c.addEventListener('error',()=>{if(CLIP===c){CLIP=null;tts(t)}});c.play().catch(()=>{if(CLIP===c){CLIP=null;tts(t)}});return}
+  tts(t)}
+function tts(t){
+  if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(' / ',' or '));u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=.85;u.pitch=1;speechSynthesis.speak(u)}
+/* .vt = Vietnamese term; click → it turns into the English term from the Vocab Bank (in place) */
+function tagVB(root){$$('.vb',root).forEach(e=>{const v=VM[e.textContent.trim().toLowerCase()];if(v){e.dataset.vn=v[2];e.style.setProperty('--gc',VG[v[0]][1])}});
+  $$('.vt',root).forEach(e=>{const v=VM[(e.dataset.en||'').toLowerCase()];e.style.setProperty('--gc',v?VG[v[0]][1]:'#1F5FD6');
+    if(!e.querySelector('.vn'))e.innerHTML=`<span class="vn">${e.innerHTML}</span><span class="en">${esc(e.dataset.en)}</span>`})}
+document.addEventListener('click',e=>{if(editing())return;
+  const t=e.target.closest('.vt');if(t){e.stopPropagation();const on=!t.classList.contains('show');t.classList.toggle('show',on);if(on){speak(t.dataset.en);SFX.ding()}else SFX.tick();return}
+  const v=e.target.closest('.vb');if(!v)return;
+  e.stopPropagation();const on=!v.classList.contains('show');$$('.vb.show').forEach(x=>x.classList.remove('show'));v.classList.toggle('show',on);if(on){speak(v.textContent);SFX.tick()}},true);
+/* T: show / hide every English term on the current slide */
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable="true"]')||editing())return;
+  if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey){const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);if(!all.length)return;
+    const on=!all.every(x=>x.classList.contains('show'));all.forEach((x,i)=>setTimeout(()=>x.classList.toggle('show',on),i*90));SFX.whoosh();e.preventDefault()}});
+
+/* ================= P1 · six axes ================= */
+STEP.sAxes=(s,n)=>{s.classList.toggle('focus',n>=7);n>=7?SFX.chime():SFX.pop(n)};
+
+/* six lenses around one unfamiliar prompt */
+const LENS=[['ax1','Chính phủ & ngân sách','Ai ra quy định: Bộ hay từng trường?',1],
+ ['ax2','Công nghệ & lao động','Tra cứu nhanh · nhưng dễ xao nhãng',1],
+ ['ax3','Môi trường','Ít ý',0],
+ ['ax4','Giáo dục & con người','Tập trung nghe giảng hơn',1],
+ ['ax5','Xã hội & sức khỏe','Ra chơi nói chuyện thật · bớt bắt nạt mạng',1],
+ ['ax6','Văn hóa & toàn cầu hóa','Pháp cấm điện thoại ở trường từ 2018',1]];
+const lz=(l,i)=>`<div class="lz${l[3]?'':' weak'}" data-k="${i+1}"><span class="lc"><i>${i+1}</i><span class="mg" data-mg="${l[0]}"></span></span><div class="lt"><b>${l[1]}</b><p class="lid">${l[2]}</p></div></div>`;
+$('#sLens .lensw').innerHTML=`<div class="lcol">${LENS.slice(0,3).map(lz).join('')}</div>
+ <div class="lmid"><img src="p1.jpg" alt="Học sinh trong lớp học"><div class="lpq"><span class="lab">Đề lạ</span><p>Có nên cấm điện thoại trong trường học?</p></div><p class="lend">Chọn <b>2–3</b> lăng kính mạnh nhất</p></div>
+ <div class="lcol">${LENS.slice(3).map((l,i)=>lz(l,i+3)).join('')}</div>`;
+STEP.sLens=(s,n)=>{$$('.lz',s).forEach(r=>{const k=+r.dataset.k;r.classList.toggle('on',k<=n);r.classList.toggle('cur',k===n&&n<7)});s.classList.toggle('done',n>=7);
+  if(n>=7)SFX.chime();else if(n&&!LENS[n-1][3])SFX.thud();else SFX.pop(n)};
+
+/* ================= SVG helpers ================= */
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,at={}){const t=el('text',Object.assign({x,y},at),parent);t.textContent=s;return t}
+function swapImg(im,f){if(!im.getAttribute('src').endsWith(f)){im.classList.remove('swap');void im.offsetWidth;im.src=f;im.classList.add('swap')}}
+/* a small person (head + body) */
+const man=(g,x,y,c,sc=1)=>{const p=el('g',{transform:`translate(${x} ${y}) scale(${sc})`},g);el('circle',{cx:0,cy:-30,r:11,fill:c},p);el('path',{d:'M-15 4a15 22 0 0 1 30 0z',fill:c,transform:'translate(0 -4)'},p);return p};
+
+/* ---------- toll booth → automation: real photos ---------- */
+const TP=['toll2.jpg','toll2.jpg','toll.jpg','callcentre.jpg','robot.jpg'];
+STEP.sToll=(s,n)=>{swapImg($('#tollImg'),TP[n]);n===3?SFX.thud():SFX.pop(n+1)};ENTER.sToll=s=>swapImg($('#tollImg'),TP[stepOf(s)]);
+
+/* ---------- balance (used by the jobs slide) ---------- */
+function Scale(svg,lt,rt){svg.innerHTML='';const L=180;
+  el('path',{d:`M300 70V330M230 340h140`,stroke:'#16213A','stroke-width':10,'stroke-linecap':'round',fill:'none'},svg);
+  const beam=el('g',{class:'beam'},svg);el('line',{x1:300-L,y1:70,x2:300+L,y2:70,stroke:'#16213A','stroke-width':9,'stroke-linecap':'round'},beam);
+  el('circle',{cx:300,cy:70,r:12,fill:'#16213A'},svg);
+  const pans=[-1,1].map((sd,i)=>{const g=el('g',{class:'pan'},svg);
+    el('path',{d:`M0 0L-70 120M0 0L70 120`,stroke:'#4A5670','stroke-width':2.5,fill:'none'},g);
+    el('path',{d:`M-85 120h170a85 26 0 0 1-170 0z`,fill:i?'#18794E':'#B42318'},g);
+    txt(g,0,165,i?rt:lt,{class:'st2','text-anchor':'middle'});
+    const st=el('g',{},g);return{g,st,sd}});
+  const api={set(left,right,ang){if(ang==null)ang=Math.max(-11,Math.min(11,(right.length-left.length)*3.5));
+      beam.style.transform=`rotate(${ang}deg)`;
+      pans.forEach((p,i)=>{const a=ang*Math.PI/180,x=300+p.sd*L*Math.cos(a),y=70+p.sd*L*Math.sin(a);p.g.style.transform=`translate(${x}px,${y}px)`;
+        const items=i?right:left;
+        while(p.st.childNodes.length>items.length)p.st.lastChild.remove();
+        items.forEach((t,k)=>{let c=p.st.childNodes[k];if(!c){c=el('g',{},p.st);const ci=el('g',{class:'chipg'},c);el('rect',{x:-82,y:0,width:164,height:30,rx:8,fill:'#fff',stroke:i?'#18794E':'#B42318','stroke-width':2.5},ci);txt(ci,0,21,'',{class:'st5','text-anchor':'middle'})}
+          c.setAttribute('transform',`translate(0 ${88-k*33})`);c.querySelector('text').textContent=t})})}};
+  return api}
+const jobS=Scale($('#jobSvg'),'Việc mất đi','Việc mới');
+STEP.sJobs=(s,n)=>{const L=n>=1?['thu phí','nhập liệu','tổng đài']:[],R=n>=2?['lập trình','phân tích dữ liệu','bảo trì robot']:[];
+  if(n>=3)R.push('… nếu được học lại');
+  jobS.set(L,R,n>=4?0:null);n>=4?SFX.chime():n===1?SFX.thud():SFX.pop(n+1)};ENTER.sJobs=s=>STEP.sJobs(s,stepOf(s));
+
+/* ---------- commute: one hour a day, 22 working days ---------- */
+function drawCom(svg,n){svg.innerHTML='';const g=el('g',{},svg);
+  txt(g,30,46,n>=2?'Làm từ xa: lấy lại giờ đi đường':'1 giờ đi lại mỗi ngày × 22 ngày làm việc',{class:'st1'});
+  for(let i=0;i<22;i++){const x=30+(i%11)*54,y=74+Math.floor(i/11)*62,back=n>=2;
+    const c=el('g',{class:'grow-s',style:`animation-delay:${i*.04}s`},g);
+    el('rect',{x,y,width:46,height:50,rx:8,fill:back?'#18794E':'#E2622D',opacity:back?.9:.85},c);
+    el('circle',{cx:x+23,cy:y+25,r:14,fill:'none',stroke:'#fff','stroke-width':3},c);el('path',{d:`M${x+23} ${y+25}v-9M${x+23} ${y+25}h7`,stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},c)}
+  if(n>=3){txt(g,30,250,'≈ 22 giờ mỗi tháng',{class:'st1 big3'});txt(g,30,284,'gần bằng 3 ngày làm việc, dành cho gia đình, ngủ, tập thể dục',{class:'st3'})}
+  if(n>=4){[0,1,2,3].forEach(i=>{const p=man(g,60+i*50,372,i===0?'#1F5FD6':'#C9D3E3',.8);if(i)p.setAttribute('opacity',.45)});
+    txt(g,250,346,'Ở nhà một mình:',{class:'st2'});txt(g,250,372,'ít gặp đồng nghiệp',{class:'st3'})}
+  if(n>=5){el('rect',{x:440,y:316,width:190,height:78,rx:12,fill:'#FDECEA'},g);txt(g,535,342,'Bác sĩ, thợ xây, shipper',{class:'st5','text-anchor':'middle'});txt(g,535,372,'không làm từ xa được',{class:'st5 red','text-anchor':'middle'})}}
+STEP.sCommute=(s,n)=>{drawCom($('#comSvg'),n);n===4?SFX.thud():n===5?SFX.tick():SFX.pop(n+1)};ENTER.sCommute=s=>drawCom($('#comSvg'),stepOf(s));
+
+/* mayor-style matrix: reveal cells */
+document.addEventListener('click',e=>{if(editing())return;const c=e.target.closest('.mc');if(c){c.classList.toggle('on');SFX.pop(3)}});
+
+/* ---------- digital divide: city and village ---------- */
+function drawDiv(svg,n){svg.innerHTML='';const g=el('g',{},svg);
+  const home=(x,lab,c)=>{el('path',{d:`M${x-60} 200L${x} 150L${x+60} 200z`,fill:c,stroke:'#16213A','stroke-width':4,'stroke-linejoin':'round'},g);
+    el('rect',{x:x-50,y:200,width:100,height:90,fill:'#fff',stroke:'#16213A','stroke-width':4},g);txt(g,x,330,lab,{class:'st1','text-anchor':'middle'})};
+  home(160,'Thành phố','#1F5FD6');home(480,'Vùng xa','#C25E0C');
+  const laptop=(x,on)=>{el('rect',{x:x-26,y:226,width:52,height:34,rx:3,fill:on?'#16213A':'#C9D3E3'},g);el('rect',{x:x-21,y:231,width:42,height:24,fill:on?'#8FB2F5':'#EEF2F7'},g);el('path',{d:`M${x-34} 262h68`,stroke:on?'#16213A':'#C9D3E3','stroke-width':5,'stroke-linecap':'round'},g)};
+  const wifi=(x,on,cl)=>{const w=el('g',{class:cl||''},g);[22,40,58].forEach((r,i)=>el('path',{d:`M${x-r*.8} ${120-r*.35}a${r} ${r} 0 0 1 ${r*1.6} 0`,fill:'none',stroke:on?'#18794E':'#C9D3E3','stroke-width':6,'stroke-linecap':'round',class:on?'wv w'+i:''},w));el('circle',{cx:x,cy:122,r:6,fill:on?'#18794E':'#C9D3E3'},w)};
+  laptop(160,true);wifi(160,true);
+  const ok=n>=3;laptop(480,ok);wifi(480,ok,ok?'pop2':'');
+  if(n>=2&&!ok){el('path',{d:'M440 70l80 80M520 70l-80 80',stroke:'#B42318','stroke-width':8,'stroke-linecap':'round'},g);txt(g,480,372,'không sóng · không máy',{class:'st2 red','text-anchor':'middle'})}
+  if(n>=3){const t=el('g',{class:'trk'},g);el('rect',{x:300,y:262,width:70,height:30,rx:5,fill:'#18794E'},t);el('rect',{x:370,y:270,width:24,height:22,rx:4,fill:'#16213A'},t);el('circle',{cx:320,cy:296,r:7,fill:'#16213A'},t);el('circle',{cx:380,cy:296,r:7,fill:'#16213A'},t)}
+  if(n>=4)txt(g,480,372,'khóa học online đến tận nơi',{class:'st2 grn','text-anchor':'middle'})}
+STEP.sDivide=(s,n)=>{drawDiv($('#divSvg'),n);n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop(n+1)};ENTER.sDivide=s=>drawDiv($('#divSvg'),stepOf(s));
+
+/* ---------- free app: who pays, what rises to the top ---------- */
+function drawFeed(svg,n){svg.innerHTML='';const g=el('g',{},svg);
+  /* phone */
+  el('rect',{x:220,y:14,width:200,height:372,rx:26,fill:'#16213A'},g);
+  const scr=el('g',{},g);el('rect',{x:232,y:40,width:176,height:326,rx:6,fill:'#EEF2F7'},scr);
+  const clip=el('clipPath',{id:'fdclip'},g);el('rect',{x:232,y:40,width:176,height:326,rx:6},clip);
+  const feed=el('g',{'clip-path':'url(#fdclip)'},g),inner=el('g',{class:n>=4?'fscroll':''},feed);
+  const posts=n>=2?['SỐC','ad','tin','SỐC','ad','tin','SỐC','ad']:['tin','ad','tin','tin','ad','tin','tin','ad'];
+  for(let r=0;r<2;r++)posts.forEach((p,i)=>{const y=48+(i+r*8)*84,c=p==='SỐC'?'#B42318':p==='ad'?'#F2B84B':'#fff';
+    el('rect',{x:240,y,width:160,height:74,rx:8,fill:c,stroke:'#C9D3E3'},inner);
+    txt(inner,320,y+44,p==='ad'?'Quảng cáo':p==='SỐC'?'TIN GÂY SỐC':'Bài bạn bè',{class:'st4'+(p==='SỐC'?' w':''),'text-anchor':'middle'})});
+  if(n>=1){el('rect',{x:20,y:120,width:150,height:70,rx:12,fill:'#F2B84B'},g);txt(g,95,150,'Nhà quảng cáo',{class:'st2','text-anchor':'middle'});txt(g,95,176,'trả tiền',{class:'st4','text-anchor':'middle'});
+    [0,1,2].forEach(i=>el('circle',{cx:176,cy:156,r:8,fill:'#F2B84B',stroke:'#16213A','stroke-width':2,class:'cflow c'+i},g))}
+  if(n>=2){el('rect',{x:452,y:60,width:170,height:60,rx:12,fill:'#8E3FB0'},g);txt(g,537,97,'Thuật toán',{class:'st2 w','text-anchor':'middle'});
+    el('path',{d:'M452 90q-20 0-30 20',fill:'none',stroke:'#8E3FB0','stroke-width':4,'marker-end':''},g)}
+  if(n>=3){const y=200;txt(g,450,y,'Tốc độ lan',{class:'st4'});
+    el('rect',{x:450,y:y+12,width:170,height:30,rx:6,fill:'#B42318',class:'grow-x'},g);txt(g,456,y+33,'tin giả ≈ 6',{class:'st5 w'});
+    el('rect',{x:450,y:y+52,width:28,height:30,rx:6,fill:'#1F5FD6',class:'grow-x d2'},g);txt(g,486,y+73,'tin thật 1',{class:'st5'})}
+  if(n>=4){txt(g,20,250,'Lướt mãi',{class:'st2 red'});txt(g,20,276,'không hết',{class:'st2 red'})}}
+STEP.sFeed=(s,n)=>{drawFeed($('#feedSvg'),n);n===3?SFX.thud():SFX.pop(n+1)};ENTER.sFeed=s=>drawFeed($('#feedSvg'),stepOf(s));
+
+/* ---------- ads: real photos ---------- */
+const AP2=['mall.jpg','mall.jpg','phones.jpg','phones.jpg','phones.jpg'];
+STEP.sAds=(s,n)=>{swapImg($('#adsImg'),AP2[n]);SFX.pop(n+1)};ENTER.sAds=s=>swapImg($('#adsImg'),AP2[stepOf(s)]);
+
+/* ---------- screen time: WHO guidance vs the class ---------- */
+const SCR={h:5};
+function drawScr(svg,n){svg.innerHTML='';const g=el('g',{},svg),x0=200,W=400,mx=8,X=v=>x0+Math.min(v,mx)/mx*W;
+  const row=(y,lab,v,c,show,note)=>{if(!show)return;txt(g,x0-14,y+30,lab,{class:'st2','text-anchor':'end'});
+    el('rect',{x:x0,y,width:W,height:46,rx:8,fill:'#EEF2F7'},g);
+    if(v>0)el('rect',{x:x0,y,width:X(v)-x0,height:46,rx:8,fill:c,class:'grow-x'},g);
+    txt(g,(v>0?X(v):x0)+10,y+31,note,{class:'st2'+(v>mx*.75?' w':''),'text-anchor':v>mx*.75?'end':'start',dx:v>mx*.75?-20:0})};
+  txt(g,x0,40,'Giờ màn hình mỗi ngày',{class:'st1'});
+  [0,2,4,6,8].forEach(v=>{el('line',{x1:X(v),y1:60,x2:X(v),y2:330,stroke:'#C9D3E3','stroke-dasharray':'4 6'},g);txt(g,X(v),356,v+' giờ',{class:'st4','text-anchor':'middle'})});
+  row(80,'Dưới 2 tuổi',0,'#18794E',n>=1||n===0,'0 giờ (không nên)');
+  row(160,'2–4 tuổi',1,'#18794E',n>=2,'tối đa 1 giờ');
+  row(240,'Em',SCR.h,SCR.h>2?'#B42318':'#C25E0C',n>=3,(SCR.h+'').replace('.',',')+' giờ')}
+function paintScr(){SCR.h=Math.max(0,Math.min(16,+$('#scrIn').value||0));const y=SCR.h*365;
+  $('#scrOut').innerHTML=`${(SCR.h+'').replace('.',',')} giờ × 365 ngày = <b>${y.toLocaleString('vi-VN')} giờ/năm</b> ≈ <b>${Math.round(y/24)} ngày</b> liền`;
+  const s=$('#sScreen');if(stepOf(s)>=3)drawScr($('#scrSvg'),stepOf(s))}
+$('#scrIn').addEventListener('input',paintScr);paintScr();
+STEP.sScreen=(s,n)=>{drawScr($('#scrSvg'),n);n===4?SFX.thud():SFX.pop(n+1)};ENTER.sScreen=s=>drawScr($('#scrSvg'),stepOf(s));
+
+/* ---------- personal data: app permissions ---------- */
+function drawData(svg,n){svg.innerHTML='';const g=el('g',{},svg);
+  el('rect',{x:30,y:14,width:230,height:372,rx:26,fill:'#16213A'},g);el('rect',{x:42,y:40,width:206,height:326,rx:6,fill:'#fff'},g);
+  txt(g,145,70,'Cho phép app truy cập',{class:'st4','text-anchor':'middle'});
+  const P=['Vị trí','Danh bạ','Micro','Ảnh','Lịch sử tìm kiếm'];
+  P.forEach((p,i)=>{const y=92+i*52,on=n>=1&&!(n>=4&&i%2);txt(g,56,y+24,p,{class:'st5'});
+    const t=el('g',{class:'tgl'+(on?' on':''),style:`transition-delay:${i*.12}s`},g);el('rect',{x:186,y:y+6,width:48,height:26,rx:13,class:'tgb'},t);el('circle',{cx:199,cy:y+19,r:10,fill:'#fff',class:'tgk'},t)});
+  if(n>=1){[0,1,2].forEach(i=>el('rect',{x:262,y:150+i*40,width:16,height:12,rx:3,fill:['#1F5FD6','#18794E','#F2B84B'][i],class:'cflow2 c'+i},g));
+    el('rect',{x:360,y:120,width:250,height:90,rx:14,fill:'#E3ECFC'},g);txt(g,485,160,'Công ty',{class:'st1','text-anchor':'middle'});txt(g,485,190,'lưu dữ liệu của em',{class:'st4','text-anchor':'middle'})}
+  if(n>=2){el('rect',{x:360,y:230,width:250,height:52,rx:12,fill:'#DFF3E8'},g);txt(g,485,263,'Gợi ý đúng ý · chặn gian lận',{class:'st5','text-anchor':'middle'})}
+  if(n>=3){el('rect',{x:360,y:296,width:250,height:52,rx:12,fill:'#FDECEA',class:'shake'},g);txt(g,485,329,'Rò rỉ · bị bán · bị lợi dụng',{class:'st5 red','text-anchor':'middle'})}
+  if(n>=4){const sh=el('g',{class:'pop2'},g);el('path',{d:'M560 20l40 14v30c0 26-18 40-40 48c-22-8-40-22-40-48V34z',fill:'#1F5FD6',stroke:'#16213A','stroke-width':3},sh);el('path',{d:'M545 64l11 11 21-23',stroke:'#fff','stroke-width':6,fill:'none','stroke-linecap':'round'},sh)}}
+STEP.sData=(s,n)=>{drawData($('#dataSvg'),n);n===3?SFX.thud():n===4?SFX.chime():SFX.pop(n+1)};ENTER.sData=s=>drawData($('#dataSvg'),stepOf(s));
+
+/* ================= the lesson as one building journey: blueprint → foundation (axis-2 knowledge) → bricks (meeting) → build each prompt's house ================= */
+const AXC=['#1F5FD6','#8E3FB0','#18794E','#C25E0C','#B42318','#0E7490'];
+const AXN=['Chính phủ & ngân sách','Công nghệ & lao động','Môi trường','Giáo dục & con người','Xã hội & sức khỏe','Văn hóa & toàn cầu hóa'];
+/* small house that fills in stop by stop: 1 blueprint, 2 + foundation, 3 + bricks, 4 + frame and roof */
+const miniHouse=k=>{const on=(i,c)=>k>=i?c:'none',ln=k>=4?'#8A5A34':'#8FB2F5',da=k>=4?'':' stroke-dasharray="4 3"';
+  return `<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M6 22L32 4L58 22z" fill="${on(4,'#E2622D')}" stroke="${k>=4?'#16213A':'#8FB2F5'}" stroke-width="2.5" stroke-linejoin="round"${da}/>
+  <path d="M10 22v22M54 22v22M32 22v22M10 33h44" stroke="${ln}" stroke-width="2.5" fill="none"${da}/>
+  ${k>=3?[0,1,2,3].map(i=>`<rect x="${12+(i%2)*21}" y="${24+Math.floor(i/2)*11}" width="18" height="7" rx="1.5" fill="${AXC[i]}"/>`).join(''):''}
+  <rect x="4" y="44" width="56" height="8" rx="2" fill="${on(2,'#16213A')}" stroke="${k>=2?'#16213A':'#8FB2F5'}" stroke-width="2"${k>=2?'':' stroke-dasharray="4 3"'}/></svg>`};
+const STOPS=[['Bản vẽ','Móng · tầng · gạch · mái'],['Đổ móng','Kiến thức trục 2 + từ vựng'],['Làm gạch','Phiên họp → ý'],['Xây nhà & viết','Đề 1 · 2 · 3 → bài mẫu']];
+const SUBS=['Việc làm & AI','Làm & học từ xa','Mạng xã hội & quảng cáo','Trẻ em & dữ liệu'];
+const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="rst${i+1<at?' dn':''}${i+1===at?' cur':''}"${reveal?` data-s="${i+1}"`:''}>
+  <span class="rmh">${miniHouse(i+1)}</span><b><i>${i+1}</i>${s[0]}</b><span class="rds">${s[1]}</span>
+  ${i===1?`<span class="rsub">${SUBS.map((x,j)=>`<em class="${sub===j+1?'on':''}">${x}</em>`).join('')}</span>`:''}</div>`).join('<span class="rarr"></span>')}</div>`;
+const DIV={m1:[1,0,'Biết một bài WT2 gồm móng, tầng, gạch, mái, và mỗi kiến thức sẽ đặt vào đâu',['Đề 1','Đề 2','Đề 3']],
+ m2:[2,1,'Ví dụ thật về máy móc thay người: ai mất việc, ai có việc mới',['Kho gạch · đề AI, việc làm']],
+ m3:[2,2,'Ý cho Đề 1: làm từ xa được gì, mất gì, và cách cân hai bên',['Đề 1']],
+ m4:[2,3,'Hiểu vì sao app miễn phí, vì sao tin giả lan nhanh, vì sao quảng cáo khiến ta mua',['Đề 2','Đề 3']],
+ m5:[2,4,'Số liệu, ví dụ về trẻ em dùng màn hình và dữ liệu cá nhân',['Đề 2','Đề 3']],
+ m6:[3,0,'Biến kiến thức thành ý: đại biểu ủng hộ, đại biểu phản biện, em chốt',['Đề 1','Đề 2','Đề 3']],
+ m7:[4,0,'Chọn trục làm móng, dựng tầng, đặt gạch, lợp mái; rồi viết theo hướng phản biện',['Đề 1','Đề 2','Đề 3']]};
+Object.entries(DIV).forEach(([id,d])=>{const s=$('#'+id);if(!s)return;s.classList.add('road');
+  $('.mod',s).textContent=`Chặng ${d[0]} · ${STOPS[d[0]-1][0]}`;
+  s.insertAdjacentHTML('beforeend',`${rmap(d[0],d[1])}<div class="rwhy"><span class="lab">Học để làm gì?</span><p>${d[2]}</p><span class="ruse">Dùng cho ${d[3].map(u=>`<em>${u}</em>`).join('')}</span></div>`)});
+$('#sMap .rmapw').innerHTML=rmap(0,0,true);
+/* every content slide says where it sits on the journey and which prompt it serves */
+const WHERE={sHouse:[1,'cả 3 đề'],sAxes:[1,'cả 3 đề'],sFrames:[1,'cả 3 đề'],sLens:[1,'cả 3 đề'],
+ sToll:[2,'kho gạch · AI, việc làm'],sJobs:[2,'kho gạch · AI, việc làm'],sCommute:[2,'Đề 1'],sMatrix:[2,'Đề 1'],sDivide:[2,'Đề 1 · Đề 2'],
+ sFeed:[2,'Đề 2 · Đề 3'],sAds:[2,'Đề 2'],sScreen:[2,'Đề 2'],sData:[2,'Đề 3'],sIdeas:[3,'Đề 1 · 2 · 3'],
+ sHouseA:[4,'Đề 1'],sApply:[4,'Đề 1'],sRebut:[4,'cả 3 đề'],sOutA:[4,'Đề 1'],sWrite:[4,'Đề 1'],sHouseB:[4,'Đề 2'],sOutB:[4,'Đề 2'],sWriteB:[4,'Đề 2'],
+ sHouseC:[4,'Đề 3'],sOutC:[4,'Đề 3'],sSample:[4,'Đề 2']};
+const whereChip=id=>{const w=WHERE[id];return w?`<span class="where"><span class="wmh">${miniHouse(w[0])}</span><span><b>${STOPS[w[0]-1][0]}</b>→ ${w[1]}</span></span>`:''};
+
+/* ================= P1 · the essay as a house: foundation = 6 axes, frame = thinking frame, bricks = lenses, roof = opinion ================= */
+(()=>{const svg=$('#houseSvg');
+  svg.innerHTML=`<g class="hfound" data-s="1">${[0,1,2,3,4,5].map(i=>`<g><rect x="${66+i*79}" y="352" width="73" height="46" rx="6" fill="${AXC[i]}"/><text x="${102+i*79}" y="383" text-anchor="middle" class="st1 w">${i+1}</text></g>`).join('')}<path d="M40 400h520" stroke="#16213A" stroke-width="5"/></g>
+  <g class="hframe" data-s="2"><path d="M90 350V130M510 350V130M300 350V130M90 350H510M90 277H510M90 204H510M90 131H510" stroke="#8A5A34" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+  <g class="hbricks" data-s="4">${[0,1,2].map(f=>[0,1].map(h=>[0,1].map(r=>[0,1,2].map(k=>{const x=98+h*210+k*66+(r?16:0),y=139+f*73+r*31;return `<rect class="hb" style="animation-delay:${(f*12+h*6+r*3+k)*.03}s" x="${x}" y="${y}" width="${r&&k===2?44:60}" height="26" rx="3" fill="${AXC[(f+h+r+k)%6]}" opacity=".6"/>`}).join('')).join('')).join('')).join('')}</g>
+  <g class="hroof" data-s="5"><path d="M60 132L300 22L540 132z" fill="#E2622D" stroke="#16213A" stroke-width="5" stroke-linejoin="round"/><text x="300" y="104" text-anchor="middle" class="st1 w">Quan điểm cá nhân</text></g>
+  <g class="hfl" data-s="3">${['① Ngắn hạn: được / mất?','② Dài hạn: được / mất?','③ Xã hội: được / mất?'].map((t,i)=>`<g><rect x="160" y="${300-i*73-14}" width="280" height="34" rx="17" fill="#fff" stroke="#16213A" stroke-width="3"/><text x="300" y="${300-i*73+9}" text-anchor="middle" class="st2">${t}</text></g>`).join('')}</g>`})();
+STEP.sHouse=(s,n)=>{n===5?SFX.chime():n===4?SFX.zip():n?SFX.thud():SFX.tick()};
+
+/* each prompt has its own frame and stands on only 1–2 axes */
+const FR=[['wfh','Đề 1 · Làm việc tại nhà','Advantages / Disadvantages',['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],[2,5]],
+ ['kidgame','Đề 2 · TV, game và tinh thần trẻ','Agree / Disagree',['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],[2,4]],
+ ['data','Đề 3 · Công ty giữ dữ liệu cá nhân','Advantages / Disadvantages',['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],[2,1]]];
+$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
+  <div class="ffl">${f[3].map((q,k)=>`<span><i>${k+1}</i>${q}</span>`).join('')}</div><div class="ffound">${[1,2,3,4,5,6].map(a=>`<i class="${f[4].includes(a)?'on':''}">${a}</i>`).join('')}<small>trục nền</small></div></div>`).join('');
+
+/* ================= P3 · Ideas Bank as a real council session, seen from the chair:
+   the motion on the screen ahead, delegates seated below raise a hand and speak, the chair sides with A, B or both;
+   the answer is the Ideas Bank sentence from the source lesson plan (verbatim) ================= */
+const SRC={
+ flex:['Linh hoạt','<span class="vb">Remote working</span> saves hours of commuting and lets employees organise their time around family needs.'],
+ access:['Tiếp cận tri thức','The internet gives people in rural areas access to online courses and information that were once available only in big cities.'],
+ prod:['Năng suất','<span class="vb">Automation</span> takes over repetitive tasks, so workers can focus on creative and higher-value work.'],
+ game:['Game có kiểm soát','Some video games, especially strategy and puzzle games, develop problem-solving skills and teamwork.'],
+ pers:['Dịch vụ cá nhân hóa','Companies use <span class="vb">personal data</span> to offer free services, useful recommendations and faster fraud detection.'],
+ adinfo:['Quảng cáo cung cấp thông tin','Advertising informs consumers about new products and pays for free content such as news websites and social media.'],
+ lonely:['Cô lập','Working or studying online for long periods can cause loneliness and weaker social skills because <span class="vb">face-to-face interaction</span> is reduced.'],
+ jobs:['Mất việc','<span class="vb">Automation</span> may destroy low-skilled jobs faster than new ones appear, so workers need retraining.'],
+ fake:['Tin giả','Social media algorithms reward sensational content, so false information often spreads faster than the truth.'],
+ screen:['Trẻ em và màn hình','Too much <span class="vb">screen time</span> replaces physical activity, reading and real conversations, which can harm children\'s concentration and mental health.'],
+ lit:['Kỹ năng đọc viết','Short videos, text messages and autocorrect mean young people read fewer long texts and rely less on their own spelling and grammar.'],
+ role:['Hình mẫu','Celebrities can inspire young people to work hard, but many promote materialism and unrealistic beauty standards.'],
+ ads:['Quảng cáo','Advertising creates artificial needs and encourages <span class="vb">impulse buying</span>, sometimes pushing people into debt.'],
+ data:['Dữ liệu cá nhân','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.']};
+/* six seats in the hall: id, name, real photo of their sector */
+const SEATS=[['dn','Doanh nghiệp công nghệ','s-tech.jpg'],['ld','Người lao động','s-worker.jpg'],['nt','Nhà trường','p1.jpg'],['bs','Bác sĩ','clinic.jpg'],['ph','Phụ huynh','d-voter.jpg'],['nd','Người dùng mạng','s-user.jpg']];
+const SEATN=Object.fromEntries(SEATS.map(s=>[s[0],s[1]]));
+/* motion: photo, question, speaker A [seat, view, keywords], speaker B, answer 'A'|'B'|'AB', why, source keys, which prompt it serves */
+const MOT=[
+ ['callcentre.jpg','Cho nhân viên làm tại nhà 3 ngày mỗi tuần?',['dn','Đỡ đi lại, tự sắp xếp giờ cho gia đình',['remote working','commute']],['bs','Ở nhà lâu dễ cô đơn, kém giao tiếp',['loneliness','face-to-face interaction']],
+  'AB','Làm từ xa vài ngày, vẫn lên văn phòng gặp nhau: giữ lợi ích, bớt cô lập',['flex','lonely'],'Gạch cho Đề 1'],
+ ['toll.jpg','Thay toàn bộ người thu phí bằng thu phí tự động?',['dn','Máy làm việc lặp lại, người làm việc sáng tạo hơn',['automation','higher-value work']],['ld','Người ít kỹ năng mất việc trước khi có việc mới',['job displacement','retraining']],
+  'AB','Tự động hóa, nhưng phải đào tạo lại người lao động',['prod','jobs'],'Kho gạch · đề AI'],
+ ['phones.jpg','Giới hạn trẻ em chơi game 1 giờ mỗi ngày?',['bs','Màn hình chiếm giờ vận động, đọc sách, trò chuyện',['screen time','mental health']],['dn','Game chiến thuật rèn tư duy, làm việc nhóm',['problem-solving','teamwork']],
+  'AB','Giới hạn giờ, chọn game phù hợp: giữ lợi ích, bớt tác hại',['screen','game'],'Gạch cho Đề 2'],
+ ['mall.jpg','Cấm quảng cáo nhắm vào trẻ em?',['ph','Quảng cáo tạo nhu cầu giả, khiến mua bốc đồng',['impulse buying','consumerism']],['dn','Quảng cáo cho biết sản phẩm mới, nuôi nội dung miễn phí',['informs consumers','free content']],
+  'A','Trẻ em chưa đủ tỉnh táo trước quảng cáo: nên bảo vệ',['ads'],'Gạch cho Đề 2'],
+ ['datacenter.jpg','Cho app dùng dữ liệu người dùng để gợi ý?',['dn','Dịch vụ miễn phí, gợi ý hay, chặn gian lận nhanh',['personalised services','fraud detection']],['nd','Dữ liệu bị lộ, bị bán, bị dùng để thao túng',['data breach','privacy concerns']],
+  'AB','Được dùng, nhưng phải có luật bảo vệ dữ liệu đủ mạnh',['pers','data'],'Gạch cho Đề 3'],
+ ['p1.jpg','Mời người nổi tiếng làm đại sứ đọc sách?',['nt','Người nổi tiếng truyền cảm hứng cho học sinh',['role model','inspire']],['ph','Nhiều người nổi tiếng cổ vũ lối sống vật chất',['materialistic','beauty standards']],
+  'A','Chọn đúng người: hình mẫu tốt truyền cảm hứng học tập',['role'],'Kho gạch · đề hình mẫu'],
+ ['tablet.jpg','Thay sách giấy bằng máy tính bảng?',['nt','Học sinh vùng xa cũng có khóa học, tài liệu online',['digital divide','online courses']],['ph','Đọc lướt, video ngắn: kỹ năng đọc viết giảm',['literacy skills','attention span']],
+  'AB','Dùng thêm máy tính bảng, không bỏ sách giấy',['access','lit'],'Gạch cho Đề 2'],
+ ['station.jpg','Buộc mạng xã hội gỡ tin giả trong 24 giờ?',['bs','Tin giả về sức khỏe lan nhanh, gây hại thật',['misinformation','algorithm']],['nd','Ai quyết định tin nào là giả? Sợ bị gỡ nhầm',['free speech','censorship']],
+  'A','Thuật toán thưởng tin giật gân: nền tảng phải chịu trách nhiệm',['fake'],'Gạch cho Đề 3']];
+const PICK={A:'Đồng tình A',B:'Đồng tình B',AB:'Kết hợp cả hai'};
+(()=>{const s=$('#sIdeas');s.dataset.steps=MOT.length*5;
+  const bub=(d,side)=>`<div class="spk ${side}"><span class="sptag">${side==='A'?'A':'B'} · ${SEATN[d[0]]}</span><p class="dv">${d[1]}</p><div class="idk">${d[2].map(k=>`<span>${k}</span>`).join('')}</div></div>`;
+  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
+  <div class="hall">
+   <div class="screen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><img src="${m[0]}" alt=""><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m[1]}</p></div><span class="mfor${m[7].startsWith('Gạch')?' hot':''}">${m[7]}</span></div>`).join('')}</div>
+   <div class="floor"><div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m[4]]}</b> · ${m[5]}</p>${m[6].map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
+    ${MOT.map((m,i)=>`<div class="spks" data-i="${i+1}">${bub(m[2],'A')}${bub(m[3],'B')}</div>`).join('')}
+    <div class="seats">${SEATS.map(x=>`<div class="seat" data-seat="${x[0]}"><span class="hand"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M14 58V30l-6-8c-2-3 2-6 4-3l3 4V8c0-4 5-4 5 0v14-18c0-4 5-4 5 0v18-15c0-4 5-4 5 0v17-12c0-4 5-4 5 0v20c0 12-5 18-9 21v6z" fill="#F6C9A0" stroke="#16213A" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+      <span class="sph"><img src="${x[2]}" alt=""></span><span class="spl">${x[1]}</span><em class="sab"></em></div>`).join('')}</div></div>
+   <div class="desk"><span class="mg" data-mg="chair"></span>
+    <div class="dask"><span class="lab">Chủ tịch thành phố (em)</span><p class="dq">Nghe xong hai bên, em đồng tình với ai?</p>
+     <div class="vbtn">${['A','B','AB'].map(k=>`<button class="vote" data-v="${k}">${PICK[k]}</button>`).join('')}</div></div>
+   </div>
+  </div>`;
+  s.addEventListener('click',e=>{const b=e.target.closest('.vote');if(!b||editing())return;const i=+s.dataset.mi;if(!i)return;
+    $$('.vote',s).forEach(x=>x.classList.remove('me'));b.classList.add('me');s.dataset.vote=b.dataset.v;
+    const ok=b.dataset.v===MOT[i-1][4];b.classList.add(ok?'ok':'no');ok?SFX.ding():SFX.thud()})})();
+STEP.sIdeas=(s,n)=>{const i=Math.max(1,Math.ceil(n/5)),k=n?((n-1)%5)+1:0,M=MOT[i-1];s.dataset.mi=i;
+  const on=(sel,f)=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i);f&&f(x,j)});
+  on('.scr');on('.ans');on('.spks',(x,j)=>{x.classList.toggle('ka',j===i&&k>=2);x.classList.toggle('kb',j===i&&k>=3)});
+  $$('.seat',s).forEach(x=>{const id=x.dataset.seat,a=M[2][0]===id,b=M[3][0]===id;
+    x.classList.toggle('upA',a&&k>=2);x.classList.toggle('upB',b&&k>=3);x.classList.toggle('talk',(a&&k===2)||(b&&k===3));$('.sab',x).textContent=a&&k>=2?'A':b&&k>=3?'B':''});
+  s.classList.toggle('kvote',k>=4);s.classList.toggle('kreveal',k>=5);
+  if(k<4){$$('.vote',s).forEach(x=>x.classList.remove('me','ok','no'))}
+  $$('.vote',s).forEach(x=>x.classList.toggle('right',k>=5&&x.dataset.v===M[4]));
+  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&k===5));d.classList.toggle('cur',j===i)});
+  k===5?SFX.chime():k===1?SFX.thud():k===4?SFX.tick():n?SFX.pop(k+1):SFX.tick()};
+
+/* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
+const HOUSE={
+ A:{h:'Đề 1 · Làm việc tại nhà',type:'Advantages / Disadvantages',en:'Nowadays, many people <b>work from home</b> using modern technology. Do the advantages of this development outweigh the disadvantages?',
+  ax:[2,5],side:['Bất lợi','Lợi ích'],q:['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],
+  b:[[1,0,5,'Cô đơn, ít gặp đồng nghiệp'],[1,1,2,'Đỡ 1–2 giờ đi lại mỗi ngày'],
+   [2,0,2,'Khó thăng tiến; việc – nhà lẫn lộn'],[2,1,5,'Cân bằng công việc – gia đình'],
+   [3,0,2,'Văn hóa công ty yếu đi'],[3,1,2,'Công ty giảm tiền thuê văn phòng'],[3,1,3,'Bớt xe, bớt tắc đường']],
+  roof:'Lợi nhiều hơn: có mỗi ngày, lâu dài; hại khắc phục được'},
+ B:{h:'Đề 2 · TV, game và tinh thần trẻ',type:'Agree / Disagree',en:'Children watch a lot of <b>TV</b> and play <b>video games</b>. Some people think these activities are not good for a child\'s <b>mental health</b>. To what extent do you agree or disagree?',
+  ax:[2,4],side:['Có lợi','Có hại'],q:['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],
+  b:[[1,0,4,'Game chiến thuật rèn tư duy'],[1,1,5,'Ngồi nhiều, ngủ ít'],
+   [2,0,4,'Học ngoại ngữ qua video'],[2,1,5,'Giảm tập trung, dễ nghiện'],[2,1,4,'Ít đọc sách dài'],
+   [3,0,2,'Chơi chung, làm việc nhóm'],[3,1,4,'Ít nói chuyện với bố mẹ']],
+  roof:'Đồng ý phần lớn: quá nhiều thì hại; cần giới hạn'},
+ C:{h:'Đề 3 · Công ty giữ dữ liệu cá nhân',type:'Advantages / Disadvantages',en:'The <b>personal information</b> of many individuals is held by large internet companies and organisations. Do you think the advantages of this outweigh the disadvantages?',
+  ax:[2,1],side:['Lợi','Hại'],q:['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],
+  b:[[1,0,2,'App miễn phí, gợi ý đúng ý'],[1,1,2,'Bị theo dõi, quảng cáo bám đuổi'],
+   [2,0,2,'Phát hiện gian lận nhanh'],[2,1,2,'Rò rỉ: không lấy lại được'],
+   [3,0,1,'Luật bảo vệ: GDPR, NĐ 13/2023'],[3,1,2,'Người dùng khó kiểm soát dữ liệu']],
+  roof:'Hại lớn hơn: rò rỉ rồi thì khó khắc phục'}};
+const BSTEPS=['Móng: chọn 1–2 trục','Tầng: khung tư duy (3 câu hỏi)','Gạch: ý từ các lăng kính','Mái: quan điểm cá nhân'];
+$$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS=4+N;s.dataset.steps=roofS;
+  const cell=(f,side)=>D.b.map((x,k)=>[x,k]).filter(([x])=>x[0]===f&&x[1]===side).map(([x,k])=>`<span class="bk" data-s="${4+k}" style="--ac:${AXC[x[2]-1]}"><i>${x[2]}</i><span>${esc(x[3])}</span></span>`).join('');
+  s.innerHTML=`<div class="hdr"><h2>${D.h}</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
+  <div class="bh">
+   <div class="bhl"><div class="bprompt"><span class="lab">${D.type}</span><p>${D.en}</p></div>
+    <ol class="bsteps">${BSTEPS.map((t,i)=>`<li data-k="${i+1}"><i>${i+1}</i>${t}</li>`).join('')}</ol></div>
+   <div class="bhr">
+    <div class="broof"><div class="brin"><span class="lab">Mái · quan điểm</span><p class="rq">?</p><p class="ra">${esc(D.roof)}</p></div></div>
+    <div class="bbody">
+     <span class="bcorner"></span><span class="bside L">${D.side[0]}</span><span class="bside R">${D.side[1]}</span>
+     ${[3,2,1].map(f=>`<span class="bq"><i>${f}</i>${D.q[f-1]}</span><div class="bcell L">${cell(f,0)}</div><div class="bcell R">${cell(f,1)}</div>`).join('')}
+    </div>
+    <div class="bfound">${AXN.map((a,i)=>`<span class="bax${D.ax.includes(i+1)?' pick':''}" style="--ac:${AXC[i]}"><i>${i+1}</i>${a}</span>`).join('')}</div>
+   </div>
+  </div>`;
+  STEP[s.id]=(s,n)=>{
+    s.classList.toggle('f1',n>=1);s.classList.toggle('f2',n>=2);s.classList.toggle('f3',n>=3);s.classList.toggle('f4',n>=roofS);
+    $$('.bsteps li',s).forEach(l=>{const k=+l.dataset.k,cur=n===1||n===2?1:n===3?2:n>3&&n<roofS?3:n>=roofS?4:0;l.classList.toggle('cur',k===cur);l.classList.toggle('dn',k<cur)});
+    n===roofS?SFX.cheer():n===3?SFX.whoosh():n===2?SFX.ding():n===1?SFX.thud():n?SFX.pop((n%6)+1):SFX.tick()}});
+
+/* the "where am I" chip goes into every content slide's header */
+slides.forEach(s=>{const h=$('.hdr',s);if(h&&WHERE[s.id])h.insertAdjacentHTML('beforeend',whereChip(s.id))});
+
+/* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */
+const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
+const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();
+const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{const k=(t.dataset.en||'').toLowerCase();if(VM[k])SEEN.add(k)});if(SEEN.size>n){paintVB();vbc.classList.remove('bump');void vbc.offsetWidth;vbc.classList.add('bump')}},0);
+document.addEventListener('click',syncVB);document.addEventListener('keydown',syncVB);
+vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.forEach(x=>{x.classList.add('show');const k=x.dataset.en.toLowerCase();if(VM[k])SEEN.add(k)});paintVB();if(all.length)SFX.whoosh()};
+
+/* ---------- "house → one body paragraph": each part of the house gives one sentence (Đề 1, sample paragraph from the lesson plan) ---------- */
+const AP=[['br','Cột · Lợi ích','Lập trường của cột này','Câu chủ đề','The most significant benefit of remote working is the time and money it saves.'],
+ ['q1','Tầng ① · được gì ngay?','Đỡ 1–2 giờ đi lại','Lợi ích + giải thích','Employees no longer face a long daily commute, so they can spend those hours resting…'],
+ ['q3','Tầng ③ · công ty được gì?','Giảm tiền thuê văn phòng','Mở rộng sang tổ chức','Companies also gain, as they can reduce office rents and running costs.'],
+ ['q2','Tầng ② · lâu dài?','Cân bằng, đỡ mệt','Hệ quả lâu dài','…this flexibility even helps to boost productivity…'],
+ ['ln','Gạch cột trái + phản bác','Cô đơn → họp nhóm','Cân hai bên','Although some people miss face-to-face interaction, this problem can be reduced…']];
+$('#sApply .apw').innerHTML=`<div class="aph"><span>Phần của ngôi nhà</span><span></span><span>Vai trò câu</span><span>Đề 1 · đoạn mẫu</span></div>`+
+ AP.map((a,i)=>`<div class="apr ${a[0]}" data-s="${i+1}"><span class="apt"><b>${a[1]}</b><em>${a[2]}</em></span><span class="apa"></span><span class="apv">${a[3]}</span><span class="aps">${esc(a[4])}</span></div>`).join('')+
+ `<div class="apend" data-s="6"><p class="big">Khung = <b>hướng + thứ tự câu</b> · gạch = <b>nội dung</b> · mái = <b>quan điểm</b></p></div>`;
+
+/* guided writing: body paragraph 1 = counter-argument (Admittedly…) → rebuttal (However…), rebuttal longer */
+const WR={
+ A:{tree:'Phản đề → phản bác',mg:'lonely',S:[
+  ['Mở phản đề','ph','Cột "Bất lợi": cô đơn','Admittedly, … can make some employees …, because …','Admittedly, working from home can make some employees feel lonely, because they have less <span class="vb">face-to-face interaction</span> with their colleagues.'],
+  ['Phản bác','rb','Họp nhóm, lên văn phòng','However, this problem can be reduced through …','However, this problem can be reduced through regular team meetings and occasional days in the office.'],
+  ['Phản bác · thêm','rb','Giữ giờ làm cố định','Similarly, … can be managed if …','Similarly, the blurred line between work and home can be managed if staff keep fixed working hours.'],
+  ['Phản bác · cân','rb','Hại: vài người · lợi: mọi người','These drawbacks affect only …, whereas …','These drawbacks affect only some workers and can be solved, whereas the benefits apply to almost every worker every day.'],
+  ['Câu chốt','ck','Lý do "cô đơn" không đủ mạnh','Therefore, … is not a strong enough reason to …','Therefore, the risk of isolation is not a strong enough reason to reject <span class="vb">remote working</span>.']]},
+ B:{tree:'Phản đề → phản bác',mg:'kidgame',S:[
+  ['Mở phản đề','ph','Cột "Có lợi": game rèn tư duy','Admittedly, some …, especially …, develop …','Admittedly, some video games, especially strategy and puzzle games, develop problem-solving skills and teamwork.'],
+  ['Phản bác','rb','Chỉ khi chơi ít, chọn kỹ','However, this benefit only applies when …','However, this benefit only applies when children play for a limited time and choose suitable games.'],
+  ['Phản bác · thực tế','rb','Thực tế: hàng giờ, game gây nghiện','In reality, many children spend hours on …','In reality, many children spend hours on violent or highly <span class="vb">addictive</span> games that are designed to keep them playing.'],
+  ['Phản bác · thêm','rb','Chương trình giáo dục: phần nhỏ','Moreover, … are only a small part of …','Moreover, educational TV programmes are only a small part of what young viewers watch.'],
+  ['Câu chốt','ck','Lợi ích không bù được tác hại','Therefore, the possible benefits do not cancel out …','Therefore, the possible benefits do not cancel out the harm that too much <span class="vb">screen time</span> does to children\'s minds.']]}};
+$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S;
+  $('.wplan',s).innerHTML=`<div class="wtree"><span class="mg" data-mg="${D.mg}"></span><b>${D.tree}</b></div><ol class="wlist">${S.map(x=>`<li><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></li>`).join('')}</ol>`;
+  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${S.length}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></div><p class="hnt">${x[3]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[4]}</p></div>`).join('')+
+   `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map((x,i)=>i===0?`<span class="cp">${x[4]}</span>`:`<span class="rp">${x[4]}</span>`).join(' ')}</p></div></div></div>`;
+  STEP[s.id]=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
+    s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)}});
+document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
+
+/* ================= timers ================= */
+/* ================= timers ================= */
+$$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const C=2*Math.PI*44;
+  t.innerHTML=`<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><span class="tt"></span></div>
+   <div><div class="tl">${t.dataset.label} · ${total/60}′</div><div class="tb"><button class="b pri sm" data-t="go">▶</button><button class="b sm" data-t="reset">↺</button></div></div>`;
+  const fg=$('.fg',t),tt=$('.tt',t),go=$('[data-t="go"]',t);
+  const paint=()=>{tt.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');fg.style.strokeDashoffset=C*(1-left/total);t.classList.toggle('low',left<=30&&left>0);t.classList.toggle('end',left===0)};
+  const stop=()=>{clearInterval(iv);iv=null;go.textContent='▶'};
+  t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
+    if(b.dataset.t==='go'){if(iv){stop();return}if(left===0)left=total;go.textContent='❚❚';SFX.pop(3);
+      iv=setInterval(()=>{left=Math.max(0,left-1);if(left<=5&&left>0)SFX.tick();paint();if(left===0){stop();SFX.cheer();setTimeout(()=>SFX.ding(),300)}},1000)}
+    else{stop();left=total;paint()}});paint()});
+
+fillMG(document);tagVB(document);
+
+/* ================= teacher edit mode ================= */
+const EDSEL='h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.ffl span,.froof b,.bk span,.bq,.ra,.bprompt p,.asrc,.av,.rwhy p,.spk .dv,.mq2,.essay p,.rbx p';
+const SKIP=new Set(['sWrite','sWriteB']);
+const BYK={};let PUB={},PEND={};
+slides.forEach(s=>{if(SKIP.has(s.id))return;
+  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.calc,.b2')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
+  cand.forEach((e,i)=>{const k=s.id+':'+i;e.dataset.ek=k;e._orig=e.innerHTML;BYK[k]=e})});
+function clean(html){const t=document.createElement('template');t.innerHTML=String(html);
+  t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input').forEach(x=>x.remove());
+  t.content.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/^(href|src|xlink:href)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value))||a.name==='contenteditable')el.removeAttribute(a.name)}));
+  return t.innerHTML}
+function applyMap(m){Object.entries(m||{}).forEach(([k,v])=>{const el=BYK[k];if(!el)return;el.innerHTML=v==null?el._orig:clean(v)});tagVB(document)}
+const DRAFT_KEY='wt2tech:draft';
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(PEND))}catch(e){}}
+document.addEventListener('input',e=>{const el=e.target.closest('[data-ek]');if(!el)return;PEND[el.dataset.ek]=el.innerHTML;saveDraft();paintSave()});
+const bar=$('#bar');
+const bEdit=document.createElement('button');bEdit.className='ebtn';bEdit.textContent='✎ Sửa (E)';bEdit.title='Bật chế độ chỉnh sửa nội dung';
+const bSave=document.createElement('button');bSave.className='ebtn';bSave.textContent='Lưu';
+const bReset=document.createElement('button');bReset.className='ebtn';bReset.textContent='↺ Gốc slide này';
+const msg=document.createElement('span');msg.id='edmsg';
+[vbc,bEdit,bSave,bReset,msg].forEach(x=>bar.insertBefore(x,$('#help')));
+bSave.hidden=bReset.hidden=true;$('#help').textContent='← → slide/bước · T tiếng Anh · E sửa';
+function paintSave(){const n=Object.keys(PEND).length;bSave.textContent=n?`Lưu (${n})`:'Lưu';bSave.classList.toggle('on',!!n)}
+function say(t){msg.textContent=t;clearTimeout(say._t);say._t=setTimeout(()=>msg.textContent='',6000)}
+function toggleEdit(){const on=document.body.classList.toggle('editing');bEdit.classList.toggle('on',on);bSave.hidden=bReset.hidden=!on;
+  Object.values(BYK).forEach(el=>{el.contentEditable=on?'true':'false'});
+  say(on?'Bấm vào chữ để sửa. Bấm ra ngoài rồi dùng ← → để chuyển bước.':'')}
+bEdit.onclick=toggleEdit;
+bReset.onclick=()=>{const s=slides[cur];Object.values(BYK).forEach(el=>{if(s.contains(el)){el.innerHTML=el._orig;PEND[el.dataset.ek]=null}});saveDraft();paintSave();say('Đã trả slide này về bản gốc. Bấm Lưu để áp dụng cho mọi người.')};
+let ART=null;try{ART=(window.claude&&window.claude.use)?window.claude.use('artifact').catch(()=>null):Promise.resolve(null)}catch(e){ART=Promise.resolve(null)}
+bSave.onclick=async()=>{if(!Object.keys(PEND).length){say('Không có thay đổi mới.');return}
+  const merged={...PUB};Object.entries(PEND).forEach(([k,v])=>{if(v==null)delete merged[k];else merged[k]=v});
+  const art=await ART;
+  if(!art||typeof art.publish!=='function'){say('Không lưu lên bài trình chiếu được ở đây; thay đổi vẫn được giữ trên trình duyệt này.');return}
+  bSave.disabled=true;say('Đang lưu…');
+  try{await art.publish({'edits.json':JSON.stringify(merged)});PUB=merged;PEND={};saveDraft();paintSave();say('Đã lưu. Mọi người mở link sẽ thấy bản đã sửa.')}
+  catch(err){const c=err&&err.code;
+    if(c==='conflict')say('Có bản mới hơn vừa được lưu; trang đang tải lại.');
+    else if(c==='not_writer'||c==='not_granted'||c==='capability_disabled'||c==='consent_required')say('Bạn chỉ có quyền xem: thay đổi chỉ giữ trên trình duyệt này.');
+    else if(c==='rate_limited')say('Lưu quá nhanh, chờ một lát rồi bấm Lưu lại.');
+    else say('Chưa lưu được ('+(c||'lỗi')+'). Thay đổi vẫn giữ trên trình duyệt này.')}
+  finally{bSave.disabled=false}};
+fetch('edits.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{PUB=(m&&typeof m==='object')?m:{};applyMap(PUB);
+  try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');if(d&&typeof d==='object'){PEND=d;applyMap(d);if(Object.keys(d).length)say('Có '+Object.keys(d).length+' chỗ sửa chưa lưu trên trình duyệt này.')}}catch(e){}
+  paintSave()});
+
+
+/* ================= start ================= */
+slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens'&&!s.classList.contains('tree'))STEP[s.id](s,0)}});
+STEP.sLens($('#sLens'),0);STEP.sIdeas($('#sIdeas'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
+SFX.stop();
+const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
+})();

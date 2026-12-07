@@ -29,32 +29,6 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Tr%C3%A0ng_Ti%E1%BB%81n_Plaza_-_2022-09-02_01.jpg"
  },
- "station.jpg": {
-  "title": "Smartphone use at railway station.jpg",
-  "author": "Rawpixel.com",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Smartphone_use_at_railway_station.jpg"
- },
- "datacenter.jpg": {
-  "title": "BalticServers data center.jpg",
-  "author": "BalticServers.com",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
- },
- "s-tech.jpg": {
-  "title": "BalticServers data center.jpg",
-  "author": "BalticServers.com",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
-  "note": "square crop"
- },
- "s-worker.jpg": {
-  "title": "Mercedes-Benz-Vietnam factory workers management.jpg",
-  "author": "namisito",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz-Vietnam_factory_workers_management.jpg",
-  "note": "square crop"
- },
  "audio/*.mp3": {
   "title": "Vocab Bank terms read aloud",
   "author": "ElevenLabs text-to-speech, voice \"Chris\"",
@@ -71,12 +45,6 @@
   "author": "Shixart1985",
   "license": "CC BY 2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Child_playing_with_video_game_console_at_home_closeup.jpg"
- },
- "kidtv.jpg": {
-  "title": "Children watching TV (cropped).jpg",
-  "author": "Julian Tysoe",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Children_watching_TV_(cropped).jpg"
  },
  "kidphone.jpg": {
   "title": "Child plays on smartphone while sitting on a couch during afternoon at home in cozy living room setting.jpg",
@@ -101,17 +69,5 @@
   "author": "Benjamin Bellamy",
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Personal_data_leaked_into_the_wild.jpg"
- },
- "doctor.jpg": {
-  "title": "Middle-aged female doctor working on a laptop at home during a remote consultation session in a cozy room.jpg",
-  "author": "Shixart1985",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Middle-aged_female_doctor_working_on_a_laptop_at_home_during_a_remote_consultation_session_in_a_cozy_room.jpg"
- },
- "homework.jpg": {
-  "title": "Homework 01.jpg",
-  "author": "Kwameghana(Bright Kwame Ayisi)",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Homework_01.jpg"
  }
 }

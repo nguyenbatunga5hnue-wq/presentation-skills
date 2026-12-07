@@ -240,19 +240,19 @@ const SUBS=['Việc làm & AI','Làm & học từ xa','Mạng xã hội & quản
 const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="rst${i+1<at?' dn':''}${i+1===at?' cur':''}"${reveal?` data-s="${i+1}"`:''}>
   <span class="rmh">${miniHouse(i+1)}</span><b><i>${i+1}</i>${s[0]}</b><span class="rds">${s[1]}</span>
   ${i===1?`<span class="rsub">${SUBS.map((x,j)=>`<em class="${sub===j+1?'on':''}">${x}</em>`).join('')}</span>`:''}</div>`).join('<span class="rarr"></span>')}</div>`;
-const DIV={m1:[1,0,'Biết một bài WT2 gồm móng, tầng, gạch, mái: móng 1 trục, tầng để brainstorm, gạch ghi rõ lăng kính',['Đề 1','Đề 2','Đề 3']],
+const DIV={m1:[1,0,'Trọng tâm cả buổi: một khung tư duy móng → tầng → gạch → mái, rồi xem nó áp dụng thế nào cho từng đề',['Đề 1','Đề 2','Đề 3']],
  m2:[2,1,'Ví dụ thật về máy móc thay người: ai mất việc, ai có việc mới (tầng ① và ③)',['Kho gạch · đề AI, việc làm']],
  m3:[2,2,'Ý cho Đề 1: làm từ xa được gì, mất gì ngay và lâu dài (tầng ① ②), rồi tự cân như một giám đốc',['Đề 1']],
  m4:[2,3,'Vì sao app miễn phí, vì sao tin giả lan nhanh, vì sao quảng cáo khiến ta mua (tầng ① ②)',['Đề 2','Đề 3']],
  m5:[2,4,'Số liệu về giờ màn hình của trẻ và dữ liệu cá nhân (tầng ① ② ③)',['Đề 2','Đề 3']],
  m6:[3,0,'Biến kiến thức thành ý: một bên đề xuất, em đồng tình hay phản đối, các bên tranh luận, em chốt',['Đề 1','Đề 2','Đề 3']],
- m7:[4,0,'Đề 1: quy trình 5 bước, viết chuỗi lập luận chính. Đề 2: viết phản đề → phản bác',['Đề 1','Đề 2','Đề 3']]};
+ m7:[4,0,'Dùng khung để xây nhà cho từng đề, rồi viết: Đề 1 chuỗi lập luận chính, Đề 2 phản đề → phản bác; cuối giờ thử khung với một đề mới',['Đề 1','Đề 2','Đề 3']]};
 Object.entries(DIV).forEach(([id,d])=>{const s=$('#'+id);if(!s)return;s.classList.add('road');
   $('.mod',s).textContent=`Chặng ${d[0]} · ${STOPS[d[0]-1][0]}`;
   s.insertAdjacentHTML('beforeend',`${rmap(d[0],d[1])}<div class="rwhy"><span class="lab">Học để làm gì?</span><p>${d[2]}</p><span class="ruse">Dùng cho ${d[3].map(u=>`<em>${u}</em>`).join('')}</span></div>`)});
 $('#sMap .rmapw').innerHTML=rmap(0,0,true);
 /* every content slide says where it sits on the journey and which prompt it serves */
-const WHERE={sHouse:[1,'cả 3 đề'],sAxes:[1,'cả 3 đề'],sFrames:[1,'cả 3 đề'],sLens:[1,'cả 3 đề'],
+const WHERE={sHouse:[1,'cả 3 đề'],sAxes:[1,'cả 3 đề'],sFrames:[1,'cả 3 đề'],sLens:[1,'cả 3 đề'],sFrameAll:[1,'Đề 1 · 2 · 3'],sTransfer:[4,'đề mới trong trục'],
  sToll:[2,'kho gạch · tầng ③'],sJobs:[2,'kho gạch · tầng ② ③'],sCommute:[2,'Đề 1 · tầng ① ②'],sMatrix:[2,'Đề 1 · tầng ① ③'],sDivide:[2,'Đề 2 · tầng ③'],
  sFeed:[2,'Đề 2 · Đề 3 · tầng ①'],sAds:[2,'Đề 2 · tầng ①'],sScreen:[2,'Đề 2 · tầng ① ②'],sData:[2,'Đề 3 · tầng ① ② ③'],sIdeas:[3,'Đề 1 · 2 · 3'],
  sHouseA:[4,'Đề 1 · bước 1'],sSteps:[4,'Đề 1'],sChain:[4,'Đề 1 · bước 2'],sRebut:[4,'Đề 1 · Đề 2 · bước 3–4'],sOutA:[4,'Đề 1 · bước 4'],sWrite:[4,'Đề 1 · bước 5'],
@@ -291,56 +291,132 @@ const SRC={
  lit:['Kỹ năng đọc viết','Short videos, text messages and autocorrect mean young people read fewer long texts and rely less on their own spelling and grammar.'],
  ads:['Quảng cáo','Advertising creates artificial needs and encourages <span class="vb">impulse buying</span>, sometimes pushing people into debt.'],
  data:['Dữ liệu cá nhân','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.']};
-/* six seats in the hall: id, name, real photo of their sector */
-const SEATS=[['dn','Doanh nghiệp công nghệ','s-tech.jpg'],['ld','Người lao động','s-worker.jpg'],['nt','Nhà trường','tabletclass.jpg'],['bs','Bác sĩ','doctor.jpg'],['ph','Phụ huynh','homework.jpg'],['nd','Người dùng mạng','station.jpg']];
-const SEATN=Object.fromEntries(SEATS.map(s=>[s[0],s[1]]));
-/* motion: photo, question, proposer [seat, view, keywords], agree branch (others test the idea), object branch (proposer + allies persuade),
+/* six delegates at the table (drawn as motion graphics in the meeting room) */
+const SEATS=[['dn','Doanh nghiệp công nghệ'],['ld','Người lao động'],['nt','Nhà trường'],['bs','Bác sĩ'],['ph','Phụ huynh'],['nd','Người dùng mạng']];
+const SEATN=Object.fromEntries(SEATS);
+/* motion: motion graphic, question, proposer [seat, view, keywords], agree branch (others test the idea), object branch (proposer + allies persuade),
    answer 'A'|'B'|'AB', what the class settles, why each wrong pick is wrong, Ideas Bank keys, which prompt it serves */
 const MOT=[
- {img:'wfh.jpg',q:'Cho nhân viên làm tại nhà 3 ngày mỗi tuần?',pro:['dn','Nhân viên đỡ 1–2 giờ đi lại, tự sắp xếp giờ cho gia đình',['remote working','commute']],
+ {mg:'wfh',q:'Cho nhân viên làm tại nhà 3 ngày mỗi tuần?',pro:['dn','Nhân viên đỡ 1–2 giờ đi lại, tự sắp xếp giờ cho gia đình',['remote working','commute']],
   agree:[['bs','Ở nhà lâu dễ cô đơn, ít gặp đồng nghiệp',['face-to-face interaction']],['ph','Con quấy, việc nhà xen vào: việc – nhà lẫn lộn',['work-life balance']],['ld','Thợ máy, shipper không làm từ xa được: có công bằng không?',['not every job']]],
   oppose:[['dn','Công ty bớt tiền thuê văn phòng, giữ được người giỏi',['office rents']],['ph','Bố mẹ có giờ đón con, ăn tối cùng nhau',['family needs']],['ld','Đỡ tắc đường, đỡ mệt nên làm việc tập trung hơn',['boost productivity']]],
   ans:'AB',fin:'Làm từ xa vài ngày, vẫn họp nhóm trực tiếp: giữ lợi ích, bớt cô lập',
   why:{A:'Bỏ qua nguy cơ cô lập: vẫn cần ngày gặp nhau',B:'Mất lợi ích mỗi ngày của hầu hết nhân viên'},src:['flex','lonely'],for:'Gạch cho Đề 1'},
- {img:'etc.jpg',q:'Thay toàn bộ người thu phí bằng thu phí không dừng?',pro:['dn','Xe không phải dừng, máy làm việc lặp lại thay người',['automation','boost productivity']],
+ {mg:'robot',q:'Thay toàn bộ người thu phí bằng thu phí không dừng?',pro:['dn','Xe không phải dừng, máy làm việc lặp lại thay người',['automation','boost productivity']],
   agree:[['ld','Hàng nghìn người thu phí mất việc',['job displacement']],['nt','Người lớn tuổi, ít kỹ năng khó học nghề mới',['retraining']],['nd','Tài khoản bị trừ tiền sai thì kêu ai?',['errors']]],
   oppose:[['dn','Người thu phí chuyển sang giám sát, bảo trì hệ thống',['new jobs']],['nd','Không phải xếp hàng ở trạm, bớt ùn tắc',['save time']],['nt','Mở lớp đào tạo lại cho người lao động',['retraining']]],
   ans:'AB',fin:'Tự động hóa, kèm đào tạo lại người lao động',
   why:{A:'Người mất việc không có đường lui',B:'Bỏ lợi ích năng suất, cả xã hội chịu ùn tắc'},src:['prod','jobs'],for:'Kho gạch · đề AI, việc làm'},
- {img:'kidgame.jpg',q:'Giới hạn trẻ em chơi game 1 giờ mỗi ngày?',pro:['bs','Màn hình lấy mất giờ vận động, giờ ngủ, giờ đọc sách',['screen time','sedentary']],
+ {mg:'kidgame',q:'Giới hạn trẻ em chơi game 1 giờ mỗi ngày?',pro:['bs','Màn hình lấy mất giờ vận động, giờ ngủ, giờ đọc sách',['screen time','sedentary']],
   agree:[['dn','Game chiến thuật rèn tư duy, làm việc nhóm',['problem-solving','teamwork']],['nd','Trẻ mượn tài khoản người lớn: khó kiểm soát',['hard to enforce']],['nt','Bài tập online cũng cần màn hình',['online homework']]],
   oppose:[['bs','Ngồi lâu, ngủ ít: trẻ mệt và dễ lo âu',['mental health']],['ph','Con chơi đến khuya, ít nói chuyện với bố mẹ',['face-to-face interaction']],['nt','Học sinh kém tập trung trong lớp',['attention span']]],
   ans:'AB',fin:'Giới hạn giờ giải trí, khuyến khích game phù hợp',
   why:{A:'Chặn cả game có ích và bài tập online',B:'Để mặc trẻ, tác hại tinh thần lớn hơn'},src:['screen','game'],for:'Gạch cho Đề 2'},
- {img:'kidtv.jpg',q:'Cấm quảng cáo nhắm vào trẻ em dưới 13 tuổi?',pro:['ph','Quảng cáo khiến con đòi mua, mua bốc đồng',['impulse buying','targeted advertising']],
+ {mg:'live',q:'Cấm quảng cáo nhắm vào trẻ em dưới 13 tuổi?',pro:['ph','Quảng cáo khiến con đòi mua, mua bốc đồng',['impulse buying','targeted advertising']],
   agree:[['dn','Quảng cáo trả tiền cho phim, video miễn phí',['free content']],['nd','Trẻ dùng tài khoản người lớn: khó nhận ra',['hard to enforce']],['nt','Có cả quảng cáo sách, khóa học tốt',['useful ads']]],
   oppose:[['ph','Trẻ chưa phân biệt quảng cáo với nội dung',['children']],['bs','Quảng cáo đồ ăn nhanh, nước ngọt gây béo phì',['health']],['nt','Trẻ chạy theo vật chất từ nhỏ',['materialistic']]],
   ans:'A',fin:'Trẻ em chưa đủ tỉnh táo trước quảng cáo: nên cấm',
   why:{B:'Nhu cầu giả hình thành rất sớm, trẻ không tự vệ được',AB:'Quảng cáo "có kiểm soát" vẫn nhắm vào trẻ: khó đặt giới hạn'},src:['ads'],for:'Gạch cho Đề 2'},
- {img:'datacenter.jpg',q:'Cho app dùng dữ liệu cá nhân để gợi ý nội dung?',pro:['dn','App miễn phí, gợi ý đúng ý, chặn gian lận nhanh',['personalised services','personal data']],
+ {mg:'data',q:'Cho app dùng dữ liệu cá nhân để gợi ý nội dung?',pro:['dn','App miễn phí, gợi ý đúng ý, chặn gian lận nhanh',['personalised services','personal data']],
   agree:[['nd','Dữ liệu bị lộ, bị bán thì sao?',['data breach']],['ph','Con bị theo dõi, quảng cáo bám đuổi',['privacy concerns']],['bs','Hồ sơ sức khỏe phải giữ bí mật',['sensitive data']]],
   oppose:[['dn','Không có dữ liệu thì app phải thu phí',['free services']],['nd','Ngân hàng chặn được giao dịch lạ',['fraud detection']],['nt','Gợi ý bài học đúng trình độ',['personalised learning']]],
   ans:'AB',fin:'Được dùng, nhưng phải có luật bảo vệ dữ liệu đủ mạnh',
   why:{A:'Người dùng mất kiểm soát; rò rỉ rồi không lấy lại được',B:'Mất dịch vụ miễn phí và cả chặn gian lận'},src:['pers','data'],for:'Gạch cho Đề 3'},
- {img:'tabletclass.jpg',q:'Thay toàn bộ sách giấy bằng máy tính bảng?',pro:['nt','Học sinh vùng xa cũng có tài liệu, khóa học online',['digital divide','online courses']],
+ {mg:'school',q:'Thay toàn bộ sách giấy bằng máy tính bảng?',pro:['nt','Học sinh vùng xa cũng có tài liệu, khóa học online',['digital divide','online courses']],
   agree:[['ph','Đọc lướt trên màn hình: kỹ năng đọc viết giảm',['literacy skills']],['bs','Thêm giờ màn hình, mỏi mắt',['screen time']],['ld','Nhà nghèo lấy đâu ra máy, ra mạng?',['digital divide']]],
   oppose:[['nt','Một máy chứa cả thư viện',['access']],['dn','In sách giấy mỗi năm tốn kém hơn',['cost']],['nd','Tra cứu, nghe phát âm ngay',['instant help']]],
   ans:'AB',fin:'Dùng thêm máy tính bảng, không bỏ sách giấy',
   why:{A:'Kỹ năng đọc sâu giảm, trẻ nghèo bị bỏ lại',B:'Bỏ lỡ cơ hội tri thức cho vùng xa'},src:['access','lit'],for:'Gạch cho Đề 2'}];
 const PICK={A:'A · Theo bên đề xuất',B:'B · Theo bên phản biện',AB:'Kết hợp hai bên'};
 const KPM=6; /* steps per motion: 1 proposal, 2 chair decides, 3–5 three turns, 6 settle */
+/* ---------- the meeting room, drawn as motion graphics (viewBox 1000×380, seen from the chair at the near end of the table) ---------- */
+const ROOM=(()=>{
+  const W=1000,H=380,VX=500;
+  /* six delegates sit along the two long sides; t = depth along the table (0 back → 1 front) */
+  const POS={nt:[0,.12],bs:[0,.47],dn:[0,.86],nd:[1,.12],ph:[1,.47],ld:[1,.86]};
+  const at=id=>{const [side,t]=POS[id],s=.48+.5*t,ex=400-185*t,ey=262+118*t,x=side?W-ex+44*s:ex-44*s;return {side,t,s,x,y:ey,ex:side?W-ex:ex}};
+  const LOOK={
+   dn:{skin:'#F1C7A1',out:'#24364F',hair:'#2B1D14',kind:'short'},
+   ld:{skin:'#D9A47A',out:'#2F6FB3',hair:'#1F1A17',kind:'hat'},
+   nt:{skin:'#F3CDA8',out:'#3A7D5C',hair:'#3B2418',kind:'long'},
+   bs:{skin:'#EBC09A',out:'#F8F9FA',hair:'#8C8C8C',kind:'short'},
+   ph:{skin:'#E7B48C',out:'#9C5BB5',hair:'#2A1A12',kind:'bun'},
+   nd:{skin:'#F0C39B',out:'#E8590C',hair:'#151515',kind:'messy'}};
+  const hair=(k,c)=>({short:`<path d="M-25 -140Q-27 -170 0 -170Q27 -170 25 -140Q20 -156 0 -157Q-18 -157 -25 -140Z" fill="${c}"/>`,
+    long:`<path d="M-30 -128Q-34 -172 0 -172Q34 -172 30 -128L32 -96H-32Z" fill="${c}"/>`,
+    bun:`<circle cx="0" cy="-174" r="12" fill="${c}"/><path d="M-26 -136Q-28 -170 0 -170Q28 -170 26 -136Q20 -158 0 -158Q-20 -158 -26 -136Z" fill="${c}"/>`,
+    messy:`<path d="M-26 -136Q-30 -168 -6 -172L2 -178L8 -171Q30 -170 26 -136Q22 -150 10 -156L4 -150L-4 -157Q-20 -154 -26 -136Z" fill="${c}"/>`,
+    hat:`<path d="M-29 -146Q-29 -178 0 -178Q29 -178 29 -146Z" fill="#FAB005" stroke="#9C6B00" stroke-width="2"/><rect x="-34" y="-150" width="68" height="8" rx="3" fill="#F59F00"/><path d="M0 -178V-150" stroke="#9C6B00" stroke-width="3"/>`})[k];
+  const outfit=id=>({
+   dn:`<path d="M-14 -100L0 -66L14 -100Z" fill="#fff"/><path d="M-4 -97H4L6 -64L0 -56L-6 -64Z" fill="#E8590C"/><path d="M-14 -100L-4 -60M14 -100L4 -60" stroke="#132236" stroke-width="3"/>`,
+   ld:`<path d="M-40 -88V0M40 -88V0" stroke="#F59F00" stroke-width="16"/><path d="M-48 -40H-32M32 -40H48" stroke="#E9ECEF" stroke-width="6"/><path d="M-10 -100L0 -84L10 -100" stroke="#1E4F87" stroke-width="3" fill="none"/>`,
+   nt:`<path d="M-16 -100L0 -58L16 -100Z" fill="#F1E7D0"/><circle cx="-4" cy="-48" r="3" fill="#F1E7D0"/><circle cx="-4" cy="-30" r="3" fill="#F1E7D0"/>`,
+   bs:`<path d="M-16 -100L0 -66L16 -100Z" fill="#38A3A5"/><path d="M-16 -100L-6 -40M16 -100L6 -40" stroke="#C5CED6" stroke-width="3"/><path d="M-12 -98Q-24 -62 -8 -52Q6 -46 10 -62" stroke="#343A40" stroke-width="3.5" fill="none"/><circle cx="10" cy="-64" r="5" fill="#868E96"/><rect x="22" y="-70" width="16" height="16" rx="2" fill="#fff" stroke="#C5CED6"/><path d="M30 -67v10M25 -62h10" stroke="#E03131" stroke-width="3"/>`,
+   ph:`<path d="M-14 -100Q0 -86 14 -100" stroke="#7B3F94" stroke-width="4" fill="none"/>`,
+   nd:`<path d="M-30 -100Q0 -84 30 -100L26 -108Q0 -94 -26 -108Z" fill="#C2410C"/><path d="M-8 -96V-70M8 -96V-70" stroke="#FFF4E6" stroke-width="2.5"/><circle cx="-8" cy="-69" r="2.5" fill="#FFF4E6"/><circle cx="8" cy="-69" r="2.5" fill="#FFF4E6"/>`})[id];
+  const person=id=>{const L=LOOK[id],P=at(id),dx=P.side?-4:4,line=id==='bs'?' stroke="#C5CED6" stroke-width="2"':'';
+    const kid=id==='ph'?`<g transform="translate(${P.side?70:-70} 0) scale(.5)"><path d="M-40 0V-56Q-40 -84 -14 -86H14Q40 -84 40 -56V0Z" fill="#FCC419"/><rect x="-7" y="-102" width="14" height="18" fill="#F3CDA8"/><ellipse cx="0" cy="-122" rx="22" ry="24" fill="#F3CDA8"/><path d="M-22 -124Q-24 -150 0 -150Q24 -150 22 -124Q16 -140 0 -140Q-16 -140 -22 -124Z" fill="#3B2418"/><circle cx="${-7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><circle cx="${7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><path d="M-6 -110Q0 -105 6 -110" stroke="#1D1D1D" stroke-width="2" fill="none"/></g>`:'';
+    return `<g class="dl" data-seat="${id}" transform="translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) scale(${P.s.toFixed(3)})"><g class="dlb">
+     <rect x="-48" y="-158" width="96" height="158" rx="20" fill="#33414B"/><ellipse class="glow" cx="0" cy="-110" rx="78" ry="86"/>
+     ${L.kind==='long'?hair('long',L.hair):''}
+     <g class="arm"><path d="M38 -84L60 -150L62 -186" stroke="${L.out}" stroke-width="18" stroke-linecap="round" fill="none"${line}/><circle cx="62" cy="-196" r="12" fill="${L.skin}"/></g>
+     <path d="M-54 0V-62Q-54 -98 -18 -102H18Q54 -98 54 -62V0Z" fill="${L.out}"${line}/>${outfit(id)}
+     <rect x="-9" y="-118" width="18" height="20" fill="${L.skin}"/><circle cx="-24" cy="-136" r="5.5" fill="${L.skin}"/><circle cx="24" cy="-136" r="5.5" fill="${L.skin}"/>
+     <ellipse cx="0" cy="-138" rx="24" ry="27" fill="${L.skin}"/>${L.kind==='long'?`<path d="M-24 -138Q-22 -168 0 -166Q22 -168 24 -138Q14 -156 -4 -154Q-16 -150 -24 -138Z" fill="${L.hair}"/>`:hair(L.kind,L.hair)}
+     ${id==='nt'?`<g fill="none" stroke="#343A40" stroke-width="2.2"><circle cx="${-9+dx}" cy="-139" r="7.5"/><circle cx="${9+dx}" cy="-139" r="7.5"/><path d="M${-1.5+dx} -139h3"/></g>`:''}
+     <path d="M${-15+dx} -150l10 -2M${5+dx} -152l10 2" stroke="#3B2A20" stroke-width="2.4" stroke-linecap="round"/>
+     <circle cx="${-9+dx}" cy="-139" r="2.8" fill="#1D1D1D"/><circle cx="${9+dx}" cy="-139" r="2.8" fill="#1D1D1D"/>
+     <path class="mc" d="M${-7+dx} -124Q${dx} -119 ${7+dx} -124" stroke="#7A3B2E" stroke-width="2.6" stroke-linecap="round" fill="none"/><ellipse class="mo" cx="${dx}" cy="-122" rx="6" ry="4.5" fill="#7A3B2E"/>
+     ${id==='nd'?`<g transform="translate(-26 -22) rotate(-12)"><rect x="-10" y="-18" width="20" height="34" rx="4" fill="#212529"/><rect class="m-pulse" x="-7" y="-14" width="14" height="24" rx="2" fill="#74C0FC"/></g>`:''}
+     <g class="bdg"><circle cx="-40" cy="-182" r="16"/><text x="-40" y="-175" text-anchor="middle"></text></g>
+    </g>${kid}</g>`};
+  /* what lies on the table in front of each seat: a microphone (its light shows who has the floor) and a prop of their sector */
+  const prop=id=>{const P=at(id),s=P.s,px=P.ex+(P.side?-46:46)*s,py=P.y-10*s,f=P.side?-1:1;
+    const extra={dn:`<g transform="translate(${18*f} -2)"><path d="M-22 0H22L18 -6H-18Z" fill="#ADB5BD"/><path d="M-16 -6L-14 -34H14L16 -6Z" fill="#495057"/><path d="M-11 -10L-10 -30H10L11 -10Z" fill="#74C0FC" class="m-pulse"/></g>`,
+     nt:`<g transform="translate(${18*f} -2)"><rect x="-18" y="-8" width="36" height="8" rx="1" fill="#C92A2A"/><rect x="-15" y="-16" width="30" height="8" rx="1" fill="#1971C2"/><rect x="-17" y="-23" width="34" height="7" rx="1" fill="#2B8A3E"/></g>`,
+     bs:`<g transform="translate(${18*f} -2)"><rect x="-14" y="-24" width="28" height="24" rx="3" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M-9 -16h18M-9 -10h12" stroke="#ADB5BD" stroke-width="2"/></g>`,
+     ph:`<g transform="translate(${18*f} -2)"><rect x="-14" y="-22" width="28" height="22" rx="5" fill="#F06595"/><path d="M-8 -22Q0 -32 8 -22" stroke="#C2255C" stroke-width="3" fill="none"/></g>`,
+     ld:`<g transform="translate(${18*f} -2)"><path d="M-14 0V-14Q-14 -26 0 -26Q14 -26 14 -14V0Z" fill="#FAB005"/><rect x="-18" y="-3" width="36" height="5" rx="2" fill="#F59F00"/></g>`,
+     nd:`<g transform="translate(${18*f} -2)"><path d="M-10 0V-18H10V0Z" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M10 -14q8 0 8 6t-8 6" stroke="#ADB5BD" stroke-width="2" fill="none"/></g>`}[id];
+    return `<g class="crp" data-seat="${id}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${s.toFixed(3)})">
+     <ellipse cx="0" cy="0" rx="12" ry="4" fill="#343A40"/><path d="M0 0L${-10*f} -30" stroke="#343A40" stroke-width="3"/><rect x="${-10*f-4}" y="-40" width="8" height="12" rx="4" fill="#212529" transform="rotate(${-20*f} ${-10*f} -34)"/><circle class="mic" cx="${-3*f}" cy="-6" r="3"/>${extra}</g>`};
+  const ids=Object.keys(POS);
+  const svg=`<svg class="crsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <defs><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5D8FF"/><stop offset="1" stop-color="#E7F5FF"/></linearGradient>
+    <linearGradient id="crTab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5E3C"/><stop offset="1" stop-color="#A9764D"/></linearGradient></defs>
+   <rect width="${W}" height="${H}" fill="#E9DFCF"/>
+   <path d="M0 0H90V250L0 ${H}Z" fill="#DCCDB6"/><path d="M${W} 0H910V250L${W} ${H}Z" fill="#DCCDB6"/>
+   ${[0,1].map(r=>{const m=x=>r?W-x:x;return `<path d="M${m(16)} 46L${m(70)} 34V176L${m(16)} 206Z" fill="url(#crSky)" stroke="#8D7B63" stroke-width="5"/>
+     <path d="M${m(16)} 206L${m(16)} 150L${m(30)} 147V128L${m(42)} 126V150L${m(56)} 147V118L${m(70)} 116V176Z" fill="#91A7BA"/><path d="M${m(43)} 40V190" stroke="#8D7B63" stroke-width="4"/>`}).join('')}
+   <rect x="90" y="196" width="820" height="54" fill="#D4C1A4"/><path d="M90 196H910" stroke="#B89E7C" stroke-width="3"/>
+   <path d="M90 250H910L${W} ${H}H0Z" fill="#56707B"/>
+   ${[-4,-3,-2,-1,0,1,2,3,4].map(i=>`<path d="M${VX+i*95} 250L${VX+i*260} ${H}" stroke="#4C646E" stroke-width="2"/>`).join('')}
+   <rect x="104" y="10" width="262" height="176" rx="6" fill="#fff" stroke="#ADB5BD" stroke-width="5"/><rect x="150" y="186" width="170" height="6" rx="2" fill="#ADB5BD"/>
+   <rect x="380" y="6" width="516" height="182" rx="8" fill="#1B2A33" stroke="#0C1D26" stroke-width="6"/>
+   <g transform="translate(882 156)"><rect x="-16" y="40" width="32" height="40" rx="4" fill="#8D6E52"/><path d="M0 42Q-26 10 -14 -20M0 42Q24 6 16 -24M0 42Q2 0 0 -30" stroke="#2F9E44" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+   <g class="crppl">${ids.filter(i=>POS[i][1]<.3).map(person).join('')}</g>
+   <path d="M400 262H600L785 ${H}H215Z" fill="url(#crTab)"/><path d="M400 262H600" stroke="#6B4429" stroke-width="5"/>
+   <ellipse cx="500" cy="330" rx="120" ry="18" fill="#9E6E47" opacity=".5"/>
+   <g class="crppl">${ids.filter(i=>POS[i][1]>=.3).map(person).join('')}</g>
+   <path d="M400 262H600L785 ${H}H215Z" fill="none"/>
+   <g class="crtab"><path d="M215 ${H}L400 262L410 262L232 ${H}ZM785 ${H}L600 262L590 262L768 ${H}Z" fill="#6B4429" opacity=".55"/></g>
+   ${ids.map(prop).join('')}
+  </svg>`;
+  /* the name cards stay HTML so they are readable at any depth */
+  const tags=ids.map(id=>{const P=at(id);return `<span class="crn${P.side?' R':''}" data-seat="${id}" style="left:${((P.x+(P.t<.3?(P.side?22:-22):0))/W*100).toFixed(2)}%;top:${(Math.min(P.y+6,358)/H*100).toFixed(2)}%">${SEATN[id]}</span>`}).join('');
+  return {svg,tags,side:id=>POS[id][0]}})();
 (()=>{const s=$('#sIdeas');s.dataset.steps=MOT.length*KPM;
   s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
-  <div class="hall">
-   <div class="screen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><img src="${m.img}" alt=""><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p></div><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div>`).join('')}</div>
-   <div class="floor"><div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
-    <div class="turnbox"></div>
-    <div class="minutes"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
-    <div class="seats">${SEATS.map(x=>`<div class="seat" data-seat="${x[0]}"><span class="hand"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M14 58V30l-6-8c-2-3 2-6 4-3l3 4V8c0-4 5-4 5 0v14-18c0-4 5-4 5 0v18-15c0-4 5-4 5 0v17-12c0-4 5-4 5 0v20c0 12-5 18-9 21v6z" fill="#F6C9A0" stroke="#10222B" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
-      <span class="sph"><img src="${x[2]}" alt=""></span><span class="spl">${x[1]}</span><em class="sab"></em></div>`).join('')}</div></div>
-   <div class="desk"><span class="mg" data-mg="chair"></span>
-    <div class="dask"><span class="lab">Chủ tịch thành phố (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
-   </div>
+  <div class="croom">
+   ${ROOM.svg}
+   <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div></div>`).join('')}</div>
+   <div class="crboard"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
+   ${ROOM.tags}
+   <div class="crbub"></div>
+   <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
+  </div>
+  <div class="desk"><span class="mg" data-mg="chair"></span>
+   <div class="dask"><span class="lab">Ghế chủ tọa · Chủ tịch thành phố (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
   </div>`;
   /* the chair's buttons: agree / object at step 2, A / B / both at step 6 */
   s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
@@ -353,14 +429,16 @@ STEP.sIdeas=(s,n,quiet)=>{const i=Math.max(1,Math.ceil(n/KPM)),k=n?((n-1)%KPM)+1
   if(k<6)delete s.dataset['ok'+i];
   const br=s.dataset['br'+i],T=br?M[br]:[],turns=k>=3?T.slice(0,Math.min(3,k-2)):[],ok=!!s.dataset['ok'+i];
   const on=sel=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i)});on('.scr');on('.ans');
-  /* who is speaking now: proposer at 1–2, then each turn; agree branch = critics (B), object branch = allies (A) */
-  const side=br==='oppose'?'A':'B',cur=k>=3&&k<=5?[...turns[turns.length-1],side]:k>=1?[...M.pro,'A']:null;
-  const tb=$('.turnbox',s),key=i+':'+k;
-  if(tb.dataset.key!==key){tb.dataset.key=key;tb.innerHTML=cur&&k<6?`<div class="spk ${cur[3]}"><span class="sptag">${k<=2?'Đề xuất':side==='A'?'Thuyết phục · lượt '+(k-2):'Phản biện · lượt '+(k-2)} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div></div>`:''}
+  /* who has the floor: proposer at 1–2, then one delegate per turn; agree branch = critics (B), object branch = allies (A) */
+  const side=br==='oppose'?'A':'B',cur=k>=3&&k<=5?[...turns[turns.length-1],side]:k>=1&&k<=2?[...M.pro,'A']:null;
+  const tb=$('.crbub',s),key=i+':'+k;
+  if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' '+cur[3]+(ROOM.side(cur[0])?' R':' L'):'');
+    tb.innerHTML=cur?`<span class="sptag">${k<=2?'Đề xuất':side==='A'?'Thuyết phục · lượt '+(k-2):'Phản biện · lượt '+(k-2)} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
   const spoke={};if(k>=1)spoke[M.pro[0]]='A';turns.forEach(t=>{spoke[t[0]]=spoke[t[0]]||side});
-  $$('.seat',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');
-    x.classList.toggle('talk',!!cur&&k<6&&cur[0]===id);$('.sab',x).textContent=sd||''});
-  /* minutes: who spoke, key words, what the chair chose, what was settled */
+  const talk=cur?cur[0]:'';
+  $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
+  $$('.dl .bdg text',s).forEach(t=>{t.textContent=spoke[t.closest('.dl').dataset.seat]||''});
+  /* minutes on the whiteboard: who spoke, key words, what the chair chose, what was settled */
   const L=[];if(k>=1)L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> đề xuất · <i>${M.pro[2][0]}</i></li>`);
   if(k>=3)L.push(`<li class="mgch"><b>Chủ tịch</b> ${br==='oppose'?'phản đối → thuyết phục':'đồng tình → phản biện'}</li>`);
   turns.forEach(t=>L.push(`<li class="mg${side}"><b>${SEATN[t[0]]}</b> · <i>${t[2][0]}</i></li>`));
@@ -416,6 +494,31 @@ $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS
     $$('.bsteps li',s).forEach(l=>{const k=+l.dataset.k,cur=n===1||n===2?1:n===3?2:n>3&&n<roofS?3:n>=roofS?4:0;l.classList.toggle('cur',k===cur);l.classList.toggle('dn',k<cur)});
     n===roofS?SFX.cheer():n===3?SFX.whoosh():n===2?SFX.ding():n===1?SFX.thud():n?SFX.pop((n%6)+1):SFX.tick()}});
 
+/* ================= the core of the lesson: ONE thinking frame, applied to each prompt of the axis ================= */
+const FRAME=[['Móng','Đề thuộc trục nào?','1 trục gần đề nhất'],['Tầng','Được / mất gì? 3 câu hỏi để brainstorm','3 câu hỏi · chỉ để brainstorm'],
+ ['Gạch','Ý này lấy từ lăng kính nào?','ý + ví dụ, ghi rõ lăng kính'],['Mái','Em nghiêng về đâu, vì sao?','quan điểm cá nhân']];
+const brick=(t,l)=>`<span class="fbk" style="--ac:${AXC[l-1]}"><i>${l}</i><span>${esc(t)}<small>lăng kính ${AXN[l-1]}</small></span></span>`;
+const FMH={A:'Đề 1 · Làm việc tại nhà',B:'Đề 2 · TV, game & trẻ em',C:'Đề 3 · Dữ liệu cá nhân'};
+(()=>{const P=[['A','wfh','working from home',[1,0]],['B','kidgame','TV, video games',[0,1]],['C','data','personal information',[0,4]]];
+  const cell=(r,[k,mg,key,bi])=>{const D=HOUSE[k];return r===0?`<p class="fmax"><b>Trục 2 · Công nghệ &amp; lao động</b><small>từ khóa: <i>${key}</i></small></p>`
+    :r===1?`<ol class="fmq">${D.q.map(q=>`<li>${q}</li>`).join('')}</ol>`
+    :r===2?`<div class="fmb">${bi.map(j=>brick(D.b[j][3],D.b[j][2])).join('')}</div>`:`<p class="fmr">${esc(D.roof)}</p>`};
+  $('#sFrameAll .fmx').innerHTML=`<span class="fmc0"></span>${P.map(([k,mg])=>`<div class="fmh"><span class="mg" data-mg="${mg}"></span><div><b>${FMH[k]}</b><em>${HOUSE[k].type}</em></div></div>`).join('')}
+   ${FRAME.map((f,r)=>`<div class="fml fl${r+1}" data-s="${r+1}"><b>${f[0]}</b><span>${f[1]}</span></div>${P.map(p=>`<div class="fmc fl${r+1}" data-s="${r+1}">${cell(r,p)}</div>`).join('')}`).join('')}
+   <p class="fmend" data-s="5">Cùng <b>4 câu tự hỏi</b>, chỉ khác nội dung: gặp đề nào trong trục cũng xây được nhà</p>`})();
+STEP.sFrameAll=(s,n)=>{n===5?SFX.chime():n?SFX.zip():SFX.tick()};
+
+/* closing: a prompt the class has not seen, built with the same four questions; bricks come from stop 2 and the council */
+(()=>{const T=[[0,'<p class="fmax"><b>Trục 2 · Công nghệ &amp; lao động</b><small>từ khóa: <i>artificial intelligence</i>, <i>jobs</i></small></p>'],
+   [1,'<ol class="fmq"><li>Người lao động được / mất gì ngay?</li><li>Lâu dài thì sao?</li><li>Doanh nghiệp, xã hội được / mất gì?</li></ol>'],
+   [2,`<div class="fmb">${brick('Người thu phí mất việc khi có thu phí không dừng',2)}${brick('Việc mới: giám sát, bảo trì hệ thống',2)}${brick('Người lớn tuổi khó học nghề mới',4)}${brick('Nhà nước mở lớp đào tạo lại',1)}</div><p class="tfsrc">Gạch lấy từ kho: Chặng 2 (người thu phí) và tờ trình 2 của phiên họp</p>`],
+   [3,'<p class="fmr">Đồng ý một phần: máy thay một số việc, nhưng tạo việc mới nếu người lao động được đào tạo lại</p>']];
+  $('#sTransfer .tfw').innerHTML=`<div class="tfl"><div class="bprompt"><span class="lab">Đề mới · Agree / Disagree</span><p>Some people believe that <b>artificial intelligence</b> and machines will take away many people's jobs in the future. To what extent do you agree or disagree?</p></div>
+    <div class="tfask"><span class="mg" data-mg="robot"></span><p>Nhóm tự đi qua 4 câu trước, rồi mới mở từng tầng để so.</p></div></div>
+   <div class="tfr">${T.map(([r,h])=>`<div class="tfrow fl${r+1}" data-s="${r+1}"><span class="fml"><b>${FRAME[r][0]}</b><span>${FRAME[r][1]}</span></span><div class="tfc">${h}</div></div>`).join('')}
+    <p class="fmend" data-s="5">Đề lạ vẫn đi đúng 4 bước: <b>móng → tầng → gạch → mái</b></p></div>`})();
+STEP.sTransfer=(s,n)=>{n>=5?SFX.cheer():n?SFX.pop(n):SFX.tick()};
+
 /* the "where am I" chip goes into every content slide's header */
 slides.forEach(s=>{const h=$('.hdr',s);if(h&&WHERE[s.id])h.insertAdjacentHTML('beforeend',whereChip(s.id))});
 
@@ -470,7 +573,7 @@ $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const
 fillMG(document);tagVB(document);
 
 /* ================= teacher edit mode ================= */
-const EDSEL='.stp b,.stp p,.chn p,h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.ffl span,.froof b,.bk span,.bq,.ra,.bprompt p,.asrc,.av,.rwhy p,.spk .dv,.mq2,.essay p,.rbx p';
+const EDSEL='.fml b,.fml span,.fmax b,.fmq li,.fbk span,.fmr,.fmend,.tfask p,.tfsrc,.tcore,.cbf span,.stp b,.stp p,.chn p,h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.ffl span,.froof b,.bk span,.bq,.ra,.bprompt p,.asrc,.av,.rwhy p,.spk .dv,.mq2,.essay p,.rbx p';
 const SKIP=new Set(['sWrite','sWriteB']);
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(SKIP.has(s.id))return;

@@ -61,12 +61,21 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
 
 
 /* ================= read aloud + Vietnamese term → English term ================= */
-let VOICE=null;function pickVoice(){const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+/* voice: recorded clips in window.AUDIO (term → file) when present; otherwise the most natural English voice the browser has */
+let VOICE=null;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const score=v=>(/natural|neural|online/i.test(v.name)?40:0)+(/google uk english|daniel|serena|libby|sonia|ryan|kate|arthur|martha/i.test(v.name)?25:0)+(/en-GB/i.test(v.lang)?15:0)+(/google/i.test(v.name)?8:0)+(v.localService?0:4);
+  VOICE=vs.sort((a,b)=>score(b)-score(a))[0]||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(' / ',' or '));u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=.9;speechSynthesis.speak(u)}
-/* .vt = Vietnamese term in the theory; click → English term from the Vocab Bank appears beside it */
+const AUD=window.AUDIO||{};let CLIP=null;
+function speak(t){const key=t.trim().toLowerCase();
+  if(CLIP){CLIP.pause();CLIP=null}
+  if(AUD[key]){CLIP=new Audio(AUD[key]);CLIP.play().catch(()=>{});return}
+  if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(' / ',' or '));u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=.85;u.pitch=1;speechSynthesis.speak(u)}
+/* .vt = Vietnamese term; click → it turns into the English term from the Vocab Bank (in place) */
 function tagVB(root){$$('.vb',root).forEach(e=>{const v=VM[e.textContent.trim().toLowerCase()];if(v){e.dataset.vn=v[2];e.style.setProperty('--gc',VG[v[0]][1])}});
-  $$('.vt',root).forEach(e=>{const v=VM[(e.dataset.en||'').toLowerCase()];e.style.setProperty('--gc',v?VG[v[0]][1]:'#1F5FD6')})}
+  $$('.vt',root).forEach(e=>{const v=VM[(e.dataset.en||'').toLowerCase()];e.style.setProperty('--gc',v?VG[v[0]][1]:'#1F5FD6');
+    if(!e.querySelector('.vn'))e.innerHTML=`<span class="vn">${e.innerHTML}</span><span class="en">${esc(e.dataset.en)}</span>`})}
 document.addEventListener('click',e=>{if(editing())return;
   const t=e.target.closest('.vt');if(t){e.stopPropagation();const on=!t.classList.contains('show');t.classList.toggle('show',on);if(on){speak(t.dataset.en);SFX.ding()}else SFX.tick();return}
   const v=e.target.closest('.vb');if(!v)return;
@@ -246,8 +255,8 @@ const IDEAS=[
 (()=>{const s=$('#sIdeas');s.dataset.steps=IDEAS.length*2;
   const pic=d=>/\.jpg$/.test(d[1])?`<img src="${d[1]}" alt="">`:`<span class="mg" data-mg="${d[1]}"></span>`;
   s.innerHTML=`<div class="hdr"><h2>Ideas Bank</h2><div class="idots">${IDEAS.map((d,i)=>`<i class="${d[0]}" data-i="${i+1}"></i>`).join('')}</div></div>
-  <div class="idw"><div class="idf idf0 in"><span class="mg" data-mg="balance"></span><p class="big">Nhìn hình → <b>em nói trước</b> → xem câu mẫu</p><div class="idleg"><span class="L">Vì sao cần thuế & chi tiêu công</span><span class="R">Giới hạn & phản biện</span></div></div>
-  ${IDEAS.map((d,i)=>`<div class="idf ${d[0]}" data-i="${i+1}"><div class="idpic">${pic(d)}</div><div class="idr"><span class="side">${d[0]==='L'?'Vì sao cần thuế':'Phản biện'} · ${i+1}/10</span><b class="idv">${d[2]}</b><div class="idk">${d[3].map(k=>`<span>${k}</span>`).join('')}</div><p class="idsay"><span class="mg" data-mg="who"></span>Em nói thử một câu</p><p class="ide">${d[4]}</p></div></div>`).join('')}</div>`})();
+  <div class="idw"><div class="idf idf0 in"><span class="mg" data-mg="balance"></span><p class="big">Nhìn hình → nói → xem câu mẫu</p><div class="idleg"><span class="L">Vì sao cần thuế & chi tiêu công</span><span class="R">Giới hạn & phản biện</span></div></div>
+  ${IDEAS.map((d,i)=>`<div class="idf ${d[0]}" data-i="${i+1}"><div class="idpic">${pic(d)}</div><div class="idr"><span class="side">${d[0]==='L'?'Vì sao cần thuế':'Phản biện'} · ${i+1}/10</span><b class="idv">${d[2]}</b><div class="idk">${d[3].map(k=>`<span>${k}</span>`).join('')}</div><p class="ide">${d[4]}</p></div></div>`).join('')}</div>`})();
 STEP.sIdeas=(s,n)=>{const i=Math.ceil(n/2),rev=n>0&&n%2===0;
   $$('.idf',s).forEach(f=>{const k=+(f.dataset.i||0);f.classList.toggle('in',k===i);f.classList.toggle('gone',k<i);f.classList.toggle('rev',k===i&&rev)});
   $$('.idots i',s).forEach(d=>{const k=+d.dataset.i;d.classList.toggle('dn',k<i||(k===i&&rev));d.classList.toggle('cur',k===i)});
@@ -300,18 +309,42 @@ $$('.slide.tree').forEach(s=>{const D=TREE[s.dataset.task],intro=s.dataset.task=
   </div>`;
   STEP[s.id]=(s,n)=>{n===nst?SFX.cheer():n===1||n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop((n%6)+1)}});
 
-/* guided writing: body paragraph 2 of prompt 1 (metro) */
-const SENT=[['Câu chủ đề','On the other hand, I believe that … is a better …','On the other hand, I believe that building metro lines is a better <span class="vb">long-term investment</span> for large cities.'],
- ['Giải thích','A single train can carry …, so it can …','A single train can carry around a thousand passengers, so it can <span class="vb">ease traffic congestion</span> far more than an extra lane.'],
- ['Môi trường','In addition, metro systems produce …, which …','In addition, metro systems produce far less exhaust than thousands of motorbikes, which helps to reduce air pollution.'],
- ['Ví dụ Việt Nam','For example, the Cat Linh – Ha Dong line …, but …','For example, the Cat Linh – Ha Dong line in Hanoi cost about 18,000 billion dong, but it will serve millions of passengers for decades.'],
- ['Người yếu thế','Moreover, … can still …','Moreover, elderly people, students and those without their own vehicles can still travel cheaply and safely.']];
-$('#sWrite .wplan').innerHTML=`<div class="wtree"><span class="mg" data-mg="metro"></span><b>Cành Metro</b></div>${TREE.A.leaves.filter(l=>l[2]==='L').map(l=>`<span class="wleaf">${esc(l[3])}</span>`).join('')}<ol class="wlist">${SENT.map(x=>`<li>${x[0]}</li>`).join('')}</ol>`;
-$('#sWrite .wmain').innerHTML=SENT.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${SENT.length} · ${x[0]}</span><p class="hnt">${x[1]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[2]}</p></div>`).join('')+
- `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${SENT.map(x=>x[2]).join(' ')}</p></div></div></div>`;
-STEP.sWrite=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
-  s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)};
+/* ---------- "tree → one body paragraph": each part of the tree gives one sentence ---------- */
+const AP=[['br','Cành','Lập trường của phía này','Câu chủ đề','Metro is a better long-term investment.'],
+ ['q1','① Ai hưởng lợi?','Lá ①','Lợi ích + giải thích','A train carries 1,000 people…'],
+ ['q2','② Ai trả tiền?','Lá ②','Chi phí: vẫn đáng?','Although it cost 18,000 billion dong…'],
+ ['q3','③ Tư nhân làm được không?','Lá ③','Ai nên làm','Private firms won’t, so the state must.'],
+ ['ln','Lá lăng kính','Lăng kính 3 · 5','Ý mở rộng + ví dụ VN','It also cuts exhaust fumes…']];
+$('#sApply .apw').innerHTML=`<div class="aph"><span>Phần của cây</span><span></span><span>Vai trò câu</span><span>Đề 1 · Metro</span></div>`+
+ AP.map((a,i)=>`<div class="apr ${a[0]}" data-s="${i+1}"><span class="apt"><b>${a[1]}</b><em>${a[2]}</em></span><span class="apa"></span><span class="apv">${a[3]}</span><span class="aps">${esc(a[4])}</span></div>`).join('')+
+ `<div class="apend" data-s="6"><p class="big">Thân cây = <b>thứ tự câu</b> trong đoạn · lá = <b>nội dung</b></p></div>`;
+
+/* guided writing, each sentence built from one part of the tree */
+const WR={
+ A:{tree:'Cành Metro',mg:'metro',S:[
+  ['Câu chủ đề','br','Cành Metro','On the other hand, I believe that … is a better …','On the other hand, I believe that building metro lines is a better <span class="vb">long-term investment</span> for large cities.'],
+  ['① Ai hưởng lợi','q1','Triệu người đi làm, dùng hàng chục năm','A single train can carry …, so …','A single train can carry around a thousand passengers, so millions of commuters can benefit from it for decades.'],
+  ['② Ai trả tiền','q2','Rất đắt: ≈ 18.000 tỷ','Although …, it is … rather than …','Although the Cat Linh – Ha Dong line cost about 18,000 billion dong, it is a long-term investment rather than a waste of <span class="vb">taxpayers\' money</span>.'],
+  ['③ Tư nhân?','q3','Tư nhân khó làm: lâu hoàn vốn','Private companies are unlikely to …, so …','Private companies are unlikely to fund such projects because profits take decades, so the state has to lead.'],
+  ['Lăng kính 3','ln','Ít khói bụi','In addition, …, which …','In addition, metro systems produce far less exhaust than thousands of motorbikes, which helps to reduce air pollution.']]},
+ B:{tree:'Cành Đóng thuế',mg:'lamp',S:[
+  ['Câu chủ đề','br','Cành Đóng thuế','However, I believe that …, because …','However, I believe that paying tax is essential, because it funds services that everyone needs.'],
+  ['① Ai hưởng lợi','q1','Cả xã hội: đường, đèn, trường công','Taxes pay for …, such as …, which …','Taxes pay for <span class="vb">public goods</span> and <span class="vb">public services</span>, such as roads, street lighting and state schools, which benefit the whole of society.'],
+  ['② Ai trả tiền','q2','Người giàu đóng nhiều hơn (lũy tiến)','Under …, the rich …, so that …','Under <span class="vb">progressive taxation</span>, the rich pay a higher rate, so that poorer families can still afford healthcare and education.'],
+  ['③ Tư nhân?','q3','Tư nhân không làm đèn đường','Private companies have no incentive to …, since …','Private companies have no incentive to provide street lighting, since they cannot charge each person who uses it.'],
+  ['Lăng kính 5','ln','Miễn học phí, BHYT hộ nghèo','For example, in Vietnam, …','For example, in Vietnam, <span class="vb">tax revenue</span> has made public schools tuition-free since 2025 and gives poor households free health insurance.']]}};
+$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S;
+  $('.wplan',s).innerHTML=`<div class="wtree"><span class="mg" data-mg="${D.mg}"></span><b>${D.tree}</b></div><ol class="wlist">${S.map(x=>`<li><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></li>`).join('')}</ol>`;
+  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${S.length}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></div><p class="hnt">${x[3]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[4]}</p></div>`).join('')+
+   `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map(x=>x[4]).join(' ')}</p></div></div></div>`;
+  STEP[s.id]=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
+    s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)}});
 document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
+
+/* ---------- uses of tax: one item, then who benefits / pays ---------- */
+STEP.sUses=(s,n)=>{const f=Math.max(1,Math.ceil(n/2)),who=n>0&&n%2===0;
+  $$('.uf',s).forEach(x=>{const k=+x.dataset.f;x.classList.toggle('in',k===f&&n>0);x.classList.toggle('gone',k<f);x.classList.toggle('shw',k===f&&who)});
+  $$('.uprog i',s).forEach((d,i)=>{d.classList.toggle('cur',i+1===f&&n>0);d.classList.toggle('dn',i+1<f||(i+1===f&&who))});who?SFX.ding():n?SFX.pop(f+1):SFX.tick()};
 
 /* ================= timers ================= */
 /* ================= timers ================= */
@@ -330,7 +363,7 @@ fillMG(document);tagVB(document);
 
 /* ================= teacher edit mode ================= */
 const EDSEL='h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b';
-const SKIP=new Set(['sWrite']);
+const SKIP=new Set(['sWrite','sWriteB']);
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(SKIP.has(s.id))return;
   const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.calc,.b2')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
@@ -377,7 +410,7 @@ fetch('edits.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
 
 /* ================= start ================= */
 slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens'&&!s.classList.contains('tree'))STEP[s.id](s,0)}});
-STEP.sLens($('#sLens'),0);STEP.sWrite($('#sWrite'),0);STEP.sIdeas($('#sIdeas'),0);
+STEP.sLens($('#sLens'),0);STEP.sIdeas($('#sIdeas'),0);STEP.sUses($('#sUses'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
 SFX.stop();
 const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
 })();

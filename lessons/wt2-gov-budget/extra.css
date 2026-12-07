@@ -567,3 +567,94 @@ body.editing .mc{color:var(--ink)}
 .frq .vt{border-color:#FFD66B}
 .idf.R .ide{border-color:var(--orange)}
 .one>.pic2{flex-direction:row!important;align-items:stretch}.pic2 .tcard{flex:1}
+
+/* ================= round 3 ================= */
+/* Vietnamese term turns into the English term, in place */
+.vt::after{content:none!important}
+.vt .en{display:none}
+.vt.show .vn{display:none}
+.vt.show .en{display:inline;font:800 .92em var(--f-body);color:var(--ink);background:#FFE27A;border-radius:.4em;padding:0 .3em;animation:vtflip .4s cubic-bezier(.3,1.4,.5,1)}
+.vt.show{border-bottom-color:transparent}
+@keyframes vtflip{from{transform:rotateX(90deg);opacity:0}}
+.vt .en{display:none;transform-origin:50% 50%}
+
+/* lead-in */
+.hooks{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqi}
+.hk{border-radius:18px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqi;padding:1.6cqi;text-align:center}
+.hk .mg{width:20cqi;height:15cqi}
+.hq{font:500 2.1cqi/1.4 var(--f-head)}
+.hq b{color:var(--orange)}
+.hkbar{position:relative;height:7cqi;flex:none}
+.hkbar>[data-s]{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.4cqi}
+.hkp span{font:800 2.2cqi var(--f-body);background:var(--red,#B42318);color:#fff;border-radius:99px;padding:.5cqi 1.6cqi}
+.hka{background:var(--night);color:#fff;border-radius:14px}
+.hka .mg{width:7cqi;height:5.2cqi}
+.hka .big b{color:#FFD66B}
+.hkp.in~.hka.in{z-index:1}
+#sHook .hkbar .hka.in{opacity:1}
+#sHook .hkp{transition:opacity .3s}
+#sHook[data-step="5"] .hkp{opacity:0}
+.hk2{flex:1;min-height:0;display:grid;grid-template-columns:36% 1fr;gap:2.4cqi}
+.hkpic{background:var(--paper);border-radius:18px;display:flex;align-items:center;justify-content:center}
+.hkpic .mg{width:80%;height:70%}
+.hkq{display:flex;flex-direction:column;gap:1.2cqi;justify-content:center}
+.hq2{display:grid;grid-template-columns:auto auto 1fr;gap:1.2cqi;align-items:center;background:#fff;border:2.5px solid #8A5A34;border-radius:16px;padding:1cqi 1.4cqi}
+.hq2 i{width:3.2cqi;height:3.2cqi;border-radius:50%;background:var(--blue);color:#fff;font:800 1.7cqi var(--f-body);font-style:normal;display:flex;align-items:center;justify-content:center}
+.hq2 b{font:700 2.2cqi var(--f-head);white-space:nowrap}
+.hq2 span{font:600 2cqi/1.3 var(--f-body);color:var(--green)}
+.hq3{background:var(--yellow);border-radius:14px;padding:1cqi 1.6cqi}
+
+/* tax evasion case */
+.tx4{flex-direction:row!important;align-items:center;gap:3cqi!important}
+.evb{flex:1;display:flex;flex-direction:column;gap:1.4cqi;background:var(--paper);border-radius:16px;padding:2cqi}
+.evr{display:grid;grid-template-columns:15cqi 1fr;align-items:center;gap:1cqi}
+.evr b{font:700 1.9cqi var(--f-body)}
+.evbar{display:flex;align-items:center;justify-content:flex-end;width:var(--w);min-width:9cqi;height:6cqi;border-radius:10px;color:#fff;font:800 2.4cqi var(--f-body);padding:0 1cqi;transform-origin:0 50%}
+.evbar.ev1{background:var(--orange)}.evbar.ev2{background:var(--blue)}
+.tx4.in .evbar{animation:gx .9s cubic-bezier(.2,1.1,.4,1) both}
+.tx4.in .evbar.ev2{animation-delay:.5s}
+.evt{display:flex;flex-direction:column;align-items:center;gap:1cqi;text-align:center;width:30cqi}
+
+/* uses of tax with real photos */
+.uprog{display:flex;gap:.8cqi;align-self:center}
+.uprog i{width:3cqi;height:3cqi;border-radius:50%;border:2.5px solid var(--line);font:800 1.4cqi var(--f-body);font-style:normal;display:flex;align-items:center;justify-content:center;color:var(--ink-2);transition:all .3s}
+.uprog i.cur{border-color:var(--orange);color:var(--orange);transform:scale(1.15)}
+.uprog i.dn{background:var(--green);border-color:var(--green);color:#fff}
+.usew{flex:1;min-height:0;position:relative}
+.uf{position:absolute;inset:0;display:grid;grid-template-columns:58% 1fr;gap:2.4cqi;opacity:0;pointer-events:none;transform:translateX(3cqi);transition:opacity .45s,transform .55s cubic-bezier(.2,1.2,.4,1)}
+.uf.in{opacity:1;transform:none;pointer-events:auto}
+.uf.gone{transform:translateX(-3cqi)}
+.uf img{width:100%;height:100%;object-fit:cover;border-radius:18px;min-height:0}
+.ur{display:flex;flex-direction:column;justify-content:center;gap:2cqi}
+.ut{font:700 3cqi/1.25 var(--f-head)}
+.uw{display:flex;flex-direction:column;gap:.8cqi;background:var(--paper);border-radius:16px;padding:1.6cqi 1.8cqi;border-left:.8cqi solid var(--green);opacity:0;transform:translateY(1.2cqi);transition:all .5s}
+.uf.shw .uw{opacity:1;transform:none}
+.uf[data-f="3"] .uw{border-color:var(--orange)}
+.uv{font:600 2cqi var(--f-body);color:var(--ink-2)}
+
+/* tree → paragraph */
+.apw{flex:1;min-height:0;display:grid;grid-template-rows:auto repeat(5,1fr) auto;gap:.8cqi}
+.aph,.apr{display:grid;grid-template-columns:26% 4cqi 22% 1fr;gap:1cqi;align-items:center}
+.aph span{font:800 1.2cqi var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.apt{display:flex;flex-direction:column;gap:.2cqi;background:#8A5A34;color:#fff;border-radius:12px;padding:.6cqi 1.2cqi;height:100%;justify-content:center}
+.apt b{font:700 1.9cqi var(--f-head)}
+.apt em{font:600 1.3cqi var(--f-body);font-style:normal;color:#F3D9B8}
+.apr.br .apt{background:var(--green)}
+.apr.ln .apt{background:var(--purple)}
+.apa{height:.5cqi;background:var(--ink);position:relative;border-radius:3px}
+.apa::after{content:"";position:absolute;right:-.4cqi;top:-.75cqi;border:1cqi solid transparent;border-left:1.2cqi solid var(--ink);border-right:0}
+.apv{font:800 1.9cqi var(--f-body);background:var(--blue-soft);border-radius:12px;padding:.6cqi 1cqi;height:100%;display:flex;align-items:center}
+.aps{font:500 2cqi/1.3 var(--f-head);color:var(--ink);font-style:italic}
+.apend{background:var(--yellow);border-radius:14px;padding:.8cqi 1.6cqi}
+.apend .big{font-size:2.4cqi}
+
+/* writing: source of each sentence */
+.wsrc{display:inline-block;font:800 1.25cqi var(--f-body);color:#fff;background:#8A5A34;border-radius:99px;padding:.15cqi .8cqi;white-space:nowrap}
+.wsrc.br{background:var(--green)}.wsrc.ln{background:var(--purple)}
+.wlist{list-style:none;padding-left:0}
+.wlist li{display:flex;flex-direction:column;gap:.3cqi;padding:.4cqi .5cqi;border-radius:10px}
+.wlist li.cur{background:#FFF8EF}
+.wlist li .wleaf{font-size:1.35cqi}
+.wfrom{display:flex;align-items:center;gap:1cqi}
+.wfrom .wleaf{font-size:1.8cqi}
+.wslide.full .wr{grid-template-columns:1fr;gap:0}.wslide.full .wplan{display:none}

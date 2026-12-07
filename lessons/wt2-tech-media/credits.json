@@ -5,12 +5,6 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Tr%E1%BA%A1m_Thu_Ph%C3%AD_Cao_B%E1%BB%93.jpg"
  },
- "toll.jpg": {
-  "title": "Trạm thu phí Đường hầm sông Sài Gòn.jpg",
-  "author": "Ngô Trung",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tr%E1%BA%A1m_thu_ph%C3%AD_%C4%90%C6%B0%E1%BB%9Dng_h%E1%BA%A7m_s%C3%B4ng_S%C3%A0i_G%C3%B2n.jpg"
- },
  "callcentre.jpg": {
   "title": "Callcentre.jpg",
   "author": "Petiatil (talk) on Wikipedia-en.",
@@ -35,48 +29,17 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Tr%C3%A0ng_Ti%E1%BB%81n_Plaza_-_2022-09-02_01.jpg"
  },
- "phones.jpg": {
-  "title": "Young people texting on smartphones using thumbs.JPG",
-  "author": "Tomwsulcer",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Young_people_texting_on_smartphones_using_thumbs.JPG"
- },
  "station.jpg": {
   "title": "Smartphone use at railway station.jpg",
   "author": "Rawpixel.com",
   "license": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Smartphone_use_at_railway_station.jpg"
  },
- "tablet.jpg": {
-  "title": "A young girl drawing by using graphics tablet; August 2020 (01).jpg",
-  "author": "MIKI Yoshihito",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:A_young_girl_drawing_by_using_graphics_tablet;_August_2020_(01).jpg"
- },
  "datacenter.jpg": {
   "title": "BalticServers data center.jpg",
   "author": "BalticServers.com",
   "license": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
- },
- "p1.jpg": {
-  "title": "USAID supports distribution of eyeglasses to pupils and teachers in Quoc Oai, Hanoi. (11511025814).jpg",
-  "author": "USAID Vietnam",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:USAID_supports_distribution_of_eyeglasses_to_pupils_and_teachers_in_Quoc_Oai,_Hanoi._(11511025814).jpg"
- },
- "clinic.jpg": {
-  "title": "Trạm y tế xã Vĩnh Trạch.jpg",
-  "author": "Bùi Thụy Đào Nguyên",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tr%E1%BA%A1m_y_t%E1%BA%BF_x%C3%A3_V%C4%A9nh_Tr%E1%BA%A1ch.jpg"
- },
- "d-voter.jpg": {
-  "title": "Daily life in Vietnam Street Vendor Flowers.jpg",
-  "author": "Célestine M.C. Leroy",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Daily_life_in_Vietnam_Street_Vendor_Flowers.jpg",
-  "note": "cropped"
  },
  "s-tech.jpg": {
   "title": "BalticServers data center.jpg",
@@ -92,16 +55,63 @@
   "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz-Vietnam_factory_workers_management.jpg",
   "note": "square crop"
  },
- "s-user.jpg": {
-  "title": "Young people texting on smartphones using thumbs.JPG",
-  "author": "Tomwsulcer",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Young_people_texting_on_smartphones_using_thumbs.JPG",
-  "note": "square crop"
- },
  "audio/*.mp3": {
   "title": "Vocab Bank terms read aloud",
   "author": "ElevenLabs text-to-speech, voice \"Chris\"",
   "license": "generated for this lesson"
+ },
+ "wfh.jpg": {
+  "title": "Woman working on a laptop in a modern kitchen, focusing on tasks.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Woman_working_on_a_laptop_in_a_modern_kitchen,_focusing_on_tasks.jpg"
+ },
+ "kidgame.jpg": {
+  "title": "Child playing with video game console at home closeup.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Child_playing_with_video_game_console_at_home_closeup.jpg"
+ },
+ "kidtv.jpg": {
+  "title": "Children watching TV (cropped).jpg",
+  "author": "Julian Tysoe",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Children_watching_TV_(cropped).jpg"
+ },
+ "kidphone.jpg": {
+  "title": "Child plays on smartphone while sitting on a couch during afternoon at home in cozy living room setting.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Child_plays_on_smartphone_while_sitting_on_a_couch_during_afternoon_at_home_in_cozy_living_room_setting.jpg"
+ },
+ "tabletclass.jpg": {
+  "title": "Tabletunterricht 07.jpg",
+  "author": "Aigner Ronja, Kohlmeier Michelle",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tabletunterricht_07.jpg"
+ },
+ "etc.jpg": {
+  "title": "Electronic toll collection Traffic detection Bosrucktunnel (road) 01.jpg",
+  "author": "Zeitblick",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Electronic_toll_collection_Traffic_detection_Bosrucktunnel_(road)_01.jpg"
+ },
+ "leak.jpg": {
+  "title": "Personal data leaked into the wild.jpg",
+  "author": "Benjamin Bellamy",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Personal_data_leaked_into_the_wild.jpg"
+ },
+ "doctor.jpg": {
+  "title": "Middle-aged female doctor working on a laptop at home during a remote consultation session in a cozy room.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Middle-aged_female_doctor_working_on_a_laptop_at_home_during_a_remote_consultation_session_in_a_cozy_room.jpg"
+ },
+ "homework.jpg": {
+  "title": "Homework 01.jpg",
+  "author": "Kwameghana(Bright Kwame Ayisi)",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Homework_01.jpg"
  }
 }

@@ -34,10 +34,6 @@ const V=[
  ['tx','personal income tax','thuế thu nhập cá nhân','pay personal income tax on your salary'],
  ['tx','VAT','thuế giá trị gia tăng','VAT is included in the price']];
 const VM={};V.forEach(v=>VM[v[1].toLowerCase()]=v);
-
-/* photo credits (Wikimedia Commons) */
-const CR=window.CREDITS||{};
-
 /* ================= navigation ================= */
 const STEP={},ENTER={},LEAVE=[];
 const jump=$('#jump');
@@ -63,27 +59,38 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
   if(e.key==='ArrowRight'||e.key==='PageDown'){next();e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){prev();e.preventDefault()}
   else if((e.key==='e'||e.key==='E')&&!e.ctrlKey&&!e.metaKey){toggleEdit();e.preventDefault()}});
 
-/* ================= read aloud + vocab highlights ================= */
+
+/* ================= read aloud + Vietnamese term → English term ================= */
 let VOICE=null;function pickVoice(){const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(' / ',' or '));u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=.9;speechSynthesis.speak(u)}
-function tagVB(root){$$('.vb',root).forEach(e=>{const v=VM[e.textContent.trim().toLowerCase()];if(v){e.dataset.vn=v[2];e.style.setProperty('--gc',VG[v[0]][1])}})}
-document.addEventListener('click',e=>{if(editing())return;const v=e.target.closest('.vb');if(!v)return;
+/* .vt = Vietnamese term in the theory; click → English term from the Vocab Bank appears beside it */
+function tagVB(root){$$('.vb',root).forEach(e=>{const v=VM[e.textContent.trim().toLowerCase()];if(v){e.dataset.vn=v[2];e.style.setProperty('--gc',VG[v[0]][1])}});
+  $$('.vt',root).forEach(e=>{const v=VM[(e.dataset.en||'').toLowerCase()];e.style.setProperty('--gc',v?VG[v[0]][1]:'#1F5FD6')})}
+document.addEventListener('click',e=>{if(editing())return;
+  const t=e.target.closest('.vt');if(t){e.stopPropagation();const on=!t.classList.contains('show');t.classList.toggle('show',on);if(on){speak(t.dataset.en);SFX.ding()}else SFX.tick();return}
+  const v=e.target.closest('.vb');if(!v)return;
   e.stopPropagation();const on=!v.classList.contains('show');$$('.vb.show').forEach(x=>x.classList.remove('show'));v.classList.toggle('show',on);if(on){speak(v.textContent);SFX.tick()}},true);
+/* T: show / hide every English term on the current slide */
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable="true"]')||editing())return;
+  if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey){const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);if(!all.length)return;
+    const on=!all.every(x=>x.classList.contains('show'));all.forEach((x,i)=>setTimeout(()=>x.classList.toggle('show',on),i*90));SFX.whoosh();e.preventDefault()}});
 
 /* ================= P1 · six axes ================= */
 STEP.sAxes=(s,n)=>{s.classList.toggle('focus',n>=7);n>=7?SFX.chime():SFX.pop(n)};
 
-/* six lenses on an unfamiliar prompt */
-const LENS=[['Chính phủ & ngân sách','Ai trả tiền? Nhà nước nên chi, đánh thuế hay cấm gì?','Lệnh cấm = state intervention; tiền làm phố đi bộ, xe buýt thay thế lấy từ đâu?',1],
- ['Công nghệ & công việc','Công nghệ thay đổi chuyện này thế nào? Ảnh hưởng việc làm ra sao?','Xe điện, xe buýt điện thay xe xăng; người bán hàng, xe ôm có thể mất khách.',1],
- ['Môi trường & trách nhiệm','Có tác động môi trường không? Ai chịu trách nhiệm?','Ít khói bụi, ít tiếng ồn: không khí trong trung tâm sạch hơn.',1],
- ['Giáo dục & con người','Giáo dục giải quyết được gì? Mỗi người hạnh phúc hơn hay kém đi?','Ít ý ở lăng kính này.',0],
- ['Xã hội, gia đình & sức khỏe','Gia đình, sức khỏe, người yếu thế bị ảnh hưởng thế nào?','Người già, người khuyết tật đi lại khó hơn nếu thiếu xe buýt; đi bộ tốt cho sức khỏe.',1],
- ['Văn hóa & toàn cầu hóa','Bản sắc, truyền thống thay đổi ra sao? Nước giàu, nước nghèo khác gì?','Phố đi bộ Hồ Gươm: không gian văn hóa, hút du khách.',1]];
-$('#sLens .lrows').innerHTML=LENS.map((l,i)=>`<div class="lr${l[3]?'':' weak'}" data-k="${i+1}"><i>${i+1}</i><div class="lq"><b>${l[0]}</b><span>${l[1]}</span></div><div class="li">${l[2]}</div></div>`).join('')+
- `<div class="lend">Thường <b>2–3 lăng kính</b> là đủ ý để viết.</div>`;
-STEP.sLens=(s,n)=>{$$('.lr',s).forEach(r=>{const k=+r.dataset.k;r.classList.toggle('on',k<=n);r.classList.toggle('cur',k===n)});s.classList.toggle('done',n>=7);
+/* six lenses around one unfamiliar prompt */
+const LENS=[['ax1','Chính phủ & ngân sách','Cấm = <span class="vt" data-en="state intervention">can thiệp nhà nước</span>',1],
+ ['ax2','Công nghệ & công việc','Xe buýt điện, xe máy điện',1],
+ ['ax3','Môi trường','Ít khói bụi, ít ồn',1],
+ ['ax4','Giáo dục & con người','Ít ý',0],
+ ['ax5','Xã hội & sức khỏe','Đi bộ khỏe hơn · người già khó đi lại',1],
+ ['ax6','Văn hóa & du lịch','Phố đi bộ hút du khách',1]];
+const lz=(l,i)=>`<div class="lz${l[3]?'':' weak'}" data-k="${i+1}"><span class="lc"><i>${i+1}</i><span class="mg" data-mg="${l[0]}"></span></span><div class="lt"><b>${l[1]}</b><p class="lid">${l[2]}</p></div></div>`;
+$('#sLens .lensw').innerHTML=`<div class="lcol">${LENS.slice(0,3).map(lz).join('')}</div>
+ <div class="lmid"><img src="hoankiem.jpg" alt="Hồ Hoàn Kiếm"><div class="lpq"><span class="lab">Đề lạ</span><p>Cấm xe máy ở trung tâm thành phố?</p></div><p class="lend">Chọn <b>2–3</b> lăng kính mạnh nhất</p></div>
+ <div class="lcol">${LENS.slice(3).map((l,i)=>lz(l,i+3)).join('')}</div>`;
+STEP.sLens=(s,n)=>{$$('.lz',s).forEach(r=>{const k=+r.dataset.k;r.classList.toggle('on',k<=n);r.classList.toggle('cur',k===n&&n<7)});s.classList.toggle('done',n>=7);
   if(n>=7)SFX.chime();else if(n&&!LENS[n-1][3])SFX.thud();else SFX.pop(n)};
 
 /* ================= SVG helpers ================= */
@@ -166,7 +173,7 @@ STEP.sOpp=(s,n)=>{const L=n>=1?['Sân vận động']:[],R=[];if(n>=2)L.push('B�
 
 /* state vs market */
 const stS=Scale($('#stSvg'),'Thị trường','Nhà nước');
-STEP.sState=(s,n)=>{const L=[],R=[];if(n>=1)L.push('cạnh tranh','giá rẻ');if(n>=2)R.push('người nghèo, vùng xa','trợ giá xe buýt');if(n>=3)R.push('lệnh cấm');if(n>=4)L.push('tự do cá nhân');
+STEP.sState=(s,n)=>{const L=[],R=[];if(n>=1)L.push('cạnh tranh','giá rẻ');if(n>=2)R.push('vùng xa','trợ giá xe buýt');if(n>=3)R.push('lệnh cấm');if(n>=4)L.push('tự do cá nhân');
   stS.set(L,R,n>=4?0:null);n>=4?SFX.chime():SFX.pop(n)};ENTER.sState=s=>STEP.sState(s,stepOf(s));
 
 /* ---------- street lamp: walkers pass, nobody pays ---------- */
@@ -187,7 +194,7 @@ STEP.sLamp=(s,n)=>{lamp.set(n);n===1?SFX.thud():SFX.pop(n+1)};ENTER.sLamp=s=>{la
 
 /* ---------- metro photos ---------- */
 const MP=[null,'metro.jpg','metro-hcm.jpg','metro2.jpg'];
-STEP.sMetro=(s,n)=>{const f=MP[Math.max(1,n)],im=$('#metroImg');if(!im.src.endsWith(f)){im.classList.remove('swap');void im.offsetWidth;im.src=f;im.classList.add('swap');const c=$('#metroCr');c.dataset.cr=f;fillCr(c.parentNode)}SFX.pop(n+1)};
+STEP.sMetro=(s,n)=>{const f=MP[Math.max(1,n)],im=$('#metroImg');if(!im.src.endsWith(f)){im.classList.remove("swap");void im.offsetWidth;im.src=f;im.classList.add("swap")}SFX.pop(n+1)};
 
 /* ---------- road: widening invites more vehicles ---------- */
 const road=(()=>{const svg=$('#roadSvg');let raf=0,n=0,V=[];
@@ -224,122 +231,89 @@ function drawSp(svg,n){svg.innerHTML='';const g=el('g',{},svg),u=80;
   if(n>=3)txt(g,320,40,'Gấp khoảng 4 lần',{class:'st1','text-anchor':'middle'})}
 STEP.sSpace=(s,n)=>{drawSp($('#spSvg'),n);SFX.pop(n+1)};ENTER.sSpace=s=>drawSp($('#spSvg'),stepOf(s));
 
-/* ================= P6 · vocab cards, matching, ideas ================= */
-$$('.slide.vocab').forEach(s=>{const f=+s.dataset.from,set=V.slice(f,f+12);
-  s.innerHTML=`<div class="hdr"><h2>Vocab Bank · ${s.dataset.h}</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
-  <div class="vgrid">${set.map(v=>`<div class="fc vc" style="--gc:${VG[v[0]][1]}" data-say="${esc(v[1])}"><div class="in2"><div class="f"><small>${VG[v[0]][0]}</small><b>${esc(v[1])}</b></div><div class="bk"><span><b class="fn">${esc(v[2])}</b><em>${esc(v[3])}</em></span></div></div></div>`).join('')}</div>`});
-
-/* matching game: 8 random pairs */
-function buildMatch(){const s=$('#sMatch'),pick=[...V].sort(()=>Math.random()-.5).slice(0,8),L=[...pick].sort(()=>Math.random()-.5),R=[...pick].sort(()=>Math.random()-.5);
-  $('.mcol.l',s).innerHTML=L.map(v=>`<div class="mi" data-k="${esc(v[1])}">${esc(v[1])}</div>`).join('');
-  $('.mcol.r',s).innerHTML=R.map(v=>`<div class="mi" data-k="${esc(v[1])}">${esc(v[2])}</div>`).join('');
-  s._done=0;$('.mcount',s).textContent='Đã nối 0 / 8'}
-buildMatch();
-document.addEventListener('click',e=>{if(editing())return;const s=e.target.closest('#sMatch');if(!s)return;
-  if(e.target.closest('[data-act="reshuffle"]')){buildMatch();SFX.whoosh();return}
-  const m=e.target.closest('.mi');if(!m||m.classList.contains('ok'))return;
-  const col=m.parentNode;$$('.mi.sel',col).forEach(x=>x!==m&&x.classList.remove('sel'));m.classList.toggle('sel');
-  const a=$('.mcol.l .mi.sel',s),b=$('.mcol.r .mi.sel',s);if(!a||!b){SFX.tick();return}
-  if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok')});s._done++;speak(a.dataset.k);
-    $('.mcount',s).textContent=`Đã nối ${s._done} / 8`;s._done===8?SFX.cheer():SFX.ding()}
-  else{[a,b].forEach(x=>{x.classList.remove('sel','bad');void x.offsetWidth;x.classList.add('bad')});SFX.buzz()}});
-
-/* Ideas Bank on a balance */
+/* ================= P6 · Ideas Bank: picture + keywords first, sentence on the next step ================= */
 const IDEAS=[
- ['L','hàng hóa công','Hàng hóa công','Taxes pay for <span class="vb">public goods</span> that private companies have no incentive to provide, such as street lighting, rural roads and national defence.'],
- ['R','chi phí cơ hội','Chi phí cơ hội','Every budget is limited, so money spent on prestige projects such as statues or stadiums is money not spent on hospitals or schools.'],
- ['L','giảm bất bình đẳng','Giảm bất bình đẳng','<span class="vb">progressive taxation</span> means the rich contribute more, so that poorer families can still access free education and healthcare.'],
- ['R','tự do cá nhân','Tự do cá nhân','Too much <span class="vb">state intervention</span> restricts <span class="vb">personal freedom</span>; adults should make their own choices as long as they do not harm others.'],
- ['L','đầu tư dài hạn','Đầu tư dài hạn','A metro line is expensive to build, but it serves millions of passengers for decades and reduces congestion and air pollution.'],
- ['R','cải tạo thay vì xây mới','Cải tạo thay vì xây mới','Renovating existing buildings is usually cheaper and more sustainable than building new ones, and it preserves a city’s heritage.'],
- ['L','thuế đổi hành vi','Thuế đổi hành vi','A tax on cigarettes or sugary drinks discourages unhealthy habits and raises money for the health system at the same time.'],
- ['R','vai trò tư nhân','Vai trò của tư nhân','Private companies may run some services more efficiently because competition pushes them to cut costs; the government’s role is to regulate, not to run everything.'],
- ['L','văn hóa, công viên','Văn hóa & không gian công cộng','Museums, public art and parks strengthen national identity, attract tourists and give residents free places to relax and meet.'],
- ['L','nếu không có thuế','Nếu không có thuế','Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.']];
-$('#sIdeas .idone').innerHTML=IDEAS.map((d,i)=>`<div data-o="${i+1}" class="idc ${d[0]}"><span class="lab">${d[0]==='L'?'Vì sao nhà nước cần thu thuế và chi tiêu':'Giới hạn và phản biện'} · ${d[2]}</span><p class="ide">${d[3]}</p></div>`).join('');
-const idS=Scale($('#idSvg'),'Cần thuế & chi tiêu','Giới hạn & phản biện');
-STEP.sIdeas=(s,n)=>{const sh=IDEAS.slice(0,n);idS.set(sh.filter(d=>d[0]==='L').map(d=>d[1]).slice(-4),sh.filter(d=>d[0]==='R').map(d=>d[1]).slice(-4),
-  Math.max(-11,Math.min(11,(sh.filter(d=>d[0]==='R').length-sh.filter(d=>d[0]==='L').length)*3.5)));n?SFX.pop((n%6)+1):SFX.tick()};
-ENTER.sIdeas=s=>STEP.sIdeas(s,stepOf(s));
+ ['L','ruralroad.jpg','Thuế trả cho hàng hóa công',['street lighting','rural roads','no incentive'],'Taxes pay for <span class="vb">public goods</span> that private companies have no incentive to provide, such as street lighting and rural roads.'],
+ ['L','hospital.jpg','Thu hẹp khoảng cách giàu nghèo',['the rich pay more','free healthcare','poorer families'],'<span class="vb">progressive taxation</span> means the rich contribute more, so that poorer families can still access free education and healthcare.'],
+ ['L','metro.jpg','Metro: đắt nhưng dùng lâu',['expensive','millions of passengers','for decades'],'A metro line is expensive to build, but it is a <span class="vb">long-term investment</span> that serves millions of passengers for decades.'],
+ ['L','soda','Thuế đổi thói quen',['sugary drinks','discourage','raise money'],'A tax on cigarettes or sugary drinks discourages unhealthy habits and raises money for the health system at the same time.'],
+ ['L','nguyenhue.jpg','Văn hóa & không gian công cộng',['national identity','tourists','free places to relax'],'Museums, public art and parks strengthen national identity, attract tourists and give residents free places to relax.'],
+ ['L','notax','Nếu không có thuế?',['only the rich','basic services','widen the gap'],'Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.'],
+ ['R','mydinh.jpg','Tiền có hạn',['limited budget','prestige projects','schools and hospitals'],'Every budget is limited, so money spent on prestige projects such as stadiums is money not spent on schools or hospitals: this is the <span class="vb">opportunity cost</span>.'],
+ ['R','nosmoke','Tự do cá nhân',['too much control','adults choose','harm others'],'Too much <span class="vb">state intervention</span> restricts <span class="vb">personal freedom</span>; adults should make their own choices as long as they do not harm others.'],
+ ['R','opera.jpg','Cải tạo thay vì xây mới',['cheaper','sustainable','heritage'],'Renovating existing buildings is usually cheaper and more sustainable than building new ones, and it preserves a city’s heritage.'],
+ ['R','private','Để tư nhân làm',['competition','efficient','regulate'],'Private companies may run some services more efficiently because competition pushes them to cut costs; the government should regulate, not run everything.']];
+(()=>{const s=$('#sIdeas');s.dataset.steps=IDEAS.length*2;
+  const pic=d=>/\.jpg$/.test(d[1])?`<img src="${d[1]}" alt="">`:`<span class="mg" data-mg="${d[1]}"></span>`;
+  s.innerHTML=`<div class="hdr"><h2>Ideas Bank</h2><div class="idots">${IDEAS.map((d,i)=>`<i class="${d[0]}" data-i="${i+1}"></i>`).join('')}</div></div>
+  <div class="idw"><div class="idf idf0 in"><span class="mg" data-mg="balance"></span><p class="big">Nhìn hình → <b>em nói trước</b> → xem câu mẫu</p><div class="idleg"><span class="L">Vì sao cần thuế & chi tiêu công</span><span class="R">Giới hạn & phản biện</span></div></div>
+  ${IDEAS.map((d,i)=>`<div class="idf ${d[0]}" data-i="${i+1}"><div class="idpic">${pic(d)}</div><div class="idr"><span class="side">${d[0]==='L'?'Vì sao cần thuế':'Phản biện'} · ${i+1}/10</span><b class="idv">${d[2]}</b><div class="idk">${d[3].map(k=>`<span>${k}</span>`).join('')}</div><p class="idsay"><span class="mg" data-mg="who"></span>Em nói thử một câu</p><p class="ide">${d[4]}</p></div></div>`).join('')}</div>`})();
+STEP.sIdeas=(s,n)=>{const i=Math.ceil(n/2),rev=n>0&&n%2===0;
+  $$('.idf',s).forEach(f=>{const k=+(f.dataset.i||0);f.classList.toggle('in',k===i);f.classList.toggle('gone',k<i);f.classList.toggle('rev',k===i&&rev)});
+  $$('.idots i',s).forEach(d=>{const k=+d.dataset.i;d.classList.toggle('dn',k<i||(k===i&&rev));d.classList.toggle('cur',k===i)});
+  rev?SFX.ding():n?SFX.pop((i%6)+1):SFX.tick()};
 
-/* ================= P7 · brainstorm boards ================= */
+/* ================= P7 · idea tree: roots = prompt, trunk = framework, branches = two sides, canopy = lenses, leaves = ideas, fruit = essay ================= */
 const LN=['','Chính phủ & ngân sách','Công nghệ & công việc','Môi trường','Giáo dục & con người','Xã hội & sức khỏe','Văn hóa & toàn cầu hóa'];
-const BRAIN={
- A:{h:'Đề A · Brainstorm theo khung',type:'Discuss both views',
-  q:'Some people believe the government should spend money on building train and subway lines to reduce traffic congestion. Others think that building more and wider roads is the better way to reduce traffic congestion. Discuss both views and give your opinion.',
-  cols:['Metro, đường sắt','Đường bộ rộng hơn'],
-  cells:[['Hàng triệu người đi làm, học sinh; dùng hàng chục năm','Người đi xe máy, ô tô, xe tải; thấy kết quả nhanh nhưng chỉ vài năm'],
-   ['Người nộp thuế, vốn rất lớn (Cát Linh ≈ 18.000 tỷ); hành khách trả một phần qua vé','Người nộp thuế, rẻ hơn; có thể thu phí người dùng (trạm BOT)'],
-   ['Khó: vốn lớn, lâu hoàn vốn → nhà nước phải làm','Được: cao tốc BOT do doanh nghiệp đầu tư rồi thu phí']],
-  lens:[[3,0,'Ít khói bụi, ít khí thải hơn hàng nghìn xe máy'],[5,0,'Người già, học sinh, người không có xe vẫn đi được'],[5,1,'Ngoại thành, nông thôn chưa có metro vẫn cần đường; xe chở hàng chặng ngắn']],
-  thesis:'Metro là khoản <span class="vb">long-term investment</span> tốt hơn cho đô thị lớn; đường bộ vẫn cần ở vùng xa → kết hợp cả hai.'},
- B:{h:'Đề B · Brainstorm theo khung',type:'Agree / Disagree',
-  q:'Training 65-year-olds to use computers would be a good use of government money. To what extent do you agree or disagree?',
-  cols:['Đồng ý: nên chi','Phản biện'],
-  cells:[['Người cao tuổi tự làm thủ tục trên VNeID, đặt lịch khám, gọi video với con cháu','Chỉ một nhóm hưởng lợi; nhiều người đã được con cháu dạy'],
-   ['Người nộp thuế, nhưng chi phí thấp: lớp ở nhà văn hóa phường, sinh viên tình nguyện','Số tiền đó có thể dành cho bệnh viện lão khoa (chi phí cơ hội)'],
-   ['Thị trường không lo cho người già nghèo, ở nông thôn','Nhà mạng, ngân hàng có thể tự dạy vì muốn có thêm khách hàng']],
-  lens:[[2,0,'Chuyển đổi số: thanh toán QR, ngân hàng số, dịch vụ công trực tuyến'],[5,0,'Bớt cô đơn; biết tránh lừa đảo qua mạng nhắm vào người già'],[4,0,'Học tập suốt đời: tuổi nào cũng học được']],
-  thesis:'Đồng ý: chi phí nhỏ mà lợi ích lớn và lâu dài; nhà nước nên phối hợp với doanh nghiệp để <span class="vb">cost-effective</span> hơn.'}};
-const FQ=['① Ai hưởng lợi? Bao nhiêu, bao lâu?','② Ai trả tiền?','③ Tư nhân tự làm được không?'];
-$$('.slide.brain').forEach(s=>{const D=BRAIN[s.dataset.task];
-  let k=0;const cell=(r,c)=>`<div class="bc c${c}" data-s="${++k}">${esc(D.cells[r][c])}</div>`;
-  const rows=FQ.map((q,r)=>`<div class="bq">${q}</div>${cell(r,0)}${cell(r,1)}`).join('');
-  const lens=[0,1].map(c=>`<div class="bl c${c}">${D.lens.map((l,i)=>l[1]===c?`<span class="lch" data-s="${7+i}"><i>${l[0]}</i><b>${LN[l[0]]}</b>${esc(l[2])}</span>`:'').join('')}</div>`).join('');
-  s.dataset.steps=7+D.lens.length;
-  s.innerHTML=`<div class="hdr"><h2>${D.h}</h2><span class="btype">${D.type}</span></div>
-   <p class="bprompt">${esc(D.q)}</p>
-   <div class="bgrid"><div></div><div class="bh c0">${D.cols[0]}</div><div class="bh c1">${D.cols[1]}</div>${rows}<div class="bq lq2">+ Lăng kính</div>${lens}</div>
-   <div class="bthesis" data-s="${7+D.lens.length}"><b>Lập trường</b> ${D.thesis}</div>`;
-  STEP[s.id]=(s,n)=>{n>6&&n<7+D.lens.length?SFX.zip():n===7+D.lens.length?SFX.chime():SFX.pop((n%6)+1)}});
+const FQ=['Ai hưởng lợi?','Ai trả tiền?','Tư nhân làm được không?'];
+const TREE={
+ intro:{h:'Cây ý tưởng',root:'Đề bài',rootq:'dạng đề + từ khóa',br:['Ủng hộ','Phản biện'],
+  leaves:[['q',1,'L','Ý + ví dụ VN'],['q',2,'R','Ý + ví dụ VN'],['l',3,'L','Ý từ lăng kính'],['l',5,'R','Ý từ lăng kính']],fruit:'Lập trường → dàn ý → bài viết'},
+ A:{h:'Đề 1 · Metro hay mở rộng đường?',root:'Discuss both views',rootq:'Metro hay mở rộng đường để giảm tắc?',br:['Metro','Mở rộng đường'],
+  leaves:[['q',1,'L','Triệu người đi làm, dùng hàng chục năm'],['q',1,'R','Người đi xe; nhanh nhưng ngắn hạn'],
+   ['q',2,'L','Rất đắt: ≈ 18.000 tỷ'],['q',2,'R','Rẻ hơn; thu phí BOT'],
+   ['q',3,'L','Tư nhân khó làm: lâu hoàn vốn'],['q',3,'R','Tư nhân làm được (BOT)'],
+   ['l',3,'L','Ít khói bụi'],['l',5,'L','Người già, học sinh đi được'],['l',5,'R','Nông thôn vẫn cần đường']],
+  fruit:'Metro tốt hơn cho đô thị lớn; vẫn cần đường → kết hợp'},
+ B:{h:'Đề 2 · Giữ hết tiền, không đóng thuế?',root:'Agree / Disagree',rootq:'Keep all the money you earn, pay no tax?',br:['Không đóng thuế','Đóng thuế'],
+  leaves:[['q',1,'L','Người thu nhập cao giữ nhiều nhất'],['q',1,'R','Cả xã hội: đường, đèn, trường công'],
+   ['q',2,'L','Mỗi người tự trả học, khám bệnh'],['q',2,'R','Người giàu đóng nhiều hơn (lũy tiến)'],
+   ['q',3,'L','Trường tư, viện tư?'],['q',3,'R','Tư nhân không làm đèn đường'],
+   ['l',1,'L','Thuế có lúc bị lãng phí'],['l',5,'R','Miễn học phí, BHYT hộ nghèo']],
+  fruit:'Không đồng ý: thuế cần, nhưng phải chi minh bạch'}};
+/* leaf slots in the 944×440 tree box: near the branch first, then upwards */
+const SLOT={L:[[345,182],[135,182],[345,112],[135,112],[345,42],[135,42]],R:[[600,182],[810,182],[600,112],[810,112],[600,42],[810,42]]};
+const LC=[[110,40],[240,26],[370,40],[574,40],[704,26],[834,40]];
+const pc=(x,y)=>`left:${x/9.44}%;top:${y/4.4}%`;
+function treeSVG(intro){return `<svg class="tsvg" viewBox="0 0 944 440" preserveAspectRatio="none">
+  <g class="troot" data-s="1"><path d="M452 372c-20 20-60 30-110 50M466 372c-6 22-20 44-40 62M478 372c6 22 20 44 40 62M492 372c20 20 60 30 110 50" fill="none" stroke="#7A4E2D" stroke-width="10" stroke-linecap="round"/></g>
+  <path d="M40 372h864" stroke="#9C7B55" stroke-width="5" stroke-linecap="round"/>
+  <g class="tcan" data-s="3"><ellipse cx="240" cy="116" rx="236" ry="112" fill="#D7EFDF"/><ellipse cx="704" cy="116" rx="236" ry="112" fill="#FBE7D3"/></g>
+  <g class="ttrunk" data-s="2"><path d="M412 374L436 200h72l24 174z" fill="#8A5A34"/><path d="M450 230v120M494 240v110" stroke="#6E4527" stroke-width="4" stroke-linecap="round"/></g>
+  <g class="tbr" data-s="3"><path d="M446 214C380 200 330 200 262 222" fill="none" stroke="#8A5A34" stroke-width="22" stroke-linecap="round"/><path d="M498 214C564 200 614 200 682 222" fill="none" stroke="#8A5A34" stroke-width="22" stroke-linecap="round"/></g>
+  </svg>`}
+$$('.slide.tree').forEach(s=>{const D=TREE[s.dataset.task],intro=s.dataset.task==='intro';
+  const base=intro?5:4;const used={L:0,R:0};
+  const leaves=D.leaves.map((l,k)=>{const[x,y]=SLOT[l[2]][used[l[2]]++],st=intro?5:4+k;
+    return `<span class="leaf ${l[2]}${l[0]==='l'?' lens':''}" data-s="${st}" style="${pc(x,y)}"><i>${l[0]==='q'?l[1]:l[1]}</i><span>${esc(l[3])}</span>${l[0]==='l'?`<em>${LN[l[1]]}</em>`:''}</span>`}).join('');
+  const nst=intro?6:4+D.leaves.length;s.dataset.steps=nst;
+  const lens=intro?LC.map(([x,y],i)=>`<span class="lcir" data-s="4" style="${pc(x,y)};transition-delay:${i*.08}s"><i>${i+1}</i><span class="mg" data-mg="ax${i+1}"></span></span>`).join(''):'';
+  const tag=(t,x,y,st)=>intro?`<span class="ttag" data-s="${st}" style="${pc(x,y)}">${t}</span>`:'';
+  s.innerHTML=`<div class="hdr"><h2>${D.h}</h2>${intro?'':'<div class="timer sm2" data-sec="300" data-label="Nhóm"></div>'}</div>
+  <div class="tbox">${treeSVG(intro)}
+   <div class="troot2" data-s="1" style="${pc(472,408)}"><b>${D.root}</b><span>${esc(D.rootq)}</span></div>
+   ${FQ.map((q,i)=>`<span class="tpill" data-s="2" style="${pc(472,252+i*42)};transition-delay:${i*.15}s"><i>${i+1}</i>${q}</span>`).join('')}
+   <span class="brp L" data-s="3" style="${pc(170,262)}">${D.br[0]}</span><span class="brp R" data-s="3" style="${pc(774,262)}">${D.br[1]}</span>
+   ${lens}${leaves}
+   <div class="tfruit" data-s="${nst}" style="${pc(826,352)}"><span class="mg" data-mg="fruit"></span><p><b>Quả</b>${esc(D.fruit)}</p></div>
+   ${tag('Rễ',196,408,1)}${tag('Thân · khung tư duy',472,222,2)}${tag('Cành',262,300,3)}${tag('Tán · 6 lăng kính',472,6,4)}${tag('Lá · ý',240,148,5)}
+  </div>`;
+  STEP[s.id]=(s,n)=>{n===nst?SFX.cheer():n===1||n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop((n%6)+1)}});
 
-/* sample paragraph: function of each sentence */
-STEP.sParaA=(s,n)=>{s.classList.toggle('vbon',n>=1);s.classList.toggle('roleon',n>=2);n?SFX.zip():SFX.tick()};
-$('#sParaA .roles').innerHTML=$$('#sParaA .sg').map((g,i)=>`<span class="rl2 s${i+1}">${i+1} · ${g.dataset.r}</span>`).join('');
-
-/* ================= P8 · skeleton → flesh ================= */
-const BONES=[['Mở bài','Paraphrase đề + lập trường: không đồng ý, vì thuế trả cho những thứ cả xã hội cùng dùng.'],
- ['Thân bài 1','Thừa nhận: vì sao nhiều người muốn giữ toàn bộ thu nhập.'],
- ['Thân bài 2','Phản bác: thuế trả cho hàng hóa công và giảm bất bình đẳng.'],
- ['Kết bài','Nhắc lại lập trường + đề xuất: thu thuế công bằng, chi minh bạch.']];
-const FLESH=[[1,1,'Tiền do mình làm ra; thuế có lúc bị lãng phí (Bảo tàng Hà Nội ≈ 2.300 tỷ)',"a waste of taxpayers' money"],
- [1,4,'Thuế quá cao làm giảm động lực làm việc','personal freedom'],
- [2,1,'Đèn đường, đường nông thôn, quốc phòng: tư nhân không làm','public goods'],
- [2,5,'Miễn học phí công lập từ 2025; BHYT miễn phí cho hộ nghèo','progressive taxation'],
- [3,1,'Đánh thuế lũy tiến, chống trốn thuế, công khai cách chi tiêu','tax evasion']];
-$('#sSkel .bones').innerHTML=BONES.map((b,i)=>`<div class="bn" data-b="${i}" data-s="${i+2}"><span class="bnl">${b[0]}</span><div class="bone"><span class="mg" data-mg="bone"></span><p>${b[1]}</p></div><div class="flesh">${
-  FLESH.map((f,k)=>f[0]===i?`<span class="fl" data-s="${6+k}"><i>${f[1]}</i><span>${esc(f[2])}</span><span class="vb">${esc(f[3])}</span></span>`:'').join('')}</div></div>`).join('');
-STEP.sSkel=(s,n)=>{s.classList.toggle('t1',n>=1);
-  $$('.bn',s).forEach(b=>{const i=+b.dataset.b,f=FLESH.filter((x,k)=>x[0]===i&&6+k<=n).length;b.classList.toggle('meat',f>0);b.style.setProperty('--m',f)});
-  s.classList.toggle('alive',n>=10);n>=10?SFX.cheer():n>=6?SFX.zip():n>=2?SFX.thud():SFX.pop(1)};
-
-/* guided writing of body paragraph 2 */
-const SENT=[['Câu chủ đề: thuế là cần thiết','However, I believe that taxes are essential because …','However, I believe that taxes are essential because they pay for <span class="vb">public goods</span> and <span class="vb">public services</span> that everyone needs.'],
- ['Giải thích: vì sao tư nhân không làm','Private companies have no incentive to …, since …','Private companies have no incentive to provide street lighting, rural roads or national defence, since it is almost impossible to charge each user.'],
- ['Ý thứ hai: thuế lũy tiến','In addition, … means that …, so that …','In addition, <span class="vb">progressive taxation</span> means that the rich contribute a higher share of their income, so that poorer families can still access education and healthcare.'],
- ['Ví dụ Việt Nam','For example, since …, the Vietnamese government has …','For example, since 2025 the Vietnamese government has used <span class="vb">tax revenue</span> to make public schools tuition-free from kindergarten to high school, which benefits millions of families.'],
- ['Hệ quả / chốt đoạn','Without taxes, only … would …, which would …','Without taxes, only people who could afford to pay would have access to these basic services, which would widen the gap between rich and poor.']];
-const WS={notes:SENT.map(()=>'')};
-$('#sWrite .wplan').innerHTML=`<span class="lab">Thân bài 2 · khung + thịt</span><p class="wb">${BONES[2][1]}</p>${FLESH.filter(f=>f[0]===2).map(f=>`<p class="wf"><i>${f[1]}</i>${esc(f[2])}</p>`).join('')}<ol class="wlist">${SENT.map(x=>`<li>${x[0]}</li>`).join('')}</ol>`;
+/* guided writing: body paragraph 2 of prompt 1 (metro) */
+const SENT=[['Câu chủ đề','On the other hand, I believe that … is a better …','On the other hand, I believe that building metro lines is a better <span class="vb">long-term investment</span> for large cities.'],
+ ['Giải thích','A single train can carry …, so it can …','A single train can carry around a thousand passengers, so it can <span class="vb">ease traffic congestion</span> far more than an extra lane.'],
+ ['Môi trường','In addition, metro systems produce …, which …','In addition, metro systems produce far less exhaust than thousands of motorbikes, which helps to reduce air pollution.'],
+ ['Ví dụ Việt Nam','For example, the Cat Linh – Ha Dong line …, but …','For example, the Cat Linh – Ha Dong line in Hanoi cost about 18,000 billion dong, but it will serve millions of passengers for decades.'],
+ ['Người yếu thế','Moreover, … can still …','Moreover, elderly people, students and those without their own vehicles can still travel cheaply and safely.']];
+$('#sWrite .wplan').innerHTML=`<div class="wtree"><span class="mg" data-mg="metro"></span><b>Cành Metro</b></div>${TREE.A.leaves.filter(l=>l[2]==='L').map(l=>`<span class="wleaf">${esc(l[3])}</span>`).join('')}<ol class="wlist">${SENT.map(x=>`<li>${x[0]}</li>`).join('')}</ol>`;
 $('#sWrite .wmain').innerHTML=SENT.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${SENT.length} · ${x[0]}</span><p class="hnt">${x[1]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[2]}</p></div>`).join('')+
  `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${SENT.map(x=>x[2]).join(' ')}</p></div></div></div>`;
 STEP.sWrite=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
   s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)};
 document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
 
-/* ================= practice prompts ================= */
-const PR=[['People believe that they should be able to keep all the money they earn and should not pay tax to the state. To what extent do you agree or disagree?','Agree / Disagree',[1,4,5],'Đã làm ở Đề C: hàng hóa công, thuế lũy tiến, miễn học phí.'],
- ['Money should be spent on creating new public buildings such as museums or town halls rather than renovating the existing ones. To what extent do you agree or disagree?','Agree / Disagree',[1,3,6],'Chi phí cơ hội (Bảo tàng Hà Nội); cải tạo ít rác xây dựng hơn; giữ di sản (Nhà hát Lớn).'],
- ['Many people think that it is important for the government to pay for large pieces of art such as sculptures to be displayed in public. To what extent do you agree or disagree?','Agree / Disagree',[1,6,5],'Tượng đài nghìn tỷ vs bệnh viện; bản sắc, du lịch; tinh thần cộng đồng.'],
- ['It is important for all towns and cities to have large public outdoor places like squares and parks. To what extent do you agree or disagree?','Agree / Disagree',[5,3,6],'Hà Nội ≈ 2 m² cây xanh/người; công viên giảm nóng, nơi tập thể dục, gắn kết; đất đô thị đắt.'],
- ['Training 65-year-olds to use computers would be a good use of government money. To what extent do you agree or disagree?','Agree / Disagree',[2,5,4],'Đã làm ở Đề B: VNeID, chống lừa đảo, học tập suốt đời.']];
-$('#sPractice .prac').innerHTML=PR.map((p,i)=>`<div class="pr" tabindex="0"><i>${i+1}</i><div><p class="pt">${esc(p[0])}</p><p class="ph">${p[2].map(k=>`<span class="lch2"><i>${k}</i>${LN[k]}</span>`).join('')}<span class="pi">${esc(p[3])}</span></p></div></div>`).join('');
-document.addEventListener('click',e=>{if(editing())return;const p=e.target.closest('.pr');if(p){p.classList.toggle('on');SFX.pop(3)}});
-
-/* ================= photo credits ================= */
-function fillCr(root){$$('.cr[data-cr]',root).forEach(c=>{const d=CR[c.dataset.cr];c.textContent=d?`Ảnh: ${d.author} · ${d.license} · Wikimedia Commons`:''})}
-fillCr(document);
-
+/* ================= timers ================= */
 /* ================= timers ================= */
 $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const C=2*Math.PI*44;
   t.innerHTML=`<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><span class="tt"></span></div>
@@ -352,18 +326,11 @@ $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const
       iv=setInterval(()=>{left=Math.max(0,left-1);if(left<=5&&left>0)SFX.tick();paint();if(left===0){stop();SFX.cheer();setTimeout(()=>SFX.ding(),300)}},1000)}
     else{stop();left=total;paint()}});paint()});
 
-/* ================= flip cards ================= */
-document.addEventListener('click',e=>{if(editing())return;
-  const b=e.target.closest('[data-act="flip-all"]');
-  if(b){const s=b.closest('.slide'),all=$$('.fc',s),on=!all.every(f=>f.classList.contains('on'));all.forEach((f,i)=>setTimeout(()=>f.classList.toggle('on',on),i*45));SFX.whoosh();return}
-  const fc=e.target.closest('.fc');if(fc){fc.classList.toggle('on');SFX.tick();if(fc.dataset.say&&fc.classList.contains('on'))speak(fc.dataset.say)}});
-
 fillMG(document);tagVB(document);
 
 /* ================= teacher edit mode ================= */
-$$('.fc .bk').forEach(b=>{if(!b.firstElementChild||b.children.length>1||b.firstElementChild.tagName!=='SPAN')b.innerHTML='<span>'+b.innerHTML+'</span>'});
-const EDSEL='h1,h2,p,li,.lab,.fc .f b,.fc .f>span,.fc .bk>span,.ax b,.fq b,.ol b,.mc,.mq,.bc,.lch,.fl,.bthesis,.ft b,.rt b,.hm b,.lq b,.lq span,.li,.tcard b,.use b,.figcaption,figcaption';
-const SKIP=new Set(['sMatch','sWrite']);
+const EDSEL='h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b';
+const SKIP=new Set(['sWrite']);
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(SKIP.has(s.id))return;
   const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.calc,.b2')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
@@ -382,7 +349,7 @@ const bSave=document.createElement('button');bSave.className='ebtn';bSave.textCo
 const bReset=document.createElement('button');bReset.className='ebtn';bReset.textContent='↺ Gốc slide này';
 const msg=document.createElement('span');msg.id='edmsg';
 [bEdit,bSave,bReset,msg].forEach(x=>bar.insertBefore(x,$('#help')));
-bSave.hidden=bReset.hidden=true;$('#help').textContent='← → slide/bước · E sửa';
+bSave.hidden=bReset.hidden=true;$('#help').textContent='← → slide/bước · T tiếng Anh · E sửa';
 function paintSave(){const n=Object.keys(PEND).length;bSave.textContent=n?`Lưu (${n})`:'Lưu';bSave.classList.toggle('on',!!n)}
 function say(t){msg.textContent=t;clearTimeout(say._t);say._t=setTimeout(()=>msg.textContent='',6000)}
 function toggleEdit(){const on=document.body.classList.toggle('editing');bEdit.classList.toggle('on',on);bSave.hidden=bReset.hidden=!on;
@@ -407,9 +374,10 @@ fetch('edits.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
   try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');if(d&&typeof d==='object'){PEND=d;applyMap(d);if(Object.keys(d).length)say('Có '+Object.keys(d).length+' chỗ sửa chưa lưu trên trình duyệt này.')}}catch(e){}
   paintSave()});
 
+
 /* ================= start ================= */
-slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens')STEP[s.id](s,0)}});
-STEP.sLens($('#sLens'),0);STEP.sWrite($('#sWrite'),0);
+slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens'&&!s.classList.contains('tree'))STEP[s.id](s,0)}});
+STEP.sLens($('#sLens'),0);STEP.sWrite($('#sWrite'),0);STEP.sIdeas($('#sIdeas'),0);
 SFX.stop();
 const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
 })();

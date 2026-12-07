@@ -303,8 +303,36 @@ const SRC={
  renov:['Cải tạo thay vì xây mới','Renovating existing buildings is usually cheaper and more sustainable than building new ones, and it preserves a city\'s heritage.'],
  priv:['Vai trò của tư nhân','Private companies may run some services more efficiently because competition pushes them to cut costs; the government\'s role is to regulate, not to run everything.'],
  notax:['Nếu không có thuế','Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.']};
-/* six seats in the hall: id, name, real photo of their sector */
-const SEATS=[['vh','Sở Văn hóa','museum.jpg'],['tc','Sở Tài chính','d-finance.jpg'],['gt','Sở Giao thông','metro2.jpg'],['yt','Sở Y tế','clinic.jpg'],['dn','Doanh nghiệp','d-business.jpg'],['ct','Cử tri','d-voter.jpg']];
+/* six delegates in the hall, drawn as motion-graphic people (real photos only on the motion screen):
+   id, name, look [skin, hair colour, hair style, top colour, extra] */
+const SEATS=[['vh','Sở Văn hóa',['#F3C9A4','#2B1E16','long','#7B3FA0','scarf']],['tc','Sở Tài chính',['#E9B98F','#1E1A17','short','#1F2F57','tie glasses']],
+ ['gt','Sở Giao thông',['#D9A47A','#1E1A17','cap','#2E6DB4','badge']],['yt','Sở Y tế',['#F3C9A4','#3A2A20','bun','#F4F6FA','coat']],
+ ['dn','Doanh nghiệp',['#EDBE95','#2A2522','slick','#555C66','tiegold']],['ct','Cử tri',['#C98E63','#5A4A3E','non','#8B5A2B','']]];
+const person=([skin,hc,hs,top,ex])=>{
+  const hair={long:`<path d="M43 52Q41 31 60 31Q79 31 77 52L79 72H70L72 47Q60 40 48 47L50 72H41Z" fill="${hc}"/>`,
+    short:`<path d="M45 49Q44 32 60 32Q76 32 75 49Q71 40 60 40Q49 40 45 49Z" fill="${hc}"/>`,
+    slick:`<path d="M45 48Q44 31 62 32Q77 33 75 48Q70 37 56 41Q49 42 45 48Z" fill="${hc}"/>`,
+    bun:`<circle cx="60" cy="31" r="6" fill="${hc}"/><path d="M45 49Q44 33 60 33Q76 33 75 49Q71 41 60 41Q49 41 45 49Z" fill="${hc}"/>`,
+    cap:`<path d="M44 44Q45 30 60 30Q75 30 76 44Z" fill="#16335E"/><path d="M42 44H84Q84 48 78 48H44Z" fill="#0F2442"/><circle cx="60" cy="38" r="2.6" fill="#F2B84B"/>`,
+    non:`<path d="M60 22L86 46Q60 52 34 46Z" fill="#E8D29A" stroke="#B89A55" stroke-width="1.5"/><path d="M60 22L50 47M60 22L70 47M60 22L42 46M60 22L78 46" stroke="#C9AE6E" stroke-width="1"/><path d="M47 47Q49 62 54 64M73 47Q71 62 66 64" stroke="#8A6A3A" stroke-width="1" fill="none"/>`}[hs];
+  const tie=/tiegold/.test(ex)?'#E0A526':'#C0392B';
+  const extra=(/tie/.test(ex)?`<path d="M56 72L60 76L64 72L61 79L63 96L60 99L57 96L59 79Z" fill="${tie}"/><path d="M52 71L60 77L68 71" fill="none" stroke="#fff" stroke-width="3"/>`:'')+
+    (/scarf/.test(ex)?`<path d="M50 70Q60 79 70 70L72 74Q60 85 48 74Z" fill="#F2B84B"/><path d="M64 77L67 92L62 92Z" fill="#F2B84B"/>`:'')+
+    (/coat/.test(ex)?`<path d="M54 71L60 90L66 71" fill="#9FC3E8"/><path d="M60 90V112" stroke="#D5DBE6" stroke-width="1.5"/><path d="M52 74Q50 92 58 96M68 74Q70 92 62 96" fill="none" stroke="#2A3346" stroke-width="2"/><circle cx="60" cy="97" r="3" fill="#8C96AA"/>`:'')+
+    (/badge/.test(ex)?`<rect x="66" y="80" width="9" height="7" rx="1.5" fill="#F2B84B"/><path d="M53 71L60 78L67 71" fill="none" stroke="#1C4F8C" stroke-width="3"/>`:'')+
+    (ex===''?`<path d="M54 71Q60 76 66 71" fill="none" stroke="#6E4520" stroke-width="2.5"/>`:'');
+  const glasses=/glasses/.test(ex)?`<g fill="none" stroke="#16213A" stroke-width="1.6"><circle cx="54" cy="51" r="4"/><circle cx="66" cy="51" r="4"/><path d="M58 51H62"/></g>`:'';
+  return `<svg class="pfig" viewBox="0 0 120 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <rect x="31" y="34" width="58" height="72" rx="12" fill="#4A2F22"/><rect x="35" y="38" width="50" height="60" rx="9" fill="#5E3B2A"/>
+  <g class="dpp"><g class="arm"><path d="M80 76L93 30" stroke="${top}" stroke-width="10" stroke-linecap="round"/><path d="M80 76L93 30" stroke="#16213A" stroke-opacity=".18" stroke-width="10" stroke-linecap="round"/>
+    <path d="M88 22q0-5 3-5v9-12q0-3 2.5-3t2.5 3v11-9q0-3 2.5-3t2.5 3v13q0 7-6 9h-4q-4-2-4-8z" fill="${skin}" stroke="#16213A" stroke-width="1.4"/></g>
+   <path d="M34 120Q34 74 60 71Q86 74 86 120Z" fill="${top}"/><path d="M34 120Q34 74 60 71Q86 74 86 120Z" fill="none" stroke="#16213A" stroke-opacity=".25" stroke-width="1.5"/>
+   <rect x="55" y="62" width="10" height="11" fill="${skin}"/>${extra}
+   <g class="hd"><circle cx="60" cy="51" r="15" fill="${skin}"/><circle cx="45.5" cy="53" r="3" fill="${skin}"/><circle cx="74.5" cy="53" r="3" fill="${skin}"/>
+    <circle cx="54.5" cy="51" r="1.8" fill="#16213A"/><circle cx="65.5" cy="51" r="1.8" fill="#16213A"/>${glasses}
+    <ellipse class="mouth" cx="60" cy="58.5" rx="3.2" ry="1.1" fill="#7A2E24"/>${hair}</g></g>
+  <path d="M42 100L36 80" stroke="#2A3346" stroke-width="2.4" stroke-linecap="round"/><circle class="micl" cx="35.5" cy="78" r="3.2" fill="#4A5568"/>
+  <rect x="-300" y="99" width="720" height="40" fill="#7A4E2D"/><rect x="-300" y="96" width="720" height="5" fill="#A0703F"/><rect x="-300" y="101" width="720" height="2" fill="#5B3A22"/></svg>`};
 const SEATN=Object.fromEntries(SEATS.map(s=>[s[0],s[1]]));
 /* motion: photo, question, speaker A [seat, view, keywords], speaker B, answer 'A'|'B'|'AB', why, source keys, which prompt it serves */
 const MOT=[
@@ -328,8 +356,7 @@ const PICK={A:'Đồng tình A',B:'Đồng tình B',AB:'Kết hợp cả hai'};
    <div class="screen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><img src="${m[0]}" alt=""><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m[1]}</p></div><span class="mfor${m[7].startsWith('Gạch')?' hot':''}">${m[7]}</span></div>`).join('')}</div>
    <div class="floor"><div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m[4]]}</b> · ${m[5]}</p>${m[6].map(k=>`<p class="asrc"><span class="lab">Tài liệu gốc · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
     ${MOT.map((m,i)=>`<div class="spks" data-i="${i+1}">${bub(m[2],'A')}${bub(m[3],'B')}</div>`).join('')}
-    <div class="seats">${SEATS.map(x=>`<div class="seat" data-seat="${x[0]}"><span class="hand"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M14 58V30l-6-8c-2-3 2-6 4-3l3 4V8c0-4 5-4 5 0v14-18c0-4 5-4 5 0v18-15c0-4 5-4 5 0v17-12c0-4 5-4 5 0v20c0 12-5 18-9 21v6z" fill="#F6C9A0" stroke="#16213A" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
-      <span class="sph"><img src="${x[2]}" alt=""></span><span class="spl">${x[1]}</span><em class="sab"></em></div>`).join('')}</div></div>
+    <div class="seats">${SEATS.map(x=>`<div class="seat" data-seat="${x[0]}">${person(x[2])}<span class="spl">${x[1]}</span><em class="sab"></em></div>`).join('')}</div></div>
    <div class="desk"><span class="mg" data-mg="chair"></span>
     <div class="dask"><span class="lab">Chủ tịch thành phố (em)</span><p class="dq">Nghe xong hai bên, em đồng tình với ai?</p>
      <div class="vbtn">${['A','B','AB'].map(k=>`<button class="vote" data-v="${k}">${PICK[k]}</button>`).join('')}</div></div>

@@ -8,6 +8,9 @@ const head=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><path d="M${
 const building=(x,y,w,h,c)=>`<path d="M${x-4} ${y}L${x+w/2} ${y-14}L${x+w+4} ${y}Z" fill="${c||K.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${K.pap}" stroke="${K.ink}" stroke-width="3"/>`+
   [0,1,2].map(i=>`<rect x="${x+5+i*(w-10)/3}" y="${y+5}" width="${(w-10)/3-4}" height="${h-10}" fill="${K.sky}"/>`).join('');
 const MG={
+ house:svg(`<rect x="20" y="74" width="80" height="10" rx="2" fill="${K.ink}"/><path d="M28 74V40M92 74V40M60 74V40M28 57h64" stroke="#8A5A34" stroke-width="4"/>`+
+  `<g class="m-hop"><rect x="32" y="44" width="24" height="9" rx="2" fill="${K.blue}"/><rect x="64" y="61" width="24" height="9" rx="2" fill="${K.grn}"/></g><rect x="32" y="61" width="24" height="9" rx="2" fill="${K.pur}"/><rect x="64" y="44" width="24" height="9" rx="2" fill="${K.yel}"/>`+
+  `<path d="M18 40L60 10L102 40z" fill="${K.ora}" stroke="${K.ink}" stroke-width="3" stroke-linejoin="round"/>`),
  /* ---------- council meeting ---------- */
  delegate:svg(head(60,22,K.blue)+`<path d="M38 50h44l-6 34H44z" fill="${K.ink}"/><rect x="34" y="44" width="52" height="8" rx="3" fill="${K.ora}"/><path d="M70 44l8-14" stroke="${K.ink}" stroke-width="3" stroke-linecap="round"/><circle cx="79" cy="28" r="4" fill="${K.ink}"/>`+
   `<g class="m-hop"><path d="M92 18q6 6 0 12M100 13q10 11 0 22" fill="none" stroke="${K.ora}" stroke-width="3" stroke-linecap="round"/></g>`),

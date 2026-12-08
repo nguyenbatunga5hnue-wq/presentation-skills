@@ -112,18 +112,14 @@ function swapImg(im,f){if(!im.getAttribute('src').endsWith(f)){im.classList.remo
 /* a small person (head + body) */
 const man=(g,x,y,c,sc=1)=>{const p=el('g',{transform:`translate(${x} ${y}) scale(${sc})`},g);el('circle',{cx:0,cy:-30,r:11,fill:c},p);el('path',{d:'M-15 4a15 22 0 0 1 30 0z',fill:c,transform:'translate(0 -4)'},p);return p};
 
-/* ---------- toll booth → automation: real photos ---------- */
-const TP=['toll2.jpg','toll2.jpg','etc.jpg','callcentre.jpg','robot.jpg'];
-STEP.sToll=(s,n)=>{swapImg($('#tollImg'),TP[n]);n===3?SFX.thud():SFX.pop(n+1)};ENTER.sToll=s=>swapImg($('#tollImg'),TP[stepOf(s)]);
-
 /* ---------- balance (used by the jobs slide) ---------- */
-function Scale(svg,lt,rt){svg.innerHTML='';const L=180;
+function Scale(svg,lt,rt,cols=['#B42318','#18794E']){svg.innerHTML='';const L=180;
   el('path',{d:`M300 70V330M230 340h140`,stroke:'#16213A','stroke-width':10,'stroke-linecap':'round',fill:'none'},svg);
   const beam=el('g',{class:'beam'},svg);el('line',{x1:300-L,y1:70,x2:300+L,y2:70,stroke:'#16213A','stroke-width':9,'stroke-linecap':'round'},beam);
   el('circle',{cx:300,cy:70,r:12,fill:'#16213A'},svg);
   const pans=[-1,1].map((sd,i)=>{const g=el('g',{class:'pan'},svg);
     el('path',{d:`M0 0L-70 120M0 0L70 120`,stroke:'#4A5670','stroke-width':2.5,fill:'none'},g);
-    el('path',{d:`M-85 120h170a85 26 0 0 1-170 0z`,fill:i?'#18794E':'#B42318'},g);
+    el('path',{d:`M-85 120h170a85 26 0 0 1-170 0z`,fill:cols[i]},g);
     txt(g,0,165,i?rt:lt,{class:'st2','text-anchor':'middle'});
     const st=el('g',{},g);return{g,st,sd}});
   const api={set(left,right,ang){if(ang==null)ang=Math.max(-11,Math.min(11,(right.length-left.length)*3.5));
@@ -131,43 +127,11 @@ function Scale(svg,lt,rt){svg.innerHTML='';const L=180;
       pans.forEach((p,i)=>{const a=ang*Math.PI/180,x=300+p.sd*L*Math.cos(a),y=70+p.sd*L*Math.sin(a);p.g.style.transform=`translate(${x}px,${y}px)`;
         const items=i?right:left;
         while(p.st.childNodes.length>items.length)p.st.lastChild.remove();
-        items.forEach((t,k)=>{let c=p.st.childNodes[k];if(!c){c=el('g',{},p.st);const ci=el('g',{class:'chipg'},c);el('rect',{x:-82,y:0,width:164,height:30,rx:8,fill:'#fff',stroke:i?'#18794E':'#B42318','stroke-width':2.5},ci);txt(ci,0,21,'',{class:'st5','text-anchor':'middle'})}
+        items.forEach((t,k)=>{let c=p.st.childNodes[k];if(!c){c=el('g',{},p.st);const ci=el('g',{class:'chipg'},c);el('rect',{x:-82,y:0,width:164,height:30,rx:8,fill:'#fff',stroke:cols[i],'stroke-width':2.5},ci);txt(ci,0,21,'',{class:'st5','text-anchor':'middle'})}
           c.setAttribute('transform',`translate(0 ${88-k*33})`);c.querySelector('text').textContent=t})})}};
   return api}
-const jobS=Scale($('#jobSvg'),'Việc mất đi','Việc mới');
-STEP.sJobs=(s,n)=>{const L=n>=1?['thu phí','nhập liệu','tổng đài']:[],R=n>=2?['lập trình','phân tích dữ liệu','bảo trì robot']:[];
-  if(n>=3)R.push('… nếu được học lại');
-  jobS.set(L,R,n>=4?0:null);n>=4?SFX.chime():n===1?SFX.thud():SFX.pop(n+1)};ENTER.sJobs=s=>STEP.sJobs(s,stepOf(s));
-
-/* ---------- commute: one hour a day, 22 working days ---------- */
-function drawCom(svg,n){svg.innerHTML='';const g=el('g',{},svg);
-  txt(g,30,46,n>=2?'Làm từ xa: lấy lại giờ đi đường':'1 giờ đi lại mỗi ngày × 22 ngày làm việc',{class:'st1'});
-  for(let i=0;i<22;i++){const x=30+(i%11)*54,y=74+Math.floor(i/11)*62,back=n>=2;
-    const c=el('g',{class:'grow-s',style:`animation-delay:${i*.04}s`},g);
-    el('rect',{x,y,width:46,height:50,rx:8,fill:back?'#18794E':'#E2622D',opacity:back?.9:.85},c);
-    el('circle',{cx:x+23,cy:y+25,r:14,fill:'none',stroke:'#fff','stroke-width':3},c);el('path',{d:`M${x+23} ${y+25}v-9M${x+23} ${y+25}h7`,stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},c)}
-  if(n>=3){txt(g,30,250,'≈ 22 giờ mỗi tháng',{class:'st1 big3'});txt(g,30,284,'gần bằng 3 ngày làm việc, dành cho gia đình, ngủ, tập thể dục',{class:'st3'})}
-  if(n>=4){[0,1,2,3].forEach(i=>{const p=man(g,60+i*50,372,i===0?'#1F5FD6':'#C9D3E3',.8);if(i)p.setAttribute('opacity',.45)});
-    txt(g,250,346,'Ở nhà một mình:',{class:'st2'});txt(g,250,372,'ít gặp đồng nghiệp',{class:'st3'})}
-  if(n>=5){el('rect',{x:440,y:316,width:190,height:78,rx:12,fill:'#FDECEA'},g);txt(g,535,342,'Bác sĩ, thợ xây, shipper',{class:'st5','text-anchor':'middle'});txt(g,535,372,'không làm từ xa được',{class:'st5 red','text-anchor':'middle'})}}
-STEP.sCommute=(s,n)=>{drawCom($('#comSvg'),n);n===4?SFX.thud():n===5?SFX.tick():SFX.pop(n+1)};ENTER.sCommute=s=>drawCom($('#comSvg'),stepOf(s));
-
 /* mayor-style matrix: reveal cells */
 document.addEventListener('click',e=>{if(editing())return;const c=e.target.closest('.mc');if(c){c.classList.toggle('on');SFX.pop(3)}});
-
-/* ---------- digital divide: city and village ---------- */
-function drawDiv(svg,n){svg.innerHTML='';const g=el('g',{},svg);
-  const home=(x,lab,c)=>{el('path',{d:`M${x-60} 200L${x} 150L${x+60} 200z`,fill:c,stroke:'#16213A','stroke-width':4,'stroke-linejoin':'round'},g);
-    el('rect',{x:x-50,y:200,width:100,height:90,fill:'#fff',stroke:'#16213A','stroke-width':4},g);txt(g,x,330,lab,{class:'st1','text-anchor':'middle'})};
-  home(160,'Thành phố','#1F5FD6');home(480,'Vùng xa','#C25E0C');
-  const laptop=(x,on)=>{el('rect',{x:x-26,y:226,width:52,height:34,rx:3,fill:on?'#16213A':'#C9D3E3'},g);el('rect',{x:x-21,y:231,width:42,height:24,fill:on?'#8FB2F5':'#EEF2F7'},g);el('path',{d:`M${x-34} 262h68`,stroke:on?'#16213A':'#C9D3E3','stroke-width':5,'stroke-linecap':'round'},g)};
-  const wifi=(x,on,cl)=>{const w=el('g',{class:cl||''},g);[22,40,58].forEach((r,i)=>el('path',{d:`M${x-r*.8} ${120-r*.35}a${r} ${r} 0 0 1 ${r*1.6} 0`,fill:'none',stroke:on?'#18794E':'#C9D3E3','stroke-width':6,'stroke-linecap':'round',class:on?'wv w'+i:''},w));el('circle',{cx:x,cy:122,r:6,fill:on?'#18794E':'#C9D3E3'},w)};
-  laptop(160,true);wifi(160,true);
-  const ok=n>=3;laptop(480,ok);wifi(480,ok,ok?'pop2':'');
-  if(n>=2&&!ok){el('path',{d:'M440 70l80 80M520 70l-80 80',stroke:'#B42318','stroke-width':8,'stroke-linecap':'round'},g);txt(g,480,372,'không sóng · không máy',{class:'st2 red','text-anchor':'middle'})}
-  if(n>=3){const t=el('g',{class:'trk'},g);el('rect',{x:300,y:262,width:70,height:30,rx:5,fill:'#18794E'},t);el('rect',{x:370,y:270,width:24,height:22,rx:4,fill:'#16213A'},t);el('circle',{cx:320,cy:296,r:7,fill:'#16213A'},t);el('circle',{cx:380,cy:296,r:7,fill:'#16213A'},t)}
-  if(n>=4)txt(g,480,372,'khóa học online đến tận nơi',{class:'st2 grn','text-anchor':'middle'})}
-STEP.sDivide=(s,n)=>{drawDiv($('#divSvg'),n);n===2?SFX.thud():n===3?SFX.whoosh():SFX.pop(n+1)};ENTER.sDivide=s=>drawDiv($('#divSvg'),stepOf(s));
 
 /* ---------- free app: who pays, what rises to the top ---------- */
 function drawFeed(svg,n){svg.innerHTML='';const g=el('g',{},svg);
@@ -189,10 +153,6 @@ function drawFeed(svg,n){svg.innerHTML='';const g=el('g',{},svg);
     el('rect',{x:450,y:y+52,width:28,height:30,rx:6,fill:'#1F5FD6',class:'grow-x d2'},g);txt(g,486,y+73,'tin thật 1',{class:'st5'})}
   if(n>=4){txt(g,20,250,'Lướt mãi',{class:'st2 red'});txt(g,20,276,'không hết',{class:'st2 red'})}}
 STEP.sFeed=(s,n)=>{drawFeed($('#feedSvg'),n);n===3?SFX.thud():SFX.pop(n+1)};ENTER.sFeed=s=>drawFeed($('#feedSvg'),stepOf(s));
-
-/* ---------- ads: real photos ---------- */
-const AP2=['mall.jpg','mall.jpg','kidphone.jpg','kidphone.jpg','kidphone.jpg'];
-STEP.sAds=(s,n)=>{swapImg($('#adsImg'),AP2[n]);SFX.pop(n+1)};ENTER.sAds=s=>swapImg($('#adsImg'),AP2[stepOf(s)]);
 
 /* ---------- screen time: WHO guidance vs the class ---------- */
 const SCR={h:5};
@@ -309,13 +269,18 @@ const MOT=[
   ans:'AB',fin:'Dùng thêm máy tính bảng, không bỏ sách giấy',
   why:{A:'Kỹ năng đọc sâu giảm, trẻ nghèo bị bỏ lại',B:'Bỏ lỡ cơ hội tri thức cho vùng xa'},src:['access','lit'],for:'Gạch cho Đề 2'}];
 const PICK={A:'A · Theo bên đề xuất',B:'B · Theo bên phản biện',AB:'Kết hợp hai bên'};
-const KPM=6; /* steps per motion: 1 proposal, 2 chair decides, 3–5 three turns, 6 settle */
+/* each motion is a run of phases: proposal, chair asks, (objects: one persuasion, ask again ... until the chair agrees), three critiques, vote.
+   The chair's answers per motion live in data-an{i} ('o' object / 'a' agree); an unanswered ask counts as agree. */
+let TL=[];
+function buildTL(s){TL=[];MOT.forEach((M,x)=>{const i=x+1,an=s.dataset['an'+i]||'';TL.push({i,t:'pro'});
+  for(let r=0;;r++){TL.push({i,t:'ask',r});if(an[r]==='o'&&r<3){TL.push({i,t:'per',j:r});continue}break}
+  [0,1,2].forEach(j=>TL.push({i,t:'crit',j}));TL.push({i,t:'vote'})});s.dataset.steps=TL.length}
 /* ---------- the meeting room, drawn as motion graphics (viewBox 1000×380, seen from the chair at the near end of the table) ---------- */
 const ROOM=(()=>{
-  const W=1000,H=380;
+  const W=1000,H=270;
   /* six delegates sit in one row behind a long table, facing the chair */
   const ORD=['dn','ld','nt','bs','ph','nd'];
-  const at=id=>{const i=ORD.indexOf(id),x=105+i*158;return {side:x>500?1:0,s:.82,x,y:306,ex:x}};
+  const at=id=>{const i=ORD.indexOf(id),x=105+i*158;return {side:x>500?1:0,s:.82,x,y:206,ex:x}};
   const LOOK={
    dn:{skin:'#F1C7A1',out:'#24364F',hair:'#2B1D14',kind:'short'},
    ld:{skin:'#D9A47A',out:'#2F6FB3',hair:'#1F1A17',kind:'hat'},
@@ -365,22 +330,21 @@ const ROOM=(()=>{
   const svg=`<svg class="crsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
    <defs><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5D8FF"/><stop offset="1" stop-color="#E7F5FF"/></linearGradient></defs>
    <rect width="${W}" height="${H}" fill="#E9DFCF"/>
-   ${[22,858].map(x=>`<rect x="${x}" y="24" width="120" height="150" rx="4" fill="url(#crSky)" stroke="#8D7B63" stroke-width="6"/><path d="M${x} 174V130L${x+24} 126V110L${x+48} 108V128L${x+76} 122V100L${x+120} 96V174Z" fill="#91A7BA"/><path d="M${x+60} 24V174" stroke="#8D7B63" stroke-width="5"/>`).join('')}
-   <rect x="0" y="206" width="${W}" height="50" fill="#D4C1A4"/><path d="M0 206H${W}" stroke="#B89E7C" stroke-width="3"/>
-   <rect x="0" y="256" width="${W}" height="${H-256}" fill="#56707B"/>
-   <rect x="238" y="8" width="524" height="160" rx="8" fill="#1B2A33" stroke="#0C1D26" stroke-width="6"/>
+   ${[22,858].map(x=>`<rect x="${x}" y="10" width="120" height="90" rx="4" fill="url(#crSky)" stroke="#8D7B63" stroke-width="6"/><path d="M${x} 100V74L${x+24} 71V62L${x+48} 60V72L${x+76} 69V56L${x+120} 53V100Z" fill="#91A7BA"/><path d="M${x+60} 10V100" stroke="#8D7B63" stroke-width="5"/>`).join('')}
+   <rect x="0" y="106" width="${W}" height="50" fill="#D4C1A4"/><path d="M0 106H${W}" stroke="#B89E7C" stroke-width="3"/>
+   <rect x="0" y="156" width="${W}" height="${H-156}" fill="#56707B"/>
+   <g transform="translate(500 50)"><circle r="30" fill="#FFF8EE" stroke="#8D7B63" stroke-width="5"/><path d="M0 0V-18M0 0L13 7" stroke="#10222B" stroke-width="4" stroke-linecap="round"/><circle r="3" fill="#10222B"/></g>
    <g class="crppl">${ids.map(person).join('')}</g>
-   <rect x="20" y="300" width="960" height="18" rx="4" fill="#A9764D"/><rect x="34" y="318" width="932" height="62" fill="#7A4E2D"/><path d="M34 318H966" stroke="#5C3A20" stroke-width="4"/>
+   <rect x="20" y="200" width="960" height="18" rx="4" fill="#A9764D"/><rect x="34" y="218" width="932" height="52" fill="#7A4E2D"/><path d="M34 218H966" stroke="#5C3A20" stroke-width="4"/>
    ${ids.map(prop).join('')}
   </svg>`;
-  const tags=ids.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:87.5%">${SEATN[id]}</span>`}).join('');
-  return {svg,tags,px:id=>at(id).x/W,py:.56}})();
-(()=>{const s=$('#sIdeas');s.dataset.steps=MOT.length*KPM;
+  const tags=ids.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:86%">${SEATN[id]}</span>`}).join('');
+  return {svg,tags,px:id=>at(id).x/W,py:.36}})();
+(()=>{const s=$('#sIdeas');buildTL(s);
   s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
-  <div class="croom"><div class="crcam">
-   ${ROOM.svg}
+  <div class="croom">
    <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div></div>`).join('')}</div>
-   ${ROOM.tags}</div>
+   <div class="crcam">${ROOM.svg}${ROOM.tags}</div>
    <div class="crbub"></div>
    <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
   </div>
@@ -390,40 +354,47 @@ const ROOM=(()=>{
   </div>`;
   /* the chair's buttons: agree / object at step 2, A / B / both at step 6 */
   s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
-    const c=e.target.closest('[data-c]');if(c&&s.classList.contains('kchair')){s.dataset['br'+i]=c.dataset.c;SFX.ding();setStep(s,(i-1)*KPM+3);return}
+    const c=e.target.closest('[data-c]');if(c&&s.classList.contains('kchair')){const n=stepOf(s),P=TL[n-1];
+      s.dataset['an'+i]=(s.dataset['an'+i]||'').slice(0,P.r)+c.dataset.c;buildTL(s);SFX.ding();setStep(s,n+1);return}
     const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
     if(b.dataset.v===M.ans){s.dataset['ok'+i]=1;$('.dfb',s).textContent='';SFX.chime();STEP.sIdeas(s,stepOf(s),true)}
     else{b.classList.add('no');$('.dfb',s).textContent='Chưa đúng: '+M.why[b.dataset.v]+'. Chọn lại.';SFX.thud()}})})();
-STEP.sIdeas=(s,n,quiet)=>{const i=Math.max(1,Math.ceil(n/KPM)),k=n?((n-1)%KPM)+1:0,M=MOT[i-1];s.dataset.mi=i;
-  if(k>=3&&!s.dataset['br'+i])s.dataset['br'+i]='agree';
-  if(k<6)delete s.dataset['ok'+i];
-  const br=s.dataset['br'+i],T=br?M[br]:[],turns=k>=3?T.slice(0,Math.min(3,k-2)):[],ok=!!s.dataset['ok'+i];
+STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.dataset.mi=i;
+  if(P.t!=='vote')delete s.dataset['ok'+i];
+  const ok=!!s.dataset['ok'+i],an=s.dataset['an'+i]||'';
+  const hist=TL.slice(0,n).filter(q=>q.i===i);   /* this motion's phases so far, current one last */
   const on=sel=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i)});on('.scr');on('.ans');
-  /* who has the floor: proposer at 1–2, then one delegate per turn; agree branch = critics (B), object branch = allies (A) */
-  const side=br==='oppose'?'A':'B',cur=k>=3&&k<=5?[...turns[turns.length-1],side]:k>=1&&k<=2?[...M.pro,'A']:null;
-  const tb=$('.crbub',s),key=i+':'+k;
+  /* who has the floor: proposer, persuaders (A, green) while the chair objects, critics (B, orange) once the chair agrees */
+  const cur=P.t==='pro'?[...M.pro,'A','Đề xuất']:P.t==='per'?[...M.oppose[P.j],'A','Thuyết phục · lượt '+(P.j+1)]:P.t==='crit'?[...M.agree[P.j],'B','Phản biện · lượt '+(P.j+1)]:null;
+  const tb=$('.crbub',s),key=n+':'+i;
   if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' k'+cur[3]+(ROOM.px(cur[0])>.5?' L':' R'):'');
-    tb.innerHTML=cur?`<span class="sptag">${k<=2?'Đề xuất':side==='A'?'Thuyết phục · lượt '+(k-2):'Phản biện · lượt '+(k-2)} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
-  const spoke={};if(k>=1)spoke[M.pro[0]]='A';turns.forEach(t=>{spoke[t[0]]=spoke[t[0]]||side});
+    tb.innerHTML=cur?`<span class="sptag">${cur[4]} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
+  const spoke={};hist.forEach(q=>{const t=q.t==='pro'?[M.pro[0],'A']:q.t==='per'?[M.oppose[q.j][0],'A']:q.t==='crit'?[M.agree[q.j][0],'B']:null;if(t)spoke[t[0]]=spoke[t[0]]||t[1]});
   const talk=cur?cur[0]:'';
-  {const cam=$('.crcam',s);if(talk&&!(k===2)){const z=2.1,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
-    cam.style.transform=`translate(${cl(50-z*px)}%,${cl(46-z*py)}%) scale(${z})`}else cam.style.transform=''}
+  {const cam=$('.crcam',s);if(talk){const z=1.75,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
+    cam.style.transform=`translate(${cl(50-z*px)}%,${cl(50-z*py)}%) scale(${z})`}else cam.style.transform=''}
   $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
   $$('.dl .bdg text',s).forEach(t=>{t.textContent=spoke[t.closest('.dl').dataset.seat]||''});
-  /* minutes on the whiteboard: who spoke, key words, what the chair chose, what was settled */
-  const L=[];if(k>=1)L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> đề xuất · <i>${M.pro[2][0]}</i></li>`);
-  if(k>=3)L.push(`<li class="mgch"><b>Chủ tịch</b> ${br==='oppose'?'phản đối → thuyết phục':'đồng tình → phản biện'}</li>`);
-  turns.forEach(t=>L.push(`<li class="mg${side}"><b>${SEATN[t[0]]}</b> · <i>${t[2][0]}</i></li>`));
-  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);$('.mlog',s).innerHTML=L.join('');
+  /* minutes: who spoke, key words, each answer of the chair, what was settled */
+  const L=[];hist.forEach((q,x)=>{
+    if(q.t==='pro')L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> · <i>${M.pro[2][0]}</i></li>`);
+    else if(q.t==='ask'&&x<hist.length-1){const o=an[q.r]==='o';L.push(`<li class="mgch"><b>Chủ tịch</b> ${q.r===0?(o?'phản đối':'đồng tình'):(o?'chưa đồng ý':'đồng ý')}</li>`)}
+    else if(q.t==='per')L.push(`<li class="mgA"><b>${SEATN[M.oppose[q.j][0]]}</b> · <i>${M.oppose[q.j][2][0]}</i></li>`);
+    else if(q.t==='crit')L.push(`<li class="mgB"><b>${SEATN[M.agree[q.j][0]]}</b> · <i>${M.agree[q.j][2][0]}</i></li>`)});
+  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=6;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
   /* the chair's desk */
-  s.classList.toggle('kchair',k===2);s.classList.toggle('kvote',k===6&&!ok);s.classList.toggle('kreveal',ok);
-  $('.dq',s).textContent=k===2?'Đồng tình hay phản đối?':k===6?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Em chốt phương án nào?'):k>=3?(br==='oppose'?'Phản đối → các bên thuyết phục':'Đồng tình → các bên phản biện'):'';
-  const vb=$('.vbtn',s);const want=k===6?'v':k===2?'c':'';
-  if(vb.dataset.mode!==want+i){vb.dataset.mode=want+i;$('.dfb',s).textContent='';
-    vb.innerHTML=k===6?['A','B','AB'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):k===2?`<button class="vote" data-c="agree">Đồng tình</button><button class="vote" data-c="oppose">Phản đối</button>`:''}
+  const ask=P.t==='ask',vote=P.t==='vote';
+  s.classList.toggle('kchair',ask);s.classList.toggle('kvote',vote&&!ok);s.classList.toggle('kreveal',ok);
+  $('.dq',s).textContent=ask?(P.r===0?'Đồng tình hay phản đối?':P.r<3?'Đã bị thuyết phục chưa?':'Các bên đã thuyết phục xong.'):vote?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Em chốt phương án nào?'):P.t==='per'?'Phản đối → các bên thuyết phục':P.t==='crit'?'Đồng ý → các bên phản biện':'';
+  const vb=$('.vbtn',s);const want=vote?'v':ask?'c'+P.r:'';
+  if(vb.dataset.mode!==want+':'+i){vb.dataset.mode=want+':'+i;$('.dfb',s).textContent='';
+    vb.innerHTML=vote?['A','B','AB'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):
+      ask?(P.r===0?`<button class="vote" data-c="a">Đồng tình</button><button class="vote" data-c="o">Phản đối</button>`:
+        `<button class="vote" data-c="a">Đồng ý</button>${P.r<3?'<button class="vote" data-c="o">Chưa đồng ý</button>':''}`):''}
+  if(ask)$$('.vote[data-c]',s).forEach(x=>x.classList.toggle('me',an[P.r]===x.dataset.c));
   $$('.vote[data-v]',s).forEach(x=>x.classList.toggle('right',ok&&x.dataset.v===M.ans));
   $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&ok));d.classList.toggle('cur',j===i)});
-  if(quiet)return;k===6?SFX.tick():k===2?SFX.tick():k===1?SFX.thud():n?SFX.pop(k):SFX.tick()};
+  if(quiet)return;vote||ask?SFX.tick():P.t==='pro'?SFX.thud():n?SFX.pop(Math.min(hist.length,6)):SFX.tick()};
 
 /* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
 const HOUSE={
@@ -479,9 +450,91 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
   g.innerHTML=ks.map(k=>{const v=VM[k];return v?`<div class="vcard" style="--gc:${VG[v[0]][1]}"><span class="vt" data-en="${v[1]}">${v[2]}</span><em>${esc(v[3])}</em></div>`:''}).join('')});
 
 /* ================= topic dividers: a short motion-graphics clip plays when the slide opens; click to replay ================= */
-const playClip=()=>{$$('video.tvid').forEach(v=>{if(!v.closest('.slide.on')){v.pause();return}try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}})};
-window.addEventListener('deck:show',playClip);
-document.addEventListener('click',e=>{const v=e.target.closest('video.tvid');if(v&&!editing()){v.currentTime=0;v.play().catch(()=>{})}});
+
+/* ================= Theory scenes: animated SVG stages (no video, no photos). Each <svg data-scene="…"> is filled here;
+   step reveals use [data-s] on plain <g> wrappers (never on a transformed or animated element). ================= */
+(()=>{const K={ink:'#16213A',blue:'#1F5FD6',ora:'#E2622D',yel:'#F2B84B',grn:'#18794E',pur:'#8E3FB0',line:'#C9D3E3',red:'#B42318',sky:'#E3ECFC',wall:'#F6EFE3',skin:'#F3CDA8'};
+  const P=(x,y,c,o={})=>`<g transform="translate(${x} ${y}) scale(${o.s||1})"${o.op?` opacity="${o.op}"`:''}><path d="M-24 0V-32Q-24 -54 0 -54Q24 -54 24 -32V0Z" fill="${c}"/><rect x="-6" y="-62" width="12" height="10" fill="${K.skin}"/><ellipse cx="0" cy="-74" rx="15" ry="17" fill="${K.skin}"/><path d="M-16 -74Q-17 -94 0 -93Q17 -94 16 -74Q10 -86 0 -85Q-10 -86 -16 -74Z" fill="${o.hair||'#3B2418'}"/><circle cx="-5" cy="-74" r="2" fill="${K.ink}"/><circle cx="5" cy="-74" r="2" fill="${K.ink}"/><path d="M-5 ${o.sad?-64:-66}Q0 ${o.sad?-68:-62} 5 ${o.sad?-64:-66}" stroke="${K.ink}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+  const tag=(x,y,t,c)=>`<g><rect x="${x}" y="${y}" width="${t.length*10+28}" height="30" rx="15" fill="${c}"/><text x="${x+14}" y="${y+21}" class="st5 w">${t}</text></g>`;
+  const clock=(x,y,r,sp)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${K.ink}" stroke-width="5"/><path d="M${x} ${y}V${y-r*.7}" stroke="${K.ink}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp}s"/><path d="M${x} ${y}H${x+r*.5}" stroke="${K.ora}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp*12}s"/><circle cx="${x}" cy="${y}" r="4" fill="${K.ink}"/></g>`;
+  const laptop=(x,y,w,inner)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${w*.62}" rx="6" fill="${K.ink}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${w*.62-12}" fill="#E7F0FF"/>${inner||''}<path d="M${x-14} ${y+w*.62+6}H${x+w+14}" stroke="${K.ink}" stroke-width="9" stroke-linecap="round"/></g>`;
+  const car=(y,c,d,dl,cl)=>`<g class="a-drive${cl?' '+cl:''}" style="animation-duration:${d}s;animation-delay:-${dl}s"><rect x="0" y="${y-22}" width="62" height="22" rx="7" fill="${c}"/><path d="M12 ${y-22}l8 -14h22l8 14z" fill="${c}"/><circle cx="15" cy="${y}" r="7" fill="${K.ink}"/><circle cx="47" cy="${y}" r="7" fill="${K.ink}"/></g>`;
+  const bike=(y,c,d,dl)=>`<g class="a-drive" style="animation-duration:${d}s;animation-delay:-${dl}s"><circle cx="8" cy="${y}" r="8" fill="none" stroke="${K.ink}" stroke-width="4"/><circle cx="42" cy="${y}" r="8" fill="none" stroke="${K.ink}" stroke-width="4"/><path d="M8 ${y}L20 ${y-14}H38L42 ${y}" stroke="${c}" stroke-width="6" fill="none"/><circle cx="26" cy="${y-38}" r="8" fill="${K.yel}"/><path d="M18 ${y-14}L24 ${y-30}" stroke="${c}" stroke-width="10" stroke-linecap="round"/></g>`;
+  const home=(x,y,w,h,c)=>`<path d="M${x-10} ${y}L${x+w/2} ${y-56}L${x+w+10} ${y}Z" fill="${c}" stroke="${K.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${K.ink}" stroke-width="4"/>`;
+  const wifi=(x,y,on)=>`<g>${[16,30,44].map((r,i)=>`<path d="M${x-r*.8} ${y-r*.3}a${r} ${r} 0 0 1 ${r*1.6} 0" fill="none" stroke="${on?K.grn:K.line}" stroke-width="6" stroke-linecap="round"${on?` class="a-blink" style="animation-delay:${i*.3}s"`:''}/>`).join('')}</g>`;
+  const notif=(x,y,t,dl,c)=>`<g class="a-pop" style="animation-delay:${dl}s"><rect x="${x}" y="${y}" width="${t.length*8.6+34}" height="34" rx="10" fill="#fff" stroke="${c||K.red}" stroke-width="3"/><circle cx="${x+16}" cy="${y+17}" r="6" fill="${c||K.red}"/><text x="${x+28}" y="${y+23}" class="st5">${t}</text></g>`;
+  const split=(lt,rt)=>`<rect width="640" height="400" fill="${K.wall}"/><rect x="320" width="320" height="400" fill="#EAF3EC"/><path d="M320 0V400" stroke="${K.ink}" stroke-width="3" stroke-dasharray="8 8"/>${tag(16,14,lt,K.ink)}<g data-s="1">${tag(336,14,rt,K.grn)}</g>`;
+  const S={
+  /* ---- 1. what automation is: the same stamping job, by hand, then by a machine that never rests ---- */
+  autoWhat:`<rect width="640" height="400" fill="${K.wall}"/><g data-s="2"><rect width="640" height="400" fill="#1B2A44"/><circle cx="560" cy="70" r="30" fill="#FFF3BF"/><circle cx="574" cy="62" r="28" fill="#1B2A44"/>${[[80,60],[200,40],[420,80],[300,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#FFF3BF" class="a-blink"/>`).join('')}</g>
+   <rect x="0" y="330" width="640" height="70" fill="#C9B79C"/>
+   <g clip-path="url(#beltClip)"><g class="a-belt">${Array.from({length:10},(_,i)=>`<g transform="translate(${-80+i*80} 0)"><rect x="0" y="262" width="44" height="38" rx="4" fill="#D9A066" stroke="#8D6234" stroke-width="3"/><path d="M0 276H44" stroke="#8D6234" stroke-width="2"/><circle cx="22" cy="288" r="7" fill="${K.red}" opacity=".85" class="stampmk"/></g>`).join('')}</g></g>
+   <defs><clipPath id="beltClip"><rect x="20" y="200" width="600" height="110"/></clipPath></defs>
+   <rect x="20" y="300" width="600" height="18" rx="9" fill="${K.ink}"/>${Array.from({length:15},(_,i)=>`<circle cx="${40+i*40}" cy="309" r="5" fill="#6B7A99"/>`).join('')}
+   <path d="M40 318V350M600 318V350" stroke="${K.ink}" stroke-width="8"/>
+   <g class="only0">${P(330,250,K.blue)}<g class="a-stamp"><path d="M354 214L368 186" stroke="${K.blue}" stroke-width="12" stroke-linecap="round"/><rect x="356" y="180" width="26" height="16" rx="3" fill="${K.ink}"/><rect x="362" y="196" width="14" height="40" fill="#8D6234"/><rect x="354" y="236" width="30" height="10" rx="2" fill="${K.red}"/></g>
+     <path d="M346 168q6 10 0 14q-6 -4 0 -14z" fill="#74C0FC" class="a-blink"/>${tag(250,90,'Làm bằng tay',K.blue)}</g>
+   <g class="only1"><rect x="330" y="128" width="52" height="24" rx="6" fill="${K.ink}"/><path d="M356 140V96H420" stroke="${K.ora}" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="356" cy="140" r="10" fill="${K.ink}"/><circle cx="356" cy="96" r="9" fill="${K.ink}"/>
+     <g class="a-stamp f"><path d="M420 96V200" stroke="${K.ora}" stroke-width="12"/><rect x="404" y="200" width="32" height="12" rx="3" fill="${K.ink}"/><rect x="408" y="212" width="24" height="34" fill="#868E96"/><rect x="402" y="246" width="36" height="10" rx="2" fill="${K.red}"/></g>
+     <circle cx="342" cy="120" r="4" fill="#51CF66" class="a-blink"/>${tag(430,90,'Máy tự làm',K.ora)}</g>`,
+  /* ---- 2. work: then (commute, office) and now (home, video call) ---- */
+  workShift:`${split('Trước','Nay')}
+   <rect x="0" y="300" width="320" height="60" fill="#868E96"/><path d="M0 330H320" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/>
+   <g clip-path="url(#roadL)">${car(324,K.red,9,1)}${bike(350,K.blue,11,3)}${car(352,K.yel,10,6)}${bike(324,K.pur,12,8)}${car(324,'#495057',9,5.5)}</g><defs><clipPath id="roadL"><rect x="0" y="250" width="318" height="120"/></clipPath><clipPath id="roadR"><rect x="322" y="300" width="318" height="70"/></clipPath></defs>
+   <rect x="200" y="96" width="96" height="204" fill="#fff" stroke="${K.ink}" stroke-width="4"/>${[0,1,2,3,4].map(r=>[0,1].map(c=>`<rect x="${212+c*42}" y="${108+r*36}" width="30" height="24" fill="${K.sky}"/>`).join('')).join('')}
+   ${clock(90,120,42,2.5)}<g data-s="2"><text x="90" y="200" text-anchor="middle" class="st2">1–2 giờ / ngày</text></g>
+   <g data-s="1">${home(360,150,240,170,K.grn)}<rect x="380" y="278" width="200" height="10" rx="3" fill="#8D6234"/>${laptop(440,206,90,`<g>${[0,1,2,3].map(i=>`<g class="a-blink" style="animation-delay:${i*.5}s"><rect x="${449+(i%2)*37}" y="${215+Math.floor(i/2)*21}" width="33" height="18" rx="3" fill="${[K.blue,K.ora,K.pur,K.grn][i]}"/><circle cx="${465+(i%2)*37}" cy="${222+Math.floor(i/2)*21}" r="5" fill="${K.skin}"/></g>`).join('')}</g>`)}
+     ${P(410,278,K.blue,{s:.9})}<g><rect x="546" y="258" width="18" height="20" rx="3" fill="#fff" stroke="${K.ink}" stroke-width="3"/>${[0,1].map(i=>`<path d="M${551+i*8} 252q-4 -8 0 -16" stroke="#ADB5BD" stroke-width="3" fill="none" class="a-steam" style="animation-delay:${i*.7}s"/>`).join('')}</g></g>
+   <g data-s="2"><g class="pop2">${tag(360,60,'+ 22 giờ / tháng',K.grn)}</g></g>
+   <g data-s="3">${P(600,320,K.yel,{s:.6,hair:'#5C3A20'})}<path d="M584 244q8 -12 16 0q8 -12 16 0q0 10 -16 20q-16 -10 -16 -20z" fill="${K.red}" class="a-bob"/></g>
+   <g data-s="4"><rect x="196" y="72" width="104" height="30" rx="6" fill="${K.red}"/><text x="248" y="93" text-anchor="middle" class="st5 w">– tiền thuê</text></g>`,
+  /* ---- 3. work online, the costs: alone at the desk, work late into the night ---- */
+  workHarm:`<rect width="640" height="400" fill="#33415C"/><rect x="40" y="40" width="150" height="120" rx="4" fill="#1B2A44" stroke="#8D7B63" stroke-width="6"/><circle cx="140" cy="86" r="22" fill="#FFF3BF"/><circle cx="152" cy="80" r="20" fill="#1B2A44"/><path d="M115 40V160" stroke="#8D7B63" stroke-width="4"/>
+   <rect x="0" y="320" width="640" height="80" fill="#2A3550"/><rect x="170" y="272" width="300" height="12" rx="3" fill="#8D6234"/><path d="M190 284V330M450 284V330" stroke="#5C3A20" stroke-width="8"/>
+   ${laptop(330,204,100,`<rect x="338" y="212" width="84" height="46" fill="#A5D8FF" class="a-blink"/>`)}${P(270,272,K.blue,{sad:1})}
+   <g data-s="1">${[110,560].map(x=>`<g opacity=".55"><path d="M${x-26} 330V250Q${x-26} 228 ${x} 228Q${x+26} 228 ${x+26} 250V330" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="10 8"/><circle cx="${x}" cy="200" r="16" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="8 6"/></g>`).join('')}
+     <g class="a-blink"><rect x="214" y="136" width="70" height="40" rx="14" fill="#fff"/><text x="249" y="163" text-anchor="middle" class="st2">…</text></g></g>
+   <g data-s="2">${clock(560,90,40,3)}<text x="560" y="156" text-anchor="middle" class="st2 w">23:00</text>${notif(400,170,'Gửi gấp nhé',0)}${notif(450,216,'Họp lúc 22h?',1.2)}</g>
+   <g data-s="3"><path d="M600 330V190M636 330V190" stroke="#C9D3E3" stroke-width="6"/>${[0,1,2,3].map(i=>`<path d="M600 ${310-i*36}H636" stroke="#C9D3E3" stroke-width="5"/>`).join('')}<circle cx="618" cy="176" r="9" fill="${K.yel}"/></g>`,
+  /* ---- 4. study: then (classroom) and now (video lessons, reaching remote areas) ---- */
+  studyShift:`${split('Trước','Nay')}
+   <rect x="30" y="60" width="260" height="120" rx="6" fill="#2B6A4F" stroke="#8D6234" stroke-width="8"/>${[0,1,2].map(i=>`<path d="M50 ${92+i*28}H${230-i*40}" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="1" class="a-dash d${i}"/>`).join('')}
+   ${P(260,280,K.pur,{s:.9})}<path d="M240 222L210 170" stroke="${K.pur}" stroke-width="10" stroke-linecap="round"/>
+   ${[0,1,2].map(i=>`<g>${P(60+i*70,350,[K.blue,K.ora,K.grn][i],{s:.7})}<rect x="${34+i*70}" y="330" width="52" height="10" rx="2" fill="#8D6234"/></g>`).join('')}
+   <g data-s="1"><rect x="370" y="60" width="220" height="160" rx="14" fill="${K.ink}"/><rect x="382" y="72" width="196" height="122" rx="4" fill="#E7F0FF"/>${P(480,190,K.pur,{s:.8})}
+     <rect x="390" y="204" width="180" height="6" rx="3" fill="#495057"/><rect x="390" y="204" width="180" height="6" rx="3" fill="${K.ora}" class="a-prog"/></g>
+   <g data-s="2"><g class="a-spin" style="transform-origin:410px 260px;animation-duration:3s"><path d="M410 240a20 20 0 1 1 -20 20" fill="none" stroke="${K.grn}" stroke-width="6" stroke-linecap="round"/><path d="M386 250l4 12 11 -6z" fill="${K.grn}"/></g><text x="440" y="268" class="st2">Xem lại</text></g>
+   <g data-s="3">${home(520,330,70,40,K.ora)}${wifi(555,262,1)}<text x="555" y="390" text-anchor="middle" class="st4">vùng xa</text></g>`,
+  /* ---- 5. study online, the costs: no device or signal, endless notifications ---- */
+  studyHarm:`<rect width="640" height="400" fill="${K.wall}"/><rect x="320" width="320" height="400" fill="#F8EDE3"/>
+   ${home(80,200,160,130,K.blue)}${laptop(120,250,80)}${P(160,330,K.grn,{s:.7})}${wifi(160,130,1)}<text x="160" y="374" text-anchor="middle" class="st2">Thành phố</text>
+   ${home(400,200,160,130,K.ora)}${P(480,330,K.yel,{s:.7,sad:1})}<g data-s="1"><g class="pop2">${wifi(480,130,0)}<path d="M450 70l60 60M510 70l-60 60" stroke="${K.red}" stroke-width="8" stroke-linecap="round"/></g></g><text x="480" y="374" text-anchor="middle" class="st2">Vùng xa</text>
+   <g data-s="2">${notif(14,24,'Game mới!',0,K.pur)}${notif(176,40,'5 tin nhắn',1,K.ora)}${notif(40,150,'Video hot',2,K.red)}</g>
+   <g data-s="4"><rect x="250" y="210" width="60" height="110" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="3"/><rect x="258" y="218" width="44" height="94" rx="4" fill="${K.red}" class="a-fill"/><text x="280" y="200" text-anchor="middle" class="st4">giờ màn hình</text></g>`,
+  /* ---- 6. shopping: then (market, cash) and now (app, QR, delivery) ---- */
+  shopShift:`${split('Trước','Nay')}
+   <path d="M30 120H290L276 160H44Z" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*43.3} 120h21.6l-2 40h-21z" fill="${K.red}"/>`).join('')}<rect x="44" y="160" width="232" height="10" fill="#8D6234"/><path d="M52 170V300M268 170V300" stroke="#8D6234" stroke-width="8"/>
+   <rect x="60" y="236" width="200" height="22" rx="4" fill="#8D6234"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${80+i*27}" cy="226" r="12" fill="${[K.ora,K.yel,K.grn,K.red][i%4]}"/>`).join('')}${P(160,226,K.grn,{s:.8})}
+   <g class="a-walk2">${P(0,360,K.blue,{s:.8})}<rect x="18" y="300" width="26" height="16" rx="3" fill="#69DB7C" stroke="${K.grn}" stroke-width="2"/></g>
+   <g data-s="1"><rect x="380" y="56" width="120" height="220" rx="18" fill="${K.ink}"/><rect x="390" y="74" width="100" height="184" rx="4" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<rect x="${396+(i%2)*46}" y="${80+Math.floor(i/2)*52}" width="40" height="44" rx="4" fill="${[K.sky,'#FFE8CC','#E6FCF5'][i%3]}"/>`).join('')}
+     <g class="a-bob"><path d="M520 120h12l10 40h38l8 -28h-52" stroke="${K.ora}" stroke-width="6" fill="none" stroke-linejoin="round"/><circle cx="552" cy="172" r="6" fill="${K.ink}"/><circle cx="576" cy="172" r="6" fill="${K.ink}"/></g>
+     <g transform="translate(540 200)"><rect width="64" height="64" rx="4" fill="#fff" stroke="${K.ink}" stroke-width="3"/>${[[6,6],[40,6],[6,40]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="18" fill="${K.ink}"/>`).join('')}${[[30,30],[44,44],[30,48],[48,30]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="8" fill="${K.ink}"/>`).join('')}</g>
+     <rect x="322" y="330" width="318" height="40" fill="#868E96"/><g clip-path="url(#roadR)"><g class="a-drive r" style="animation-duration:5s">${'<g transform="translate(300 0)">'}<circle cx="0" cy="362" r="8" fill="${K.ink}"/><circle cx="40" cy="362" r="8" fill="${K.ink}"/><path d="M0 362L14 346H36L40 362" stroke="${K.grn}" stroke-width="6" fill="none"/><rect x="-6" y="320" width="26" height="22" rx="3" fill="${K.ora}"/><circle cx="28" cy="326" r="8" fill="${K.grn}"/></g></g></g></g>`,
+  /* ---- 7. consumerism: the loop that never closes ---- */
+  consumer:`<rect width="640" height="400" fill="${K.wall}"/><circle cx="320" cy="200" r="138" fill="none" stroke="${K.line}" stroke-width="10"/>
+   <g data-s="4"><g class="a-spin" style="transform-origin:320px 200px;animation-duration:6s"><circle cx="320" cy="62" r="11" fill="${K.ora}"/><path d="M332 54l14 8 -14 8z" fill="${K.ora}"/></g><text x="320" y="196" text-anchor="middle" class="st1">Mua · khoe ·</text><text x="320" y="224" text-anchor="middle" class="st1">muốn thêm</text></g>
+   ${[['Thấy quảng cáo',320,62,1,`<rect x="-16" y="-26" width="32" height="52" rx="6" fill="${K.ink}"/><rect x="-11" y="-19" width="22" height="34" fill="${K.yel}"/><path d="M0 -12l3 7h7l-6 4 2 7 -6 -4 -6 4 2 -7 -6 -4h7z" fill="${K.red}"/>`],
+     ['Mua',458,200,2,`<path d="M-22 -16h8l8 30h26l6 -22h-38" stroke="${K.ora}" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="-2" cy="22" r="5" fill="${K.ink}"/><circle cx="16" cy="22" r="5" fill="${K.ink}"/>`],
+     ['Khoe lên mạng',320,338,3,`<rect x="-22" y="-16" width="44" height="32" rx="6" fill="${K.blue}"/><circle cx="0" cy="0" r="10" fill="#fff"/><circle cx="0" cy="0" r="5" fill="${K.blue}"/><path d="M14 -24q4 -6 8 0q4 -6 8 0q0 6 -8 12q-8 -6 -8 -12z" fill="${K.red}" class="a-bob"/>`],
+     ['Thấy thiếu',182,200,4,`<path d="M-20 -6h40v26h-40z" fill="#D9A066" stroke="#8D6234" stroke-width="3"/><path d="M-20 -6l8 -12h24l8 12" fill="none" stroke="#8D6234" stroke-width="3"/><text x="0" y="14" text-anchor="middle" class="st2">?</text>`]]
+     .map(([t,x,y,s,ic])=>`<g data-s="${s}"><circle cx="${x}" cy="${y}" r="44" fill="#fff" stroke="${K.ink}" stroke-width="4"/><g transform="translate(${x} ${y})">${ic}</g><text x="${x}" y="${y+(y>300?-56:y<100?72:72)}" text-anchor="middle" class="st2">${t}</text></g>`).join('')}`};
+  $$('svg[data-scene]').forEach(v=>{v.innerHTML=S[v.dataset.scene]||''});
+  /* the two "lợi / hại" slides weigh their points on a balance */
+  const IMP={sAutoImpact:[['năng suất','an toàn','việc mới'],['mất việc','người yếu thế','học lại']],sAdsPC:[['thông tin','nội dung miễn phí','cửa hàng nhỏ'],['theo dõi','mua bốc đồng','trẻ em']]};
+  Object.keys(IMP).forEach(id=>{const s=$('#'+id);if(!s)return;const sc=Scale($('.impsvg',s),'Tích cực','Tiêu cực',['#18794E','#B42318']),[pl,mi]=IMP[id];
+    STEP[id]=(s,n)=>{const a=pl.slice(0,Math.min(n,3)),b=mi.slice(0,Math.max(0,n-3));sc.set(a,b,n>=6?0:Math.max(-11,Math.min(11,(b.length-a.length)*4)));n>=6?SFX.chime():n>3?SFX.thud():SFX.pop(n+1)};
+    ENTER[id]=s=>STEP[id](s,stepOf(s))});
+})();
 
 /* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';

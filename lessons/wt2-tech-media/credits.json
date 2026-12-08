@@ -1,34 +1,4 @@
 {
- "toll2.jpg": {
-  "title": "Trạm Thu Phí Cao Bồ.jpg",
-  "author": "sarahantos",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tr%E1%BA%A1m_Thu_Ph%C3%AD_Cao_B%E1%BB%93.jpg"
- },
- "callcentre.jpg": {
-  "title": "Callcentre.jpg",
-  "author": "Petiatil (talk) on Wikipedia-en.",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Callcentre.jpg"
- },
- "robot.jpg": {
-  "title": "Factory Automation Robotics Palettizing Bread.jpg",
-  "author": "KUKA Roboter GmbH, Bachmann",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Factory_Automation_Robotics_Palettizing_Bread.jpg"
- },
- "traffic.jpg": {
-  "title": "Kim Ma motorbike traffic HN.jpg",
-  "author": "Dragfyre",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kim_Ma_motorbike_traffic_HN.jpg"
- },
- "mall.jpg": {
-  "title": "Tràng Tiền Plaza - 2022-09-02 01.jpg",
-  "author": "The Hanoian",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tr%C3%A0ng_Ti%E1%BB%81n_Plaza_-_2022-09-02_01.jpg"
- },
  "audio/*.mp3": {
   "title": "Vocab Bank terms read aloud",
   "author": "ElevenLabs text-to-speech, voice \"Chris\"",
@@ -51,18 +21,6 @@
   "author": "Shixart1985",
   "license": "CC BY 2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Child_plays_on_smartphone_while_sitting_on_a_couch_during_afternoon_at_home_in_cozy_living_room_setting.jpg"
- },
- "tabletclass.jpg": {
-  "title": "Tabletunterricht 07.jpg",
-  "author": "Aigner Ronja, Kohlmeier Michelle",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tabletunterricht_07.jpg"
- },
- "etc.jpg": {
-  "title": "Electronic toll collection Traffic detection Bosrucktunnel (road) 01.jpg",
-  "author": "Zeitblick",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Electronic_toll_collection_Traffic_detection_Bosrucktunnel_(road)_01.jpg"
  },
  "leak.jpg": {
   "title": "Personal data leaked into the wild.jpg",

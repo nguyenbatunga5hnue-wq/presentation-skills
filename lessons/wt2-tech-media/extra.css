@@ -1399,3 +1399,13 @@ body.editing .mc{color:var(--ink)}
 .phcap p{margin:0;font:600 2.05cqi/1.42 var(--f-body);color:#16213A}
 .slide.nbk.onph .nbdots{z-index:4}
 @media (prefers-reduced-motion:reduce){.phin{transition:none}.ttph.in .phin{transform:none}}
+
+/* video frame (vertical clip shown whole over its own blurred frame) and newspaper headline */
+.ttph.vid{background:#0B1220}
+.phbg{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:blur(28px) brightness(.45)}
+.phv{position:absolute;left:50%;top:0;height:100%;aspect-ratio:9/16;transform:translateX(-50%);object-fit:contain;background:#000;box-shadow:0 0 4cqi rgba(0,0,0,.6)}
+.phnews{position:absolute;z-index:3;width:42%;background:#FBF8F1;border:1px solid #CFC6B4;border-top:.5cqi solid #B42318;padding:1cqi 1.4cqi 1.2cqi;box-shadow:0 1cqi 2.4cqi rgba(0,0,0,.45);transform:rotate(-1.2deg) translateY(-2cqi);opacity:0;transition:opacity .4s 1s,transform .5s 1s}
+.ttph.in .phnews{opacity:1;transform:rotate(-1.2deg)}
+.phnews span{display:block;font:800 1.15cqi var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#B42318;margin-bottom:.4cqi}
+.phnews b{display:block;font:700 2.3cqi/1.25 Georgia,'Times New Roman',serif;color:#1A1A1A}
+.ttph.vid .phcap{width:29%}

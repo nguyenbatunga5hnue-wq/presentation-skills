@@ -6,7 +6,7 @@ const slides=$$('.slide');let cur=0;
 const editing=()=>document.body.classList.contains('editing');
 
 /* ================= lesson data ================= */
-/* Vocab Bank (Chuyên đề 2 · Công nghệ, truyền thông & lao động): 25 terms */
+/* Vocab Bank (Chuyên đề 2 · Công nghệ, truyền thông & lao động): 29 terms */
 const VG={cv:['Công việc','#1F5FD6'],tt:['Truyền thông','#8E3FB0'],qc:['Quảng cáo','#C25E0C'],te:['Trẻ em & màn hình','#18794E'],dl:['Dữ liệu','#B42318']};
 const V=[
  ['cv','remote working','làm việc từ xa','the rise of remote working'],
@@ -14,6 +14,10 @@ const V=[
  ['cv','automation','tự động hóa','automation replaces repetitive jobs'],
  ['cv','job displacement','mất việc do công nghệ','AI-driven job displacement'],
  ['cv','boost productivity','tăng năng suất','technology can boost productivity'],
+ ['cv','assembly line','dây chuyền lắp ráp','work on an assembly line'],
+ ['cv','repetitive tasks','công việc lặp đi lặp lại','machines take over repetitive tasks'],
+ ['cv','manual labour','lao động chân tay','reduce the need for manual labour'],
+ ['cv','low-skilled workers','lao động phổ thông','low-skilled workers are hit hardest'],
  ['cv','work-life balance','cân bằng công việc – cuộc sống','maintain a healthy work-life balance'],
  ['tt','misinformation','thông tin sai lệch','spread misinformation online'],
  ['tt','algorithm','thuật toán','algorithms promote sensational content'],
@@ -528,9 +532,9 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
    n1a:[['robotBelt','Máy móc, phần mềm tự làm việc lặp lại thay con người: <span class="vt" data-en="automation">tự động hoá</span>',''],
         ['toll','VD: thu phí không dừng trên cao tốc (từ 8/2022): không cần người thu tiền','electronic toll collection'],
         ['output','Làm nhanh hơn, rẻ hơn, ít lỗi: <span class="vt" data-en="boost productivity">tăng năng suất</span>',''],
-        ['weld','Máy làm việc nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks']],
-   n1b:[['jobLoss','Người làm việc lặp lại (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>',''],
-        ['oldWorker','Người lớn tuổi, ít kỹ năng thiệt trước','low-skilled workers'],
+        ['weld','Máy thay <span class="vt" data-en="manual labour">lao động chân tay</span> nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks']],
+   n1b:[['jobLoss','Người làm <span class="vt" data-en="repetitive tasks">công việc lặp đi lặp lại</span> (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>',''],
+        ['oldWorker','Người lớn tuổi, <span class="vt" data-en="low-skilled workers">lao động phổ thông</span> thiệt trước',''],
         ['retrain','Việc mới (lập trình, bảo trì robot) cần học lại; không phải ai cũng kịp','retrain workers']],
    n2a:[['traffic','Trước: mất 1–2 giờ mỗi ngày cho <span class="vt" data-en="commute">quãng đường đi làm</span>',''],
         ['remote','Nay: làm ở nhà, họp online: <span class="vt" data-en="remote working">làm việc từ xa</span>',''],
@@ -567,48 +571,39 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
 
   const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
-  const IM={factoryvn:[1280/831,'Nhà máy lắp ráp ô tô ở Việt Nam'],toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],hino:[1280/658,'Nhà máy sản xuất xe tải ở Hà Nội'],
-   robot:[4/3,'Robot trong một dây chuyền đóng gói'],callcentre:[1280/958,'Một tổng đài chăm sóc khách hàng'],xeom:[1280/852,'Xe ôm trên phố'],
-   jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],quarantine:[4/3,'Khu tiếp nhận cách ly mùa dịch'],wfh:[1280/852,'Làm việc tại nhà'],
-   womanphone:[16/9,'Tin nhắn công việc lúc nửa đêm'],traffic:[4/3,'Phố Kim Mã, Hà Nội'],
-   classvn:[1280/724,'Một lớp học ở Việt Nam'],sapakids:[4/3,'Trẻ em ở Sa Pa'],meovac:[4/3,'Trường THCS ở Mèo Vạc, Hà Giang'],
-   smartclass:[1280/853,'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh'],hshcm:[1280/854,'Học sinh ở TP. Hồ Chí Minh'],
-   fruitvendor:[1280/853,'Một con phố ở Hà Nội'],vincomhue:[4/3,'Trung tâm thương mại ở Huế'],dongxuan:[4/3,'Chợ Đồng Xuân, Hà Nội'],
-   phoneshop:[4/3,'Cửa hàng nhỏ ở Quảng Ngãi'],mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],coopmart:[1274/676,'Siêu thị ở TP. Hồ Chí Minh'],
-   kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],cafephone:[1280/1707,'Quán cà phê ở Hà Nội'],hnstudents:[1280/853,'Học sinh bên Hồ Gươm'],
+  const IM={factoryvn:[1280/831,'Dây chuyền lắp ráp ô tô ở Việt Nam'],toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],xeom:[1280/852,'Xe ôm trên phố'],
+   jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],wfh:[1280/852,'Làm việc tại nhà'],msgs:[16/9,'Tin nhắn học sinh gửi thầy'],
+   classvn:[1280/724,'Một lớp học ở Việt Nam'],meovac:[4/3,'Trường THCS ở Mèo Vạc, Hà Giang'],gameclass:[1200/630,'Giờ học online'],
+   fruitvendor:[1280/853,'Một con phố ở Hà Nội'],dongxuan:[4/3,'Chợ Đồng Xuân, Hà Nội'],emptymarket:[16/9,'Một chợ truyền thống vắng khách'],
+   mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],live:[9/16,'Một phiên livestream bán hàng',1],shopee:[16/9,'Thống kê chi tiêu Shopee 12 tháng'],
+   idol:[660/485,'Một “idol mạng” khoe tiền'],
+   kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],cafephone:[1280/1707,'Quán cà phê ở Hà Nội'],
    leak:[16/9,'Dữ liệu cá nhân trôi nổi khắp nơi'],atmtcb:[4/3,'Cây ATM ở Hà Nội'],assembly:[1280/858,'Nhà Quốc hội, Hà Nội']};
-  /* scene -> [[photo, x%, y% on the photo, heading, explanation], ...] shown right after that scene's idea; every photo is used once */
+  /* scene -> [[photo, x%, y% on the photo, heading, explanation, news headline?], ...] shown right after that scene's idea; every photo is used once */
   const RL={
-   robotBelt:[['factoryvn',30,72,'Ở Việt Nam','Hàng triệu công nhân trong các nhà máy điện tử, ô tô, may mặc. Phần lớn làm một thao tác lặp lại cả ngày.']],
+   robotBelt:[['factoryvn',30,72,'Ở Việt Nam','Hàng triệu công nhân đứng ở '+V('dây chuyền lắp ráp','assembly line')+' trong các nhà máy điện tử, ô tô, may mặc. Mỗi người làm một '+V('thao tác lặp đi lặp lại','repetitive tasks')+' cả ngày: đúng loại việc máy dễ thay nhất.']],
    toll:[['toll2',50,52,'Những cabin này giờ ra sao?','Trước đây mỗi cabin có một nhân viên thu tiền, xé vé. Từ 1/8/2022, cao tốc chuyển hẳn sang thu phí không dừng: camera đọc biển số, tiền tự trừ trong tài khoản.']],
-   output:[['hino',60,28,'Nhà máy ô tô, xe tải','Các nhà máy lắp ráp ở Việt Nam đưa máy móc vào dây chuyền: lắp nhanh hơn, ít lỗi hơn, chạy liên tục nhiều ca.']],
-   weld:[['robot',55,50,'Robot làm việc nặng','Bê vác, xếp thùng, hàn, sơn là những việc nặng và độc hại. Robot làm thay, công nhân chuyển sang giám sát máy.']],
-   jobLoss:[['callcentre',50,45,'Tổng đài viên','Nhiều ngân hàng, nhà mạng dùng tổng đài tự động và chatbot trả lời khách. Số người ngồi tổng đài giảm dần.']],
    oldWorker:[['xeom',55,45,'Người lớn tuổi','Nhiều người lớn tuổi rời nhà máy đi chạy xe ôm. Nhưng nay khách gọi xe qua ứng dụng, ai không dùng được điện thoại thông minh lại thiệt thêm lần nữa.']],
    traffic:[['jamhcm',45,55,'Mỗi sáng, mỗi chiều','Hàng triệu xe máy và ô tô cùng đổ ra đường. Quãng đường 10 km có thể mất cả tiếng.']],
-   remote:[['quarantine',45,50,'Năm 2020–2021','Mùa dịch, giãn cách xã hội buộc nhiều công ty cho nhân viên làm tại nhà. Đường phố vắng hẳn, họp đều qua Zoom.']],
-   officeCost:[['wfh',50,62,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà, thuê văn phòng nhỏ hơn. Một ý cân bằng tốt cho dạng Discuss both views.']],
-   lateNight:[['womanphone',57,80,'Nhóm Zalo công ty','Tin nhắn công việc đến cả lúc 10, 11 giờ tối. Làm ở nhà thì càng khó “tan ca”.']],
-   onSite:[['traffic',50,75,'Không phải ai cũng ở nhà được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.']],
+   officeCost:[['wfh',50,62,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà, thuê văn phòng nhỏ hơn.']],
+   lateNight:[['msgs',35,48,'23:14 và 5:02 sáng','Tin nhắn học sinh hỏi bài, xin đổi lịch gửi thầy lúc nửa đêm, lúc rạng sáng. Liên lạc online tiện, nhưng không còn ranh giới giữa giờ làm và giờ nghỉ.']],
    rewatch:[['classvn',50,55,'Năm 2020–2021','Lớp học bỏ trống nhiều tháng. Học sinh học qua Zoom, qua ứng dụng và cả trên truyền hình.']],
-   farReach:[['sapakids',50,55,'Ở vùng cao','Có sóng và thiết bị, một em nhỏ ở Sa Pa cũng xem được bài giảng của giáo viên giỏi ở thành phố.']],
-   divide:[['meovac',50,45,'Thành phố và vùng núi','Ở nhiều xã vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con.'],
-           ['smartclass',80,40,'Năm 2021','Trong khi thành phố có lớp học thông minh, chương trình “Sóng và máy tính cho em” phải quyên góp máy tính, phủ sóng cho học sinh khó khăn.']],
-   distract:[['hshcm',55,55,'Bài học rút ra','Học trực tiếp giữ được tương tác giữa thầy và trò. Nhiều trường chọn học kết hợp: trên lớp là chính, online để ôn lại.']],
+   divide:[['meovac',50,45,'Thành phố và vùng núi','Ở nhiều xã vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con. Năm 2021, chương trình “Sóng và máy tính cho em” phải quyên góp máy tính cho học sinh.']],
+   distract:[['gameclass',53,43,'Bật camera học, tay chơi game','Màn hình máy tính đang là lớp học online, còn trên tay là trận game. Giáo viên không nhìn thấy, học sinh dễ mất tập trung nhất.']],
    shopApp:[['fruitvendor',20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop. Hàng giao tận ngõ, tận làng sau một hai ngày.']],
-   compare:[['vincomhue',50,70,'Xem ở đây, mua trên mạng','Nhiều người ra trung tâm thương mại xem tận mắt, rồi về mở ứng dụng tìm chỗ bán rẻ hơn.']],
    seller:[['dongxuan',50,40,'Chợ truyền thống','Tiểu thương ở các chợ lớn treo mã QR để khách chuyển khoản, nhiều người livestream bán hàng đi khắp các tỉnh.'],
-           ['phoneshop',50,40,'Mặt trái','Cửa hàng nhỏ ở tỉnh khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả bán qua mạng.']],
+           ['emptymarket',52,45,'Mặt trái','Hàng quán trong chợ ngồi chờ khách cả buổi. Tiểu thương nào không chuyển sang bán online thì mất dần mối.','Chợ truyền thống vắng khách, tiểu thương tìm hướng kinh doanh trên không gian số']],
    freeApp:[['mall',55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.']],
-   impulse:[['coopmart',45,35,'Ngày 11/11, 12/12','Siêu thị và sàn online cùng chạy khuyến mãi, đếm ngược, “chỉ còn 5 sản phẩm”. Nhiều bạn trẻ mua rồi để đó không dùng.']],
+   impulse:[['live',30,54,'“Chốt đơn”','Người bán la hét, nhảy múa, đếm ngược; góc màn hình liên tục báo “106 người khác đang mua”. Người xem sợ hết hàng nên bấm mua ngay.'],
+            ['shopee',26,46,'Ví dụ thật: chính thầy','12 tháng: 185 đơn hàng, hơn 51 triệu đồng, bằng một chiếc iPhone. Từng đơn đều nhỏ, cộng lại mới thấy giật mình.']],
+   influencer:[['idol',30,50,'“Idol mạng”','Khoe tiền, khoe đồ hiệu, liên tục có drama để giữ người xem. Nhiều bạn trẻ coi đó là hình mẫu thành công và chạy theo.']],
    screenTime:[['kidphone',55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc.']],
    scroll:[['cafephone',50,40,'Ngồi cạnh nhau','Ra quán cà phê cùng bạn, nhưng mỗi người cắm mặt vào một chiếc điện thoại, lướt video ngắn không dừng.']],
-   attention:[['hnstudents',50,55,'Ở trường','Từ năm 2020, học sinh chỉ được dùng điện thoại trong giờ học khi giáo viên cho phép và để phục vụ việc học.']],
    myData:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi biết rõ họ tên, địa chỉ, con học trường nào. Kẻ gian giả làm công an, ngân hàng để lừa chuyển tiền.']],
    breach:[['atmtcb',70,45,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
            ['assembly',50,55,'Luật đã vào cuộc','Nghị định 13/2023, rồi Luật Bảo vệ dữ liệu cá nhân do Quốc hội thông qua, có hiệu lực từ 1/1/2026: các công ty phải bảo vệ dữ liệu người dùng.']]};
   /* photo point -> where it sits on the full 16:9 screen once the photo covers it */
-  const PP=(im,x,y)=>{const ri=IM[im][0],rc=16/9;let L=x/100,T=y/100;if(ri<rc)T=.5+(T-.5)*rc/ri;else L=.5+(L-.5)*ri/rc;
+  const PP=(im,x,y)=>{const ri=IM[im][0],rc=16/9;let L=x/100,T=y/100;if(IM[im][2])L=.5+(L-.5)*ri/rc;else if(ri<rc)T=.5+(T-.5)*rc/ri;else L=.5+(L-.5)*ri/rc;
     return [Math.max(6,Math.min(94,L*100)),Math.max(8,Math.min(92,T*100))]};
   $$('.slide.nbk').forEach(s=>{const L=NB[s.id];if(!L)return;
     /* frames: scene, its idea, then the real photos that go with it */
@@ -619,12 +614,13 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
     const cap=(x,i)=>{const [X,Y]=AP(x[0]);return `<div class="ttcap z-${ZONE[x[0]]||'tl'}" data-k="${i+1}"><p>${x[1]}</p>${x[2]?`<em>${x[2]}</em>`:''}</div>
       <svg class="ttln" data-k="${i+1}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y}"/></svg><i class="ttdot" data-k="${i+1}" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i>`};
     const phf=(r,j)=>{const [X,Y]=PP(r[0],r[1],r[2]),side=X<50?'right:4%':'left:4%',vert=Y<50?'bottom:9%':'top:7%';
-      return `<div class="ttph" data-r="${j+1}"><div class="phin" style="transform-origin:${X.toFixed(1)}% ${Y.toFixed(1)}%"><img src="${r[0]}.jpg" alt="${IM[r[0]][1]}"></div>
+      const vid=IM[r[0]][2],news=r[5]?`<div class="phnews" style="${X<50?'left':'right'}:4%;top:7%"><span>Báo Văn hóa</span><b>${r[5]}</b></div>`:'';
+      return `<div class="ttph${vid?' vid':''}" data-r="${j+1}">${vid?`<div class="phbg" style="background-image:url(${r[0]}.jpg)"></div><video class="phv" src="${r[0]}.mp4" poster="${r[0]}.jpg" playsinline preload="metadata" loop></video>`:`<div class="phin" style="transform-origin:${X.toFixed(1)}% ${Y.toFixed(1)}%"><img src="${r[0]}.jpg" alt="${IM[r[0]][1]}"></div>`}${news}
        <i class="vpin" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i><span class="vrloc">${IM[r[0]][1]}</span>
-       <div class="phcap" style="${side};${vert}"><span class="phtag">Thực tế ở Việt Nam</span><b>${r[3]}</b><p>${r[4]}</p></div></div>`};
+       <div class="phcap" style="${vid?'right:2.5%;top:24%':side+';'+vert}"><span class="phtag">Thực tế ở Việt Nam</span><b>${r[3]}</b><p>${r[4]}</p></div></div>`};
     /* stack order: each scene, then its photos, so a swipe always moves to the next layer */
     let layers='';L.forEach((x,i)=>{layers+=`<svg class="nbsc" data-k="${i+1}" data-l="${F.find(f=>f.k===i+1).lay}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[x[0]]||''}</svg>`;
-      F.filter(f=>f.k===i+1&&f.ph).forEach(f=>{layers+=phf(PH[f.ph-1],f.ph-1).replace('class="ttph"',`class="ttph" data-l="${f.lay}"`)})});
+      F.filter(f=>f.k===i+1&&f.ph).forEach(f=>{layers+=phf(PH[f.ph-1],f.ph-1).replace('<div class="ttph',`<div data-l="${f.lay}" class="ttph`)})});
     s.innerHTML=`<div class="nbstage">${layers}${L.map(cap).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>`;
     /* aim the pointer line at the nearest edge of the caption and grow the caption from the scene point */
     const aim=k=>{const st=$('.nbstage',s),c=$(`.ttcap[data-k="${k}"]`,s),ln=$(`.ttln[data-k="${k}"] line`,s);if(!st.offsetWidth)return;
@@ -636,11 +632,13 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
       $$('.ttcap,.ttdot,.ttln',s).forEach(c=>{c.classList.toggle('in',+c.dataset.k===f.k&&!!f.cap)});
       $$('.nbdots i',s).forEach(d=>{const k=+d.dataset.k;d.classList.toggle('cur',k===f.k);d.classList.toggle('dn',k<f.k)});
       s.classList.toggle('onph',!!f.ph);
+      $$('video.phv',s).forEach(v=>{if(v.closest('.ttph').classList.contains('in')){if(!quiet){v.currentTime=0;v.play().catch(()=>{})}}else v.pause()});
       if(quiet||!n)return;f.cap?SFX.pop(3):SFX.whoosh()};
     STEP[s.id](s,0,true)});
+  LEAVE.push(()=>$$('video.phv').forEach(v=>v.pause()));
 })();
 
-/* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */
+/* ================= Vocab Bank tracker: how many of the 29 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
 const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();
 const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{const k=(t.dataset.en||'').toLowerCase();if(VM[k])SEEN.add(k)});if(SEEN.size>n){paintVB();vbc.classList.remove('bump');void vbc.offsetWidth;vbc.classList.add('bump')}},0);

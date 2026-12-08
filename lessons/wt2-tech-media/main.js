@@ -133,58 +133,6 @@ function Scale(svg,lt,rt,cols=['#B42318','#18794E']){svg.innerHTML='';const L=18
 /* mayor-style matrix: reveal cells */
 document.addEventListener('click',e=>{if(editing())return;const c=e.target.closest('.mc');if(c){c.classList.toggle('on');SFX.pop(3)}});
 
-/* ---------- free app: who pays, what rises to the top ---------- */
-function drawFeed(svg,n){svg.innerHTML='';const g=el('g',{},svg);
-  /* phone */
-  el('rect',{x:220,y:14,width:200,height:372,rx:26,fill:'#16213A'},g);
-  const scr=el('g',{},g);el('rect',{x:232,y:40,width:176,height:326,rx:6,fill:'#EEF2F7'},scr);
-  const clip=el('clipPath',{id:'fdclip'},g);el('rect',{x:232,y:40,width:176,height:326,rx:6},clip);
-  const feed=el('g',{'clip-path':'url(#fdclip)'},g),inner=el('g',{class:n>=4?'fscroll':''},feed);
-  const posts=n>=2?['SỐC','ad','tin','SỐC','ad','tin','SỐC','ad']:['tin','ad','tin','tin','ad','tin','tin','ad'];
-  for(let r=0;r<2;r++)posts.forEach((p,i)=>{const y=48+(i+r*8)*84,c=p==='SỐC'?'#B42318':p==='ad'?'#F2B84B':'#fff';
-    el('rect',{x:240,y,width:160,height:74,rx:8,fill:c,stroke:'#C9D3E3'},inner);
-    txt(inner,320,y+44,p==='ad'?'Quảng cáo':p==='SỐC'?'TIN GÂY SỐC':'Bài bạn bè',{class:'st4'+(p==='SỐC'?' w':''),'text-anchor':'middle'})});
-  if(n>=1){el('rect',{x:20,y:120,width:150,height:70,rx:12,fill:'#F2B84B'},g);txt(g,95,150,'Nhà quảng cáo',{class:'st2','text-anchor':'middle'});txt(g,95,176,'trả tiền',{class:'st4','text-anchor':'middle'});
-    [0,1,2].forEach(i=>el('circle',{cx:176,cy:156,r:8,fill:'#F2B84B',stroke:'#16213A','stroke-width':2,class:'cflow c'+i},g))}
-  if(n>=2){el('rect',{x:452,y:60,width:170,height:60,rx:12,fill:'#8E3FB0'},g);txt(g,537,97,'Thuật toán',{class:'st2 w','text-anchor':'middle'});
-    el('path',{d:'M452 90q-20 0-30 20',fill:'none',stroke:'#8E3FB0','stroke-width':4,'marker-end':''},g)}
-  if(n>=3){const y=200;txt(g,450,y,'Tốc độ lan',{class:'st4'});
-    el('rect',{x:450,y:y+12,width:170,height:30,rx:6,fill:'#B42318',class:'grow-x'},g);txt(g,456,y+33,'tin giả ≈ 6',{class:'st5 w'});
-    el('rect',{x:450,y:y+52,width:28,height:30,rx:6,fill:'#1F5FD6',class:'grow-x d2'},g);txt(g,486,y+73,'tin thật 1',{class:'st5'})}
-  if(n>=4){txt(g,20,250,'Lướt mãi',{class:'st2 red'});txt(g,20,276,'không hết',{class:'st2 red'})}}
-STEP.sFeed=(s,n)=>{drawFeed($('#feedSvg'),n);n===3?SFX.thud():SFX.pop(n+1)};ENTER.sFeed=s=>drawFeed($('#feedSvg'),stepOf(s));
-
-/* ---------- screen time: WHO guidance vs the class ---------- */
-const SCR={h:5};
-function drawScr(svg,n){svg.innerHTML='';const g=el('g',{},svg),x0=200,W=400,mx=8,X=v=>x0+Math.min(v,mx)/mx*W;
-  const row=(y,lab,v,c,show,note)=>{if(!show)return;txt(g,x0-14,y+30,lab,{class:'st2','text-anchor':'end'});
-    el('rect',{x:x0,y,width:W,height:46,rx:8,fill:'#EEF2F7'},g);
-    if(v>0)el('rect',{x:x0,y,width:X(v)-x0,height:46,rx:8,fill:c,class:'grow-x'},g);
-    txt(g,(v>0?X(v):x0)+10,y+31,note,{class:'st2'+(v>mx*.75?' w':''),'text-anchor':v>mx*.75?'end':'start',dx:v>mx*.75?-20:0})};
-  txt(g,x0,40,'Giờ màn hình mỗi ngày',{class:'st1'});
-  [0,2,4,6,8].forEach(v=>{el('line',{x1:X(v),y1:60,x2:X(v),y2:330,stroke:'#C9D3E3','stroke-dasharray':'4 6'},g);txt(g,X(v),356,v+' giờ',{class:'st4','text-anchor':'middle'})});
-  row(80,'Dưới 2 tuổi',0,'#18794E',n>=1||n===0,'0 giờ (không nên)');
-  row(160,'2–4 tuổi',1,'#18794E',n>=2,'tối đa 1 giờ');
-  row(240,'Em',SCR.h,SCR.h>2?'#B42318':'#C25E0C',n>=3,(SCR.h+'').replace('.',',')+' giờ')}
-function paintScr(){SCR.h=Math.max(0,Math.min(16,+$('#scrIn').value||0));const y=SCR.h*365;
-  $('#scrOut').innerHTML=`${(SCR.h+'').replace('.',',')} giờ × 365 ngày = <b>${y.toLocaleString('vi-VN')} giờ/năm</b> ≈ <b>${Math.round(y/24)} ngày</b> liền`;
-  const s=$('#sScreen');if(stepOf(s)>=3)drawScr($('#scrSvg'),stepOf(s))}
-$('#scrIn').addEventListener('input',paintScr);paintScr();
-STEP.sScreen=(s,n)=>{drawScr($('#scrSvg'),n);n===4?SFX.thud():SFX.pop(n+1)};ENTER.sScreen=s=>drawScr($('#scrSvg'),stepOf(s));
-
-/* ---------- personal data: app permissions ---------- */
-function drawData(svg,n){svg.innerHTML='';const g=el('g',{},svg);
-  el('rect',{x:30,y:14,width:230,height:372,rx:26,fill:'#16213A'},g);el('rect',{x:42,y:40,width:206,height:326,rx:6,fill:'#fff'},g);
-  txt(g,145,70,'Cho phép app truy cập',{class:'st4','text-anchor':'middle'});
-  const P=['Vị trí','Danh bạ','Micro','Ảnh','Lịch sử tìm kiếm'];
-  P.forEach((p,i)=>{const y=92+i*52,on=n>=1&&!(n>=4&&i%2);txt(g,56,y+24,p,{class:'st5'});
-    const t=el('g',{class:'tgl'+(on?' on':''),style:`transition-delay:${i*.12}s`},g);el('rect',{x:186,y:y+6,width:48,height:26,rx:13,class:'tgb'},t);el('circle',{cx:199,cy:y+19,r:10,fill:'#fff',class:'tgk'},t)});
-  if(n>=1){[0,1,2].forEach(i=>el('rect',{x:262,y:150+i*40,width:16,height:12,rx:3,fill:['#1F5FD6','#18794E','#F2B84B'][i],class:'cflow2 c'+i},g));
-    el('rect',{x:360,y:120,width:250,height:90,rx:14,fill:'#E3ECFC'},g);txt(g,485,160,'Công ty',{class:'st1','text-anchor':'middle'});txt(g,485,190,'lưu dữ liệu của em',{class:'st4','text-anchor':'middle'})}
-  if(n>=2){el('rect',{x:360,y:230,width:250,height:52,rx:12,fill:'#DFF3E8'},g);txt(g,485,263,'Gợi ý đúng ý · chặn gian lận',{class:'st5','text-anchor':'middle'})}
-  if(n>=3){el('rect',{x:360,y:296,width:250,height:52,rx:12,fill:'#FDECEA',class:'shake'},g);txt(g,485,329,'Rò rỉ · bị bán · bị lợi dụng',{class:'st5 red','text-anchor':'middle'})}
-  if(n>=4){const sh=el('g',{class:'pop2'},g);el('path',{d:'M560 20l40 14v30c0 26-18 40-40 48c-22-8-40-22-40-48V34z',fill:'#1F5FD6',stroke:'#16213A','stroke-width':3},sh);el('path',{d:'M545 64l11 11 21-23',stroke:'#fff','stroke-width':6,fill:'none','stroke-linecap':'round'},sh)}}
-STEP.sData=(s,n)=>{drawData($('#dataSvg'),n);n===3?SFX.thud():n===4?SFX.chime():SFX.pop(n+1)};ENTER.sData=s=>drawData($('#dataSvg'),stepOf(s));
 
 /* ================= the lesson as one building journey: blueprint → foundation (axis-2 knowledge) → bricks (meeting) → build each prompt's house ================= */
 const AXC=['#1F5FD6','#8E3FB0','#18794E','#C25E0C','#B42318','#0E7490'];
@@ -451,89 +399,177 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
 
 /* ================= topic dividers: a short motion-graphics clip plays when the slide opens; click to replay ================= */
 
-/* ================= Theory scenes: animated SVG stages (no video, no photos). Each <svg data-scene="…"> is filled here;
-   step reveals use [data-s] on plain <g> wrappers (never on a transformed or animated element). ================= */
-(()=>{const K={ink:'#16213A',blue:'#1F5FD6',ora:'#E2622D',yel:'#F2B84B',grn:'#18794E',pur:'#8E3FB0',line:'#C9D3E3',red:'#B42318',sky:'#E3ECFC',wall:'#F6EFE3',skin:'#F3CDA8'};
-  const P=(x,y,c,o={})=>`<g transform="translate(${x} ${y}) scale(${o.s||1})"${o.op?` opacity="${o.op}"`:''}><path d="M-24 0V-32Q-24 -54 0 -54Q24 -54 24 -32V0Z" fill="${c}"/><rect x="-6" y="-62" width="12" height="10" fill="${K.skin}"/><ellipse cx="0" cy="-74" rx="15" ry="17" fill="${K.skin}"/><path d="M-16 -74Q-17 -94 0 -93Q17 -94 16 -74Q10 -86 0 -85Q-10 -86 -16 -74Z" fill="${o.hair||'#3B2418'}"/><circle cx="-5" cy="-74" r="2" fill="${K.ink}"/><circle cx="5" cy="-74" r="2" fill="${K.ink}"/><path d="M-5 ${o.sad?-64:-66}Q0 ${o.sad?-68:-62} 5 ${o.sad?-64:-66}" stroke="${K.ink}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
-  const tag=(x,y,t,c)=>`<g><rect x="${x}" y="${y}" width="${t.length*10+28}" height="30" rx="15" fill="${c}"/><text x="${x+14}" y="${y+21}" class="st5 w">${t}</text></g>`;
-  const clock=(x,y,r,sp)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${K.ink}" stroke-width="5"/><path d="M${x} ${y}V${y-r*.7}" stroke="${K.ink}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp}s"/><path d="M${x} ${y}H${x+r*.5}" stroke="${K.ora}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp*12}s"/><circle cx="${x}" cy="${y}" r="4" fill="${K.ink}"/></g>`;
-  const laptop=(x,y,w,inner)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${w*.62}" rx="6" fill="${K.ink}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${w*.62-12}" fill="#E7F0FF"/>${inner||''}<path d="M${x-14} ${y+w*.62+6}H${x+w+14}" stroke="${K.ink}" stroke-width="9" stroke-linecap="round"/></g>`;
-  const car=(y,c,d,dl,cl)=>`<g class="a-drive${cl?' '+cl:''}" style="animation-duration:${d}s;animation-delay:-${dl}s"><rect x="0" y="${y-22}" width="62" height="22" rx="7" fill="${c}"/><path d="M12 ${y-22}l8 -14h22l8 14z" fill="${c}"/><circle cx="15" cy="${y}" r="7" fill="${K.ink}"/><circle cx="47" cy="${y}" r="7" fill="${K.ink}"/></g>`;
-  const bike=(y,c,d,dl)=>`<g class="a-drive" style="animation-duration:${d}s;animation-delay:-${dl}s"><circle cx="8" cy="${y}" r="8" fill="none" stroke="${K.ink}" stroke-width="4"/><circle cx="42" cy="${y}" r="8" fill="none" stroke="${K.ink}" stroke-width="4"/><path d="M8 ${y}L20 ${y-14}H38L42 ${y}" stroke="${c}" stroke-width="6" fill="none"/><circle cx="26" cy="${y-38}" r="8" fill="${K.yel}"/><path d="M18 ${y-14}L24 ${y-30}" stroke="${c}" stroke-width="10" stroke-linecap="round"/></g>`;
+/* ================= Background knowledge: one animated scene per idea, then the idea goes into the class notebook.
+   Step 2k-1 → note k is written; step 2k → scene k+1 plays. Scene 1 plays on arrival. No headings: the teacher talks. ================= */
+(()=>{const K={ink:'#16213A',blue:'#1F5FD6',ora:'#E2622D',yel:'#F2B84B',grn:'#18794E',pur:'#8E3FB0',line:'#C9D3E3',red:'#B42318',sky:'#E3ECFC',wall:'#F6EFE3',skin:'#F3CDA8',wood:'#8D6234',grey:'#868E96',night:'#1B2A44'};
+  const P=(x,y,c,o={})=>`<g transform="translate(${x} ${y}) scale(${o.s||1})"${o.cl?` class="${o.cl}"`:''}${o.st?` style="${o.st}"`:''}><path d="M-24 0V-32Q-24 -54 0 -54Q24 -54 24 -32V0Z" fill="${c}"/><rect x="-6" y="-62" width="12" height="10" fill="${K.skin}"/><ellipse cx="0" cy="-74" rx="15" ry="17" fill="${K.skin}"/><path d="M-16 -74Q-17 -94 0 -93Q17 -94 16 -74Q10 -86 0 -85Q-10 -86 -16 -74Z" fill="${o.hair||'#3B2418'}"/><circle cx="-5" cy="-74" r="2" fill="${K.ink}"/><circle cx="5" cy="-74" r="2" fill="${K.ink}"/><path d="M-5 ${o.sad?-64:-66}Q0 ${o.sad?-68:-62} 5 ${o.sad?-64:-66}" stroke="${K.ink}" stroke-width="2" fill="none" stroke-linecap="round"/>${o.acc||''}</g>`;
+  const bg=(c,floor)=>`<rect width="640" height="400" fill="${c||K.wall}"/>${floor?`<rect y="${floor}" width="640" height="${400-floor}" fill="${floor>300?'#D8CBB4':'#CDBFA6'}"/>`:''}`;
+  const mv=(dx,dy,t,d,inner,cl='')=>`<g class="a-mv ${cl}" style="--dx:${dx}px;--dy:${dy}px;--t:${t}s;--d:${d}s">${inner}</g>`;
+  const coin=(x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K.yel}" stroke="${K.ink}" stroke-width="2.5"/><path d="M${x} ${y-r*.5}v${r}" stroke="${K.ink}" stroke-width="2"/>`;
+  const clock=(x,y,r,sp,c='#fff')=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${K.ink}" stroke-width="5"/><path d="M${x} ${y}V${y-r*.7}" stroke="${K.ink}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp}s"/><path d="M${x} ${y}H${x+r*.5}" stroke="${K.ora}" stroke-width="5" stroke-linecap="round" class="a-spin" style="transform-origin:${x}px ${y}px;animation-duration:${sp*12}s"/><circle cx="${x}" cy="${y}" r="4" fill="${K.ink}"/></g>`;
+  const laptop=(x,y,w,inner='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${w*.62}" rx="6" fill="${K.ink}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${w*.62-12}" fill="#E7F0FF"/>${inner}<path d="M${x-14} ${y+w*.62+6}H${x+w+14}" stroke="${K.ink}" stroke-width="9" stroke-linecap="round"/></g>`;
+  const phone=(x,y,w,h,inner='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w*.14}" fill="${K.ink}"/><rect x="${x+8}" y="${y+18}" width="${w-16}" height="${h-36}" rx="4" fill="#fff"/>${inner}</g>`;
+  const carS=(y,c)=>`<rect x="0" y="${y-22}" width="62" height="22" rx="7" fill="${c}"/><path d="M12 ${y-22}l8 -14h22l8 14z" fill="${c}"/><circle cx="15" cy="${y}" r="7" fill="${K.ink}"/><circle cx="47" cy="${y}" r="7" fill="${K.ink}"/>`;
+  const drive=(y,c,d,dl,extra='')=>`<g class="a-drive${extra}" style="animation-duration:${d}s;animation-delay:-${dl}s">${carS(y,c)}</g>`;
+  const scooter=(c=K.grn,box=K.ora)=>`<circle cx="0" cy="0" r="9" fill="${K.ink}"/><circle cx="44" cy="0" r="9" fill="${K.ink}"/><path d="M0 0L16 -18H38L44 0" stroke="${c}" stroke-width="7" fill="none"/><rect x="-10" y="-46" width="28" height="24" rx="3" fill="${box}"/><circle cx="32" cy="-40" r="9" fill="${c}"/><rect x="26" y="-32" width="12" height="16" fill="${c}"/>`;
   const home=(x,y,w,h,c)=>`<path d="M${x-10} ${y}L${x+w/2} ${y-56}L${x+w+10} ${y}Z" fill="${c}" stroke="${K.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${K.ink}" stroke-width="4"/>`;
-  const wifi=(x,y,on)=>`<g>${[16,30,44].map((r,i)=>`<path d="M${x-r*.8} ${y-r*.3}a${r} ${r} 0 0 1 ${r*1.6} 0" fill="none" stroke="${on?K.grn:K.line}" stroke-width="6" stroke-linecap="round"${on?` class="a-blink" style="animation-delay:${i*.3}s"`:''}/>`).join('')}</g>`;
-  const notif=(x,y,t,dl,c)=>`<g class="a-pop" style="animation-delay:${dl}s"><rect x="${x}" y="${y}" width="${t.length*8.6+34}" height="34" rx="10" fill="#fff" stroke="${c||K.red}" stroke-width="3"/><circle cx="${x+16}" cy="${y+17}" r="6" fill="${c||K.red}"/><text x="${x+28}" y="${y+23}" class="st5">${t}</text></g>`;
-  const split=(lt,rt)=>`<rect width="640" height="400" fill="${K.wall}"/><rect x="320" width="320" height="400" fill="#EAF3EC"/><path d="M320 0V400" stroke="${K.ink}" stroke-width="3" stroke-dasharray="8 8"/>${tag(16,14,lt,K.ink)}<g data-s="1">${tag(336,14,rt,K.grn)}</g>`;
+  const wifi=(x,y,on)=>`<g>${[16,30,44].map((r,i)=>`<path d="M${x-r*.8} ${y-r*.3}a${r} ${r} 0 0 1 ${r*1.6} 0" fill="none" stroke="${on?K.grn:K.line}" stroke-width="6" stroke-linecap="round"${on?` class="a-blink" style="animation-delay:${i*.3}s"`:''}/>`).join('')}${on?'':`<path d="M${x-28} ${y-56}l56 50M${x+28} ${y-56}l-56 50" stroke="${K.red}" stroke-width="7" stroke-linecap="round"/>`}</g>`;
+  const notif=(x,y,t,dl,c=K.red)=>`<g class="a-pop" style="animation-delay:${dl}s"><rect x="${x}" y="${y}" width="${t.length*8.6+34}" height="34" rx="10" fill="#fff" stroke="${c}" stroke-width="3"/><circle cx="${x+16}" cy="${y+17}" r="6" fill="${c}"/><text x="${x+28}" y="${y+23}" class="st5">${t}</text></g>`;
+  const belt=(y,fast)=>`<g clip-path="url(#nbBelt${y})"><g class="a-belt"${fast?' style="animation-duration:.8s"':''}>${Array.from({length:10},(_,i)=>`<g transform="translate(${-80+i*80} 0)"><rect x="0" y="${y-38}" width="44" height="38" rx="4" fill="#D9A066" stroke="${K.wood}" stroke-width="3"/><path d="M0 ${y-24}H44" stroke="${K.wood}" stroke-width="2"/></g>`).join('')}</g></g><defs><clipPath id="nbBelt${y}"><rect x="20" y="${y-120}" width="600" height="120"/></clipPath></defs><rect x="20" y="${y}" width="600" height="18" rx="9" fill="${K.ink}"/>${Array.from({length:15},(_,i)=>`<circle cx="${40+i*40}" cy="${y+9}" r="5" fill="#6B7A99"/>`).join('')}`;
+  const robot=(x,y,fast)=>`<g><rect x="${x-26}" y="${y}" width="52" height="24" rx="6" fill="${K.ink}"/><path d="M${x} ${y+12}V${y-44}H${x+64}" stroke="${K.ora}" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="${x}" cy="${y+12}" r="10" fill="${K.ink}"/><circle cx="${x}" cy="${y-44}" r="9" fill="${K.ink}"/><g class="a-stamp${fast?' f':''}"><path d="M${x+64} ${y-44}V${y+60}" stroke="${K.ora}" stroke-width="12"/><rect x="${x+48}" y="${y+60}" width="32" height="12" rx="3" fill="${K.ink}"/><rect x="${x+52}" y="${y+72}" width="24" height="30" fill="${K.grey}"/></g><circle cx="${x-14}" cy="${y-20}" r="4" fill="#51CF66" class="a-blink"/></g>`;
+  const office=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${K.ink}" stroke-width="4"/>${Array.from({length:Math.floor((h-20)/36)},(_,r)=>[0,1,2].map(c=>`<rect x="${x+10+c*(w-20)/3}" y="${y+12+r*36}" width="${(w-20)/3-8}" height="24" fill="${K.sky}"/>`).join('')).join('')}`;
+  const book=(x,y,c=K.blue)=>`<g transform="translate(${x} ${y})"><path d="M-40 0L0 10L40 0V-50L0 -40L-40 -50Z" fill="#fff" stroke="${K.ink}" stroke-width="3"/><path d="M0 10V-40" stroke="${K.ink}" stroke-width="3"/><path d="M-32 -36L-8 -30M-32 -24L-8 -18M8 -30L32 -36M8 -18L32 -24" stroke="${c}" stroke-width="3"/></g>`;
+  const heart=(x,y,s=1,c=K.red)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6q-12 -10 -12 -18q0 -8 8 -8q4 0 4 4q0 -4 4 -4q8 0 8 8q0 8 -12 18z" fill="${c}"/>`;
+  const feedCard=(x,y,w,c,lab)=>`<rect x="${x}" y="${y}" width="${w}" height="58" rx="8" fill="${c}" stroke="${K.line}" stroke-width="2"/><rect x="${x+10}" y="${y+10}" width="38" height="38" rx="5" fill="rgba(255,255,255,.55)"/><text x="${x+58}" y="${y+35}" class="st5${c===K.red||c===K.pur?' w':''}">${lab}</text>`;
   const S={
-  /* ---- 1. what automation is: the same stamping job, by hand, then by a machine that never rests ---- */
-  autoWhat:`<rect width="640" height="400" fill="${K.wall}"/><g data-s="2"><rect width="640" height="400" fill="#1B2A44"/><circle cx="560" cy="70" r="30" fill="#FFF3BF"/><circle cx="574" cy="62" r="28" fill="#1B2A44"/>${[[80,60],[200,40],[420,80],[300,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#FFF3BF" class="a-blink"/>`).join('')}</g>
-   <rect x="0" y="330" width="640" height="70" fill="#C9B79C"/>
-   <g clip-path="url(#beltClip)"><g class="a-belt">${Array.from({length:10},(_,i)=>`<g transform="translate(${-80+i*80} 0)"><rect x="0" y="262" width="44" height="38" rx="4" fill="#D9A066" stroke="#8D6234" stroke-width="3"/><path d="M0 276H44" stroke="#8D6234" stroke-width="2"/><circle cx="22" cy="288" r="7" fill="${K.red}" opacity=".85" class="stampmk"/></g>`).join('')}</g></g>
-   <defs><clipPath id="beltClip"><rect x="20" y="200" width="600" height="110"/></clipPath></defs>
-   <rect x="20" y="300" width="600" height="18" rx="9" fill="${K.ink}"/>${Array.from({length:15},(_,i)=>`<circle cx="${40+i*40}" cy="309" r="5" fill="#6B7A99"/>`).join('')}
-   <path d="M40 318V350M600 318V350" stroke="${K.ink}" stroke-width="8"/>
-   <g class="only0">${P(330,250,K.blue)}<g class="a-stamp"><path d="M354 214L368 186" stroke="${K.blue}" stroke-width="12" stroke-linecap="round"/><rect x="356" y="180" width="26" height="16" rx="3" fill="${K.ink}"/><rect x="362" y="196" width="14" height="40" fill="#8D6234"/><rect x="354" y="236" width="30" height="10" rx="2" fill="${K.red}"/></g>
-     <path d="M346 168q6 10 0 14q-6 -4 0 -14z" fill="#74C0FC" class="a-blink"/>${tag(250,90,'Làm bằng tay',K.blue)}</g>
-   <g class="only1"><rect x="330" y="128" width="52" height="24" rx="6" fill="${K.ink}"/><path d="M356 140V96H420" stroke="${K.ora}" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="356" cy="140" r="10" fill="${K.ink}"/><circle cx="356" cy="96" r="9" fill="${K.ink}"/>
-     <g class="a-stamp f"><path d="M420 96V200" stroke="${K.ora}" stroke-width="12"/><rect x="404" y="200" width="32" height="12" rx="3" fill="${K.ink}"/><rect x="408" y="212" width="24" height="34" fill="#868E96"/><rect x="402" y="246" width="36" height="10" rx="2" fill="${K.red}"/></g>
-     <circle cx="342" cy="120" r="4" fill="#51CF66" class="a-blink"/>${tag(430,90,'Máy tự làm',K.ora)}</g>`,
-  /* ---- 2. work: then (commute, office) and now (home, video call) ---- */
-  workShift:`${split('Trước','Nay')}
-   <rect x="0" y="300" width="320" height="60" fill="#868E96"/><path d="M0 330H320" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/>
-   <g clip-path="url(#roadL)">${car(324,K.red,9,1)}${bike(350,K.blue,11,3)}${car(352,K.yel,10,6)}${bike(324,K.pur,12,8)}${car(324,'#495057',9,5.5)}</g><defs><clipPath id="roadL"><rect x="0" y="250" width="318" height="120"/></clipPath><clipPath id="roadR"><rect x="322" y="300" width="318" height="70"/></clipPath></defs>
-   <rect x="200" y="96" width="96" height="204" fill="#fff" stroke="${K.ink}" stroke-width="4"/>${[0,1,2,3,4].map(r=>[0,1].map(c=>`<rect x="${212+c*42}" y="${108+r*36}" width="30" height="24" fill="${K.sky}"/>`).join('')).join('')}
-   ${clock(90,120,42,2.5)}<g data-s="2"><text x="90" y="200" text-anchor="middle" class="st2">1–2 giờ / ngày</text></g>
-   <g data-s="1">${home(360,150,240,170,K.grn)}<rect x="380" y="278" width="200" height="10" rx="3" fill="#8D6234"/>${laptop(440,206,90,`<g>${[0,1,2,3].map(i=>`<g class="a-blink" style="animation-delay:${i*.5}s"><rect x="${449+(i%2)*37}" y="${215+Math.floor(i/2)*21}" width="33" height="18" rx="3" fill="${[K.blue,K.ora,K.pur,K.grn][i]}"/><circle cx="${465+(i%2)*37}" cy="${222+Math.floor(i/2)*21}" r="5" fill="${K.skin}"/></g>`).join('')}</g>`)}
-     ${P(410,278,K.blue,{s:.9})}<g><rect x="546" y="258" width="18" height="20" rx="3" fill="#fff" stroke="${K.ink}" stroke-width="3"/>${[0,1].map(i=>`<path d="M${551+i*8} 252q-4 -8 0 -16" stroke="#ADB5BD" stroke-width="3" fill="none" class="a-steam" style="animation-delay:${i*.7}s"/>`).join('')}</g></g>
-   <g data-s="2"><g class="pop2">${tag(360,60,'+ 22 giờ / tháng',K.grn)}</g></g>
-   <g data-s="3">${P(600,320,K.yel,{s:.6,hair:'#5C3A20'})}<path d="M584 244q8 -12 16 0q8 -12 16 0q0 10 -16 20q-16 -10 -16 -20z" fill="${K.red}" class="a-bob"/></g>
-   <g data-s="4"><rect x="196" y="72" width="104" height="30" rx="6" fill="${K.red}"/><text x="248" y="93" text-anchor="middle" class="st5 w">– tiền thuê</text></g>`,
-  /* ---- 3. work online, the costs: alone at the desk, work late into the night ---- */
-  workHarm:`<rect width="640" height="400" fill="#33415C"/><rect x="40" y="40" width="150" height="120" rx="4" fill="#1B2A44" stroke="#8D7B63" stroke-width="6"/><circle cx="140" cy="86" r="22" fill="#FFF3BF"/><circle cx="152" cy="80" r="20" fill="#1B2A44"/><path d="M115 40V160" stroke="#8D7B63" stroke-width="4"/>
-   <rect x="0" y="320" width="640" height="80" fill="#2A3550"/><rect x="170" y="272" width="300" height="12" rx="3" fill="#8D6234"/><path d="M190 284V330M450 284V330" stroke="#5C3A20" stroke-width="8"/>
-   ${laptop(330,204,100,`<rect x="338" y="212" width="84" height="46" fill="#A5D8FF" class="a-blink"/>`)}${P(270,272,K.blue,{sad:1})}
-   <g data-s="1">${[110,560].map(x=>`<g opacity=".55"><path d="M${x-26} 330V250Q${x-26} 228 ${x} 228Q${x+26} 228 ${x+26} 250V330" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="10 8"/><circle cx="${x}" cy="200" r="16" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="8 6"/></g>`).join('')}
-     <g class="a-blink"><rect x="214" y="136" width="70" height="40" rx="14" fill="#fff"/><text x="249" y="163" text-anchor="middle" class="st2">…</text></g></g>
-   <g data-s="2">${clock(560,90,40,3)}<text x="560" y="156" text-anchor="middle" class="st2 w">23:00</text>${notif(400,170,'Gửi gấp nhé',0)}${notif(450,216,'Họp lúc 22h?',1.2)}</g>
-   <g data-s="3"><path d="M600 330V190M636 330V190" stroke="#C9D3E3" stroke-width="6"/>${[0,1,2,3].map(i=>`<path d="M600 ${310-i*36}H636" stroke="#C9D3E3" stroke-width="5"/>`).join('')}<circle cx="618" cy="176" r="9" fill="${K.yel}"/></g>`,
-  /* ---- 4. study: then (classroom) and now (video lessons, reaching remote areas) ---- */
-  studyShift:`${split('Trước','Nay')}
-   <rect x="30" y="60" width="260" height="120" rx="6" fill="#2B6A4F" stroke="#8D6234" stroke-width="8"/>${[0,1,2].map(i=>`<path d="M50 ${92+i*28}H${230-i*40}" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="1" class="a-dash d${i}"/>`).join('')}
-   ${P(260,280,K.pur,{s:.9})}<path d="M240 222L210 170" stroke="${K.pur}" stroke-width="10" stroke-linecap="round"/>
-   ${[0,1,2].map(i=>`<g>${P(60+i*70,350,[K.blue,K.ora,K.grn][i],{s:.7})}<rect x="${34+i*70}" y="330" width="52" height="10" rx="2" fill="#8D6234"/></g>`).join('')}
-   <g data-s="1"><rect x="370" y="60" width="220" height="160" rx="14" fill="${K.ink}"/><rect x="382" y="72" width="196" height="122" rx="4" fill="#E7F0FF"/>${P(480,190,K.pur,{s:.8})}
-     <rect x="390" y="204" width="180" height="6" rx="3" fill="#495057"/><rect x="390" y="204" width="180" height="6" rx="3" fill="${K.ora}" class="a-prog"/></g>
-   <g data-s="2"><g class="a-spin" style="transform-origin:410px 260px;animation-duration:3s"><path d="M410 240a20 20 0 1 1 -20 20" fill="none" stroke="${K.grn}" stroke-width="6" stroke-linecap="round"/><path d="M386 250l4 12 11 -6z" fill="${K.grn}"/></g><text x="440" y="268" class="st2">Xem lại</text></g>
-   <g data-s="3">${home(520,330,70,40,K.ora)}${wifi(555,262,1)}<text x="555" y="390" text-anchor="middle" class="st4">vùng xa</text></g>`,
-  /* ---- 5. study online, the costs: no device or signal, endless notifications ---- */
-  studyHarm:`<rect width="640" height="400" fill="${K.wall}"/><rect x="320" width="320" height="400" fill="#F8EDE3"/>
-   ${home(80,200,160,130,K.blue)}${laptop(120,250,80)}${P(160,330,K.grn,{s:.7})}${wifi(160,130,1)}<text x="160" y="374" text-anchor="middle" class="st2">Thành phố</text>
-   ${home(400,200,160,130,K.ora)}${P(480,330,K.yel,{s:.7,sad:1})}<g data-s="1"><g class="pop2">${wifi(480,130,0)}<path d="M450 70l60 60M510 70l-60 60" stroke="${K.red}" stroke-width="8" stroke-linecap="round"/></g></g><text x="480" y="374" text-anchor="middle" class="st2">Vùng xa</text>
-   <g data-s="2">${notif(14,24,'Game mới!',0,K.pur)}${notif(176,40,'5 tin nhắn',1,K.ora)}${notif(40,150,'Video hot',2,K.red)}</g>
-   <g data-s="4"><rect x="250" y="210" width="60" height="110" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="3"/><rect x="258" y="218" width="44" height="94" rx="4" fill="${K.red}" class="a-fill"/><text x="280" y="200" text-anchor="middle" class="st4">giờ màn hình</text></g>`,
-  /* ---- 6. shopping: then (market, cash) and now (app, QR, delivery) ---- */
-  shopShift:`${split('Trước','Nay')}
-   <path d="M30 120H290L276 160H44Z" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*43.3} 120h21.6l-2 40h-21z" fill="${K.red}"/>`).join('')}<rect x="44" y="160" width="232" height="10" fill="#8D6234"/><path d="M52 170V300M268 170V300" stroke="#8D6234" stroke-width="8"/>
-   <rect x="60" y="236" width="200" height="22" rx="4" fill="#8D6234"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${80+i*27}" cy="226" r="12" fill="${[K.ora,K.yel,K.grn,K.red][i%4]}"/>`).join('')}${P(160,226,K.grn,{s:.8})}
-   <g class="a-walk2">${P(0,360,K.blue,{s:.8})}<rect x="18" y="300" width="26" height="16" rx="3" fill="#69DB7C" stroke="${K.grn}" stroke-width="2"/></g>
-   <g data-s="1"><rect x="380" y="56" width="120" height="220" rx="18" fill="${K.ink}"/><rect x="390" y="74" width="100" height="184" rx="4" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<rect x="${396+(i%2)*46}" y="${80+Math.floor(i/2)*52}" width="40" height="44" rx="4" fill="${[K.sky,'#FFE8CC','#E6FCF5'][i%3]}"/>`).join('')}
-     <g class="a-bob"><path d="M520 120h12l10 40h38l8 -28h-52" stroke="${K.ora}" stroke-width="6" fill="none" stroke-linejoin="round"/><circle cx="552" cy="172" r="6" fill="${K.ink}"/><circle cx="576" cy="172" r="6" fill="${K.ink}"/></g>
-     <g transform="translate(540 200)"><rect width="64" height="64" rx="4" fill="#fff" stroke="${K.ink}" stroke-width="3"/>${[[6,6],[40,6],[6,40]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="18" fill="${K.ink}"/>`).join('')}${[[30,30],[44,44],[30,48],[48,30]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="8" fill="${K.ink}"/>`).join('')}</g>
-     <rect x="322" y="330" width="318" height="40" fill="#868E96"/><g clip-path="url(#roadR)"><g class="a-drive r" style="animation-duration:5s">${'<g transform="translate(300 0)">'}<circle cx="0" cy="362" r="8" fill="${K.ink}"/><circle cx="40" cy="362" r="8" fill="${K.ink}"/><path d="M0 362L14 346H36L40 362" stroke="${K.grn}" stroke-width="6" fill="none"/><rect x="-6" y="320" width="26" height="22" rx="3" fill="${K.ora}"/><circle cx="28" cy="326" r="8" fill="${K.grn}"/></g></g></g></g>`,
-  /* ---- 7. consumerism: the loop that never closes ---- */
-  consumer:`<rect width="640" height="400" fill="${K.wall}"/><circle cx="320" cy="200" r="138" fill="none" stroke="${K.line}" stroke-width="10"/>
-   <g data-s="4"><g class="a-spin" style="transform-origin:320px 200px;animation-duration:6s"><circle cx="320" cy="62" r="11" fill="${K.ora}"/><path d="M332 54l14 8 -14 8z" fill="${K.ora}"/></g><text x="320" y="196" text-anchor="middle" class="st1">Mua · khoe ·</text><text x="320" y="224" text-anchor="middle" class="st1">muốn thêm</text></g>
-   ${[['Thấy quảng cáo',320,62,1,`<rect x="-16" y="-26" width="32" height="52" rx="6" fill="${K.ink}"/><rect x="-11" y="-19" width="22" height="34" fill="${K.yel}"/><path d="M0 -12l3 7h7l-6 4 2 7 -6 -4 -6 4 2 -7 -6 -4h7z" fill="${K.red}"/>`],
-     ['Mua',458,200,2,`<path d="M-22 -16h8l8 30h26l6 -22h-38" stroke="${K.ora}" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="-2" cy="22" r="5" fill="${K.ink}"/><circle cx="16" cy="22" r="5" fill="${K.ink}"/>`],
-     ['Khoe lên mạng',320,338,3,`<rect x="-22" y="-16" width="44" height="32" rx="6" fill="${K.blue}"/><circle cx="0" cy="0" r="10" fill="#fff"/><circle cx="0" cy="0" r="5" fill="${K.blue}"/><path d="M14 -24q4 -6 8 0q4 -6 8 0q0 6 -8 12q-8 -6 -8 -12z" fill="${K.red}" class="a-bob"/>`],
-     ['Thấy thiếu',182,200,4,`<path d="M-20 -6h40v26h-40z" fill="#D9A066" stroke="#8D6234" stroke-width="3"/><path d="M-20 -6l8 -12h24l8 12" fill="none" stroke="#8D6234" stroke-width="3"/><text x="0" y="14" text-anchor="middle" class="st2">?</text>`]]
-     .map(([t,x,y,s,ic])=>`<g data-s="${s}"><circle cx="${x}" cy="${y}" r="44" fill="#fff" stroke="${K.ink}" stroke-width="4"/><g transform="translate(${x} ${y})">${ic}</g><text x="${x}" y="${y+(y>300?-56:y<100?72:72)}" text-anchor="middle" class="st2">${t}</text></g>`).join('')}`};
-  $$('svg[data-scene]').forEach(v=>{v.innerHTML=S[v.dataset.scene]||''});
-  /* the two "lợi / hại" slides weigh their points on a balance */
-  const IMP={sAutoImpact:[['năng suất','an toàn','việc mới'],['mất việc','người yếu thế','học lại']],sAdsPC:[['thông tin','nội dung miễn phí','cửa hàng nhỏ'],['theo dõi','mua bốc đồng','trẻ em']]};
-  Object.keys(IMP).forEach(id=>{const s=$('#'+id);if(!s)return;const sc=Scale($('.impsvg',s),'Tích cực','Tiêu cực',['#18794E','#B42318']),[pl,mi]=IMP[id];
-    STEP[id]=(s,n)=>{const a=pl.slice(0,Math.min(n,3)),b=mi.slice(0,Math.max(0,n-3));sc.set(a,b,n>=6?0:Math.max(-11,Math.min(11,(b.length-a.length)*4)));n>=6?SFX.chime():n>3?SFX.thud():SFX.pop(n+1)};
-    ENTER[id]=s=>STEP[id](s,stepOf(s))});
+  /* ----- automation ----- */
+  robotBelt:bg(K.wall,330)+belt(300,1)+robot(300,170,1),
+  toll:bg('#DFF0FF',290)+`<rect y="290" width="640" height="80" fill="${K.grey}"/><path d="M0 330H640" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>
+   <path d="M330 120V292M520 120V292" stroke="${K.ink}" stroke-width="10"/><rect x="320" y="104" width="210" height="34" rx="6" fill="${K.grn}"/>${[0,1,2].map(i=>`<path d="M${400+i*14} 156q14 10 28 0" stroke="${K.grn}" stroke-width="4" fill="none" class="a-blink" style="animation-delay:${i*.25}s" transform="translate(0 ${i*10})"/>`).join('')}
+   <rect x="240" y="196" width="70" height="96" fill="#fff" stroke="${K.ink}" stroke-width="4"/><rect x="250" y="210" width="50" height="34" fill="${K.sky}"/><path d="M262 228h26" stroke="${K.line}" stroke-width="6"/>
+   <g class="a-toll">${carS(318,K.red)}<rect x="40" y="276" width="14" height="10" rx="2" fill="${K.yel}"/></g>
+   <rect x="316" y="268" width="20" height="24" fill="${K.ink}"/><g class="a-bar" style="transform-origin:326px 272px"><rect x="326" y="266" width="170" height="12" rx="6" fill="#fff" stroke="${K.red}" stroke-width="3"/>${[0,1,2,3].map(i=>`<rect x="${346+i*38}" y="267" width="18" height="10" fill="${K.red}"/>`).join('')}</g>`,
+  output:bg(K.wall,340)+`<path d="M90 60V320H560" stroke="${K.ink}" stroke-width="5" fill="none"/>${[0,1,2,3,4].map(i=>`<rect x="${120+i*86}" y="${320-(50+i*48)}" width="56" height="${50+i*48}" rx="6" fill="${i>2?K.grn:K.blue}" class="a-grow" style="animation-delay:${i*.25}s"/>`).join('')}
+   <path d="M130 250L520 70" stroke="${K.ora}" stroke-width="7" stroke-linecap="round" pathLength="1" class="a-dash"/><path d="M500 64l26 2-12 22z" fill="${K.ora}"/>`,
+  weld:bg('#2B3346',330)+`<rect x="40" y="250" width="300" height="50" rx="10" fill="#495057"/><path d="M80 250l40 -50h140l40 50" fill="#6B7A99" stroke="#343A40" stroke-width="4"/>${robot(470,170,0).replace('class="a-stamp"','class="a-weld"')}
+   <g transform="translate(250 230)">${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return mv(Math.cos(a)*70,Math.sin(a)*50-20,.9,i*.09,`<circle cx="0" cy="0" r="4" fill="${i%2?K.yel:'#FF922B'}"/>`)}).join('')}<circle r="12" fill="#FFF3BF" class="a-blink" style="animation-duration:.3s"/></g>
+   <rect x="430" y="40" width="180" height="120" rx="8" fill="#A5D8FF" opacity=".35" stroke="#C5CED6" stroke-width="5"/>${P(520,160,K.blue,{s:.9})}<rect x="540" y="104" width="34" height="46" rx="4" fill="${K.ink}"/>`,
+  /* ----- automation: the costs ----- */
+  jobLoss:bg(K.wall,330)+belt(300,1)+robot(250,170,1)+`<rect x="520" y="140" width="96" height="190" fill="#fff" stroke="${K.ink}" stroke-width="5"/><rect x="530" y="152" width="76" height="178" fill="#DEE2E6"/>
+   <g class="a-leave">${P(0,330,K.blue,{sad:1,acc:'<rect x="-30" y="-46" width="60" height="38" rx="3" fill="#D9A066" stroke="#8D6234" stroke-width="3"/>'})}</g>`,
+  oldWorker:bg(K.wall,330)+`<rect x="200" y="70" width="260" height="170" rx="12" fill="${K.ink}"/><rect x="214" y="84" width="232" height="142" rx="4" fill="#E7F0FF"/>${Array.from({length:12},(_,i)=>`<rect x="${226+(i%4)*56}" y="${96+Math.floor(i/4)*42}" width="44" height="32" rx="6" fill="${[K.blue,K.ora,K.grn,K.pur][i%4]}" opacity=".8"/>`).join('')}<rect x="310" y="240" width="40" height="40" fill="${K.ink}"/><rect x="270" y="280" width="120" height="10" rx="4" fill="${K.ink}"/>
+   ${P(150,340,K.wood,{hair:'#ADB5BD',sad:1})}${[0,1,2].map(i=>`<g class="a-pop" style="animation-delay:${i*.8}s"><circle cx="${120+i*30}" cy="${220-i*34}" r="${14+i*3}" fill="#fff" stroke="${K.ink}" stroke-width="3"/><text x="${120+i*30}" y="${228-i*34}" text-anchor="middle" class="st2">?</text></g>`).join('')}
+   ${P(520,340,K.grn)}<g class="a-type"><rect x="470" y="300" width="100" height="14" rx="3" fill="${K.grey}"/></g>${[0,1,2].map(i=>mv(-40,-60,1.4,i*.45,`<circle cx="520" cy="270" r="5" fill="${K.grn}"/>`)).join('')}`,
+  retrain:bg(K.wall,350)+[0,1,2,3,4].map(i=>`<rect x="${120+i*80}" y="${350-(i+1)*44}" width="80" height="${(i+1)*44}" fill="${i===4?K.grn:K.blue}" opacity="${.45+i*.12}"/>`).join('')+
+   `<g class="a-climb">${P(150,306,K.yel,{s:.8})}</g>${book(560,90)}<g transform="translate(520 120) rotate(-30)"><rect x="-6" y="0" width="12" height="60" rx="4" fill="${K.grey}"/><circle cx="0" cy="0" r="14" fill="none" stroke="${K.grey}" stroke-width="8"/></g>${laptop(450,40,70,`<path d="M466 56l-8 8 8 8M490 56l8 8-8 8" stroke="${K.grn}" stroke-width="4" fill="none"/>`)}`,
+  /* ----- working online ----- */
+  traffic:bg('#E3ECFC',260)+`<rect y="260" width="640" height="110" fill="${K.grey}"/><path d="M0 315H640" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>
+   <g clip-path="url(#nbRoad)">${[[296,K.red,14,0],[296,K.yel,14,4],[296,K.pur,14,8],[296,'#495057',14,11],[350,K.blue,16,2],[350,K.grn,16,7],[350,K.ora,16,12]].map(a=>drive(...a)).join('')}</g><defs><clipPath id="nbRoad"><rect width="640" height="400"/></clipPath></defs>
+   ${clock(110,120,60,1.6)}${office(470,60,130,200)}${[0,1,2].map(i=>`<g class="a-blink" style="animation-delay:${i*.4}s"><path d="M${250+i*60} 220q6 -16 12 0" stroke="${K.red}" stroke-width="4" fill="none"/></g>`).join('')}`,
+  remote:bg(K.wall,300)+`<rect x="70" y="60" width="140" height="110" rx="4" fill="#A5D8FF" stroke="${K.wood}" stroke-width="6"/><path d="M140 60V170" stroke="${K.wood}" stroke-width="5"/><rect x="150" y="262" width="400" height="14" rx="4" fill="${K.wood}"/><path d="M180 276V340M520 276V340" stroke="#5C3A20" stroke-width="10"/>
+   ${laptop(330,150,180,`<g>${[0,1,2,3].map(i=>`<g class="a-blink" style="animation-delay:${i*.6}s"><rect x="${344+(i%2)*78}" y="${163+Math.floor(i/2)*44}" width="74" height="40" rx="4" fill="${[K.blue,K.ora,K.pur,K.grn][i]}"/><circle cx="${381+(i%2)*78}" cy="${178+Math.floor(i/2)*44}" r="8" fill="${K.skin}"/><path d="M${369+(i%2)*78} ${203+Math.floor(i/2)*44}q12 -14 24 0" fill="${K.skin}"/></g>`).join('')}</g>`)}
+   <g class="a-nod" style="transform-origin:250px 262px">${P(250,262,K.blue)}</g><g><rect x="560" y="240" width="22" height="24" rx="3" fill="#fff" stroke="${K.ink}" stroke-width="3"/>${[0,1].map(i=>`<path d="M${566+i*9} 232q-4 -8 0 -16" stroke="#ADB5BD" stroke-width="3" fill="none" class="a-steam" style="animation-delay:${i*.7}s"/>`).join('')}</g>`,
+  family:bg(K.wall,320)+`${clock(130,110,50,1.2)}${[0,1,2,3,4].map(i=>mv(300,170,3,i*.6,`<g transform="translate(130 160)"><rect x="-16" y="-10" width="32" height="20" rx="10" fill="${K.grn}"/><text x="0" y="5" text-anchor="middle" class="st5 w">1h</text></g>`)).join('')}
+   ${P(430,320,K.blue)}${P(520,320,K.yel,{s:.65,hair:'#5C3A20'})}<circle cx="476" cy="270" r="14" fill="${K.ora}" class="a-ball"/>${heart(476,190,2.2)}`,
+  officeCost:bg('#E3ECFC',330)+`<g class="a-shrink">${office(90,60,180,270)}</g>${[0,1,2,3].map(i=>mv(230,80,2.4,i*.6,`<g transform="translate(240 150)">${coin(0,0,14)}</g>`)).join('')}
+   <g transform="translate(500 260)"><ellipse rx="70" ry="54" fill="#F783AC" stroke="${K.ink}" stroke-width="4"/><circle cx="54" cy="-20" r="5" fill="${K.ink}"/><rect x="-20" y="-58" width="40" height="8" rx="3" fill="${K.ink}"/><path d="M-40 50v20M30 50v20" stroke="${K.ink}" stroke-width="10"/><ellipse cx="70" cy="0" rx="12" ry="14" fill="#F06595" stroke="${K.ink}" stroke-width="3"/></g>`,
+  lonely:bg('#33415C',320)+`<rect x="170" y="272" width="300" height="12" rx="3" fill="${K.wood}"/><path d="M190 284V330M450 284V330" stroke="#5C3A20" stroke-width="8"/>${laptop(330,204,100,`<rect x="338" y="212" width="84" height="46" fill="#A5D8FF" class="a-blink"/>`)}${P(270,272,K.blue,{sad:1})}
+   ${[90,560].map((x,i)=>`<g class="a-fade" style="animation-delay:${i*1.2}s"><path d="M${x-26} 330V250Q${x-26} 228 ${x} 228Q${x+26} 228 ${x+26} 250V330" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="10 8"/><circle cx="${x}" cy="200" r="16" fill="none" stroke="#C9D3E3" stroke-width="4" stroke-dasharray="8 6"/></g>`).join('')}
+   <g class="a-blink"><rect x="214" y="126" width="70" height="40" rx="14" fill="#fff"/><text x="249" y="153" text-anchor="middle" class="st2">…</text></g>`,
+  lateNight:bg('#1B2A44',320)+`<rect x="40" y="40" width="150" height="120" rx="4" fill="#0F1A2E" stroke="#8D7B63" stroke-width="6"/><circle cx="140" cy="86" r="22" fill="#FFF3BF"/><circle cx="152" cy="80" r="20" fill="#0F1A2E"/>
+   <rect x="170" y="272" width="300" height="12" rx="3" fill="${K.wood}"/>${laptop(330,204,100,`<rect x="338" y="212" width="84" height="46" fill="#A5D8FF"/>`)}${P(270,272,K.blue,{sad:1})}${clock(560,90,44,3)}<text x="560" y="160" text-anchor="middle" class="st2 w">23:00</text>
+   ${notif(380,170,'Gửi gấp nhé',0)}${notif(410,214,'Họp lúc 22h?',1.2)}${notif(200,120,'Sửa lại file',2.4)}`,
+  onSite:bg(K.wall,330)+`${P(130,330,'#fff',{acc:'<path d="M-12 -50Q-20 -20 -4 -14" stroke="#343A40" stroke-width="3" fill="none"/><circle cx="-4" cy="-14" r="4" fill="#868E96"/><path d="M10 -40v12M4 -34h12" stroke="#E03131" stroke-width="4"/>'})}<path d="M106 330V276Q106 270 112 270" fill="none"/>
+   <g>${P(320,330,'#1E4F87',{acc:'<path d="M-16 -88Q-16 -104 0 -104Q16 -104 16 -88Z" fill="#FAB005"/>'})}<g class="a-ham" style="transform-origin:350px 270px"><path d="M350 270l40 -40" stroke="${K.wood}" stroke-width="8" stroke-linecap="round"/><rect x="378" y="214" width="34" height="16" rx="3" fill="${K.grey}" transform="rotate(-45 395 222)"/></g><rect x="370" y="290" width="80" height="40" fill="${K.ora}" stroke="${K.ink}" stroke-width="3"/></g>
+   <rect y="360" width="640" height="40" fill="${K.grey}"/><g class="a-drive" style="animation-duration:5s">${'<g transform="translate(380 378)">'+scooter()+'</g>'}</g>`,
+  /* ----- studying online ----- */
+  rewatch:bg('#EAF3EC',330)+`<rect x="140" y="50" width="360" height="250" rx="20" fill="${K.ink}"/><rect x="160" y="68" width="320" height="196" rx="6" fill="#E7F0FF"/>${P(320,250,K.pur)}<rect x="210" y="90" width="80" height="50" rx="4" fill="#2B6A4F"/>
+   <rect x="170" y="276" width="300" height="8" rx="4" fill="#495057"/><rect x="170" y="276" width="300" height="8" rx="4" fill="${K.ora}" class="a-prog"/>
+   <g class="a-spin" style="transform-origin:560px 160px;animation-duration:2.4s"><path d="M560 126a34 34 0 1 1 -34 34" fill="none" stroke="${K.grn}" stroke-width="9" stroke-linecap="round"/><path d="M516 146l10 18 16 -10z" fill="${K.grn}"/></g>${P(80,380,K.yel,{s:.8})}`,
+  farReach:bg('#E7F5FF',300)+`<path d="M0 300Q160 260 320 300T640 290V400H0Z" fill="#B2F2BB"/><path d="M420 300l60 -90 60 90z M500 300l50 -70 50 70z" fill="#8CE99A"/>${office(60,140,120,160)}<rect x="60" y="120" width="120" height="20" fill="${K.blue}"/>
+   ${[0,1,2,3].map(i=>mv(380,40,2.6,i*.65,`<g transform="translate(190 190)"><path d="M0 0a20 20 0 0 1 0 28" stroke="${K.grn}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`)).join('')}
+   ${home(530,240,80,60,K.ora)}${P(570,300,K.yel,{s:.55})}${laptop(546,260,40)}`,
+  divide:bg(K.wall,330)+`${home(80,200,160,130,K.blue)}${laptop(120,250,80)}${P(160,330,K.grn,{s:.7})}${wifi(160,130,1)}
+   ${home(400,200,160,130,K.ora)}${P(480,330,K.yel,{s:.7,sad:1})}${wifi(480,130,0)}<path d="M290 120V330" stroke="${K.red}" stroke-width="5" stroke-dasharray="12 10" class="a-blink"/>`,
+  distract:bg(K.wall,320)+`<rect x="170" y="290" width="300" height="12" rx="3" fill="${K.wood}"/>${laptop(250,190,140)}${P(320,330,K.grn,{acc:'<g class="a-eyes"><circle cx="-5" cy="-74" r="2.4" fill="#16213A"/><circle cx="5" cy="-74" r="2.4" fill="#16213A"/></g>'})}
+   ${notif(40,60,'Game mới!',0,K.pur)}${notif(420,50,'5 tin nhắn',.9,K.ora)}${notif(60,190,'Video hot',1.8,K.red)}${notif(460,170,'Like!',2.7,K.blue)}`,
+  /* ----- shopping ----- */
+  shopApp:bg('#EAF3EC',330)+phone(70,60,140,250,`${[0,1,2,3].map(i=>`<rect x="${86+(i%2)*56}" y="${86+Math.floor(i/2)*66}" width="50" height="58" rx="5" fill="${['#FFE8CC',K.sky,'#E6FCF5','#F3D9FA'][i]}"/>`).join('')}<rect x="86" y="230" width="108" height="34" rx="8" fill="${K.ora}"/><text x="140" y="253" text-anchor="middle" class="st5 w">Mua</text><circle cx="140" cy="247" r="22" fill="none" stroke="${K.ink}" stroke-width="3" class="a-tap"/>`)+
+   `<rect y="330" width="640" height="40" fill="${K.grey}"/>${home(520,250,90,80,K.grn)}<g class="a-deliver">${'<g transform="translate(220 360)">'+scooter()+'</g>'}</g>${mv(230,-60,2.2,0,`<rect x="200" y="200" width="30" height="24" rx="3" fill="${K.ora}"/>`)}`,
+  compare:bg(K.wall)+`${[['389.000',160,0],['345.000',320,1],['412.000',480,0]].map(([p,x,best],i)=>`<g class="a-swing" style="transform-origin:${x}px 60px;animation-delay:${i*.3}s"><path d="M${x} 60V110" stroke="${K.ink}" stroke-width="3"/><path d="M${x-70} 110H${x+50}L${x+76} 150L${x+50} 190H${x-70}Z" fill="${best?'#D3F9D8':'#fff'}" stroke="${best?K.grn:K.ink}" stroke-width="4"/><circle cx="${x+58}" cy="150" r="6" fill="${K.ink}"/><text x="${x-14}" y="160" text-anchor="middle" class="st1">${p}đ</text></g>`).join('')}
+   <g class="a-pop" style="animation-delay:.6s"><circle cx="320" cy="250" r="30" fill="${K.grn}"/><path d="M304 250l12 12 22 -24" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+   ${[0,1,2,3,4].map(i=>`<path transform="translate(${240+i*40} 330)" d="M0 -16l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z" fill="${i<4?K.yel:K.line}" class="a-pop" style="animation-delay:${1+i*.2}s"/>`).join('')}`,
+  seller:bg('#E7F5FF')+`<g transform="translate(110 260)"><path d="M-70 -60H70L60 -90H-60Z" fill="${K.red}"/><rect x="-60" y="-60" width="120" height="90" fill="#fff" stroke="${K.ink}" stroke-width="4"/><rect x="-20" y="-20" width="40" height="50" fill="${K.wood}"/></g>${P(110,280,K.grn,{s:.6})}
+   ${[[520,70],[580,190],[470,330],[380,120],[560,300]].map(([x,y],i)=>`<g><path d="M${x} ${y}c0 -16 -22 -16 -22 0c0 12 11 22 11 26c0 -4 11 -14 11 -26z" transform="translate(11 -10)" fill="${K.ora}"/><circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${K.ora}" stroke-width="3" class="a-ping" style="animation-delay:${i*.4}s"/></g>${mv(x-170,y-230,2.4,i*.5,`<rect x="160" y="220" width="22" height="18" rx="3" fill="#D9A066" stroke="${K.wood}" stroke-width="2"/>`)}`).join('')}`,
+  /* ----- advertising ----- */
+  freeApp:bg(K.wall)+`<g transform="translate(110 200)"><rect x="-80" y="-60" width="160" height="120" rx="14" fill="${K.yel}"/><path d="M-40 -10l50 -26v62l-50 -26z" fill="${K.ink}"/><rect x="-56" y="-22" width="20" height="26" fill="${K.ink}"/><path d="M20 -24q20 24 0 48" stroke="${K.ink}" stroke-width="5" fill="none" class="a-blink"/></g>
+   ${[0,1,2,3].map(i=>mv(240,0,2,i*.5,`<g transform="translate(200 200)">${coin(0,0,14)}</g>`)).join('')}
+   ${phone(440,60,150,280,`<rect x="456" y="96" width="118" height="80" rx="4" fill="${K.ink}"/><path d="M505 120l26 16-26 16z" fill="#fff"/><rect x="456" y="190" width="118" height="10" rx="5" fill="#495057"/><rect x="456" y="190" width="118" height="10" rx="5" fill="${K.red}" class="a-prog"/>`)}<g class="a-pop"><rect x="470" y="230" width="90" height="44" rx="10" fill="${K.grn}"/><text x="515" y="259" text-anchor="middle" class="st2 w">0đ</text></g>`,
+  target:bg(K.wall)+phone(240,30,160,330,`${[0,1,2,3].map(i=>`<g class="a-blink" style="animation-delay:${i*.5}s"><rect x="256" y="${58+i*70}" width="128" height="60" rx="6" fill="${i%2?'#FFE8CC':K.sky}"/><path d="M276 ${100+i*70}q10 -26 40 -14l24 4q8 8 0 12h-64z" fill="${K.ora}"/></g>`).join('')}`)+
+   `${P(110,380,K.blue)}<g class="a-track"><circle cx="110" cy="300" r="40" fill="none" stroke="${K.red}" stroke-width="5"/><circle cx="110" cy="300" r="20" fill="none" stroke="${K.red}" stroke-width="4"/><path d="M110 250V275M110 325V350M60 300H85M135 300H160" stroke="${K.red}" stroke-width="5"/></g>
+   ${[0,1,2].map(i=>mv(310,-200,2.4,i*.8,`<circle cx="160" cy="300" r="8" fill="${K.red}"/>`)).join('')}`,
+  impulse:bg('#2B1D3A')+phone(60,30,200,340,`<rect x="68" y="48" width="184" height="304" fill="#F3D9FA"/>${P(160,260,K.pur,{s:1.2})}<rect x="80" y="56" width="62" height="26" rx="6" fill="${K.red}" class="a-blink"/><text x="111" y="75" text-anchor="middle" class="st5 w">LIVE</text>
+   <rect x="160" y="290" width="84" height="40" rx="10" fill="${K.yel}"/><text x="202" y="317" text-anchor="middle" class="st2 tmr">00:59</text>`)+
+   `<g transform="translate(440 270)"><path d="M-90 -80h20l20 120h120l20 -90h-150" stroke="#fff" stroke-width="8" fill="none" stroke-linejoin="round"/><circle cx="-30" cy="60" r="12" fill="#fff"/><circle cx="60" cy="60" r="12" fill="#fff"/></g>
+   ${[0,1,2,3].map(i=>mv(0,140,1.6,i*.4,`<rect x="${400+i*22}" y="80" width="30" height="30" rx="5" fill="${[K.ora,K.yel,K.grn,K.blue][i]}"/>`)).join('')}<text x="520" y="80" class="st1 w a-blink">-50%</text>`,
+  influencer:bg('#FFF0F6')+`${P(320,260,K.pur,{s:1.3,acc:'<rect x="18" y="-40" width="26" height="30" rx="4" fill="#E2622D"/>'})}<circle cx="320" cy="170" r="110" fill="none" stroke="#FCC2D7" stroke-width="4" stroke-dasharray="10 10" class="a-spin" style="transform-origin:320px 170px;animation-duration:20s"/>
+   ${[[110,340],[200,370],[440,370],[530,340]].map(([x,y],i)=>P(x,y,[K.blue,K.grn,K.yel,K.ora][i],{s:.7,acc:`<g class="a-copy" style="animation-delay:${i*.5}s"><rect x="14" y="-30" width="20" height="24" rx="3" fill="#E2622D"/></g>`})+mv(320-x,-150-(y-340),2.4,i*.6,heart(x,y-80,1.6))).join('')}`,
+  loop:bg(K.wall)+`<circle cx="320" cy="200" r="140" fill="none" stroke="${K.line}" stroke-width="10"/><g class="a-spin" style="transform-origin:320px 200px;animation-duration:5s"><circle cx="320" cy="60" r="12" fill="${K.ora}"/><path d="M334 52l16 8-16 8z" fill="${K.ora}"/></g>
+   ${[[320,60,`<rect x="-16" y="-26" width="32" height="52" rx="6" fill="${K.ink}"/><rect x="-11" y="-19" width="22" height="34" fill="${K.yel}"/>`],[460,200,`<path d="M-22 -16h8l8 30h26l6 -22h-38" stroke="${K.ora}" stroke-width="5" fill="none"/><circle cx="-2" cy="22" r="5" fill="${K.ink}"/><circle cx="16" cy="22" r="5" fill="${K.ink}"/>`],[320,340,`<rect x="-22" y="-16" width="44" height="32" rx="6" fill="${K.blue}"/><circle r="10" fill="#fff"/><circle r="5" fill="${K.blue}"/>`],[180,200,`<path d="M-20 -6h40v26h-40z" fill="#D9A066" stroke="${K.wood}" stroke-width="3"/><text x="0" y="14" text-anchor="middle" class="st2">?</text>`]].map(([x,y,ic],i)=>`<g class="a-hl" style="animation-delay:${i*1.25}s;transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="44" fill="#fff" stroke="${K.ink}" stroke-width="4"/><g transform="translate(${x} ${y})">${ic}</g></g>`).join('')}`,
+  waste:bg(K.wall,330)+`${[0,1,2,3,4,5].map(i=>mv(0,180+(i%3)*12,2.4,i*.4,`<path transform="translate(${200+i*40} 80)" d="M-20 0l10 -10h20l10 10-8 6v34h-24v-34z" fill="${[K.ora,K.blue,K.pur,K.yel,K.grn,K.red][i]}"/>`)).join('')}
+   <path d="M150 330Q320 220 490 330Z" fill="#ADB5BD"/>${[0,1,2,3,4,5,6].map(i=>`<path transform="translate(${200+i*40} ${300-(i%3)*14}) rotate(${i*25})" d="M-16 0l8 -8h16l8 8-6 5v26h-20v-26z" fill="${[K.ora,K.blue,K.pur,K.yel,K.grn,K.red,K.pur][i]}"/>`).join('')}
+   <g transform="translate(540 110)"><rect x="-56" y="-36" width="112" height="72" rx="10" fill="${K.ink}"/><rect x="-56" y="-18" width="112" height="14" fill="${K.yel}"/><text x="0" y="28" text-anchor="middle" class="st2 red a-blink">- 5.000.000đ</text></g>`,
+  /* ----- apps ----- */
+  screenTime:bg('#E7F5FF')+`<g class="a-sky"><circle cx="90" cy="80" r="34" fill="${K.yel}"/></g>${phone(220,40,200,330,`<text x="320" y="170" text-anchor="middle" class="st1">Giờ màn hình</text><text x="320" y="240" text-anchor="middle" class="bigN">6 giờ 30</text><rect x="244" y="270" width="152" height="14" rx="7" fill="${K.line}"/><rect x="244" y="270" width="152" height="14" rx="7" fill="${K.red}" class="a-prog"/>`)}
+   ${clock(530,120,56,1)}`,
+  scroll:bg(K.wall)+`<defs><clipPath id="nbFeed"><rect x="228" y="58" width="184" height="294" rx="4"/></clipPath></defs>${phone(220,40,200,330)}<g clip-path="url(#nbFeed)"><g class="a-scroll">${Array.from({length:10},(_,i)=>`<rect x="236" y="${66+i*74}" width="168" height="64" rx="8" fill="${[K.sky,'#FFE8CC','#E6FCF5','#F3D9FA','#FFF3BF'][i%5]}"/>`).join('')}</g></g>
+   <g class="a-thumb"><ellipse cx="460" cy="250" rx="26" ry="34" fill="${K.skin}" stroke="${K.ink}" stroke-width="3"/><path d="M450 230q10 -8 20 0" stroke="${K.ink}" stroke-width="2" fill="none"/></g><path d="M470 160v-50M454 126l16 -16 16 16" stroke="${K.grey}" stroke-width="5" fill="none" class="a-blink"/>`,
+  attention:bg(K.wall)+`${[0,1,2].map(i=>`<g class="a-flick" style="animation-delay:${i*.4}s"><rect x="${70+i*120}" y="70" width="100" height="170" rx="12" fill="${[K.pur,K.ora,K.blue][i]}"/><path d="M${110+i*120} 140l26 16-26 16z" fill="#fff"/><text x="${120+i*120}" y="226" text-anchor="middle" class="st5 w">15 giây</text></g>`).join('')}
+   <g transform="translate(470 120)"><rect width="120" height="200" rx="14" fill="#fff" stroke="${K.ink}" stroke-width="6"/><rect x="40" y="-16" width="40" height="16" rx="4" fill="${K.ink}"/><rect x="12" y="12" width="96" height="176" rx="6" fill="${K.grn}" class="a-drain"/></g>`,
+  sedentary:bg(K.wall,320)+`<path d="M120 320V250Q120 220 150 220H450Q480 220 480 250V320Z" fill="${K.pur}"/><rect x="100" y="270" width="400" height="50" rx="14" fill="#9C36B5"/>${P(300,300,K.yel,{acc:'<rect x="-16" y="-46" width="32" height="20" rx="3" fill="#16213A"/><rect x="-12" y="-43" width="24" height="14" fill="#74C0FC" class="a-blink"/>'})}
+   <g transform="translate(540 100)"><circle r="60" fill="#fff" stroke="${K.ink}" stroke-width="5"/><path d="M-24 4l10 -24 14 8 10 -18" stroke="${K.line}" stroke-width="5" fill="none"/><text y="30" text-anchor="middle" class="st5 red">312 bước</text></g>${[0,1,2].map(i=>`<text x="${380+i*18}" y="${170-i*20}" class="st1 a-zz" style="animation-delay:${i*.5}s">z</text>`).join('')}`,
+  reading:bg(K.wall,320)+`<g class="a-dust">${book(200,250,K.grey)}</g>${[0,1,2,3,4].map(i=>mv(-20+i*10,-60,2.6,i*.5,`<circle cx="${180+i*10}" cy="210" r="3" fill="#ADB5BD"/>`)).join('')}
+   ${phone(380,90,140,230,`<rect x="396" y="128" width="108" height="154" fill="#A5D8FF" class="a-blink"/>`)}<text x="200" y="300" text-anchor="middle" class="st2">0 trang / tuần</text>`,
+  algorithm:bg(K.wall)+`<g transform="translate(70 40)"><rect width="170" height="70" rx="12" fill="${K.pur}"/><g class="a-spin" style="transform-origin:40px 35px;animation-duration:3s"><circle cx="40" cy="35" r="18" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="9 6"/></g><text x="72" y="44" class="st5 w">Thuật toán</text></g>
+   ${phone(300,20,220,360)}<g class="a-sink">${feedCard(318,60,184,K.sky,'Bài bạn bè')}${feedCard(318,128,184,'#FFE8CC','Tin tức')}${feedCard(318,196,184,'#E6FCF5','Bài học')}</g><g class="a-rise">${feedCard(318,264,184,K.red,'TIN GÂY SỐC')}</g>`,
+  fake:bg('#1B2A44')+(()=>{const N=[[320,200],[200,120],[440,120],[160,250],[480,260],[320,330],[90,150],[560,170],[250,360],[400,60],[90,330],[560,340]];
+    const E=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[2,7],[3,10],[4,11],[5,8],[1,9],[2,9],[3,8],[4,5]];
+    return E.map(([a,b])=>`<path d="M${N[a][0]} ${N[a][1]}L${N[b][0]} ${N[b][1]}" stroke="#495A7A" stroke-width="3"/>`).join('')+N.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="16" fill="#495A7A"/><circle cx="${x}" cy="${y}" r="16" fill="${K.red}" class="a-lit" style="animation-delay:${i===0?0:(i<6?.4:.8)}s"/>`).join('')+
+    `<circle cx="80" cy="40" r="12" fill="${K.blue}"/><path d="M80 40L130 60" stroke="${K.blue}" stroke-width="3"/><circle cx="130" cy="60" r="12" fill="${K.blue}" class="a-lit" style="animation-delay:1.6s"/>`})(),
+  myData:bg(K.wall)+phone(60,60,150,280,`<rect x="76" y="96" width="118" height="200" fill="${K.sky}"/>`)+
+   `<g transform="translate(500 200)"><rect x="-70" y="-110" width="140" height="220" rx="10" fill="${K.ink}"/>${[0,1,2,3].map(i=>`<rect x="-54" y="${-94+i*52}" width="108" height="38" rx="4" fill="#2F3E5C"/><circle cx="34" cy="${-75+i*52}" r="5" fill="#51CF66" class="a-blink" style="animation-delay:${i*.3}s"/>`).join('')}</g>
+   ${[[`<path d="M0 -12c-8 0 -12 6 -12 11c0 8 12 19 12 19s12 -11 12 -19c0 -5 -4 -11 -12 -11z" fill="${K.red}"/>`,0],[heart(0,0,1.5),.7],[`<circle cx="0" cy="-6" r="7" fill="${K.blue}"/><path d="M-12 12a12 10 0 0 1 24 0z" fill="${K.blue}"/>`,1.4],[`<rect x="-12" y="-9" width="24" height="18" rx="2" fill="${K.grn}"/>`,2.1]].map(([ic,d])=>mv(290,0,2.8,d,`<g transform="translate(150 200)">${ic}</g>`)).join('')}
+   ${mv(-300,-90,2.8,1.4,`<g transform="translate(440 150)"><path d="M0 -14l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="${K.yel}" stroke="${K.ink}" stroke-width="2"/></g>`)}`,
+  breach:bg('#2B3346')+`<g transform="translate(320 220)"><rect x="-80" y="-120" width="160" height="240" rx="10" fill="${K.ink}"/>${[0,1,2,3].map(i=>`<rect x="-64" y="${-104+i*56}" width="128" height="42" rx="4" fill="#2F3E5C"/>`).join('')}
+    <g transform="translate(0 -150)"><rect x="-30" y="0" width="60" height="46" rx="8" fill="${K.yel}" stroke="${K.ink}" stroke-width="3"/><g class="a-unlock" style="transform-origin:22px 0px"><path d="M-18 0V-18a18 18 0 0 1 36 0V0" fill="none" stroke="${K.grey}" stroke-width="8"/></g></g></g>
+   ${Array.from({length:8},(_,i)=>{const a=-.6+i*.17;return mv(Math.cos(a)*260*(i%2?1:-1),Math.sin(a)*120+60,2.6,i*.32,`<g transform="translate(320 200)"><path d="M-12 -16h16l8 8v24h-24z" fill="#fff" stroke="${K.ink}" stroke-width="2"/><path d="M-6 -2h12M-6 6h12" stroke="${K.red}" stroke-width="2"/></g>`)}).join('')}`};
+  /* ideas per slide: [scene, Vietnamese idea (with .vt vocab), English to note (collocation) or ''] */
+  const NB={
+   n1a:[['robotBelt','Máy móc, phần mềm tự làm việc lặp lại thay con người: <span class="vt" data-en="automation">tự động hoá</span>',''],
+        ['toll','VD: thu phí không dừng trên cao tốc (từ 8/2022): không cần người thu tiền','electronic toll collection'],
+        ['output','Làm nhanh hơn, rẻ hơn, ít lỗi: <span class="vt" data-en="boost productivity">tăng năng suất</span>',''],
+        ['weld','Máy làm việc nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks']],
+   n1b:[['jobLoss','Người làm việc lặp lại (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>',''],
+        ['oldWorker','Người lớn tuổi, ít kỹ năng thiệt trước','low-skilled workers'],
+        ['retrain','Việc mới (lập trình, bảo trì robot) cần học lại; không phải ai cũng kịp','retrain workers']],
+   n2a:[['traffic','Trước: mất 1–2 giờ mỗi ngày cho <span class="vt" data-en="commute">quãng đường đi làm</span>',''],
+        ['remote','Nay: làm ở nhà, họp online: <span class="vt" data-en="remote working">làm việc từ xa</span>',''],
+        ['family','1 giờ/ngày ≈ 22 giờ/tháng cho gia đình: <span class="vt" data-en="work-life balance">cân bằng công việc – cuộc sống</span>',''],
+        ['officeCost','Công ty bớt tiền thuê văn phòng','cut office costs']],
+   n2b:[['lonely','Ít <span class="vt" data-en="face-to-face interaction">giao tiếp trực tiếp</span> → cô đơn, khó gắn bó với nhóm',''],
+        ['lateNight','Việc và nhà lẫn lộn: tối vẫn phải trả lời công việc','blur the line between work and home'],
+        ['onSite','Bác sĩ, thợ xây, shipper không làm từ xa được','jobs that require physical presence']],
+   n2c:[['rewatch','Học qua video: xem lại bài bao nhiêu lần cũng được','learn at their own pace'],
+        ['farReach','Bài giảng hay đến được vùng xa','access to education'],
+        ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span> (9/2021: "Sóng và máy tính cho em")',''],
+        ['distract','Dễ mất tập trung: game, tin nhắn, video','easily distracted']],
+   n3a:[['shopApp','Mua qua app, giao tận nhà: mua mọi lúc, đỡ đi lại','online shopping · home delivery'],
+        ['compare','Nhiều lựa chọn, dễ so giá, đọc đánh giá','compare prices'],
+        ['seller','Người bán nhỏ bán được khắp cả nước','reach customers nationwide']],
+   n3b:[['freeApp','Nhà quảng cáo trả tiền → app, video được miễn phí','free content'],
+        ['target','App theo dõi sở thích để quảng cáo đúng ý: <span class="vt" data-en="targeted advertising">quảng cáo nhắm mục tiêu</span>',''],
+        ['impulse','Livestream "chốt đơn", giảm giá giờ vàng → <span class="vt" data-en="impulse buying">mua sắm bốc đồng</span>','']],
+   n3c:[['influencer','<span class="vt" data-en="influencer">Người có sức ảnh hưởng</span> khoe đồ; giới trẻ coi là <span class="vt" data-en="role model">hình mẫu</span> và mua theo',''],
+        ['loop','Mua → khoe → thấy thiếu → mua tiếp: <span class="vt" data-en="consumerism">chủ nghĩa tiêu dùng</span>',''],
+        ['waste','Hệ quả: nợ, rác thải thời trang nhanh, lối sống <span class="vt" data-en="materialistic">chạy theo vật chất</span>','']],
+   n4a:[['screenTime','Thời gian nhìn màn hình mỗi ngày (WHO: trẻ 2–4 tuổi tối đa 1 giờ): <span class="vt" data-en="screen time">thời gian dùng màn hình</span>',''],
+        ['scroll','Lướt mãi không dừng: <span class="vt" data-en="addictive">gây nghiện</span>',''],
+        ['attention','Video ngắn → <span class="vt" data-en="attention span">khả năng tập trung</span> giảm',''],
+        ['sedentary','Ngồi một chỗ cả ngày: <span class="vt" data-en="sedentary">ít vận động</span>',''],
+        ['reading','Ít đọc sách dài → <span class="vt" data-en="literacy skills">kỹ năng đọc viết</span> yếu','']],
+   n4b:[['algorithm','<span class="vt" data-en="algorithm">Thuật toán</span> đẩy bài gây sốc lên đầu để giữ em xem lâu',''],
+        ['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh ≈ 6 lần tin thật (MIT, 2018)',''],
+        ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>',''],
+        ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span> (Nghị định 13/2023)','']]};
+  $$('.slide.nbk').forEach(s=>{const L=NB[s.id];if(!L)return;s.dataset.steps=L.length*2-1;
+    s.innerHTML=`<div class="nbstage">${L.map((x,i)=>`<svg class="nbsc" data-k="${i+1}" viewBox="0 0 640 400" aria-hidden="true">${S[x[0]]||''}</svg>`).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>
+     <div class="nbook"><span class="lab">Vở ghi</span><ol>${L.map((x,i)=>`<li data-k="${i+1}"><p>${x[1]}</p>${x[2]?`<em>${x[2]}</em>`:''}</li>`).join('')}</ol></div>`;
+    STEP[s.id]=(s,n,quiet)=>{const sc=Math.floor(n/2)+1,nt=Math.floor((n+1)/2);
+      $$('.nbsc',s).forEach(v=>{const k=+v.dataset.k;v.classList.toggle('in',k===sc)});
+      $$('.nbdots i',s).forEach(d=>{const k=+d.dataset.k;d.classList.toggle('cur',k===sc);d.classList.toggle('dn',k<sc)});
+      $$('.nbook li',s).forEach(li=>{const k=+li.dataset.k;li.classList.toggle('in',k<=nt);li.classList.toggle('cur',k===nt&&n%2===1)});
+      if(quiet||!n)return;n%2?SFX.pop(3):SFX.whoosh()};
+    STEP[s.id](s,0,true)});
 })();
 
 /* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */

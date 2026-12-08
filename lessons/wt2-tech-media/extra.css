@@ -1263,3 +1263,95 @@ body.editing .mc{color:var(--ink)}
 .msc .stg{align-self:center;aspect-ratio:16/10;height:auto}
 .stg.flat{background:transparent}
 .imp3{grid-template-columns:1fr 42% 1fr}
+
+/* ===== background knowledge: scene + class notebook ===== */
+.slide.nbk.on{display:grid;grid-template-columns:1fr 34%;gap:2cqi;align-items:center}
+.nbstage{position:relative;aspect-ratio:16/10;width:100%;border-radius:18px;overflow:hidden;background:#F6EFE3;box-shadow:0 .4cqi 1.6cqi rgba(16,34,43,.12)}
+.nbsc{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.04);transition:opacity .6s,transform .8s cubic-bezier(.2,1,.3,1)}
+.nbsc.in{opacity:1;transform:none}
+.nbsc:not(.in) *{animation-play-state:paused!important}
+.nbdots{position:absolute;left:50%;bottom:1.2cqi;transform:translateX(-50%);display:flex;gap:.6cqi;background:rgba(16,34,43,.35);padding:.45cqi .8cqi;border-radius:2cqi}
+.nbdots i{width:.9cqi;height:.9cqi;border-radius:50%;background:rgba(255,255,255,.45);transition:.3s}
+.nbdots i.dn{background:#fff}.nbdots i.cur{background:#F2B84B;transform:scale(1.35)}
+.nbook{align-self:stretch;background:#FFFDF6;border-radius:14px;padding:1.4cqi 1.6cqi 1.4cqi 3.4cqi;position:relative;overflow:hidden;
+ background-image:linear-gradient(90deg,transparent 2.4cqi,#F4A6A6 2.4cqi,#F4A6A6 calc(2.4cqi + 2px),transparent calc(2.4cqi + 2px)),repeating-linear-gradient(transparent 0 2.9cqi,#D6E4F5 2.9cqi calc(2.9cqi + 1px));box-shadow:0 .4cqi 1.6cqi rgba(16,34,43,.12);display:flex;flex-direction:column;gap:.8cqi}
+.nbook .lab{color:#B42318}
+.nbook ol{margin:0;padding-left:1.6cqi;display:flex;flex-direction:column;gap:1cqi}
+.nbook li{opacity:0;transform:translateX(2cqi);transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.4,1);font:700 1.3cqi var(--f-body);color:#8A96B0}
+.nbook li.in{opacity:1;transform:none}
+.nbook li p{margin:0;font:600 1.75cqi/1.4 var(--f-head);color:var(--ink)}
+.nbook li em{display:inline-block;margin-top:.3cqi;font:700 1.5cqi var(--f-body);color:#1F5FD6;font-style:italic}
+.nbook li.cur p{background:linear-gradient(transparent 60%,#FFE27A 60%);animation:nbw .9s ease-out}
+@keyframes nbw{from{background-size:0 100%}to{background-size:100% 100%}}
+.nbook li p{background-repeat:no-repeat}
+.nbsc .bigN{font:800 44px var(--f-head);fill:#B42318}
+.nbsc .st5.w,.nbsc .st2.w,.nbsc .st1.w{fill:#fff}
+.nbsc .st2.red{fill:#B42318}
+/* motion for the scenes */
+.a-mv{animation:aMv var(--t,3s) ease-in-out var(--d,0s) infinite both}
+@keyframes aMv{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.a-toll{animation:aToll 4.4s linear infinite}
+@keyframes aToll{from{transform:translateX(-100px)}to{transform:translateX(700px)}}
+.a-bar{transform-box:view-box;animation:aBar 4.4s ease-in-out infinite}
+@keyframes aBar{0%,28%{transform:rotate(0)}36%,58%{transform:rotate(-80deg)}66%,100%{transform:rotate(0)}}
+.a-grow{transform-box:fill-box;transform-origin:bottom;animation:aGrow 3.6s ease-out infinite}
+@keyframes aGrow{0%{transform:scaleY(.05)}45%,90%{transform:scaleY(1)}100%{transform:scaleY(.05)}}
+.a-weld{animation:aStamp .9s ease-in-out infinite}
+.a-leave{animation:aLeave 6s ease-in-out infinite}
+@keyframes aLeave{0%{transform:translateX(330px);opacity:0}10%{opacity:1}80%{transform:translateX(570px);opacity:1}92%,100%{transform:translateX(570px);opacity:0}}
+.a-type{animation:aBlink .3s steps(2) infinite}
+.a-climb{animation:aClimb 5s ease-in-out infinite}
+@keyframes aClimb{0%,8%{transform:translate(0,0)}24%{transform:translate(80px,-44px)}40%{transform:translate(160px,-88px)}56%{transform:translate(240px,-132px)}72%,100%{transform:translate(320px,-176px)}}
+.a-nod{transform-box:view-box;animation:aNod 2.4s ease-in-out infinite}
+@keyframes aNod{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+.a-ball{animation:aBall .9s ease-in-out infinite alternate}
+@keyframes aBall{to{transform:translateY(-44px)}}
+.a-shrink{transform-box:fill-box;transform-origin:bottom center;animation:aShrink 4s ease-in-out infinite alternate}
+@keyframes aShrink{to{transform:scale(.6)}}
+.a-fade{animation:aFade 3s ease-in-out infinite}
+@keyframes aFade{0%,100%{opacity:.7}50%{opacity:.1}}
+.a-ham{transform-box:view-box;animation:aHam .6s ease-in-out infinite alternate}
+@keyframes aHam{to{transform:rotate(35deg)}}
+.a-eyes{animation:aEyes 1.6s steps(1) infinite}
+@keyframes aEyes{0%{transform:translateX(-3px)}33%{transform:translateX(3px)}66%{transform:translate(0,-2px)}}
+.a-tap{transform-box:fill-box;transform-origin:center;animation:aTap 2.2s ease-out infinite}
+@keyframes aTap{0%{transform:scale(.3);opacity:1}40%,100%{transform:scale(1.4);opacity:0}}
+.a-deliver{animation:aDeliver 4.4s ease-in-out infinite}
+@keyframes aDeliver{0%,20%{transform:translateX(0)}70%,100%{transform:translateX(230px)}}
+.a-swing{transform-box:view-box;animation:aSwing 2.4s ease-in-out infinite}
+@keyframes aSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.a-ping{transform-box:fill-box;transform-origin:center;animation:aTap 2s ease-out infinite}
+.a-track{animation:aTrack 3s ease-in-out infinite}
+@keyframes aTrack{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-60px)}}
+.tmr{animation:aBlink .5s steps(2) infinite}
+.a-copy{animation:aCopy 3s ease-in-out infinite}
+@keyframes aCopy{0%,40%{opacity:0}55%,100%{opacity:1}}
+.a-hl{transform-box:view-box;animation:aHl 5s ease-in-out infinite}
+@keyframes aHl{0%,6%{transform:scale(1)}12%{transform:scale(1.15)}20%,100%{transform:scale(1)}}
+.a-scroll{animation:aScroll 3s linear infinite}
+@keyframes aScroll{to{transform:translateY(-370px)}}
+.a-thumb{animation:aThumb .75s ease-in-out infinite}
+@keyframes aThumb{0%{transform:translateY(40px)}60%{transform:translateY(-40px)}100%{transform:translateY(40px)}}
+.a-flick{animation:aFlick 1.2s steps(1) infinite}
+@keyframes aFlick{0%{opacity:1}50%{opacity:.35}}
+.a-drain{transform-box:fill-box;transform-origin:bottom;animation:aDrain 3.6s ease-in infinite}
+@keyframes aDrain{0%{transform:scaleY(1);fill:#18794E}70%{fill:#F2B84B}100%{transform:scaleY(.06);fill:#B42318}}
+.a-zz{animation:aZz 2s ease-out infinite}
+@keyframes aZz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(20px,-30px);opacity:0}}
+.a-rise{animation:aRise 4s ease-in-out infinite}
+@keyframes aRise{0%,20%{transform:translateY(0)}55%,90%{transform:translateY(-204px)}100%{transform:translateY(0)}}
+.a-sink{animation:aSink 4s ease-in-out infinite}
+@keyframes aSink{0%,20%{transform:translateY(0)}55%,90%{transform:translateY(68px)}100%{transform:translateY(0)}}
+.a-lit{animation:aLit 3.2s ease-in-out infinite both}
+@keyframes aLit{0%,5%{opacity:0}20%,85%{opacity:1}100%{opacity:0}}
+.a-unlock{transform-box:view-box;animation:aUnlock 2.6s ease-in-out infinite}
+@keyframes aUnlock{0%,25%{transform:none}45%,100%{transform:translateY(-10px) rotate(30deg)}}
+.a-sky{animation:aSkyM 6s ease-in-out infinite}
+@keyframes aSkyM{0%{transform:translate(0,40px)}50%{transform:translate(0,-10px)}100%{transform:translate(0,40px)}}
+@media (prefers-reduced-motion:reduce){.nbsc *{animation:none!important}}
+.nbsc .st5.red{fill:#B42318}
+.slide.nbk.on{grid-template-columns:1fr 36%}
+.nbook li p{font-size:2.05cqi;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nbook li em{display:block;font-size:1.75cqi}
+.nbook li{font-size:1.5cqi}
+.nbook .lab{font-size:1.3cqi}

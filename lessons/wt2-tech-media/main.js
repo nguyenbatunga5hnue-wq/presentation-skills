@@ -571,6 +571,8 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
 
   const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
+  /* file names spelled out so the offline export can inline them */
+  const PF={factoryvn:'factoryvn.jpg',toll2:'toll2.jpg',xeom:'xeom.jpg',jamhcm:'jamhcm.jpg',wfh:'wfh.jpg',msgs:'msgs.jpg',classvn:'classvn.jpg',meovac:'meovac.jpg',gameclass:'gameclass.jpg',fruitvendor:'fruitvendor.jpg',dongxuan:'dongxuan.jpg',emptymarket:'emptymarket.jpg',mall:'mall.jpg',live:'live.jpg',shopee:'shopee.jpg',idol:'idol.jpg',kidphone:'kidphone.jpg',cafephone:'cafephone.jpg',leak:'leak.jpg',atmtcb:'atmtcb.jpg',assembly:'assembly.jpg',live_mp4:'live.mp4'};
   const IM={factoryvn:[1280/831,'Dây chuyền lắp ráp ô tô ở Việt Nam'],toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],xeom:[1280/852,'Xe ôm trên phố'],
    jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],wfh:[1280/852,'Làm việc tại nhà'],msgs:[16/9,'Tin nhắn học sinh gửi thầy'],
    classvn:[1280/724,'Một lớp học ở Việt Nam'],meovac:[4/3,'Trường THCS ở Mèo Vạc, Hà Giang'],gameclass:[1200/630,'Giờ học online'],
@@ -615,7 +617,7 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
       <svg class="ttln" data-k="${i+1}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y}"/></svg><i class="ttdot" data-k="${i+1}" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i>`};
     const phf=(r,j)=>{const [X,Y]=PP(r[0],r[1],r[2]),side=X<50?'right:4%':'left:4%',vert=Y<50?'bottom:9%':'top:7%';
       const vid=IM[r[0]][2],news=r[5]?`<div class="phnews" style="${X<50?'left':'right'}:4%;top:7%"><span>Báo Văn hóa</span><b>${r[5]}</b></div>`:'';
-      return `<div class="ttph${vid?' vid':''}" data-r="${j+1}">${vid?`<div class="phbg" style="background-image:url(${r[0]}.jpg)"></div><video class="phv" src="${r[0]}.mp4" poster="${r[0]}.jpg" playsinline preload="metadata" loop></video>`:`<div class="phin" style="transform-origin:${X.toFixed(1)}% ${Y.toFixed(1)}%"><img src="${r[0]}.jpg" alt="${IM[r[0]][1]}"></div>`}${news}
+      return `<div class="ttph${vid?' vid':''}" data-r="${j+1}">${vid?`<div class="phbg" style="background-image:url(${PF[r[0]]})"></div><video class="phv" src="${PF[r[0]+'_mp4']}" poster="${PF[r[0]]}" playsinline preload="metadata" loop></video>`:`<div class="phin" style="transform-origin:${X.toFixed(1)}% ${Y.toFixed(1)}%"><img src="${PF[r[0]]}" alt="${IM[r[0]][1]}"></div>`}${news}
        <i class="vpin" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i><span class="vrloc">${IM[r[0]][1]}</span>
        <div class="phcap" style="${vid?'right:2.5%;top:24%':side+';'+vert}"><span class="phtag">Thực tế ở Việt Nam</span><b>${r[3]}</b><p>${r[4]}</p></div></div>`};
     /* stack order: each scene, then its photos, so a swipe always moves to the next layer */

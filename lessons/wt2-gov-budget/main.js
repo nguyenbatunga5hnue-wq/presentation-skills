@@ -90,6 +90,20 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
 /* ================= P1 · six axes ================= */
 STEP.sAxes=(s,n)=>{s.classList.toggle('focus',n>=7);n>=7?SFX.chime():SFX.pop(n)};
 
+/* six lenses around one unfamiliar prompt */
+const LENS=[['ax1','Chính phủ & ngân sách','Cấm = <span class="vt" data-en="state intervention">can thiệp nhà nước</span>',1],
+ ['ax2','Công nghệ & lao động','Xe buýt điện, xe máy điện',1],
+ ['ax3','Môi trường','Ít khói bụi, ít ồn',1],
+ ['ax4','Giáo dục & con người','Ít ý',0],
+ ['ax5','Xã hội & sức khỏe','Đi bộ khỏe hơn · người già khó đi lại',1],
+ ['ax6','Văn hóa & toàn cầu hóa','Phố đi bộ hút du khách',1]];
+const lz=(l,i)=>`<div class="lz${l[3]?'':' weak'}" data-k="${i+1}"><span class="lc"><i>${i+1}</i><span class="mg" data-mg="${l[0]}"></span></span><div class="lt"><b>${l[1]}</b><p class="lid">${l[2]}</p></div></div>`;
+$('#sLens .lensw').innerHTML=`<div class="lcol">${LENS.slice(0,3).map(lz).join('')}</div>
+ <div class="lmid"><span class="mg lmg" data-mg="road"></span><div class="lpq"><span class="lab">Đề lạ</span><p>Cấm xe máy ở trung tâm thành phố?</p></div><p class="lend">Chọn <b>2–3</b> lăng kính mạnh nhất</p></div>
+ <div class="lcol">${LENS.slice(3).map((l,i)=>lz(l,i+3)).join('')}</div>`;
+STEP.sLens=(s,n)=>{$$('.lz',s).forEach(r=>{const k=+r.dataset.k;r.classList.toggle('on',k<=n);r.classList.toggle('cur',k===n&&n<7)});s.classList.toggle('done',n>=7);
+  if(n>=7)SFX.chime();else if(n&&!LENS[n-1][3])SFX.thud();else SFX.pop(n)};
+
 /* ================= SVG helpers ================= */
 function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
 function txt(parent,x,y,s,at={}){const t=el('text',Object.assign({x,y},at),parent);t.textContent=s;return t}
@@ -721,7 +735,7 @@ fetch('edits.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
 
 /* ================= start ================= */
 slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens'&&!s.classList.contains('tree'))STEP[s.id](s,0)}});
-STEP.sIdeas($('#sIdeas'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
+STEP.sLens($('#sLens'),0);STEP.sIdeas($('#sIdeas'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
 SFX.stop();
 const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
 })();

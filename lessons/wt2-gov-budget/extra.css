@@ -42,7 +42,7 @@ body.editing [contenteditable="true"]{outline:2px dashed var(--orange);outline-o
 .ax.x1{background:var(--blue-soft);border-color:#9CB8E6}
 .today{position:absolute;right:1cqi;top:-1.2cqi;background:var(--orange);color:#fff;font:800 1.2cqi var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:.3cqi .9cqi;border-radius:99px;opacity:0;transform:scale(.5);transition:all .5s cubic-bezier(.2,1.5,.4,1)}
 #sAxes.focus .ax:not(.x1){opacity:.35;filter:grayscale(.8)}
-#sAxes.focus .x1{transform:scale(1.04);box-shadow:0 1cqi 2.4cqi rgba(11,114,133,.25)}
+#sAxes.focus .x1{transform:scale(1.04);box-shadow:0 1cqi 2.4cqi rgba(31,95,214,.25)}
 #sAxes.focus .today{opacity:1;transform:none}
 
 /* ---------- 6 lenses ---------- */
@@ -972,8 +972,6 @@ body.editing .mc{color:var(--ink)}
 #divSvg .wv{animation:mBlink 1.6s ease-in-out infinite}#divSvg .wv.w1{animation-delay:.3s}#divSvg .wv.w2{animation-delay:.6s}
 @media (prefers-reduced-motion: reduce){#feedSvg .fscroll,.cflow,.cflow2,.shake,.trk,#divSvg .wv{animation:none!important}.cflow,.cflow2{opacity:1}}
 /* this lesson's axis is 2 */
-#sAxes.focus .ax.x1{opacity:.35;filter:grayscale(.8);transform:none;box-shadow:none}
-#sAxes.focus .ax.x2{opacity:1;filter:none;transform:scale(1.04);box-shadow:0 1cqi 2.4cqi rgba(142,63,176,.28)}
 .mtx4 .mq{align-items:center!important;align-self:stretch}
 .ep .cp{background:#D3EBDC}.ep .rp{background:#FFE3C9}
 .mtx4 .mq{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start!important}
@@ -1445,3 +1443,4 @@ body.editing .mc{color:var(--ink)}
 .g-crumble{transform-box:fill-box;transform-origin:bottom;animation:gCrumble 4s ease-in infinite}
 @keyframes gCrumble{0%,30%{transform:scaleY(1)}70%,90%{transform:scaleY(.15)}100%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){[class*="g-"]{animation:none!important}}
+.lmid .lmg{flex:1;min-height:0;width:100%;background:#E3ECFC;display:flex;align-items:center;justify-content:center}.lmid .lmg svg{width:80%;height:100%}

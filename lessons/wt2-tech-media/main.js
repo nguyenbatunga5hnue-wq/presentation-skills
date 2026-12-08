@@ -567,39 +567,46 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
 
   const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
-  const IM={toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],factoryvn:[1280/831,'Nhà máy lắp ráp ô tô ở Việt Nam'],jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],
-   smartclass:[1280/853,'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh'],fruitvendor:[1280/853,'Một con phố ở Hà Nội'],mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],
-   kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],leak:[16/9,'Dữ liệu cá nhân trôi nổi khắp nơi']};
-  /* scene -> [[photo, x%, y% on the photo, heading, explanation], ...] shown right after that scene's idea */
+  const IM={factoryvn:[1280/831,'Nhà máy lắp ráp ô tô ở Việt Nam'],toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],hino:[1280/658,'Nhà máy sản xuất xe tải ở Hà Nội'],
+   robot:[4/3,'Robot trong một dây chuyền đóng gói'],callcentre:[1280/958,'Một tổng đài chăm sóc khách hàng'],xeom:[1280/852,'Xe ôm trên phố'],
+   jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],quarantine:[4/3,'Khu tiếp nhận cách ly mùa dịch'],wfh:[1280/852,'Làm việc tại nhà'],
+   womanphone:[16/9,'Tin nhắn công việc lúc nửa đêm'],traffic:[4/3,'Phố Kim Mã, Hà Nội'],
+   classvn:[1280/724,'Một lớp học ở Việt Nam'],sapakids:[4/3,'Trẻ em ở Sa Pa'],meovac:[4/3,'Trường THCS ở Mèo Vạc, Hà Giang'],
+   smartclass:[1280/853,'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh'],hshcm:[1280/854,'Học sinh ở TP. Hồ Chí Minh'],
+   fruitvendor:[1280/853,'Một con phố ở Hà Nội'],vincomhue:[4/3,'Trung tâm thương mại ở Huế'],dongxuan:[4/3,'Chợ Đồng Xuân, Hà Nội'],
+   phoneshop:[4/3,'Cửa hàng nhỏ ở Quảng Ngãi'],mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],coopmart:[1274/676,'Siêu thị ở TP. Hồ Chí Minh'],
+   kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],cafephone:[1280/1707,'Quán cà phê ở Hà Nội'],hnstudents:[1280/853,'Học sinh bên Hồ Gươm'],
+   leak:[16/9,'Dữ liệu cá nhân trôi nổi khắp nơi'],atmtcb:[4/3,'Cây ATM ở Hà Nội'],assembly:[1280/858,'Nhà Quốc hội, Hà Nội']};
+  /* scene -> [[photo, x%, y% on the photo, heading, explanation], ...] shown right after that scene's idea; every photo is used once */
   const RL={
    robotBelt:[['factoryvn',30,72,'Ở Việt Nam','Hàng triệu công nhân trong các nhà máy điện tử, ô tô, may mặc. Phần lớn làm một thao tác lặp lại cả ngày.']],
-   toll:[['toll2',50,52,'Trước đây','Mỗi cabin có một nhân viên thu tiền, xé vé, đổi tiền lẻ. Giờ cao điểm, xe xếp hàng dài trước trạm.'],
-         ['toll2',36,80,'Từ 1/8/2022','Cao tốc chuyển hẳn sang thu phí không dừng: xe dán thẻ, camera đọc biển số, tiền tự trừ trong tài khoản. Xe đi qua không cần dừng.']],
-   output:[['factoryvn',72,40,'Robot vào dây chuyền','Các khâu nặng và độc hại như hàn, sơn, bốc xếp ngày càng giao cho robot. Máy làm liên tục, ít lỗi.']],
-   jobLoss:[['toll2',72,60,'Ai được, ai mất?','Tài xế tiết kiệm thời gian, trạm bớt ùn tắc. Nhưng nhân viên thu phí phải tìm việc khác. Ngân hàng cũng vậy: giao dịch lên ứng dụng, nhân viên quầy giảm dần.']],
-   oldWorker:[['factoryvn',52,58,'Ai khó chuyển nghề nhất?','Công nhân lớn tuổi, ít bằng cấp khó học kỹ năng mới. Doanh nghiệp và nhà nước cần cùng '+V('đào tạo lại người lao động','retrain workers')+'.']],
+   toll:[['toll2',50,52,'Những cabin này giờ ra sao?','Trước đây mỗi cabin có một nhân viên thu tiền, xé vé. Từ 1/8/2022, cao tốc chuyển hẳn sang thu phí không dừng: camera đọc biển số, tiền tự trừ trong tài khoản.']],
+   output:[['hino',60,28,'Nhà máy ô tô, xe tải','Các nhà máy lắp ráp ở Việt Nam đưa máy móc vào dây chuyền: lắp nhanh hơn, ít lỗi hơn, chạy liên tục nhiều ca.']],
+   weld:[['robot',55,50,'Robot làm việc nặng','Bê vác, xếp thùng, hàn, sơn là những việc nặng và độc hại. Robot làm thay, công nhân chuyển sang giám sát máy.']],
+   jobLoss:[['callcentre',50,45,'Tổng đài viên','Nhiều ngân hàng, nhà mạng dùng tổng đài tự động và chatbot trả lời khách. Số người ngồi tổng đài giảm dần.']],
+   oldWorker:[['xeom',55,45,'Người lớn tuổi','Nhiều người lớn tuổi rời nhà máy đi chạy xe ôm. Nhưng nay khách gọi xe qua ứng dụng, ai không dùng được điện thoại thông minh lại thiệt thêm lần nữa.']],
    traffic:[['jamhcm',45,55,'Mỗi sáng, mỗi chiều','Hàng triệu xe máy và ô tô cùng đổ ra đường. Quãng đường 10 km có thể mất cả tiếng.']],
-   remote:[['jamhcm',80,30,'Năm 2020–2021','Giãn cách xã hội buộc nhiều công ty cho nhân viên làm tại nhà. Đường phố vắng hẳn, không khí sạch hơn thấy rõ.']],
-   officeCost:[['jamhcm',55,22,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà. Một ý cân bằng tốt cho dạng Discuss both views.']],
-   onSite:[['jamhcm',20,76,'Không phải ai cũng ở nhà được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.']],
-   rewatch:[['smartclass',55,62,'Năm 2020–2021','Học sinh cả nước học qua Zoom, qua ứng dụng và cả trên truyền hình khi trường đóng cửa.']],
-   divide:[['smartclass',25,55,'Thành phố và vùng núi','Ở thành phố, nhà có wifi và máy tính. Ở vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con.'],
-           ['smartclass',80,40,'Năm 2021','Chương trình “Sóng và máy tính cho em” quyên góp máy tính, phủ sóng cho học sinh khó khăn: vai trò của chính phủ và cộng đồng.']],
-   distract:[['smartclass',42,32,'Bài học rút ra','Học online tiện nhưng thiếu tương tác trực tiếp. Nhiều trường giữ lại cách học kết hợp.']],
+   remote:[['quarantine',45,50,'Năm 2020–2021','Mùa dịch, giãn cách xã hội buộc nhiều công ty cho nhân viên làm tại nhà. Đường phố vắng hẳn, họp đều qua Zoom.']],
+   officeCost:[['wfh',50,62,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà, thuê văn phòng nhỏ hơn. Một ý cân bằng tốt cho dạng Discuss both views.']],
+   lateNight:[['womanphone',57,80,'Nhóm Zalo công ty','Tin nhắn công việc đến cả lúc 10, 11 giờ tối. Làm ở nhà thì càng khó “tan ca”.']],
+   onSite:[['traffic',50,75,'Không phải ai cũng ở nhà được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.']],
+   rewatch:[['classvn',50,55,'Năm 2020–2021','Lớp học bỏ trống nhiều tháng. Học sinh học qua Zoom, qua ứng dụng và cả trên truyền hình.']],
+   farReach:[['sapakids',50,55,'Ở vùng cao','Có sóng và thiết bị, một em nhỏ ở Sa Pa cũng xem được bài giảng của giáo viên giỏi ở thành phố.']],
+   divide:[['meovac',50,45,'Thành phố và vùng núi','Ở nhiều xã vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con.'],
+           ['smartclass',80,40,'Năm 2021','Trong khi thành phố có lớp học thông minh, chương trình “Sóng và máy tính cho em” phải quyên góp máy tính, phủ sóng cho học sinh khó khăn.']],
+   distract:[['hshcm',55,55,'Bài học rút ra','Học trực tiếp giữ được tương tác giữa thầy và trò. Nhiều trường chọn học kết hợp: trên lớp là chính, online để ôn lại.']],
    shopApp:[['fruitvendor',20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop. Hàng giao tận ngõ, tận làng sau một hai ngày.']],
-   seller:[['fruitvendor',52,74,'Gánh hàng rong','Ngay cả gánh hàng rong, quán nước vỉa hè giờ cũng có mã QR. Người mua quét mã, không cần tiền mặt.'],
-           ['fruitvendor',75,40,'Mặt trái','Cửa hàng nhỏ khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả bán qua mạng.']],
+   compare:[['vincomhue',50,70,'Xem ở đây, mua trên mạng','Nhiều người ra trung tâm thương mại xem tận mắt, rồi về mở ứng dụng tìm chỗ bán rẻ hơn.']],
+   seller:[['dongxuan',50,40,'Chợ truyền thống','Tiểu thương ở các chợ lớn treo mã QR để khách chuyển khoản, nhiều người livestream bán hàng đi khắp các tỉnh.'],
+           ['phoneshop',50,40,'Mặt trái','Cửa hàng nhỏ ở tỉnh khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả bán qua mạng.']],
    freeApp:[['mall',55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.']],
-   target:[['mall',30,40,'Nhắm đúng từng người','Em vừa tìm một đôi giày, lát sau mở Facebook, TikTok đã thấy quảng cáo đúng đôi giày đó.']],
-   impulse:[['mall',50,85,'Ngày 11/11, 12/12','Đếm ngược, “chỉ còn 5 sản phẩm”, “giá sốc trong 10 phút” khiến nhiều bạn trẻ mua rồi để đó không dùng.']],
-   influencer:[['mall',78,45,'Livestream bán hàng','Người nổi tiếng livestream hàng giờ, hàng trăm nghìn người xem cùng lúc. Đã có những vụ quảng cáo sai sự thật bị xử phạt.']],
+   impulse:[['coopmart',45,35,'Ngày 11/11, 12/12','Siêu thị và sàn online cùng chạy khuyến mãi, đếm ngược, “chỉ còn 5 sản phẩm”. Nhiều bạn trẻ mua rồi để đó không dùng.']],
    screenTime:[['kidphone',55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc.']],
-   scroll:[['kidphone',42,62,'Video ngắn chạy mãi','Hết video này, ứng dụng tự đưa video khác hợp sở thích. Không có điểm dừng nên rất khó đặt máy xuống.']],
-   attention:[['kidphone',75,75,'Ở trường','Từ năm 2020, học sinh chỉ được dùng điện thoại trong giờ học khi giáo viên cho phép và để phục vụ việc học.']],
-   myData:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi, tin nhắn biết rõ họ tên, địa chỉ, con học trường nào. Dữ liệu đã bị mua bán.']],
-   breach:[['leak',62,30,'Lừa đảo qua mạng','Kẻ gian giả làm công an, ngân hàng, nhà trường để lừa chuyển tiền. Người lớn tuổi là nạn nhân thường gặp.'],
-           ['leak',70,70,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
-           ['leak',40,82,'Luật đã vào cuộc','Nghị định 13/2023, rồi Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 1/1/2026: các công ty phải bảo vệ dữ liệu người dùng.']]};
+   scroll:[['cafephone',50,40,'Ngồi cạnh nhau','Ra quán cà phê cùng bạn, nhưng mỗi người cắm mặt vào một chiếc điện thoại, lướt video ngắn không dừng.']],
+   attention:[['hnstudents',50,55,'Ở trường','Từ năm 2020, học sinh chỉ được dùng điện thoại trong giờ học khi giáo viên cho phép và để phục vụ việc học.']],
+   myData:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi biết rõ họ tên, địa chỉ, con học trường nào. Kẻ gian giả làm công an, ngân hàng để lừa chuyển tiền.']],
+   breach:[['atmtcb',70,45,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
+           ['assembly',50,55,'Luật đã vào cuộc','Nghị định 13/2023, rồi Luật Bảo vệ dữ liệu cá nhân do Quốc hội thông qua, có hiệu lực từ 1/1/2026: các công ty phải bảo vệ dữ liệu người dùng.']]};
   /* photo point -> where it sits on the full 16:9 screen once the photo covers it */
   const PP=(im,x,y)=>{const ri=IM[im][0],rc=16/9;let L=x/100,T=y/100;if(ri<rc)T=.5+(T-.5)*rc/ri;else L=.5+(L-.5)*ri/rc;
     return [Math.max(6,Math.min(94,L*100)),Math.max(8,Math.min(92,T*100))]};

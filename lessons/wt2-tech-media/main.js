@@ -583,6 +583,68 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
     STEP[s.id](s,0,true)});
 })();
 
+/* ================= Thực tế ở Việt Nam: ảnh thật + điểm phân tích ================= */
+(()=>{
+const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
+const R={
+ r1a:{img:'toll2.jpg',ar:4/3,place:'Trạm thu phí trên cao tốc phía Bắc',q:'Ở trạm thu phí này, ai đang làm việc?',pts:[
+  [50,52,'Trước đây','Mỗi cabin có một nhân viên thu tiền, xé vé, đổi tiền lẻ. Giờ cao điểm, xe xếp hàng dài trước trạm.'],
+  [36,82,'Từ 1/8/2022','Cao tốc chuyển hẳn sang '+V('thu phí không dừng','electronic toll collection')+': xe dán thẻ, camera đọc biển số, tiền tự trừ trong tài khoản. Xe đi qua không cần dừng.'],
+  [72,60,'Ai được, ai mất?','Tài xế tiết kiệm thời gian, trạm bớt ùn tắc. Nhưng nhân viên thu phí phải tìm việc khác: đó chính là '+V('mất việc do tự động hoá','job displacement')+'.'],
+  [50,30,'Dùng trong bài viết','Một ví dụ cụ thể, có thật, dễ kiểm chứng: lợi cho người dùng và doanh nghiệp, thiệt cho người lao động phổ thông.']]},
+ r1b:{img:'factoryvn.jpg',ar:1280/831,place:'Nhà máy lắp ráp ô tô ở Việt Nam',q:'Mười năm nữa, bao nhiêu người trong ảnh vẫn còn việc?',pts:[
+  [30,72,'Công xưởng lắp ráp','Việt Nam có hàng triệu công nhân trong các nhà máy điện tử, ô tô, may mặc. Phần lớn làm một thao tác lặp lại cả ngày.'],
+  [72,40,'Robot vào dây chuyền','Các khâu nặng và độc hại như hàn, sơn, bốc xếp ngày càng giao cho robot. Máy làm liên tục, ít lỗi: '+V('tăng năng suất','boost productivity')+'.'],
+  [52,58,'Ai khó chuyển nghề nhất?','Công nhân lớn tuổi, ít bằng cấp khó học kỹ năng mới. Giải pháp hay gặp: doanh nghiệp và nhà nước cùng '+V('đào tạo lại người lao động','retrain workers')+'.'],
+  [50,12,'Ngoài nhà máy','Ngân hàng cũng vậy: phần lớn giao dịch chuyển lên ứng dụng, nhiều phòng giao dịch thu hẹp, nhân viên quầy giảm dần.']]},
+ r2a:{img:'jamhcm.jpg',ar:1280/854,place:'Giờ cao điểm ở TP. Hồ Chí Minh',q:'Đi làm 10 km mỗi sáng mất bao lâu?',pts:[
+  [45,55,'Mỗi sáng, mỗi chiều','Hàng triệu xe máy và ô tô cùng đổ ra đường. Quãng đường 10 km có thể mất cả tiếng: '+V('thời gian đi lại','commuting time')+' bị lãng phí.'],
+  [80,30,'Năm 2020–2021','Giãn cách xã hội buộc nhiều công ty cho nhân viên '+V('làm việc từ xa','work remotely')+'. Đường phố vắng hẳn, không khí sạch hơn thấy rõ.'],
+  [20,78,'Nhưng không phải ai cũng làm được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.'],
+  [55,20,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà. Đây là ý cân bằng tốt cho dạng bài Discuss both views.']]},
+ r2b:{img:'smartclass.jpg',ar:1280/853,place:'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh',q:'Mọi học sinh có học online như nhau không?',pts:[
+  [55,62,'Năm 2020–2021','Học sinh cả nước học qua Zoom, qua ứng dụng và cả trên truyền hình khi trường đóng cửa.'],
+  [25,55,'Thành phố và vùng núi','Ở thành phố, nhà có wifi và máy tính. Ở vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con: '+V('khoảng cách số','digital divide')+'.'],
+  [80,40,'Năm 2021','Chương trình “Sóng và máy tính cho em” quyên góp máy tính, phủ sóng cho học sinh khó khăn: ví dụ về vai trò của chính phủ và cộng đồng.'],
+  [42,30,'Bài học rút ra','Học online tiện, nhưng thiếu tương tác trực tiếp và dễ '+V('mất tập trung','get distracted')+'. Nhiều trường giữ lại cách học kết hợp.']]},
+ r3a:{img:'fruitvendor.jpg',ar:1280/853,place:'Một con phố ở Hà Nội',q:'Hai người bán trong ảnh, ai đang gặp khó?',pts:[
+  [52,74,'Gánh hàng rong','Ngay cả gánh hàng rong, quán nước vỉa hè giờ cũng có mã QR. Người mua quét mã, không cần tiền mặt.'],
+  [20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop: '+V('mua sắm trực tuyến','online shopping')+'.'],
+  [82,35,'Giao tận nhà','Hàng giao đến tận ngõ, tận làng chỉ sau một hai ngày, kèm mã miễn phí vận chuyển. Người mua lợi về giá và thời gian.'],
+  [50,15,'Mặt trái','Cửa hàng nhỏ khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả, hàng kém chất lượng bán qua mạng.']]},
+ r3b:{img:'mall.jpg',ar:1280/853,place:'Trung tâm thương mại ở trung tâm Hà Nội',q:'Quảng cáo ngày nay tìm đến em bằng cách nào?',pts:[
+  [55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.'],
+  [30,40,'Nhắm đúng từng người','Ứng dụng biết em vừa tìm gì, xem gì, rồi hiện đúng món đó: '+V('quảng cáo nhắm mục tiêu','targeted advertising')+'.'],
+  [78,45,'Livestream bán hàng','Người nổi tiếng livestream hàng giờ, hàng trăm nghìn người xem cùng lúc. Đã có những vụ quảng cáo sai sự thật bị xử phạt.'],
+  [50,85,'Ngày 11/11, 12/12','Đếm ngược, “chỉ còn 5 sản phẩm”, “giá sốc trong 10 phút” khiến nhiều bạn trẻ '+V('mua theo cảm hứng','impulse buying')+' rồi để đồ không dùng.']]},
+ r4a:{img:'kidphone.jpg',ar:1280/854,place:'Một cảnh rất quen trong nhiều gia đình',q:'Em dùng điện thoại bao nhiêu giờ mỗi ngày?',pts:[
+  [55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc: '+V('thời gian dùng màn hình','screen time')+' tăng.'],
+  [42,62,'Video ngắn chạy mãi','Hết video này, '+V('thuật toán','algorithm')+' tự đưa video khác hợp sở thích. Không có điểm dừng nên rất khó đặt máy xuống.'],
+  [75,75,'Ở trường','Từ năm 2020, quy định cho phép học sinh dùng điện thoại trong giờ học chỉ khi giáo viên cho phép và để phục vụ việc học.'],
+  [20,20,'Cho bài viết','Hậu quả cụ thể: ngồi nhiều, ít vận động, '+V('khả năng tập trung','attention span')+' giảm. Giải pháp: gia đình đặt giới hạn giờ dùng, trường dạy kỹ năng số.']]},
+ r4b:{img:'leak.jpg',ar:16/9,place:'Dữ liệu cá nhân trôi nổi khắp nơi',q:'Vì sao người lạ gọi điện biết rõ tên em?',pts:[
+  [30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi, tin nhắn biết rõ họ tên, địa chỉ, con học trường nào. Đó là dấu hiệu '+V('dữ liệu cá nhân','personal data')+' bị mua bán.'],
+  [62,30,'Lừa đảo qua mạng','Kẻ gian giả làm công an, ngân hàng, nhà trường để lừa chuyển tiền. Người lớn tuổi là nạn nhân thường gặp.'],
+  [70,70,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
+  [40,82,'Luật đã vào cuộc','Nghị định 13/2023 về bảo vệ dữ liệu cá nhân, rồi Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 1/1/2026: các công ty phải giữ '+V('quyền riêng tư','privacy')+' của người dùng.']]}
+};
+const fit=(s,on)=>{const ph=$('.vrph',s),d=R[s.id];if(!ph||!ph.clientWidth)return;const rc=ph.clientWidth/ph.clientHeight,ri=d.ar;
+  $$('.vpin',s).forEach(p=>{const x=+p.dataset.x/100,y=+p.dataset.y/100;let L,T;
+    if(ri>rc){L=.5+(x-.5)*ri/rc;T=y}else{L=x;T=.5+(y-.5)*rc/ri}
+    p.style.left=Math.max(4,Math.min(96,L*100))+'%';p.style.top=Math.max(5,Math.min(95,T*100))+'%'})};
+$$('.slide.vnr').forEach(s=>{const d=R[s.id];if(!d)return;s.dataset.steps=d.pts.length;
+  s.innerHTML=`<div class="vrph"><div class="vrin"><img src="${d.img}" alt="${d.place}">${d.pts.map((p,i)=>`<i class="vpin" data-x="${p[0]}" data-y="${p[1]}">${i+1}</i>`).join('')}</div><span class="vrloc">${d.place}</span></div>
+  <div class="vrside"><p class="vrtag">Thực tế ở Việt Nam</p><h2 class="vrq">${d.q}</h2><ol class="vrpts">${d.pts.map(p=>`<li><b>${p[2]}</b><p>${p[3]}</p></li>`).join('')}</ol></div>`;
+  STEP[s.id]=(s,n,quiet)=>{fit(s);const pins=$$('.vpin',s),li=$$('.vrpts li',s),inn=$('.vrin',s);
+    pins.forEach((p,i)=>{p.classList.toggle('in',i<n);p.classList.toggle('cur',i===n-1)});
+    li.forEach((l,i)=>{l.classList.toggle('in',i<n);l.classList.toggle('cur',i===n-1)});
+    const c=pins[n-1];if(c){inn.style.transformOrigin=`${c.style.left} ${c.style.top}`;inn.classList.add('zm')}else inn.classList.remove('zm');
+    s.classList.toggle('ask',n===0);if(!quiet)n?SFX.pop(n):SFX.whoosh()};
+  ENTER[s.id]=s=>STEP[s.id](s,+s.dataset.step||0,true);
+  STEP[s.id](s,0,true)});
+addEventListener('resize',()=>$$('.slide.vnr.on').forEach(s=>STEP[s.id](s,+s.dataset.step||0,true)));
+})();
+
 /* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
 const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();

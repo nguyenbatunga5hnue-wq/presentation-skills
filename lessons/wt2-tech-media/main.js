@@ -561,14 +561,25 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
         ['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh ≈ 6 lần tin thật (MIT, 2018)',''],
         ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>',''],
         ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span> (Nghị định 13/2023)','']]};
+const ANC={"robotBelt": [364, 250], "toll": [420, 150], "output": [520, 72], "weld": [250, 230], "jobLoss": [560, 250], "oldWorker": [150, 262], "retrain": [520, 180], "traffic": [300, 300], "remote": [420, 190], "family": [476, 190], "officeCost": [500, 240], "lonely": [270, 200], "lateNight": [450, 190], "onSite": [320, 250], "rewatch": [560, 160], "farReach": [570, 250], "divide": [480, 100], "distract": [320, 250], "shopApp": [140, 247], "compare": [320, 250], "seller": [110, 220], "freeApp": [515, 252], "target": [110, 300], "impulse": [202, 310], "influencer": [320, 190], "loop": [320, 200], "waste": [320, 290], "screenTime": [320, 230], "scroll": [320, 200], "attention": [530, 220], "sedentary": [300, 240], "reading": [200, 230], "algorithm": [410, 89], "fake": [320, 200], "myData": [500, 200], "breach": [320, 90]};
+const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobLoss": "tl", "oldWorker": "tr", "retrain": "tl", "traffic": "tc", "remote": "tr", "family": "tr", "officeCost": "tr", "lonely": "tr", "lateNight": "tc", "onSite": "tc", "rewatch": "br", "farReach": "tc", "divide": "tl", "distract": "tc", "shopApp": "tr", "compare": "bl", "seller": "tl", "freeApp": "tl", "target": "tl", "impulse": "tr", "influencer": "tl", "loop": "bl", "waste": "tl", "screenTime": "tl", "scroll": "tl", "attention": "bl", "sedentary": "tl", "reading": "tl", "algorithm": "bl", "fake": "tc", "myData": "tc", "breach": "bl"};
+  /* full-screen scene (16:9 slice of the 640×400 drawing); on click the idea grows out of a point in the scene along a pointer line, like a caption on a short video */
+  const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
   $$('.slide.nbk').forEach(s=>{const L=NB[s.id];if(!L)return;s.dataset.steps=L.length*2-1;
-    s.innerHTML=`<div class="nbstage">${L.map((x,i)=>`<svg class="nbsc" data-k="${i+1}" viewBox="0 0 640 400" aria-hidden="true">${S[x[0]]||''}</svg>`).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>
-     <div class="nbook"><span class="lab">Vở ghi</span><ol>${L.map((x,i)=>`<li data-k="${i+1}"><p>${x[1]}</p>${x[2]?`<em>${x[2]}</em>`:''}</li>`).join('')}</ol></div>`;
-    STEP[s.id]=(s,n,quiet)=>{const sc=Math.floor(n/2)+1,nt=Math.floor((n+1)/2);
-      $$('.nbsc',s).forEach(v=>{const k=+v.dataset.k;v.classList.toggle('in',k===sc)});
+    const cap=(x,i)=>{const [X,Y]=AP(x[0]);return `<div class="ttcap z-${ZONE[x[0]]||'tl'}" data-k="${i+1}"><p>${x[1]}</p>${x[2]?`<em>${x[2]}</em>`:''}</div>
+      <svg class="ttln" data-k="${i+1}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y}"/></svg><i class="ttdot" data-k="${i+1}" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i>`};
+    s.innerHTML=`<div class="nbstage">${L.map((x,i)=>`<svg class="nbsc" data-k="${i+1}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[x[0]]||''}</svg>`).join('')}
+     ${L.map(cap).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>`;
+    /* aim the pointer line at the nearest edge of the caption and grow the caption from the scene point */
+    const aim=k=>{const st=$('.nbstage',s),c=$(`.ttcap[data-k="${k}"]`,s),ln=$(`.ttln[data-k="${k}"] line`,s);if(!st.offsetWidth)return;
+      const W=st.offsetWidth,H=st.offsetHeight,[X,Y]=AP(L[k-1][0]),l=c.offsetLeft/W*100,t=c.offsetTop/H*100,w=c.offsetWidth/W*100,h=c.offsetHeight/H*100;
+      const cx=Math.max(l+4,Math.min(l+w-4,X)),inV=Y>=t&&Y<=t+h,fx=inV?(X<l?l:l+w):cx,fy=inV?Y:(Y<t?t:t+h);
+      ln.setAttribute('x2',fx);ln.setAttribute('y2',fy);c.style.transformOrigin=`${((X-l)/w*100).toFixed(0)}% ${((Y-t)/h*100).toFixed(0)}%`};
+    STEP[s.id]=(s,n,quiet)=>{const sc=Math.floor(n/2)+1,shown=n%2===1;if(shown)aim(sc);
+      $$('.nbsc',s).forEach(v=>{const k=+v.dataset.k;v.classList.toggle('in',k===sc);v.classList.toggle('past',k<sc)});
+      $$('.ttcap,.ttdot,.ttln',s).forEach(c=>{const k=+c.dataset.k;c.classList.toggle('in',k===sc&&shown)});
       $$('.nbdots i',s).forEach(d=>{const k=+d.dataset.k;d.classList.toggle('cur',k===sc);d.classList.toggle('dn',k<sc)});
-      $$('.nbook li',s).forEach(li=>{const k=+li.dataset.k;li.classList.toggle('in',k<=nt);li.classList.toggle('cur',k===nt&&n%2===1)});
-      if(quiet||!n)return;n%2?SFX.pop(3):SFX.whoosh()};
+      if(quiet||!n)return;shown?SFX.pop(3):SFX.whoosh()};
     STEP[s.id](s,0,true)});
 })();
 

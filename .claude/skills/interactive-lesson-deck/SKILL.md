@@ -1,6 +1,6 @@
 ---
 name: interactive-lesson-deck
-description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
+description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Writing Task 2 topic lessons (full-screen motion scenes, one per idea, whose idea and vocabulary pop out like short-video captions, interleaved with real Vietnamese photos, the teacher's own screenshots, news headlines and clips; a council-meeting Ideas Bank), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
 ---
 
 # Interactive lesson deck (teacher's house style)
@@ -19,6 +19,10 @@ everything; students watch the projector. Reference builds:
 - `lessons/reading-matching-headings/` (IELTS Reading, Matching Headings, 5 passages of one
   textbook unit). Copy it for any reading task that matches paragraphs to headings or
   information to categories: see "Reading lessons" below.
+- `lessons/wt2-tech-media/` (IELTS Writing Task 2, one topic: background knowledge, Ideas
+  Bank, thinking frame, guided writing). Copy it for any WT2 topic lesson: full-screen motion
+  scenes with ideas popping out like short-video captions, real Vietnamese examples
+  interleaved, a council-meeting Ideas Bank. See "Topic background-knowledge lessons" below.
 
 ## House style (what the user has asked for, in their words, over several rounds)
 
@@ -172,6 +176,100 @@ groups trước". Build: `lessons/reading-matching-headings/`.
 - Paragraph text size steps down by length (`.long` > 780 chars, `.xlong` > 1000) so the
   longest paragraph fits without scrolling at 1280×720.
 
+## Topic background-knowledge lessons (WT2 pattern: "dạy kiến thức nền")
+
+Reference build: `lessons/wt2-tech-media/` (IELTS Writing Task 2, Chuyên đề 2 · Công nghệ,
+truyền thông & lao động). Copy it for any WT2 topic (environment, education, health, crime…).
+It took many rounds of feedback to reach; the rules below are what the user settled on, so a
+new topic deck should start here, not at the first draft.
+
+**Final lesson flow:** title → 6-axis route (this topic highlighted) → lead-in (3 real prompts,
+each with a photo) → for each sub-topic: dark divider (title only) → 2–3 full-screen motion
+slides → one vocabulary slide → Ideas Bank council meeting → thinking frame (the house) →
+apply the house to each prompt → guided writing → sample essay.
+
+**Earlier drafts → final (what changed and why):**
+
+| Earlier drafts | Final | User's words |
+|---|---|---|
+| Sub-topic slides with a question heading ("Người thu phí giờ ở đâu?") and a 4-step build | No explanatory headings; the motion carries the idea, the teacher says the heading | "Không cần phải phân biệt rạch ròi bằng các tên tiêu đề… Việc đó hãy để giáo viên tự làm" |
+| Pre-rendered clips (Remotion) on divider slides | Every motion drawn in the deck (SVG + CSS), one scene per idea | "bỏ các remotion đi, chuyển thành các motion graphics" |
+| Theory, vocabulary and photos on separate slides that did not match | One idea = one scene = one caption with its vocabulary | "lý thuyết, từ vựng và hình ảnh thật sự chưa phù hợp với nhau" |
+| Scene beside a "class notebook" panel | Full-screen scene; the idea pops out of the scene like a short-video caption | "giống như một cái video ở trên TikTok, motion sẽ tràn màn hình, rồi từ vựng sẽ từ cái motion mà hiện ra" |
+| No real-life material in the theory | Real Vietnamese examples after the ideas | "bài viết còn thiếu tính thực tế… cụ thể ở Việt Nam như thế nào" |
+| Real-life photos as separate slides after the motions | Photos interleaved inside the motion sequence | "lồng ghép song song cùng với Motion… chứ không phải là tách thành hai phần riêng biệt" |
+| One photo reused for 3–4 points | One photo per point, never reused | "không phải dùng đi dùng lại một ảnh nữa" |
+| Generic stock photos to fill every idea | Fewer, sharper photos; the teacher's own material first; weak ones cut | "cắt bớt 1 số hình ảnh ít liên quan… Chọn hình ảnh thể hiện rõ ràng point đang nói" |
+
+### The motion sequence (where most of the rounds went)
+
+Each sub-topic slide (`<section class="slide nbk">`, filled by `main.js`: `NB`, `S`, `ANC`,
+`ZONE`, `RL`, `IM`, `PF`) is a vertical stack of full-screen frames; → moves one frame:
+
+1. **Scene.** A full-screen SVG drawing (`viewBox 0 0 640 400`, `preserveAspectRatio="xMidYMid
+   slice"`) that animates the idea on its own (a robot arm on a belt, a toll barrier that
+   opens with no one in the booth, a clock and a car queue). No heading, no label.
+2. **Idea.** A white boxed caption grows out of an anchor point in the scene along a pointer
+   line (`.ttcap`, `.ttln`, `.ttdot`). It holds the idea in short Vietnamese, with the key
+   term as a `.vt` chip (click → English + sound) or a blue collocation chip. Put it in a
+   corner zone (`ZONE`: tl/tr/tc/bl/br) that does not cover the anchor or the moving parts.
+3. **Real life, 0–2 frames.** The screen swipes up to a full-screen photo with a slow zoom
+   towards a pulsing yellow pin, a small location label bottom-left, and a card
+   "THỰC TẾ Ở VIỆT NAM" + a red heading + one or two concrete sentences, placed opposite the
+   pin. Optional: a newspaper clipping (headline quoted, outlet named) or a vertical video.
+4. The next scene swipes up. A vertical dot column on the right shows which idea is on.
+
+Rules for the real-life frames (rounds 6–8):
+- **Concrete Vietnam facts**, not general statements: a date, a law, a programme, a number
+  (thu phí không dừng from 1/8/2022; Nghị định 13/2023 and the Luật Bảo vệ dữ liệu cá nhân
+  in force 1/1/2026; face check for transfers over 10 million đồng from 1/7/2024; "Sóng và
+  máy tính cho em" 2021). Ask the teacher to check dates and figures before class.
+- **The photo must show the point plainly.** If no photo shows it, leave the idea with its
+  motion only. Not every idea needs a photo.
+- **One photo per point**, never reused within the deck.
+- **The teacher's own material beats stock photos**: screenshots of students messaging the
+  teacher at 23:14 and 05:02 (blur the avatars), the teacher's own Shopee yearly spending
+  summary, a livestream "chốt đơn" clip, the headline of a Vietnamese news article. Ask for
+  such material when a topic is personal to the class.
+- Vietnamese photos over foreign ones; when a photo is not from Vietnam, the label stays
+  generic ("Làm việc tại nhà") and never claims a place.
+- No named people on slides. A public figure in a photo is captioned generically
+  ("Một 'idol mạng' khoe tiền").
+- Credits only in `credits.json`, never on the slide.
+
+### Vocabulary
+
+The idea is written in Vietnamese, the term sits in it as a `.vt` chip, and the sub-topic's
+vocabulary slide (`.vgrid data-terms="…"`) collects the same terms with a collocation. Add the
+domain words the teacher names; for jobs and automation: assembly line, repetitive tasks,
+manual labour, low-skilled workers.
+
+### Ideas Bank: the city council meeting (`#sIdeas`)
+
+A proposal is read, the chair decides. If the chair opposes, the members get persuasion
+turns and the chair is asked again after each one, until the chair agrees; only then come the
+critiques, then the class vote. The minutes keep only the last 4 lines. The zoom on the
+speaker must never cover the proposal sheet: keep that sheet in a fixed strip at the top.
+
+### Technical notes for this pattern
+
+- Frame order is a flat timeline built per slide: scene, idea, then the scene's photos; each
+  layer has `data-l`, the current one `.in`, earlier ones `.past` (slide up and out).
+- Pins are given in % of the photo and mapped to the 16:9 screen (`PP`): photos use
+  `object-fit:cover`, the vertical video `contain`.
+- Video: transcode phone clips (often HEVC) to H.264 540p
+  (`ffmpeg -vf scale=540:-2 -c:v libx264 -crf 27 -pix_fmt yuv420p -c:a aac -movflags +faststart`).
+  Play it when its frame comes in, pause it when the frame or the slide is left (`LEAVE`).
+  Show a vertical clip whole over a blurred, darkened still of itself, with the card beside it.
+- Spell every media file name out as a string (`PF={toll2:'toll2.jpg',…,live_mp4:'live.mp4'}`)
+  so `pack_offline.py` can inline it; names built in templates (`${k}.jpg`) are missed.
+- Edit keys (`slideId:index`) count the editable text in DOM order, so adding or removing a
+  photo frame shifts them. Before republishing, read `edits.json`; if a saved edit sits on a
+  frame you changed, write the edited text into the source and drop that key.
+- Wikimedia Commons throttles downloads hard (about 15 files in half an hour): fetch in one
+  slow background run, then choose. A blocked news site: take the headline from the URL slug
+  and tell the teacher to check the wording.
+
 ## Motion graphics
 
 `pics.js` defines `window.MG[key]` = an SVG string (viewBox 120×90, flat shapes in the deck's
@@ -307,7 +405,7 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
   colour and size under `.lts .lt`.
 - Images whose file name sits only in JavaScript data (photo cards built by JS) are not
   `src="…"` in the HTML; `pack_offline.py` inlines any quoted local file name it finds, so
-  keep them as plain `'name.jpg'` strings.
+  keep them as plain `'name.jpg'` strings (`.mp4` too: it inlines video as well).
 - The teacher may save edits from the page while you work: a publish then fails with a
   conflict on `edits.json`. Read it, keep the slide structure the keys (`slideId:index`)
   point at, and republish `index.html` alone on the live version.

@@ -11,12 +11,6 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Metro_train_entering_Vanh_Dai_3_station.jpg"
  },
- "metro-hcm.jpg": {
-  "title": "11-01-2025 Line 1 Ho Chi Minh City metro for Ben Thanh Station 16.jpg",
-  "author": "Xuanphuocle",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:11-01-2025_Line_1_Ho_Chi_Minh_City_metro_for_Ben_Thanh_Station_16.jpg"
- },
  "park.jpg": {
   "title": "Thong Nhat Park Sep 2023.jpg",
   "author": "Trung geo",
@@ -71,12 +65,6 @@
   "license": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:My_Dinh_National_Stadium_in_state_of_disrepair.jpg"
  },
- "p1.jpg": {
-  "title": "USAID supports distribution of eyeglasses to pupils and teachers in Quoc Oai, Hanoi. (11511025814).jpg",
-  "author": "USAID Vietnam",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:USAID_supports_distribution_of_eyeglasses_to_pupils_and_teachers_in_Quoc_Oai,_Hanoi._(11511025814).jpg"
- },
  "clinic.jpg": {
   "title": "Trạm y tế xã Vĩnh Trạch.jpg",
   "author": "Bùi Thụy Đào Nguyên",
@@ -88,5 +76,11 @@
   "author": "Martin Lewison from Forest Hills, NY, U.S.A.",
   "license": "CC BY 2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Coca_Cola_at_Phu_Quoc_International_Airport_(49373980036).jpg"
+ },
+ "jamhcm.jpg": {
+  "title": "Mức độ kẹt xe kinh hoàng tại Thành phố Hồ Chí Minh.jpg",
+  "author": "Huỳnh Thanh Huy, 17th Annual Photo Contest. Đăng tải bởi Bảo Khương 1997, Đại học Kiến Trúc.",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:M%E1%BB%A9c_%C4%91%E1%BB%99_k%E1%BA%B9t_xe_kinh_ho%C3%A0ng_t%E1%BA%A1i_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh.jpg"
  }
 }

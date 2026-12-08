@@ -184,9 +184,23 @@ It took many rounds of feedback to reach; the rules below are what the user sett
 new topic deck should start here, not at the first draft.
 
 **Final lesson flow:** title → 6-axis route (this topic highlighted) → lead-in (3 real prompts,
-each with a photo) → for each sub-topic: dark divider (title only) → 2–3 full-screen motion
-slides → one vocabulary slide → Ideas Bank council meeting → thinking frame (the house) →
-apply the house to each prompt → guided writing → sample essay.
+each with a photo) → **thinking frame (the house) taught first** → **overview hub** ("X tác
+động đến những khía cạnh nào?": topic in the centre, one node per sub-topic, click a node to
+jump to its divider, a "và còn nữa…" row of aspects not covered) → for each sub-topic: dark
+divider (title + aspect bar showing where we are) → 2–3 full-screen motion slides with real
+photos → **"· ghi theo khung" slide** → one vocabulary slide → **summary slide** (one column
+per sub-topic: Được / Mất / Việt Nam / vocab chips) → Ideas Bank council meeting → apply the
+house to each prompt → guided writing → sample essay.
+
+**Implicit frame teaching** ("dạy theo kiểu implicit – học sinh biết khung, giáo viên giảng, tự
+note lại ideas theo khung"): the "ghi theo khung" slide shows the house with the sub-topic on
+the foundation and, one card at a time, the floor question (① Ngắn hạn → ② Dài hạn → ③ Xã
+hội) with EMPTY Được/Mất columns, then the lens chips. The ideas are NOT printed; the teacher
+says them and students write them in their notebooks. The ideas appear in writing only once,
+on the summary slide after all sub-topics.
+
+**Pitfall:** `slides.html` must begin with `<main id="viewport"><div id="stage">` (the bar
+closes it). Without it the bottom tab bar disappears: "chưa có thanh tab bên dưới".
 
 **Earlier drafts → final (what changed and why):**
 

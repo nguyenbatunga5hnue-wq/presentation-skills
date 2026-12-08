@@ -640,6 +640,78 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   LEAVE.push(()=>$$('video.phv').forEach(v=>v.pause()));
 })();
 
+/* ================= Overview → frame analysis per aspect → summary =================
+   sOver: what technology touches (4 aspects taught today, 3 more faint); each aspect node jumps to its divider.
+   f1–f4: after each aspect's motion slides, the class notes ideas into the house frame (implicit: questions only, no answers).
+   sSum: every background idea of the four aspects on one slide, for the class to check their notes. */
+(()=>{
+const ASP=[['robot','Việc làm','Máy móc thay người','t1','#1F5FD6'],['wfh','Cách làm & học','Làm việc, học online','t2','#18794E'],
+  ['live','Mua sắm & quảng cáo','Sàn online, livestream','t3','#C25E0C'],['data','Màn hình & dữ liệu','Ứng dụng, mạng xã hội','t4','#B42318']];
+const MORE=[['hospital','Sức khỏe'],['ax3','Môi trường'],['ax6','Văn hóa & giải trí']];
+/* --- overview hub --- */
+const ov=$('#sOver');
+if(ov){const P=[[21,22],[79,22],[21,74],[79,74]];
+  ov.innerHTML=`<div class="hdr"><h2>Công nghệ tác động đến những khía cạnh nào?</h2></div><div class="hub">
+   <svg class="hubln" viewBox="0 0 100 100" preserveAspectRatio="none">${P.map((p,i)=>`<line pathLength="1" data-s="${i+1}" x1="50" y1="52" x2="${p[0]}" y2="${p[1]}" style="--c:${ASP[i][4]}"/>`).join('')}
+<line class="faint" data-s="5" x1="50" y1="52" x2="50" y2="92"/></svg>
+   <div class="hubc"><span class="mg" data-mg="coder"></span><b>Công nghệ</b></div>
+   ${ASP.map((a,i)=>`<div class="hubn" data-s="${i+1}" data-go="${a[3]}" style="left:${P[i][0]}%;top:${P[i][1]}%;--c:${a[4]}"><span class="mg" data-mg="${a[0]}"></span><div><i>${i+1}</i><b>${a[1]}</b><span>${a[2]}</span></div></div>`).join('')}
+   <div class="hubmore" data-s="5"><em>và còn nữa…</em>${MORE.map(m=>`<span><span class="mg" data-mg="${m[0]}"></span>${m[1]}</span>`).join('')}</div>
+  </div>`;
+  ov.dataset.steps=5;
+  ov.addEventListener('click',e=>{const n=e.target.closest('.hubn[data-go]');if(!n||editing())return;e.stopPropagation();DECK.show(DECK.indexOf(n.dataset.go))});
+  STEP.sOver=(s,n)=>{n===5?SFX.chime():n?SFX.pop(n):SFX.tick()}}
+/* --- dividers show where we are among the four aspects --- */
+ASP.forEach((a,i)=>{const d=$('#'+a[3]);if(!d)return;d.insertAdjacentHTML('beforeend',`<div class="aspbar">${ASP.map((b,j)=>`<span class="${j<i?'dn':j===i?'cur':''}" style="--c:${b[4]}"><span class="mg" data-mg="${b[0]}"></span>${b[1]}</span>`).join('')}</div>`)});
+/* --- frame analysis per aspect (implicit) --- */
+const LN={ax1:'Chính phủ & ngân sách',ax2:'Công nghệ & lao động',ax3:'Môi trường',ax4:'Giáo dục & con người',ax5:'Xã hội & sức khỏe',ax6:'Văn hóa & toàn cầu hóa'};
+const FA={
+ f1:[0,['Người lao động, doanh nghiệp được / mất gì ngay?','5–10 năm nữa, thị trường việc làm ra sao?','Xã hội, nhà nước được / mất gì?'],['ax2','ax4','ax1']],
+ f2:[1,['Người đi làm, đi học được / mất gì ngay?','Lâu dài: kỹ năng, sức khỏe, gia đình ra sao?','Công ty, thành phố, vùng xa được / mất gì?'],['ax2','ax4','ax5']],
+ f3:[2,['Người mua, người bán được / mất gì ngay?','Lâu dài: tiền bạc, thói quen, lối sống ra sao?','Chợ truyền thống, môi trường, xã hội được / mất gì?'],['ax2','ax5','ax3','ax6']],
+ f4:[3,['Người dùng (nhất là trẻ em) được / mất gì ngay?','Lâu dài: tập trung, đọc viết, sức khỏe ra sao?','Xã hội, nhà nước được / mất gì?'],['ax4','ax5','ax1']]};
+const house=(c,lab)=>`<svg class="fah" viewBox="0 0 300 300" aria-hidden="true">
+  <path class="froof" d="M30 96L150 22L270 96z" fill="#E2622D" stroke="#16213A" stroke-width="4" stroke-linejoin="round"/><text x="150" y="80" text-anchor="middle" class="fat w">Quan điểm</text>
+  ${[0,1,2].map(i=>`<g class="ffl" data-f="${i+1}"><rect x="46" y="${100+i*52}" width="208" height="46" rx="6"/><text x="150" y="${129+i*52}" text-anchor="middle" class="fat">${['③ Xã hội','② Dài hạn','① Ngắn hạn'][i]}</text></g>`).join('')}
+  <g class="fbr"><rect x="46" y="100" width="208" height="150" rx="6" fill="none" stroke-width="0"/></g>
+  <rect x="26" y="256" width="248" height="34" rx="6" fill="${c}"/><text x="150" y="279" text-anchor="middle" class="fat w">${lab}</text></svg>`;
+Object.entries(FA).forEach(([id,[ai,qs,ls]])=>{const s=$('#'+id);if(!s)return;const a=ASP[ai];s.dataset.steps=4;s.style.setProperty('--c',a[4]);
+  s.innerHTML=`<div class="hdr"><h2>${a[1]} · ghi theo khung</h2></div><div class="fa">
+   <div class="fal">${house(a[4],a[1])}</div>
+   <div class="far">
+    <div class="one">${qs.map((q,i)=>`<div class="faq" data-o="${i+1}"><span class="fan">${['① Ngắn hạn','② Dài hạn','③ Xã hội'][i]}</span><p>${q}</p>
+      <div class="fcols"><div class="fc g"><b>Được</b><i></i><i></i><i></i></div><div class="fc r"><b>Mất</b><i></i><i></i><i></i></div></div></div>`).join('')}
+     <div class="faq" data-o="4"><span class="fan">Gạch · lăng kính</span><p>Mỗi ý em vừa ghi nhìn từ góc nào? Ghi tên lăng kính cạnh ý.</p>
+      <div class="flens">${ls.map(k=>`<span><span class="mg" data-mg="${k}"></span>${LN[k]}</span>`).join('')}</div></div>
+    </div>
+    <p class="fnote"><span class="mg" data-mg="house"></span>Nghe giảng, tự ghi ý vào vở theo khung</p>
+   </div></div>`;
+  STEP[id]=(s,n)=>{$$('.ffl',s).forEach(g=>{const f=+g.dataset.f,k=4-f;g.classList.toggle('cur',n===k);g.classList.toggle('dn',n>k)});s.classList.toggle('lens',n===4);n?SFX.pop(n):SFX.tick()}});
+/* --- summary of all background knowledge --- */
+const SUM=[
+ [['Tăng năng suất, làm nhanh, ít lỗi','Máy làm việc nặng, độc hại thay người','Dịch vụ nhanh hơn: thu phí không dừng'],
+  ['Lao động phổ thông, việc lặp lại mất việc','Người lớn tuổi khó học kỹ năng mới','Cần đào tạo lại người lao động'],
+  'Thu phí không dừng từ 1/8/2022 · robot trong dây chuyền lắp ráp',['automation','assembly line','repetitive tasks','job displacement','boost productivity','low-skilled workers']],
+ [['Bớt thời gian đi lại, kẹt xe','Cân bằng công việc – cuộc sống; công ty bớt chi phí','Học lại bài; bài giảng đến được vùng xa'],
+  ['Ít giao tiếp trực tiếp, cô đơn','Việc lẫn vào giờ nghỉ','Nhiều nghề không làm từ xa được; khoảng cách số; dễ mất tập trung'],
+  'Giãn cách 2020–2021 · “Sóng và máy tính cho em” (2021)',['remote working','commute','work-life balance','face-to-face interaction','digital divide']],
+ [['Tiện, giao tận nhà, dễ so giá','Người bán nhỏ bán được khắp nước','Quảng cáo nuôi app, video miễn phí'],
+  ['Quảng cáo nhắm mục tiêu, mua bốc đồng','Chạy theo idol, chủ nghĩa tiêu dùng','Chợ truyền thống, cửa hàng nhỏ vắng khách'],
+  'Livestream “chốt đơn”, sale 11/11 · chợ truyền thống vắng khách',['targeted advertising','impulse buying','consumerism','influencer','materialistic','role model']],
+ [['Dịch vụ cá nhân hóa, tiện lợi','Kết nối, tra cứu nhanh'],
+  ['Nghiện màn hình, giảm tập trung, ít vận động','Thuật toán đẩy tin sốc, tin sai lệch','Lộ dữ liệu cá nhân, lừa đảo'],
+  'Xác thực khuôn mặt từ 1/7/2024 · Luật Bảo vệ dữ liệu cá nhân (1/1/2026)',['screen time','addictive','attention span','algorithm','personal data','data breach']]];
+const sm=$('#sSum');
+if(sm){sm.dataset.steps=4;
+  sm.innerHTML=`<div class="hdr"><h2>Tổng hợp kiến thức nền</h2></div><div class="sumg">${SUM.map((c,i)=>`<div class="sumc" data-s="${i+1}" style="--c:${ASP[i][4]}">
+   <div class="sumh"><span class="mg" data-mg="${ASP[i][0]}"></span><b>${ASP[i][1]}</b></div>
+   <div class="sumr g"><em>Được</em><ul>${c[0].map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <div class="sumr r"><em>Mất</em><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <div class="sumr v"><em>Việt Nam</em><p>${c[2]}</p></div>
+   <div class="sumv">${c[3].map(k=>{const v=VM[k];return v?`<span class="vt" data-en="${v[1]}">${v[2]}</span>`:''}).join('')}</div></div>`).join('')}</div>`;
+  STEP.sSum=(s,n)=>{n===4?SFX.chime():n?SFX.pop(n):SFX.tick()}}
+})();
+
 /* ================= Vocab Bank tracker: how many of the 29 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
 const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();

@@ -541,7 +541,7 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
         ['onSite','Bác sĩ, thợ xây, shipper không làm từ xa được','jobs that require physical presence']],
    n2c:[['rewatch','Học qua video: xem lại bài bao nhiêu lần cũng được','learn at their own pace'],
         ['farReach','Bài giảng hay đến được vùng xa','access to education'],
-        ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span> (9/2021: "Sóng và máy tính cho em")',''],
+        ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span>',''],
         ['distract','Dễ mất tập trung: game, tin nhắn, video','easily distracted']],
    n3a:[['shopApp','Mua qua app, giao tận nhà: mua mọi lúc, đỡ đi lại','online shopping · home delivery'],
         ['compare','Nhiều lựa chọn, dễ so giá, đọc đánh giá','compare prices'],
@@ -560,89 +560,77 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
    n4b:[['algorithm','<span class="vt" data-en="algorithm">Thuật toán</span> đẩy bài gây sốc lên đầu để giữ em xem lâu',''],
         ['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh ≈ 6 lần tin thật (MIT, 2018)',''],
         ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>',''],
-        ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span> (Nghị định 13/2023)','']]};
+        ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span>','']]};
 const ANC={"robotBelt": [364, 250], "toll": [420, 150], "output": [520, 72], "weld": [250, 230], "jobLoss": [560, 250], "oldWorker": [150, 262], "retrain": [520, 180], "traffic": [300, 300], "remote": [420, 190], "family": [476, 190], "officeCost": [500, 240], "lonely": [270, 200], "lateNight": [450, 190], "onSite": [320, 250], "rewatch": [560, 160], "farReach": [570, 250], "divide": [480, 100], "distract": [320, 250], "shopApp": [140, 247], "compare": [320, 250], "seller": [110, 220], "freeApp": [515, 252], "target": [110, 300], "impulse": [202, 310], "influencer": [320, 190], "loop": [320, 200], "waste": [320, 290], "screenTime": [320, 230], "scroll": [320, 200], "attention": [530, 220], "sedentary": [300, 240], "reading": [200, 230], "algorithm": [410, 89], "fake": [320, 200], "myData": [500, 200], "breach": [320, 90]};
 const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobLoss": "tl", "oldWorker": "tr", "retrain": "tl", "traffic": "tc", "remote": "tr", "family": "tr", "officeCost": "tr", "lonely": "tr", "lateNight": "tc", "onSite": "tc", "rewatch": "br", "farReach": "tc", "divide": "tl", "distract": "tc", "shopApp": "tr", "compare": "bl", "seller": "tl", "freeApp": "tl", "target": "tl", "impulse": "tr", "influencer": "tl", "loop": "bl", "waste": "tl", "screenTime": "tl", "scroll": "tl", "attention": "bl", "sedentary": "tl", "reading": "tl", "algorithm": "bl", "fake": "tc", "myData": "tc", "breach": "bl"};
   /* full-screen scene (16:9 slice of the 640×400 drawing); on click the idea grows out of a point in the scene along a pointer line, like a caption on a short video */
   const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
-  $$('.slide.nbk').forEach(s=>{const L=NB[s.id];if(!L)return;s.dataset.steps=L.length*2-1;
+
+  const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
+  const IM={toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],factoryvn:[1280/831,'Nhà máy lắp ráp ô tô ở Việt Nam'],jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],
+   smartclass:[1280/853,'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh'],fruitvendor:[1280/853,'Một con phố ở Hà Nội'],mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],
+   kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],leak:[16/9,'Dữ liệu cá nhân trôi nổi khắp nơi']};
+  /* scene -> [[photo, x%, y% on the photo, heading, explanation], ...] shown right after that scene's idea */
+  const RL={
+   robotBelt:[['factoryvn',30,72,'Ở Việt Nam','Hàng triệu công nhân trong các nhà máy điện tử, ô tô, may mặc. Phần lớn làm một thao tác lặp lại cả ngày.']],
+   toll:[['toll2',50,52,'Trước đây','Mỗi cabin có một nhân viên thu tiền, xé vé, đổi tiền lẻ. Giờ cao điểm, xe xếp hàng dài trước trạm.'],
+         ['toll2',36,80,'Từ 1/8/2022','Cao tốc chuyển hẳn sang thu phí không dừng: xe dán thẻ, camera đọc biển số, tiền tự trừ trong tài khoản. Xe đi qua không cần dừng.']],
+   output:[['factoryvn',72,40,'Robot vào dây chuyền','Các khâu nặng và độc hại như hàn, sơn, bốc xếp ngày càng giao cho robot. Máy làm liên tục, ít lỗi.']],
+   jobLoss:[['toll2',72,60,'Ai được, ai mất?','Tài xế tiết kiệm thời gian, trạm bớt ùn tắc. Nhưng nhân viên thu phí phải tìm việc khác. Ngân hàng cũng vậy: giao dịch lên ứng dụng, nhân viên quầy giảm dần.']],
+   oldWorker:[['factoryvn',52,58,'Ai khó chuyển nghề nhất?','Công nhân lớn tuổi, ít bằng cấp khó học kỹ năng mới. Doanh nghiệp và nhà nước cần cùng '+V('đào tạo lại người lao động','retrain workers')+'.']],
+   traffic:[['jamhcm',45,55,'Mỗi sáng, mỗi chiều','Hàng triệu xe máy và ô tô cùng đổ ra đường. Quãng đường 10 km có thể mất cả tiếng.']],
+   remote:[['jamhcm',80,30,'Năm 2020–2021','Giãn cách xã hội buộc nhiều công ty cho nhân viên làm tại nhà. Đường phố vắng hẳn, không khí sạch hơn thấy rõ.']],
+   officeCost:[['jamhcm',55,22,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà. Một ý cân bằng tốt cho dạng Discuss both views.']],
+   onSite:[['jamhcm',20,76,'Không phải ai cũng ở nhà được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.']],
+   rewatch:[['smartclass',55,62,'Năm 2020–2021','Học sinh cả nước học qua Zoom, qua ứng dụng và cả trên truyền hình khi trường đóng cửa.']],
+   divide:[['smartclass',25,55,'Thành phố và vùng núi','Ở thành phố, nhà có wifi và máy tính. Ở vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con.'],
+           ['smartclass',80,40,'Năm 2021','Chương trình “Sóng và máy tính cho em” quyên góp máy tính, phủ sóng cho học sinh khó khăn: vai trò của chính phủ và cộng đồng.']],
+   distract:[['smartclass',42,32,'Bài học rút ra','Học online tiện nhưng thiếu tương tác trực tiếp. Nhiều trường giữ lại cách học kết hợp.']],
+   shopApp:[['fruitvendor',20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop. Hàng giao tận ngõ, tận làng sau một hai ngày.']],
+   seller:[['fruitvendor',52,74,'Gánh hàng rong','Ngay cả gánh hàng rong, quán nước vỉa hè giờ cũng có mã QR. Người mua quét mã, không cần tiền mặt.'],
+           ['fruitvendor',75,40,'Mặt trái','Cửa hàng nhỏ khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả bán qua mạng.']],
+   freeApp:[['mall',55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.']],
+   target:[['mall',30,40,'Nhắm đúng từng người','Em vừa tìm một đôi giày, lát sau mở Facebook, TikTok đã thấy quảng cáo đúng đôi giày đó.']],
+   impulse:[['mall',50,85,'Ngày 11/11, 12/12','Đếm ngược, “chỉ còn 5 sản phẩm”, “giá sốc trong 10 phút” khiến nhiều bạn trẻ mua rồi để đó không dùng.']],
+   influencer:[['mall',78,45,'Livestream bán hàng','Người nổi tiếng livestream hàng giờ, hàng trăm nghìn người xem cùng lúc. Đã có những vụ quảng cáo sai sự thật bị xử phạt.']],
+   screenTime:[['kidphone',55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc.']],
+   scroll:[['kidphone',42,62,'Video ngắn chạy mãi','Hết video này, ứng dụng tự đưa video khác hợp sở thích. Không có điểm dừng nên rất khó đặt máy xuống.']],
+   attention:[['kidphone',75,75,'Ở trường','Từ năm 2020, học sinh chỉ được dùng điện thoại trong giờ học khi giáo viên cho phép và để phục vụ việc học.']],
+   myData:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi, tin nhắn biết rõ họ tên, địa chỉ, con học trường nào. Dữ liệu đã bị mua bán.']],
+   breach:[['leak',62,30,'Lừa đảo qua mạng','Kẻ gian giả làm công an, ngân hàng, nhà trường để lừa chuyển tiền. Người lớn tuổi là nạn nhân thường gặp.'],
+           ['leak',70,70,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
+           ['leak',40,82,'Luật đã vào cuộc','Nghị định 13/2023, rồi Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 1/1/2026: các công ty phải bảo vệ dữ liệu người dùng.']]};
+  /* photo point -> where it sits on the full 16:9 screen once the photo covers it */
+  const PP=(im,x,y)=>{const ri=IM[im][0],rc=16/9;let L=x/100,T=y/100;if(ri<rc)T=.5+(T-.5)*rc/ri;else L=.5+(L-.5)*ri/rc;
+    return [Math.max(6,Math.min(94,L*100)),Math.max(8,Math.min(92,T*100))]};
+  $$('.slide.nbk').forEach(s=>{const L=NB[s.id];if(!L)return;
+    /* frames: scene, its idea, then the real photos that go with it */
+    const F=[],PH=[];let lay=0;
+    L.forEach((x,i)=>{F.push({k:i+1,cap:0,lay:lay});F.push({k:i+1,cap:1,lay:lay});lay++;
+      (RL[x[0]]||[]).forEach(r=>{PH.push(r);F.push({k:i+1,cap:0,lay:lay,ph:PH.length});lay++})});
+    s.dataset.steps=F.length-1;
     const cap=(x,i)=>{const [X,Y]=AP(x[0]);return `<div class="ttcap z-${ZONE[x[0]]||'tl'}" data-k="${i+1}"><p>${x[1]}</p>${x[2]?`<em>${x[2]}</em>`:''}</div>
       <svg class="ttln" data-k="${i+1}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y}"/></svg><i class="ttdot" data-k="${i+1}" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i>`};
-    s.innerHTML=`<div class="nbstage">${L.map((x,i)=>`<svg class="nbsc" data-k="${i+1}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[x[0]]||''}</svg>`).join('')}
-     ${L.map(cap).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>`;
+    const phf=(r,j)=>{const [X,Y]=PP(r[0],r[1],r[2]),side=X<50?'right:4%':'left:4%',vert=Y<50?'bottom:9%':'top:7%';
+      return `<div class="ttph" data-r="${j+1}"><div class="phin" style="transform-origin:${X.toFixed(1)}% ${Y.toFixed(1)}%"><img src="${r[0]}.jpg" alt="${IM[r[0]][1]}"></div>
+       <i class="vpin" style="left:${X.toFixed(1)}%;top:${Y.toFixed(1)}%"></i><span class="vrloc">${IM[r[0]][1]}</span>
+       <div class="phcap" style="${side};${vert}"><span class="phtag">Thực tế ở Việt Nam</span><b>${r[3]}</b><p>${r[4]}</p></div></div>`};
+    /* stack order: each scene, then its photos, so a swipe always moves to the next layer */
+    let layers='';L.forEach((x,i)=>{layers+=`<svg class="nbsc" data-k="${i+1}" data-l="${F.find(f=>f.k===i+1).lay}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[x[0]]||''}</svg>`;
+      F.filter(f=>f.k===i+1&&f.ph).forEach(f=>{layers+=phf(PH[f.ph-1],f.ph-1).replace('class="ttph"',`class="ttph" data-l="${f.lay}"`)})});
+    s.innerHTML=`<div class="nbstage">${layers}${L.map(cap).join('')}<div class="nbdots">${L.map((x,i)=>`<i data-k="${i+1}"></i>`).join('')}</div></div>`;
     /* aim the pointer line at the nearest edge of the caption and grow the caption from the scene point */
     const aim=k=>{const st=$('.nbstage',s),c=$(`.ttcap[data-k="${k}"]`,s),ln=$(`.ttln[data-k="${k}"] line`,s);if(!st.offsetWidth)return;
       const W=st.offsetWidth,H=st.offsetHeight,[X,Y]=AP(L[k-1][0]),l=c.offsetLeft/W*100,t=c.offsetTop/H*100,w=c.offsetWidth/W*100,h=c.offsetHeight/H*100;
       const cx=Math.max(l+4,Math.min(l+w-4,X)),inV=Y>=t&&Y<=t+h,fx=inV?(X<l?l:l+w):cx,fy=inV?Y:(Y<t?t:t+h);
       ln.setAttribute('x2',fx);ln.setAttribute('y2',fy);c.style.transformOrigin=`${((X-l)/w*100).toFixed(0)}% ${((Y-t)/h*100).toFixed(0)}%`};
-    STEP[s.id]=(s,n,quiet)=>{const sc=Math.floor(n/2)+1,shown=n%2===1;if(shown)aim(sc);
-      $$('.nbsc',s).forEach(v=>{const k=+v.dataset.k;v.classList.toggle('in',k===sc);v.classList.toggle('past',k<sc)});
-      $$('.ttcap,.ttdot,.ttln',s).forEach(c=>{const k=+c.dataset.k;c.classList.toggle('in',k===sc&&shown)});
-      $$('.nbdots i',s).forEach(d=>{const k=+d.dataset.k;d.classList.toggle('cur',k===sc);d.classList.toggle('dn',k<sc)});
-      if(quiet||!n)return;shown?SFX.pop(3):SFX.whoosh()};
+    STEP[s.id]=(s,n,quiet)=>{const f=F[Math.min(n,F.length-1)];if(f.cap)aim(f.k);
+      $$('.nbsc,.ttph',s).forEach(v=>{const l=+v.dataset.l;v.classList.toggle('in',l===f.lay);v.classList.toggle('past',l<f.lay)});
+      $$('.ttcap,.ttdot,.ttln',s).forEach(c=>{c.classList.toggle('in',+c.dataset.k===f.k&&!!f.cap)});
+      $$('.nbdots i',s).forEach(d=>{const k=+d.dataset.k;d.classList.toggle('cur',k===f.k);d.classList.toggle('dn',k<f.k)});
+      s.classList.toggle('onph',!!f.ph);
+      if(quiet||!n)return;f.cap?SFX.pop(3):SFX.whoosh()};
     STEP[s.id](s,0,true)});
-})();
-
-/* ================= Thực tế ở Việt Nam: ảnh thật + điểm phân tích ================= */
-(()=>{
-const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
-const R={
- r1a:{img:'toll2.jpg',ar:4/3,place:'Trạm thu phí trên cao tốc phía Bắc',q:'Ở trạm thu phí này, ai đang làm việc?',pts:[
-  [50,52,'Trước đây','Mỗi cabin có một nhân viên thu tiền, xé vé, đổi tiền lẻ. Giờ cao điểm, xe xếp hàng dài trước trạm.'],
-  [36,82,'Từ 1/8/2022','Cao tốc chuyển hẳn sang '+V('thu phí không dừng','electronic toll collection')+': xe dán thẻ, camera đọc biển số, tiền tự trừ trong tài khoản. Xe đi qua không cần dừng.'],
-  [72,60,'Ai được, ai mất?','Tài xế tiết kiệm thời gian, trạm bớt ùn tắc. Nhưng nhân viên thu phí phải tìm việc khác: đó chính là '+V('mất việc do tự động hoá','job displacement')+'.'],
-  [50,30,'Dùng trong bài viết','Một ví dụ cụ thể, có thật, dễ kiểm chứng: lợi cho người dùng và doanh nghiệp, thiệt cho người lao động phổ thông.']]},
- r1b:{img:'factoryvn.jpg',ar:1280/831,place:'Nhà máy lắp ráp ô tô ở Việt Nam',q:'Mười năm nữa, bao nhiêu người trong ảnh vẫn còn việc?',pts:[
-  [30,72,'Công xưởng lắp ráp','Việt Nam có hàng triệu công nhân trong các nhà máy điện tử, ô tô, may mặc. Phần lớn làm một thao tác lặp lại cả ngày.'],
-  [72,40,'Robot vào dây chuyền','Các khâu nặng và độc hại như hàn, sơn, bốc xếp ngày càng giao cho robot. Máy làm liên tục, ít lỗi: '+V('tăng năng suất','boost productivity')+'.'],
-  [52,58,'Ai khó chuyển nghề nhất?','Công nhân lớn tuổi, ít bằng cấp khó học kỹ năng mới. Giải pháp hay gặp: doanh nghiệp và nhà nước cùng '+V('đào tạo lại người lao động','retrain workers')+'.'],
-  [50,12,'Ngoài nhà máy','Ngân hàng cũng vậy: phần lớn giao dịch chuyển lên ứng dụng, nhiều phòng giao dịch thu hẹp, nhân viên quầy giảm dần.']]},
- r2a:{img:'jamhcm.jpg',ar:1280/854,place:'Giờ cao điểm ở TP. Hồ Chí Minh',q:'Đi làm 10 km mỗi sáng mất bao lâu?',pts:[
-  [45,55,'Mỗi sáng, mỗi chiều','Hàng triệu xe máy và ô tô cùng đổ ra đường. Quãng đường 10 km có thể mất cả tiếng: '+V('thời gian đi lại','commuting time')+' bị lãng phí.'],
-  [80,30,'Năm 2020–2021','Giãn cách xã hội buộc nhiều công ty cho nhân viên '+V('làm việc từ xa','work remotely')+'. Đường phố vắng hẳn, không khí sạch hơn thấy rõ.'],
-  [20,78,'Nhưng không phải ai cũng làm được','Shipper, công nhân, bác sĩ, người bán hàng vẫn phải ra đường. Làm từ xa chủ yếu hợp với công việc văn phòng.'],
-  [55,20,'Sau dịch','Nhiều công ty chọn cách làm kết hợp: vài ngày ở văn phòng, vài ngày ở nhà. Đây là ý cân bằng tốt cho dạng bài Discuss both views.']]},
- r2b:{img:'smartclass.jpg',ar:1280/853,place:'Ra mắt một lớp học thông minh ở TP. Hồ Chí Minh',q:'Mọi học sinh có học online như nhau không?',pts:[
-  [55,62,'Năm 2020–2021','Học sinh cả nước học qua Zoom, qua ứng dụng và cả trên truyền hình khi trường đóng cửa.'],
-  [25,55,'Thành phố và vùng núi','Ở thành phố, nhà có wifi và máy tính. Ở vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con: '+V('khoảng cách số','digital divide')+'.'],
-  [80,40,'Năm 2021','Chương trình “Sóng và máy tính cho em” quyên góp máy tính, phủ sóng cho học sinh khó khăn: ví dụ về vai trò của chính phủ và cộng đồng.'],
-  [42,30,'Bài học rút ra','Học online tiện, nhưng thiếu tương tác trực tiếp và dễ '+V('mất tập trung','get distracted')+'. Nhiều trường giữ lại cách học kết hợp.']]},
- r3a:{img:'fruitvendor.jpg',ar:1280/853,place:'Một con phố ở Hà Nội',q:'Hai người bán trong ảnh, ai đang gặp khó?',pts:[
-  [52,74,'Gánh hàng rong','Ngay cả gánh hàng rong, quán nước vỉa hè giờ cũng có mã QR. Người mua quét mã, không cần tiền mặt.'],
-  [20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop: '+V('mua sắm trực tuyến','online shopping')+'.'],
-  [82,35,'Giao tận nhà','Hàng giao đến tận ngõ, tận làng chỉ sau một hai ngày, kèm mã miễn phí vận chuyển. Người mua lợi về giá và thời gian.'],
-  [50,15,'Mặt trái','Cửa hàng nhỏ khó cạnh tranh với hàng giá rẻ online, có nơi phải đóng cửa. Thêm vào đó là hàng giả, hàng kém chất lượng bán qua mạng.']]},
- r3b:{img:'mall.jpg',ar:1280/853,place:'Trung tâm thương mại ở trung tâm Hà Nội',q:'Quảng cáo ngày nay tìm đến em bằng cách nào?',pts:[
-  [55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.'],
-  [30,40,'Nhắm đúng từng người','Ứng dụng biết em vừa tìm gì, xem gì, rồi hiện đúng món đó: '+V('quảng cáo nhắm mục tiêu','targeted advertising')+'.'],
-  [78,45,'Livestream bán hàng','Người nổi tiếng livestream hàng giờ, hàng trăm nghìn người xem cùng lúc. Đã có những vụ quảng cáo sai sự thật bị xử phạt.'],
-  [50,85,'Ngày 11/11, 12/12','Đếm ngược, “chỉ còn 5 sản phẩm”, “giá sốc trong 10 phút” khiến nhiều bạn trẻ '+V('mua theo cảm hứng','impulse buying')+' rồi để đồ không dùng.']]},
- r4a:{img:'kidphone.jpg',ar:1280/854,place:'Một cảnh rất quen trong nhiều gia đình',q:'Em dùng điện thoại bao nhiêu giờ mỗi ngày?',pts:[
-  [55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc: '+V('thời gian dùng màn hình','screen time')+' tăng.'],
-  [42,62,'Video ngắn chạy mãi','Hết video này, '+V('thuật toán','algorithm')+' tự đưa video khác hợp sở thích. Không có điểm dừng nên rất khó đặt máy xuống.'],
-  [75,75,'Ở trường','Từ năm 2020, quy định cho phép học sinh dùng điện thoại trong giờ học chỉ khi giáo viên cho phép và để phục vụ việc học.'],
-  [20,20,'Cho bài viết','Hậu quả cụ thể: ngồi nhiều, ít vận động, '+V('khả năng tập trung','attention span')+' giảm. Giải pháp: gia đình đặt giới hạn giờ dùng, trường dạy kỹ năng số.']]},
- r4b:{img:'leak.jpg',ar:16/9,place:'Dữ liệu cá nhân trôi nổi khắp nơi',q:'Vì sao người lạ gọi điện biết rõ tên em?',pts:[
-  [30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi, tin nhắn biết rõ họ tên, địa chỉ, con học trường nào. Đó là dấu hiệu '+V('dữ liệu cá nhân','personal data')+' bị mua bán.'],
-  [62,30,'Lừa đảo qua mạng','Kẻ gian giả làm công an, ngân hàng, nhà trường để lừa chuyển tiền. Người lớn tuổi là nạn nhân thường gặp.'],
-  [70,70,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
-  [40,82,'Luật đã vào cuộc','Nghị định 13/2023 về bảo vệ dữ liệu cá nhân, rồi Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 1/1/2026: các công ty phải giữ '+V('quyền riêng tư','privacy')+' của người dùng.']]}
-};
-const fit=(s,on)=>{const ph=$('.vrph',s),d=R[s.id];if(!ph||!ph.clientWidth)return;const rc=ph.clientWidth/ph.clientHeight,ri=d.ar;
-  $$('.vpin',s).forEach(p=>{const x=+p.dataset.x/100,y=+p.dataset.y/100;let L,T;
-    if(ri>rc){L=.5+(x-.5)*ri/rc;T=y}else{L=x;T=.5+(y-.5)*rc/ri}
-    p.style.left=Math.max(4,Math.min(96,L*100))+'%';p.style.top=Math.max(5,Math.min(95,T*100))+'%'})};
-$$('.slide.vnr').forEach(s=>{const d=R[s.id];if(!d)return;s.dataset.steps=d.pts.length;
-  s.innerHTML=`<div class="vrph"><div class="vrin"><img src="${d.img}" alt="${d.place}">${d.pts.map((p,i)=>`<i class="vpin" data-x="${p[0]}" data-y="${p[1]}">${i+1}</i>`).join('')}</div><span class="vrloc">${d.place}</span></div>
-  <div class="vrside"><p class="vrtag">Thực tế ở Việt Nam</p><h2 class="vrq">${d.q}</h2><ol class="vrpts">${d.pts.map(p=>`<li><b>${p[2]}</b><p>${p[3]}</p></li>`).join('')}</ol></div>`;
-  STEP[s.id]=(s,n,quiet)=>{fit(s);const pins=$$('.vpin',s),li=$$('.vrpts li',s),inn=$('.vrin',s);
-    pins.forEach((p,i)=>{p.classList.toggle('in',i<n);p.classList.toggle('cur',i===n-1)});
-    li.forEach((l,i)=>{l.classList.toggle('in',i<n);l.classList.toggle('cur',i===n-1)});
-    const c=pins[n-1];if(c){inn.style.transformOrigin=`${c.style.left} ${c.style.top}`;inn.classList.add('zm')}else inn.classList.remove('zm');
-    s.classList.toggle('ask',n===0);if(!quiet)n?SFX.pop(n):SFX.whoosh()};
-  ENTER[s.id]=s=>STEP[s.id](s,+s.dataset.step||0,true);
-  STEP[s.id](s,0,true)});
-addEventListener('resize',()=>$$('.slide.vnr.on').forEach(s=>STEP[s.id](s,+s.dataset.step||0,true)));
 })();
 
 /* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */

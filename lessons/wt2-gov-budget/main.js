@@ -337,23 +337,23 @@ STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.da
 
 /* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
 const HOUSE={
- A:{h:'Đề 1 · Metro hay mở rộng đường?',type:'Discuss both views',en:'Some people think cities should build <b>metro lines</b> to reduce traffic, while others prefer <b>widening roads</b>. Discuss both views and give your own opinion.',
+ A:{h:'Đề 1 · B2 Brainstorm: metro hay mở rộng đường?',type:'Discuss both views',en:'Some people think cities should build <b>metro lines</b> to reduce traffic, while others prefer <b>widening roads</b>. Discuss both views and give your own opinion.',
   ax:[1],side:['Metro','Mở rộng đường'],q:['Có lợi cho ai?','Ai chi tiền?','Nhà nước hay tư nhân làm?'],
-  b:[[1,0,1,'Triệu người đi làm, dùng hàng chục năm'],[1,0,3,'Ít khói bụi hơn hàng nghìn xe máy'],[1,1,1,'Người đi ô tô: nhanh nhưng ngắn hạn'],[1,1,1,'Xe tải, nông thôn vẫn cần đường'],
-   [2,0,1,'Ngân sách: rất đắt, Cát Linh ≈ 18.000 tỷ'],[2,1,1,'Rẻ hơn; người đi đường trả phí BOT'],
+  b:[[1,0,5,'Triệu người đi làm, dùng hàng chục năm'],[1,0,3,'Ít khói bụi hơn hàng nghìn xe máy'],[1,1,1,'Người đi xe thấy nhanh ngay'],[1,1,5,'Đường nhanh hơn hút thêm xe → vài năm sau kẹt lại'],
+   [2,0,1,'Ngân sách: rất đắt, nhưng dùng hàng chục năm'],[2,1,1,'Rẻ, xong trong vài năm, đỡ áp lực ngân sách'],
    [3,0,1,'Nhà nước: tư nhân khó hoàn vốn'],[3,1,1,'Tư nhân làm được (BOT)']],
-  roof:'Ưu tiên metro; vẫn mở rộng đường ở nơi cần'},
- B:{h:'Đề 2 · Giữ hết tiền, không đóng thuế?',type:'Agree / Disagree',en:'People should be allowed to <b>keep all the money they earn</b> and should not have to pay tax. Do you agree or disagree?',
+  roof:'Ưu tiên metro; mở rộng đường chỉ ở nơi tàu chưa tới'},
+ B:{h:'Đề 2 · B2 Brainstorm: giữ hết tiền, không đóng thuế?',type:'Agree / Disagree',en:'People should be allowed to <b>keep all the money they earn</b> and should not have to pay tax. Do you agree or disagree?',
   ax:[1],side:['Không đóng thuế','Đóng thuế'],q:['Thuế có lợi cho ai?','Ai đóng nhiều nhất?','Không thuế, tư nhân lo được không?'],
-  b:[[1,0,1,'Người thu nhập cao giữ nhiều nhất'],[1,1,1,'Cả xã hội: đường, đèn, trường công'],[1,1,5,'Miễn học phí, BHYT cho hộ nghèo'],
-   [2,0,1,'Thuế có lúc bị lãng phí'],[2,1,1,'Người giàu đóng nhiều hơn (lũy tiến)'],
-   [3,0,5,'Mỗi người tự trả trường tư, viện tư'],[3,1,1,'Tư nhân không làm đèn đường']],
+  b:[[1,0,1,'Người thu nhập cao giữ được nhiều nhất'],[1,1,1,'Cả xã hội: đường, đèn, trường công'],[1,1,5,'Miễn học phí, BHYT cho hộ nghèo'],
+   [2,0,1,'Người làm vất vả thấy mất công sức; thuế có lúc bị lãng phí'],[2,1,1,'Người giàu đóng nhiều hơn, nhưng kiếm tiền nhờ đường, điện, lao động được đào tạo'],
+   [3,0,5,'Mỗi người tự trả trường tư, viện tư'],[3,1,1,'Tư nhân không làm đèn đường, đê, phòng dịch']],
   roof:'Không đồng ý: cần thuế, nhưng phải chi minh bạch'},
- C:{h:'Đề 3 (dự phòng) · Lớp máy tính cho người 65 tuổi',type:'Agree / Disagree',en:'Training <b>65-year-olds</b> to use computers is a good use of <b>government money</b>. To what extent do you agree or disagree?',
+ C:{h:'Đề 3 · B2 Brainstorm: lớp máy tính cho người 65 tuổi',type:'To what extent',en:'Training <b>65-year-olds</b> to use computers is a good use of <b>government money</b>. To what extent do you agree or disagree?',
   ax:[1],side:['Đáng chi','Không đáng chi'],q:['Lớp học có lợi cho ai?','Ai chi tiền? Việc gì cấp bách hơn?','Nhà mạng, con cháu dạy được không?'],
-  b:[[1,0,2,'Tự gọi video, đặt lịch khám, chuyển khoản'],[1,0,5,'Bớt cô đơn, bớt bị lừa qua mạng'],[1,1,4,'Ít năm dùng hơn người trẻ'],
-   [2,0,1,'Chi phí nhỏ so với ngân sách'],[2,1,1,'Tiền đó cho trường, viện: chi phí cơ hội'],
-   [3,0,2,'Dịch vụ công lên mạng: nhà nước phải dạy'],[3,1,2,'Ngân hàng, nhà mạng, con cháu dạy được']],
+  b:[[1,0,2,'Tự làm thủ tục, nhận lương hưu qua tài khoản'],[1,0,5,'Bớt bị lừa qua mạng'],[1,1,4,'Ít năm dùng hơn người trẻ'],
+   [2,0,1,'Lớp ở nhà văn hóa phường rẻ hơn nhiều một khu bệnh viện'],[2,1,1,'Tiền đó cho trường, viện: chi phí cơ hội'],
+   [3,0,2,'Nhà nước đưa dịch vụ lên mạng thì nên dạy'],[3,0,5,'Nhiều người già sống xa con'],[3,1,5,'Con cháu, ngân hàng dạy miễn phí']],
   roof:'Đồng ý: chi phí nhỏ, giúp người già không bị bỏ lại'}};
 const BSTEPS=['Móng: 1 trục gần đề nhất','Tầng: 3 câu hỏi để brainstorm','Gạch: ý, ghi rõ lăng kính','Mái: quan điểm cá nhân'];
 $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS=4+N;s.dataset.steps=roofS;
@@ -639,34 +639,74 @@ const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{co
 document.addEventListener('click',syncVB);document.addEventListener('keydown',syncVB);
 vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.forEach(x=>{x.classList.add('show');const k=x.dataset.en.toLowerCase();if(VM[k])SEEN.add(k)});paintVB();if(all.length)SFX.whoosh()};
 
-/* ---------- step 2: lay the "benefit" bricks of prompt 1 in one chain, why → so, joined by linking words ---------- */
-const CHAIN=[['Chở hàng triệu người, dùng hàng chục năm','Tầng ①',1,''],['Rất đắt (Cát Linh ≈ 18.000 tỷ) nhưng là đầu tư dài hạn','Tầng ②',1,'Although … so'],
- ['Tư nhân khó hoàn vốn → nhà nước phải làm','Tầng ③',1,'so'],['Ít khói bụi hơn hàng nghìn xe máy','Gạch trục 3',3,'In addition']];
-$('#sChain .chain').innerHTML=`<div class="chrow">${CHAIN.map((c,i)=>`${i?`<span class="chlink" data-s="${i+1}"><em>${c[3]}</em></span>`:''}<div class="chn" data-s="${i+1}"><span class="chf">${c[1]}</span><p>${c[0]}</p><span class="chl" style="--ac:${AXC[c[2]-1]}"><i>${c[2]}</i>${AXN[c[2]-1]}</span></div>`).join('')}</div>
- <p class="chend" data-s="${CHAIN.length+1}">Mỗi mắt xích = <b>một câu</b> · nối bằng <b>Although, so, In addition</b></p>`;
-$('#sChain').dataset.steps=CHAIN.length+1;
-
-/* guided writing: prompt 1 = the main chain (metro); prompt 2 = counter-argument (Admittedly…) → rebuttal (However…), rebuttal longer */
+/* guided writing: both prompts practise the counter-argument paragraph, one sentence per step;
+   each row = [label, colour, idea, what the sentence opens with (theme–rheme link), frame, model sentence, 1 = counter-view part] */
 const WR={
- A:{tree:'Chuỗi lập luận chính',mg:'metro',S:[
-  ['Câu chủ đề','br','Mái + cột "Metro"','On the other hand, I believe that … is a better …','On the other hand, I believe that building metro lines is a better <span class="vb">long-term investment</span> for large cities.'],
-  ['Mắt xích 1','q1','Chở hàng triệu người, dùng hàng chục năm','A single train can carry …, so …','A single train can carry around a thousand passengers, so millions of commuters can benefit from it for decades.'],
-  ['Mắt xích 2','q2','Rất đắt nhưng là đầu tư dài hạn','Although …, it is … rather than …','Although the Cat Linh – Ha Dong line cost about 18,000 billion dong, it is a long-term investment rather than a waste of <span class="vb">taxpayers\' money</span>.'],
-  ['Mắt xích 3','q3','Tư nhân khó hoàn vốn → nhà nước làm','Private companies are unlikely to …, so …','Private companies are unlikely to fund such projects because profits take decades, so the state has to lead.'],
-  ['Mắt xích 4','ln','Ít khói bụi hơn hàng nghìn xe máy','In addition, …, which …','In addition, metro systems produce far less exhaust than thousands of motorbikes, which helps to reduce air pollution.']]},
- B:{tree:'Phản đề → phản bác',mg:'salary',rebut:1,S:[
-  ['Mở phản đề','ph','Cột "Không đóng thuế": tự làm ra, thuế bị lãng phí','Admittedly, … may feel that …, especially when …','Admittedly, people who work hard may feel that they deserve to keep every dong they earn, especially when some <span class="vb">taxpayers\' money</span> is wasted on unnecessary projects.'],
-  ['Phản bác','rb','Lãng phí → chữa bằng kiểm soát chi, không phải bỏ thuế','However, this argument overlooks the fact that …, not …','However, this argument overlooks the fact that the answer to waste is better control of <span class="vb">public spending</span>, not the end of taxation.'],
-  ['Phản bác · cách làm','rb','Công khai ngân sách','Governments can …, so that …','Governments can publish their budgets, so that citizens can see exactly how <span class="vb">tax revenue</span> is used.'],
-  ['Phản bác · thêm lý do','rb','Người giàu cũng dùng đường, điện, an ninh','Moreover, even … still rely on …','Moreover, even those who earn the most still rely on roads, electricity and a safe environment, all of which are paid for by taxes.'],
-  ['Câu chốt','ck','Lý do "giữ tiền" không đủ mạnh','Therefore, … is not a strong enough reason to …','Therefore, the wish to keep all of one\'s income is not a strong enough reason to abolish tax.']]}};
-$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S;
+ A:{tree:'TB1 · quan điểm kia → phản bác (cách A)',mg:'road',S:[['Câu 1 · Nêu','ph','Phe đường nhìn vào tốc độ và chi phí','(câu mở đoạn)','Those who support … often point to its …','Those who support road widening often point to its speed and low cost.',1],
+  ['Câu 2 · Nêu','ph','Vài năm so với hơn 10 năm (Cát Linh)','"road widening" ở câu 1','Adding lanes … usually takes …, whereas …, as … showed.','Adding lanes to an existing road usually takes only a few years, whereas a metro line can take more than a decade to complete, as the Cat Linh – Ha Dong line in Hanoi showed.',1],
+  ['Câu 3 · Nêu','ph','Rẻ hơn, đỡ áp lực ngân sách','giữ chủ đề "wider roads"','Wider roads are also far …, so they put less pressure on …','Wider roads are also far cheaper, so they put less pressure on the state budget.',1],
+  ['Câu 4 · Đánh','rb','Lợi ích chỉ ngắn hạn','gom câu 2–3: "these benefits"','However, these benefits tend to be …','However, these benefits tend to be short-lived.',0],
+  ['Câu 5 · Đánh','rb','Đường nhanh hơn → nhiều người mua xe hơn','"benefits" → đường rộng, nhanh','Once a road becomes …, … becomes more …, so …','Once a road becomes wider and faster, travelling by private vehicle becomes more attractive, so more people buy motorbikes and cars.',0],
+  ['Câu 6 · Chốt','ck','Vài năm sau kẹt như cũ','kết quả của câu 5','As a result, within …, the new lanes are often as … as …','As a result, within a few years, the new lanes are often as congested as the old ones.',0]]},
+ B:{tree:'TB1 · phản đề → phản bác (cách B)',mg:'salary',S:[['Câu 1 · Nêu','ph','Làm vất vả nên thấy tiền là của mình','(câu mở đoạn)','Admittedly, many people …, so they feel that …','Admittedly, many people work extremely hard, so they feel that every dong they earn should belong to them.',1],
+  ['Câu 2 · Nêu','ph','Càng bực khi thuế bị lãng phí','"This feeling"','This feeling becomes even stronger when …','This feeling becomes even stronger when they read news about taxpayers\' money being wasted on poorly planned projects.',1],
+  ['Câu 3 · Tìm giả định','ln','Không ai làm ra tiền một mình','gom câu 1–2: "this view"','However, this view ignores one important fact: …','However, this view ignores one important fact: nobody earns money entirely on their own.',0],
+  ['Câu 4 · Đánh','rb','Chủ cửa hàng cần đường, điện, người lao động','ví dụ cho câu 3','A shop owner, for example, relies on … to …, on … to … and on …','A shop owner, for example, relies on roads to receive goods, on electricity to run the business and on workers who were educated in public schools.',0],
+  ['Câu 5 · Đánh','rb','Tất cả đều từ thuế','gom câu 4: "All of these things"','All of these things are … by taxes.','All of these things are built or paid for by taxes.',0],
+  ['Câu 6 · Đánh','rb','Thuế là tiền trả cho điều kiện kiếm tiền','"Tax" cuối câu 5','Tax, therefore, is not … but … that make … possible.','Tax, therefore, is not a punishment for hard work but a payment for the conditions that make earning money possible.',0],
+  ['Câu 7 · Chốt','ck','Lãng phí → chi minh bạch, không bỏ thuế','nối về câu 2: "As for waste"','As for waste, the solution is to …, not to … altogether.','As for waste, the solution is to make public spending more transparent, not to abolish tax altogether.',0]]}};
+$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S,N=S.length;s.dataset.steps=N;
   $('.wplan',s).innerHTML=`<div class="wtree"><span class="mg" data-mg="${D.mg}"></span><b>${D.tree}</b></div><ol class="wlist">${S.map(x=>`<li><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></li>`).join('')}</ol>`;
-  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${S.length}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></div><p class="hnt">${x[3]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[4]}</p></div>`).join('')+
-   `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map((x,i)=>D.rebut?`<span class="${i?'rp':'cp'}">${x[4]}</span>`:x[4]).join(' ')}</p></div></div></div>`;
+  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${N}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></div><p class="wlink">Mở câu bằng: <b>${esc(x[3])}</b></p><p class="hnt">${x[4]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[5]}</p></div>`).join('')+
+   `<div class="ws all" data-k="${N}"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map(x=>`<span class="${x[6]?'cp':'rp'}">${x[5]}</span>`).join(' ')}</p></div></div></div>`;
   STEP[s.id]=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
-    s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)}});
+    s.classList.toggle('full',n===N);if(n===N)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===N?SFX.chime():SFX.pop(Math.min(n+1,6))}});
 document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
+
+/* ===== writing, step 1: read the prompt — subject · scope · question type ===== */
+const AN={
+ A:{en:'Some people think <mark>cities</mark> should build <mark>metro lines</mark> <mark>to reduce traffic</mark>, while others prefer <mark>widening roads</mark>. <mark>Discuss both views</mark> and give your own opinion.',
+  r:[['Đối tượng','Hai giải pháp giao thông: xây metro và mở rộng đường'],['Phạm vi','Thành phố lớn; mục đích là giảm ùn tắc, không bàn giao thông nông thôn'],['Dạng bài','Discuss both views + opinion: bàn đủ hai phía và có câu cân hai phương án']]},
+ B:{en:'People should be allowed to keep <mark>all the money they earn</mark> and <mark>should not have to pay tax</mark>. <mark>Do you agree or disagree?</mark>',
+  r:[['Đối tượng','Thuế đánh vào thu nhập cá nhân'],['Phạm vi','Tuyệt đối: giữ toàn bộ tiền, không đóng thuế, áp cho mọi người'],['Dạng bài','Agree / Disagree, đề tuyệt đối: đánh vào chữ "all" và giả định đằng sau nó']]},
+ C:{en:'Training <mark>65-year-olds</mark> to use computers is <mark>a good use of government money</mark>. <mark>To what extent</mark> do you agree or disagree?',
+  r:[['Đối tượng','Lớp dạy máy tính cho người 65 tuổi trở lên'],['Phạm vi','Tiền nhà nước; "a good use" nghĩa là phải so với cách chi khác (chi phí cơ hội)'],['Dạng bài','To what extent: quan điểm rõ và giữ đến cuối bài']]}};
+const ANT={A:'Đề 1',B:'Đề 2',C:'Đề 3'};
+$$('.anslide').forEach(s=>{const k=s.dataset.an,D=AN[k];
+  s.innerHTML=`<div class="hdr"><h2>${ANT[k]} · B1 Phân tích đề</h2></div>
+  <div class="anw"><div class="anp"><p>${D.en}</p></div>
+   <div class="anr">${D.r.map((r,i)=>`<div class="anc c${i+1}" data-s="${i+1}"><b>${r[0]}</b><p>${esc(r[1])}</p></div>`).join('')}</div></div>`;
+  STEP[s.id]=(s,n)=>{s.classList.toggle('mk',n>=1);n?SFX.pop(n+1):SFX.tick()}});
+
+/* ===== writing, step 3: outline — roof, the point of each body, the counter-view, the linear chain ===== */
+const OUT={
+ A:[['roof','Mái','Ưu tiên metro; mở rộng đường chỉ ở nơi tàu chưa tới'],
+    ['mb','Mở bài','Nhắc hai quan điểm + mái'],
+    ['b1','TB1 · quan điểm kia → phản bác (cách A)',['Đường nhanh','Rẻ, đỡ ngân sách','<i>Nhưng</i> đường nhanh hơn → đi xe hấp dẫn hơn (*)','Thêm xe','Kẹt như cũ']],
+    ['b2','TB2 · luận điểm chính + phản đề nhỏ',['Metro giảm số xe','1 tàu = vài trăm xe máy','Tàu đều → người bỏ xe','Ít xe, ai cũng lợi','<i>Đắt</i> (phản đề nhỏ)','Dùng hàng chục năm; đường rộng hết tác dụng sau vài năm']],
+    ['kb','Kết bài','Nhắc mái + điều kiện']],
+ B:[['roof','Mái','Không đồng ý: cần thuế, nhưng phải chi minh bạch'],
+    ['mb','Mở bài','Nhắc đề + mái; báo trước hai thân bài'],
+    ['b1','TB1 · phản đề → phản bác (cách B)',['Làm vất vả → tiền là của mình','Bực vì thuế lãng phí','<i>Giả định:</i> tự mình làm ra (*)','Cần đường, điện, lao động','Đều từ thuế','Thuế = tiền trả cho điều kiện','Lãng phí → chi minh bạch']],
+    ['b2','TB2 · luận điểm chính (một ý)',['Hàng hóa công: ai cũng hưởng','Đèn đường, đê','Tư nhân không thu được tiền','Chỉ thuế trả','Phòng dịch: vắc-xin 2021','Tự trả → hộ nghèo không tiêm','Lây cho cả người giàu']],
+    ['kb','Kết bài','Nhắc mái + chi minh bạch']],
+ C:[['roof','Mái','Đồng ý: chi phí nhỏ, giúp người già không bị bỏ lại'],
+    ['mb','Mở bài','Nhắc đề + mái + lý do: dịch vụ công đã lên mạng'],
+    ['b1','TB1 · phản đề → phản bác (cách C)',['Tiền nên cho trường, viện','Con cháu dạy được','<i>Cả hai yếu</i>','Chi phí rất nhỏ','Nhiều người già sống xa con','Không có ai dạy']],
+    ['b2','TB2 · luận điểm chính',['Dịch vụ công lên mạng','VNeID, lương hưu qua tài khoản','Không biết dùng → nhờ, xếp hàng','Lớp học giải quyết','Tránh lừa đảo qua mạng','Nhà nước đưa lên mạng thì nhà nước dạy']],
+    ['kb','Kết bài','Nhắc mái + miễn phí, ở mọi phường xã']]};
+$$('.outslide').forEach(s=>{const k=s.dataset.out,R=OUT[k];
+  s.innerHTML=`<div class="hdr"><h2>${ANT[k]} · B3 Outline: mái → luận điểm → phản đề → tuyến tính</h2></div>
+  <div class="ow">${R.map((r,i)=>`<div class="orow ${r[0]}" data-s="${i+1}"><b>${r[1]}</b>${Array.isArray(r[2])?`<div class="ochain">${r[2].map(c=>`<span>${c}</span>`).join('<em>→</em>')}</div>`:`<p>${esc(r[2])}</p>`}</div>`).join('')}</div>`});
+
+STEP.sOld=(s,n)=>{s.classList.toggle('s1',n>=1);s.classList.toggle('s2',n>=2);n?SFX.pop(n+1):SFX.tick()};
+
+/* ===== model essays (each scored 7.0 with the ielts-grader rubric): one paragraph per step, then the theme check lines ===== */
+const ESS={"A": {"p": ["Traffic congestion has become a daily problem in many large cities. While some people believe that widening roads is the most practical solution, others argue that cities should invest in metro lines. In my opinion, although wider roads can ease traffic quickly, metro lines are the better long-term investment.", "<span class=\"cp\"><b>Those who support road widening often point to</b> its speed and low cost.</span> <span class=\"cp\">Adding lanes to an existing road usually takes only a few years, whereas a metro line can take more than a decade to complete, as the Cat Linh – Ha Dong line in Hanoi showed.</span> <span class=\"cp\">Wider roads are also far cheaper, so they put less pressure on the state budget.</span> <span class=\"rp\"><b>However, these benefits tend to be short-lived.</b></span> <span class=\"rp\">Once a road becomes wider and faster, travelling by private vehicle becomes more attractive, so more people buy motorbikes and cars.</span> <span class=\"rp\">As a result, within a few years, the new lanes are often as congested as the old ones.</span>", "Metro lines, <b>by contrast</b>, deal with the root cause of congestion: the number of vehicles on the road. The number of vehicles falls because a single train can carry around a thousand passengers, roughly as many people as several hundred motorbikes, without taking up any road space. If trains are frequent and reliable, many commuters will choose them over their motorbikes. Fewer vehicles mean less congestion for everyone, including those who continue to drive. <span class=\"cp\"><b>It is true that</b> metro systems require enormous public spending; the Ben Thanh – Suoi Tien line in Ho Chi Minh City, for instance, cost more than 40,000 billion dong.</span> <span class=\"rp\"><b>However, this spending pays for</b> infrastructure that will serve the city for decades, while the benefits of a wider road disappear after only a few years.</span>", "In conclusion, widening roads offers a quick and inexpensive way to reduce traffic, but its effect does not last. I therefore believe that cities should give priority to metro lines and widen roads only where trains cannot reach."], "wc": 326, "chk": ["Those who support road widening → Adding lanes → Wider roads → these benefits → Once a road becomes wider → the new lanes", "Metro lines → The number of vehicles → If trains are frequent → Fewer vehicles → metro systems → this spending"], "tag": ["Mở bài · mái", "TB1 · quan điểm kia → phản bác", "TB2 · luận điểm chính + phản đề nhỏ", "Kết bài · mái"]}, "B": {"p": ["Some people believe that individuals should be allowed to keep all the money they earn instead of paying tax. Although I understand this view, I completely disagree with it, because personal income depends on public services, and many of these services can only be funded by tax revenue.", "<span class=\"cp\"><b>Admittedly,</b> many people work extremely hard, so they feel that every dong they earn should belong to them.</span> <span class=\"cp\">This feeling becomes even stronger when they read news about taxpayers' money being wasted on poorly planned projects.</span> <span class=\"rp\"><b>However, this view ignores one important fact:</b> nobody earns money entirely on their own.</span> <span class=\"rp\">A shop owner, for example, relies on roads to receive goods, on electricity to run the business and on workers who were educated in public schools.</span> <span class=\"rp\">All of these things are built or paid for by taxes.</span> <span class=\"rp\">Tax, therefore, is not a punishment for hard work but a payment for the conditions that make earning money possible.</span> <span class=\"rp\"><b>As for waste,</b> the solution is to make public spending more transparent, not to abolish tax altogether.</span>", "<b>More importantly,</b> tax pays for public goods, which benefit everyone but which no individual would pay for alone. Street lights and flood defences are typical examples. Since a private company cannot charge every person who walks under a street light, it has no incentive to provide one, so only tax revenue can fund it. The same is true of disease control, as the Covid-19 pandemic showed when Vietnam offered free vaccines to its entire population. If people had been required to pay for their own vaccines, many low-income families would have gone without them. These families would then have continued to spread the virus, putting everyone at risk, including the wealthy.", "In conclusion, although the desire to keep all of one's income is understandable, I believe that tax is essential. People earn money with the support of public services, and many of these services could not exist without tax. What governments should do is spend taxpayers' money more transparently."], "wc": 331, "chk": ["many people → This feeling → this view → A shop owner → All of these things → Tax → As for waste", "tax → Street lights and flood defences → a private company… a street light → The same → If people had been required to pay… vaccines → These families"], "tag": ["Mở bài · mái", "TB1 · phản đề → phản bác", "TB2 · luận điểm chính", "Kết bài · mái"]}, "C": {"p": ["Some people believe that the government should spend money on teaching people over 65 how to use computers. Although these funds could be allocated to other areas, I agree that this is a worthwhile investment, because a growing number of public services are now delivered online.", "<span class=\"cp\"><b>Critics argue that</b> this money should be spent on schools or hospitals instead.</span> <span class=\"cp\">They also claim that older people do not need formal classes, since their children can teach them for free.</span> <span class=\"rp\"><b>However, both arguments are weaker than they first appear.</b></span> <span class=\"rp\">The first one exaggerates the opportunity cost, because a basic computer course at a local community centre costs far less than a new hospital ward.</span> <span class=\"rp\">The second one overlooks the fact that many elderly people in Vietnam live apart from their children, who have moved to big cities for work.</span> <span class=\"rp\">For these people, there is often no one at home to teach them.</span>", "<b>More importantly,</b> many public services in Vietnam have moved online. Citizens now use the VNeID app to register their place of residence, for example, and many pensions are paid directly into bank accounts. Older people who cannot use these tools have to rely on others or wait in long queues at government offices. This problem could be solved by simple computer classes, which would enable them to complete such tasks independently. The same skills would also help them recognise online scams, which frequently target elderly people. Since it is the government that has moved these services online, it should also take responsibility for helping older citizens use them.", "In conclusion, the cost of computer classes for people over 65 is relatively small, while the benefits are considerable. I therefore agree that this is a good use of government money, especially if the classes are free and held in every local community."], "wc": 301, "chk": ["Critics → They → both arguments → The first one → The second one → For these people", "many public services → Citizens now use the VNeID app → Older people who cannot use these tools → This problem → The same skills → Since it is the government"], "tag": ["Mở bài · mái", "TB1 · phản đề → phản bác", "TB2 · luận điểm chính", "Kết bài · mái"]}};
+$$('.esslide').forEach(s=>{const k=s.dataset.ess,D=ESS[k],cls=['roof','e1','e2','roof'];
+  s.innerHTML=`<div class="hdr"><h2>Bài mẫu · ${ANT[k]}</h2><span class="eband">TR 7 · C&amp;C 7 · LR 7 · GRA 7 → <b>7.0</b></span><span class="wc">${D.wc} từ</span></div>
+  <div class="essay">${D.p.map((p,i)=>`<div class="ep" data-s="${i+1}"><span class="etag ${cls[i]}">${D.tag[i]}</span><p>${p}</p>${i===1||i===2?`<p class="eck">Đầu câu: ${esc(D.chk[i-1])}</p>`:''}</div>`).join('')}</div>`;
+  STEP[s.id]=(s,n)=>{s.classList.toggle('chk',n>=5);n===5?SFX.chime():n?SFX.pop(n+1):SFX.tick()}});
 
 /* ================= timers ================= */
 /* ================= timers ================= */
@@ -684,7 +724,7 @@ $$('.timer').forEach(t=>{const total=+t.dataset.sec;let left=total,iv=null;const
 fillMG(document);tagVB(document);
 
 /* ================= teacher edit mode ================= */
-const EDSEL='.fml b,.fml span,.fmax b,.fmq li,.fbk span,.fmr,.fmend,.tfask p,.tfsrc,.tcore,.cbf span,.stp b,.stp p,.chn p,h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.ffl span,.froof b,.bk span,.bq,.ra,.bprompt p,.asrc,.av,.rwhy p,.spk .dv,.mq2,.essay p,.rbx p';
+const EDSEL='.fml b,.fml span,.fmax b,.fmq li,.fbk span,.fmr,.fmend,.tfask p,.tfsrc,.tcore,.cbf span,.stp b,.stp p,.chn p,h1,h2,p,li,.lab,.ax b,.kh,.mc,.mq,.ft b,.rt b,.tcard b,.use b,figcaption,.lt b,.idv,.idk span,.leaf>span,.tpill,.brp,.troot2 b,.troot2 span,.fru b,.mq2,.dv,.dn2,.chot p,.ffl span,.froof b,.bk span,.bq,.ra,.bprompt p,.asrc,.av,.rwhy p,.spk .dv,.mq2,.essay p,.rbx p,.ochain span,.p4r i,.p4r em,.r3c i,.r3c em,.e5r i,.eband,.anc b';
 const SKIP=new Set(['sWrite','sWriteB']);
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(SKIP.has(s.id))return;

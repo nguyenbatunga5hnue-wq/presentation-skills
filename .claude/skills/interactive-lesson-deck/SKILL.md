@@ -189,8 +189,29 @@ each with a photo) → **thinking frame (the house) taught first** → **overvie
 jump to its divider, a "và còn nữa…" row of aspects not covered) → for each sub-topic: dark
 divider (title + aspect bar showing where we are) → 2–3 full-screen motion slides with real
 photos → one vocabulary slide → **summary slide** (one column per sub-topic: Được / Mất /
-Việt Nam / vocab chips) → Ideas Bank council meeting → apply the house to each prompt →
-guided writing → sample essay.
+Việt Nam / vocab chips) → Ideas Bank council meeting → **writing in 4 steps** (below).
+
+**Writing in 4 steps** ("sắp xếp và tạo lại phần viết bài"): one overview slide of the 4 steps,
+then for EACH prompt the same sequence, every slide with a step bar (① ② ③ ④) in its header:
+1. **Phân tích đề** (`.pana`): the prompt with three colour marks that light up one per click —
+   Đối tượng (who), Phạm vi (what it covers, and what it does not), Dạng bài (what it asks) —
+   each with a card and a "Bẫy" line (the trap: missing half the subject, drifting out of scope,
+   opinion changing between intro and conclusion…). Dạng bài follows the grader skill's types.
+2. **Brainstorm** (`.bhouse`): the house frame for the prompt plus a "Kiến thức nền" box with
+   the 3–4 background ideas from the topic lessons that fit this prompt.
+3. **Outline** (`.pout`): five sub-steps on the left (Mái → Thân bài → Luận điểm → Phản đề →
+   Tuyến tính); on the right the blueprint fills in: intro/conclusion = roof, body 1 = counter-
+   argument (short) → rebuttal (longer), body 2 = main argument as an arrow chain, strongest
+   consequence last, with the house bricks that were dropped crossed out and why (out of the
+   prompt's subject or scope).
+4. **Viết bài**: guided writing of one body paragraph (`.wslide`, sentences = the sample's body)
+   and the **sample essay** (`.psam`), one paragraph per click.
+
+**Sample essays must be coherent and graded band 7.0+ with the `ielts-writing-grader` skill**
+(repo nguyenbatunga5hnue-wq/ielts-grader): linear idea chains (one-way cause → effect, overarching
+consequence last), ≥70% RT/TT theme links, one name for the subject throughout, linking words
+only where the relation is real. Save the grading (theme table, chain, band per criterion) next to
+the lesson as `sample-grading.md`.
 
 **Implicit frame teaching** ("bài giảng tự đi theo quy trình khung tư duy, không cần show hẳn
 ra"): after the house is taught, the frame is NOT drawn again inside the sub-topics: no "ghi

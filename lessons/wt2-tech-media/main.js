@@ -99,7 +99,7 @@ const LENS=[['ax1','Chính phủ & ngân sách','Ai ra quy định: Bộ hay t�
  ['ax5','Xã hội & sức khỏe','Ra chơi nói chuyện thật · bớt bắt nạt mạng',1],
  ['ax6','Văn hóa & toàn cầu hóa','Pháp cấm điện thoại ở trường từ 2018',1]];
 const lz=(l,i)=>`<div class="lz${l[3]?'':' weak'}" data-k="${i+1}"><span class="lc"><i>${i+1}</i><span class="mg" data-mg="${l[0]}"></span></span><div class="lt"><b>${l[1]}</b><p class="lid">${l[2]}</p></div></div>`;
-$('#sLens .lensw').innerHTML=`<div class="lcol">${LENS.slice(0,3).map(lz).join('')}</div>
+if($('#sLens'))$('#sLens .lensw').innerHTML=`<div class="lcol">${LENS.slice(0,3).map(lz).join('')}</div>
  <div class="lmid"><img src="kidphone.jpg" alt="Trẻ dùng điện thoại"><div class="lpq"><span class="lab">Đề lạ</span><p>Có nên cấm điện thoại trong trường học?</p></div><p class="lend">Chọn <b>2–3</b> lăng kính mạnh nhất</p></div>
  <div class="lcol">${LENS.slice(3).map((l,i)=>lz(l,i+3)).join('')}</div>`;
 STEP.sLens=(s,n)=>{$$('.lz',s).forEach(r=>{const k=+r.dataset.k;r.classList.toggle('on',k<=n);r.classList.toggle('cur',k===n&&n<7)});s.classList.toggle('done',n>=7);
@@ -240,28 +240,9 @@ const SUBS=['Việc làm & AI','Làm & học từ xa','Mạng xã hội & quản
 const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="rst${i+1<at?' dn':''}${i+1===at?' cur':''}"${reveal?` data-s="${i+1}"`:''}>
   <span class="rmh">${miniHouse(i+1)}</span><b><i>${i+1}</i>${s[0]}</b><span class="rds">${s[1]}</span>
   ${i===1?`<span class="rsub">${SUBS.map((x,j)=>`<em class="${sub===j+1?'on':''}">${x}</em>`).join('')}</span>`:''}</div>`).join('<span class="rarr"></span>')}</div>`;
-const DIV={m1:[1,0,'Trọng tâm cả buổi: một khung tư duy móng → tầng → gạch → mái, rồi xem nó áp dụng thế nào cho từng đề',['Đề 1','Đề 2','Đề 3']],
- m2:[2,1,'Ví dụ thật về máy móc thay người: ai mất việc, ai có việc mới (tầng ① và ③)',['Kho gạch · đề AI, việc làm']],
- m3:[2,2,'Ý cho Đề 1: làm từ xa được gì, mất gì ngay và lâu dài (tầng ① ②), rồi tự cân như một giám đốc',['Đề 1']],
- m4:[2,3,'Vì sao app miễn phí, vì sao tin giả lan nhanh, vì sao quảng cáo khiến ta mua (tầng ① ②)',['Đề 2','Đề 3']],
- m5:[2,4,'Số liệu về giờ màn hình của trẻ và dữ liệu cá nhân (tầng ① ② ③)',['Đề 2','Đề 3']],
- m6:[3,0,'Biến kiến thức thành ý: một bên đề xuất, em đồng tình hay phản đối, các bên tranh luận, em chốt',['Đề 1','Đề 2','Đề 3']],
- m7:[4,0,'Dùng khung để xây nhà cho từng đề, rồi viết: Đề 1 chuỗi lập luận chính, Đề 2 phản đề → phản bác; cuối giờ thử khung với một đề mới',['Đề 1','Đề 2','Đề 3']]};
-Object.entries(DIV).forEach(([id,d])=>{const s=$('#'+id);if(!s)return;s.classList.add('road');
-  $('.mod',s).textContent=`Chặng ${d[0]} · ${STOPS[d[0]-1][0]}`;
-  s.insertAdjacentHTML('beforeend',`${rmap(d[0],d[1])}<div class="rwhy"><span class="lab">Học để làm gì?</span><p>${d[2]}</p><span class="ruse">Dùng cho ${d[3].map(u=>`<em>${u}</em>`).join('')}</span></div>`)});
-$('#sMap .rmapw').innerHTML=rmap(0,0,true);
-/* every content slide says where it sits on the journey and which prompt it serves */
-const WHERE={sHouse:[1,'cả 3 đề'],sAxes:[1,'cả 3 đề'],sFrames:[1,'cả 3 đề'],sLens:[1,'cả 3 đề'],sFrameAll:[1,'Đề 1 · 2 · 3'],sTransfer:[4,'đề mới trong trục'],
- sToll:[2,'kho gạch · tầng ③'],sJobs:[2,'kho gạch · tầng ② ③'],sCommute:[2,'Đề 1 · tầng ① ②'],sMatrix:[2,'Đề 1 · tầng ① ③'],sDivide:[2,'Đề 2 · tầng ③'],
- sFeed:[2,'Đề 2 · Đề 3 · tầng ①'],sAds:[2,'Đề 2 · tầng ①'],sScreen:[2,'Đề 2 · tầng ① ②'],sData:[2,'Đề 3 · tầng ① ② ③'],sIdeas:[3,'Đề 1 · 2 · 3'],
- sHouseA:[4,'Đề 1 · bước 1'],sSteps:[4,'Đề 1'],sChain:[4,'Đề 1 · bước 2'],sRebut:[4,'Đề 1 · Đề 2 · bước 3–4'],sOutA:[4,'Đề 1 · bước 4'],sWrite:[4,'Đề 1 · bước 5'],
- sHouseB:[4,'Đề 2'],sOutB:[4,'Đề 2'],sWriteB:[4,'Đề 2'],sHouseC:[4,'Đề 3 · dự phòng'],sOutC:[4,'Đề 3 · dự phòng'],sSample:[4,'Đề 2']};
-const whereChip=id=>{const w=WHERE[id];return w?`<span class="where"><span class="wmh">${miniHouse(w[0])}</span><span><b>${STOPS[w[0]-1][0]}</b>→ ${w[1]}</span></span>`:''};
-
 /* ================= P1 · the essay as a house: foundation = 6 axes, frame = thinking frame, bricks = lenses, roof = opinion ================= */
 (()=>{const svg=$('#houseSvg');
-  svg.innerHTML=`<g class="hfound" data-s="1"><rect x="66" y="352" width="468" height="46" rx="6" fill="${AXC[1]}"/><text x="300" y="383" text-anchor="middle" class="st1 w">Trục 2 · Công nghệ &amp; lao động</text><path d="M40 400h520" stroke="#10222B" stroke-width="5"/></g>
+  svg.innerHTML=`<g class="hfound" data-s="1">${['Tự động hoá','Làm &amp; học online','Quảng cáo','Ứng dụng'].map((t,i)=>`<rect x="${66+i*118}" y="352" width="114" height="46" rx="6" fill="${AXC[1]}" opacity="${1-i*.1}"/><text x="${123+i*118}" y="381" text-anchor="middle" class="fdt">${t}</text>`).join('')}<path d="M40 400h520" stroke="#10222B" stroke-width="5"/></g>
   <g class="hframe" data-s="2"><path d="M90 350V130M510 350V130M300 350V130M90 350H510M90 277H510M90 204H510M90 131H510" stroke="#8A5A34" stroke-width="9" stroke-linecap="round" fill="none"/></g>
   <g class="hbricks" data-s="4">${[0,1,2].map(f=>[0,1].map(h=>[0,1].map(r=>[0,1,2].map(k=>{const x=98+h*210+k*66+(r?16:0),y=139+f*73+r*31;return `<rect class="hb" style="animation-delay:${(f*12+h*6+r*3+k)*.03}s" x="${x}" y="${y}" width="${r&&k===2?44:60}" height="26" rx="3" fill="${AXC[(f+h+r+k)%6]}" opacity=".6"/>`}).join('')).join('')).join('')).join('')}</g>
   <g class="hroof" data-s="5"><path d="M60 132L300 22L540 132z" fill="#E2622D" stroke="#16213A" stroke-width="5" stroke-linejoin="round"/><text x="300" y="104" text-anchor="middle" class="st1 w">Quan điểm cá nhân</text></g>
@@ -272,7 +253,7 @@ STEP.sHouse=(s,n)=>{n===5?SFX.chime():n===4?SFX.zip():n?SFX.thud():SFX.tick()};
 const FR=[['wfh','Đề 1 · Làm việc tại nhà','Discuss both views',['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],[2]],
  ['kidgame','Đề 2 · TV, game và tinh thần trẻ','Agree / Disagree',['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],[2]],
  ['data','Đề 3 · Dữ liệu cá nhân (dự phòng)','Advantages / Disadvantages',['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],[2]]];
-$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
+if($('#sFrames'))$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
   <div class="ffl">${f[3].map((q,k)=>`<span><i>${k+1}</i>${q}</span>`).join('')}</div><div class="ffound">${[1,2,3,4,5,6].map(a=>`<i class="${f[4].includes(a)?'on':''}">${a}</i>`).join('')}<small>trục nền</small></div></div>`).join('');
 
 /* ================= P3 · Ideas Bank as a council session taken in turns, seen from the chair:
@@ -331,10 +312,10 @@ const PICK={A:'A · Theo bên đề xuất',B:'B · Theo bên phản biện',AB:
 const KPM=6; /* steps per motion: 1 proposal, 2 chair decides, 3–5 three turns, 6 settle */
 /* ---------- the meeting room, drawn as motion graphics (viewBox 1000×380, seen from the chair at the near end of the table) ---------- */
 const ROOM=(()=>{
-  const W=1000,H=380,VX=500;
-  /* six delegates sit along the two long sides; t = depth along the table (0 back → 1 front) */
-  const POS={nt:[0,.12],bs:[0,.47],dn:[0,.86],nd:[1,.12],ph:[1,.47],ld:[1,.86]};
-  const at=id=>{const [side,t]=POS[id],s=.48+.5*t,ex=400-185*t,ey=262+118*t,x=side?W-ex+44*s:ex-44*s;return {side,t,s,x,y:ey,ex:side?W-ex:ex}};
+  const W=1000,H=380;
+  /* six delegates sit in one row behind a long table, facing the chair */
+  const ORD=['dn','ld','nt','bs','ph','nd'];
+  const at=id=>{const i=ORD.indexOf(id),x=105+i*158;return {side:x>500?1:0,s:.82,x,y:306,ex:x}};
   const LOOK={
    dn:{skin:'#F1C7A1',out:'#24364F',hair:'#2B1D14',kind:'short'},
    ld:{skin:'#D9A47A',out:'#2F6FB3',hair:'#1F1A17',kind:'hat'},
@@ -355,7 +336,7 @@ const ROOM=(()=>{
    ph:`<path d="M-14 -100Q0 -86 14 -100" stroke="#7B3F94" stroke-width="4" fill="none"/>`,
    nd:`<path d="M-30 -100Q0 -84 30 -100L26 -108Q0 -94 -26 -108Z" fill="#C2410C"/><path d="M-8 -96V-70M8 -96V-70" stroke="#FFF4E6" stroke-width="2.5"/><circle cx="-8" cy="-69" r="2.5" fill="#FFF4E6"/><circle cx="8" cy="-69" r="2.5" fill="#FFF4E6"/>`})[id];
   const person=id=>{const L=LOOK[id],P=at(id),dx=P.side?-4:4,line=id==='bs'?' stroke="#C5CED6" stroke-width="2"':'';
-    const kid=id==='ph'?`<g transform="translate(${P.side?70:-70} 0) scale(.5)"><path d="M-40 0V-56Q-40 -84 -14 -86H14Q40 -84 40 -56V0Z" fill="#FCC419"/><rect x="-7" y="-102" width="14" height="18" fill="#F3CDA8"/><ellipse cx="0" cy="-122" rx="22" ry="24" fill="#F3CDA8"/><path d="M-22 -124Q-24 -150 0 -150Q24 -150 22 -124Q16 -140 0 -140Q-16 -140 -22 -124Z" fill="#3B2418"/><circle cx="${-7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><circle cx="${7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><path d="M-6 -110Q0 -105 6 -110" stroke="#1D1D1D" stroke-width="2" fill="none"/></g>`:'';
+    const kid=false?`<g transform="translate(${P.side?70:-70} 0) scale(.5)"><path d="M-40 0V-56Q-40 -84 -14 -86H14Q40 -84 40 -56V0Z" fill="#FCC419"/><rect x="-7" y="-102" width="14" height="18" fill="#F3CDA8"/><ellipse cx="0" cy="-122" rx="22" ry="24" fill="#F3CDA8"/><path d="M-22 -124Q-24 -150 0 -150Q24 -150 22 -124Q16 -140 0 -140Q-16 -140 -22 -124Z" fill="#3B2418"/><circle cx="${-7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><circle cx="${7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><path d="M-6 -110Q0 -105 6 -110" stroke="#1D1D1D" stroke-width="2" fill="none"/></g>`:'';
     return `<g class="dl" data-seat="${id}" transform="translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) scale(${P.s.toFixed(3)})"><g class="dlb">
      <rect x="-48" y="-158" width="96" height="158" rx="20" fill="#33414B"/><ellipse class="glow" cx="0" cy="-110" rx="78" ry="86"/>
      ${L.kind==='long'?hair('long',L.hair):''}
@@ -371,7 +352,7 @@ const ROOM=(()=>{
      <g class="bdg"><circle cx="-40" cy="-182" r="16"/><text x="-40" y="-175" text-anchor="middle"></text></g>
     </g>${kid}</g>`};
   /* what lies on the table in front of each seat: a microphone (its light shows who has the floor) and a prop of their sector */
-  const prop=id=>{const P=at(id),s=P.s,px=P.ex+(P.side?-46:46)*s,py=P.y-10*s,f=P.side?-1:1;
+  const prop=id=>{const P=at(id),s=P.s,px=P.x+46*s,py=P.y+6,f=1;
     const extra={dn:`<g transform="translate(${18*f} -2)"><path d="M-22 0H22L18 -6H-18Z" fill="#ADB5BD"/><path d="M-16 -6L-14 -34H14L16 -6Z" fill="#495057"/><path d="M-11 -10L-10 -30H10L11 -10Z" fill="#74C0FC" class="m-pulse"/></g>`,
      nt:`<g transform="translate(${18*f} -2)"><rect x="-18" y="-8" width="36" height="8" rx="1" fill="#C92A2A"/><rect x="-15" y="-16" width="30" height="8" rx="1" fill="#1971C2"/><rect x="-17" y="-23" width="34" height="7" rx="1" fill="#2B8A3E"/></g>`,
      bs:`<g transform="translate(${18*f} -2)"><rect x="-14" y="-24" width="28" height="24" rx="3" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M-9 -16h18M-9 -10h12" stroke="#ADB5BD" stroke-width="2"/></g>`,
@@ -380,43 +361,32 @@ const ROOM=(()=>{
      nd:`<g transform="translate(${18*f} -2)"><path d="M-10 0V-18H10V0Z" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M10 -14q8 0 8 6t-8 6" stroke="#ADB5BD" stroke-width="2" fill="none"/></g>`}[id];
     return `<g class="crp" data-seat="${id}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${s.toFixed(3)})">
      <ellipse cx="0" cy="0" rx="12" ry="4" fill="#343A40"/><path d="M0 0L${-10*f} -30" stroke="#343A40" stroke-width="3"/><rect x="${-10*f-4}" y="-40" width="8" height="12" rx="4" fill="#212529" transform="rotate(${-20*f} ${-10*f} -34)"/><circle class="mic" cx="${-3*f}" cy="-6" r="3"/>${extra}</g>`};
-  const ids=Object.keys(POS);
+  const ids=ORD;
   const svg=`<svg class="crsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-   <defs><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5D8FF"/><stop offset="1" stop-color="#E7F5FF"/></linearGradient>
-    <linearGradient id="crTab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5E3C"/><stop offset="1" stop-color="#A9764D"/></linearGradient></defs>
+   <defs><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5D8FF"/><stop offset="1" stop-color="#E7F5FF"/></linearGradient></defs>
    <rect width="${W}" height="${H}" fill="#E9DFCF"/>
-   <path d="M0 0H90V250L0 ${H}Z" fill="#DCCDB6"/><path d="M${W} 0H910V250L${W} ${H}Z" fill="#DCCDB6"/>
-   ${[0,1].map(r=>{const m=x=>r?W-x:x;return `<path d="M${m(16)} 46L${m(70)} 34V176L${m(16)} 206Z" fill="url(#crSky)" stroke="#8D7B63" stroke-width="5"/>
-     <path d="M${m(16)} 206L${m(16)} 150L${m(30)} 147V128L${m(42)} 126V150L${m(56)} 147V118L${m(70)} 116V176Z" fill="#91A7BA"/><path d="M${m(43)} 40V190" stroke="#8D7B63" stroke-width="4"/>`}).join('')}
-   <rect x="90" y="196" width="820" height="54" fill="#D4C1A4"/><path d="M90 196H910" stroke="#B89E7C" stroke-width="3"/>
-   <path d="M90 250H910L${W} ${H}H0Z" fill="#56707B"/>
-   ${[-4,-3,-2,-1,0,1,2,3,4].map(i=>`<path d="M${VX+i*95} 250L${VX+i*260} ${H}" stroke="#4C646E" stroke-width="2"/>`).join('')}
-   <rect x="104" y="10" width="262" height="176" rx="6" fill="#fff" stroke="#ADB5BD" stroke-width="5"/><rect x="150" y="186" width="170" height="6" rx="2" fill="#ADB5BD"/>
-   <rect x="380" y="6" width="516" height="182" rx="8" fill="#1B2A33" stroke="#0C1D26" stroke-width="6"/>
-   <g transform="translate(882 156)"><rect x="-16" y="40" width="32" height="40" rx="4" fill="#8D6E52"/><path d="M0 42Q-26 10 -14 -20M0 42Q24 6 16 -24M0 42Q2 0 0 -30" stroke="#2F9E44" stroke-width="9" stroke-linecap="round" fill="none"/></g>
-   <g class="crppl">${ids.filter(i=>POS[i][1]<.3).map(person).join('')}</g>
-   <path d="M400 262H600L785 ${H}H215Z" fill="url(#crTab)"/><path d="M400 262H600" stroke="#6B4429" stroke-width="5"/>
-   <ellipse cx="500" cy="330" rx="120" ry="18" fill="#9E6E47" opacity=".5"/>
-   <g class="crppl">${ids.filter(i=>POS[i][1]>=.3).map(person).join('')}</g>
-   <path d="M400 262H600L785 ${H}H215Z" fill="none"/>
-   <g class="crtab"><path d="M215 ${H}L400 262L410 262L232 ${H}ZM785 ${H}L600 262L590 262L768 ${H}Z" fill="#6B4429" opacity=".55"/></g>
+   ${[22,858].map(x=>`<rect x="${x}" y="24" width="120" height="150" rx="4" fill="url(#crSky)" stroke="#8D7B63" stroke-width="6"/><path d="M${x} 174V130L${x+24} 126V110L${x+48} 108V128L${x+76} 122V100L${x+120} 96V174Z" fill="#91A7BA"/><path d="M${x+60} 24V174" stroke="#8D7B63" stroke-width="5"/>`).join('')}
+   <rect x="0" y="206" width="${W}" height="50" fill="#D4C1A4"/><path d="M0 206H${W}" stroke="#B89E7C" stroke-width="3"/>
+   <rect x="0" y="256" width="${W}" height="${H-256}" fill="#56707B"/>
+   <rect x="238" y="8" width="524" height="160" rx="8" fill="#1B2A33" stroke="#0C1D26" stroke-width="6"/>
+   <g class="crppl">${ids.map(person).join('')}</g>
+   <rect x="20" y="300" width="960" height="18" rx="4" fill="#A9764D"/><rect x="34" y="318" width="932" height="62" fill="#7A4E2D"/><path d="M34 318H966" stroke="#5C3A20" stroke-width="4"/>
    ${ids.map(prop).join('')}
   </svg>`;
-  /* the name cards stay HTML so they are readable at any depth */
-  const tags=ids.map(id=>{const P=at(id);return `<span class="crn${P.side?' R':''}" data-seat="${id}" style="left:${((P.x+(P.t<.3?(P.side?22:-22):0))/W*100).toFixed(2)}%;top:${(Math.min(P.y+6,358)/H*100).toFixed(2)}%">${SEATN[id]}</span>`}).join('');
-  return {svg,tags,side:id=>POS[id][0]}})();
+  const tags=ids.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:87.5%">${SEATN[id]}</span>`}).join('');
+  return {svg,tags,px:id=>at(id).x/W,py:.56}})();
 (()=>{const s=$('#sIdeas');s.dataset.steps=MOT.length*KPM;
   s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
-  <div class="croom">
+  <div class="croom"><div class="crcam">
    ${ROOM.svg}
    <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div></div>`).join('')}</div>
-   <div class="crboard"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
-   ${ROOM.tags}
+   ${ROOM.tags}</div>
    <div class="crbub"></div>
    <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
   </div>
   <div class="desk"><span class="mg" data-mg="chair"></span>
-   <div class="dask"><span class="lab">Ghế chủ tọa · Chủ tịch thành phố (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
+   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
+   <div class="crmin"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
   </div>`;
   /* the chair's buttons: agree / object at step 2, A / B / both at step 6 */
   s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
@@ -432,10 +402,12 @@ STEP.sIdeas=(s,n,quiet)=>{const i=Math.max(1,Math.ceil(n/KPM)),k=n?((n-1)%KPM)+1
   /* who has the floor: proposer at 1–2, then one delegate per turn; agree branch = critics (B), object branch = allies (A) */
   const side=br==='oppose'?'A':'B',cur=k>=3&&k<=5?[...turns[turns.length-1],side]:k>=1&&k<=2?[...M.pro,'A']:null;
   const tb=$('.crbub',s),key=i+':'+k;
-  if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' '+cur[3]+(ROOM.side(cur[0])?' R':' L'):'');
+  if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' k'+cur[3]+(ROOM.px(cur[0])>.5?' L':' R'):'');
     tb.innerHTML=cur?`<span class="sptag">${k<=2?'Đề xuất':side==='A'?'Thuyết phục · lượt '+(k-2):'Phản biện · lượt '+(k-2)} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
   const spoke={};if(k>=1)spoke[M.pro[0]]='A';turns.forEach(t=>{spoke[t[0]]=spoke[t[0]]||side});
   const talk=cur?cur[0]:'';
+  {const cam=$('.crcam',s);if(talk&&!(k===2)){const z=2.1,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
+    cam.style.transform=`translate(${cl(50-z*px)}%,${cl(46-z*py)}%) scale(${z})`}else cam.style.transform=''}
   $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
   $$('.dl .bdg text',s).forEach(t=>{t.textContent=spoke[t.closest('.dl').dataset.seat]||''});
   /* minutes on the whiteboard: who spoke, key words, what the chair chose, what was settled */
@@ -445,7 +417,7 @@ STEP.sIdeas=(s,n,quiet)=>{const i=Math.max(1,Math.ceil(n/KPM)),k=n?((n-1)%KPM)+1
   if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);$('.mlog',s).innerHTML=L.join('');
   /* the chair's desk */
   s.classList.toggle('kchair',k===2);s.classList.toggle('kvote',k===6&&!ok);s.classList.toggle('kreveal',ok);
-  $('.dq',s).textContent=k===2?'Em đồng tình hay phản đối tờ trình này?':k===6?(ok?'Đã chốt. Ghi câu tiếng Anh vào Ideas Bank.':'Nghe xong các lượt, em chốt phương án nào?'):k>=3?(br==='oppose'?'Em phản đối: bên đề xuất và đồng minh thuyết phục.':'Em đồng tình: các bên khác thử ý này.'):'Nghe bên đề xuất.';
+  $('.dq',s).textContent=k===2?'Đồng tình hay phản đối?':k===6?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Em chốt phương án nào?'):k>=3?(br==='oppose'?'Phản đối → các bên thuyết phục':'Đồng tình → các bên phản biện'):'';
   const vb=$('.vbtn',s);const want=k===6?'v':k===2?'c':'';
   if(vb.dataset.mode!==want+i){vb.dataset.mode=want+i;$('.dfb',s).textContent='';
     vb.innerHTML=k===6?['A','B','AB'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):k===2?`<button class="vote" data-c="agree">Đồng tình</button><button class="vote" data-c="oppose">Phản đối</button>`:''}
@@ -479,7 +451,7 @@ $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS
   s.innerHTML=`<div class="hdr"><h2>${D.h}</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
   <div class="bh">
    <div class="bhl"><div class="bprompt"><span class="lab">${D.type}</span><p>${D.en}</p></div>
-    <ol class="bsteps">${BSTEPS.map((t,i)=>`<li data-k="${i+1}"><i>${i+1}</i>${t}</li>`).join('')}</ol></div>
+    </div>
    <div class="bhr">
     <div class="broof"><div class="brin"><span class="lab">Mái · quan điểm</span><p class="rq">?</p><p class="ra">${esc(D.roof)}</p></div></div>
     <div class="bbody">
@@ -494,33 +466,22 @@ $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS
     $$('.bsteps li',s).forEach(l=>{const k=+l.dataset.k,cur=n===1||n===2?1:n===3?2:n>3&&n<roofS?3:n>=roofS?4:0;l.classList.toggle('cur',k===cur);l.classList.toggle('dn',k<cur)});
     n===roofS?SFX.cheer():n===3?SFX.whoosh():n===2?SFX.ding():n===1?SFX.thud():n?SFX.pop((n%6)+1):SFX.tick()}});
 
-/* ================= the core of the lesson: ONE thinking frame, applied to each prompt of the axis ================= */
-const FRAME=[['Móng','Đề thuộc trục nào?','1 trục gần đề nhất'],['Tầng','Được / mất gì? 3 câu hỏi để brainstorm','3 câu hỏi · chỉ để brainstorm'],
- ['Gạch','Ý này lấy từ lăng kính nào?','ý + ví dụ, ghi rõ lăng kính'],['Mái','Em nghiêng về đâu, vì sao?','quan điểm cá nhân']];
-const brick=(t,l)=>`<span class="fbk" style="--ac:${AXC[l-1]}"><i>${l}</i><span>${esc(t)}<small>lăng kính ${AXN[l-1]}</small></span></span>`;
-const FMH={A:'Đề 1 · Làm việc tại nhà',B:'Đề 2 · TV, game & trẻ em',C:'Đề 3 · Dữ liệu cá nhân'};
-(()=>{const P=[['A','wfh','working from home',[1,0]],['B','kidgame','TV, video games',[0,1]],['C','data','personal information',[0,4]]];
-  const cell=(r,[k,mg,key,bi])=>{const D=HOUSE[k];return r===0?`<p class="fmax"><b>Trục 2 · Công nghệ &amp; lao động</b><small>từ khóa: <i>${key}</i></small></p>`
-    :r===1?`<ol class="fmq">${D.q.map(q=>`<li>${q}</li>`).join('')}</ol>`
-    :r===2?`<div class="fmb">${bi.map(j=>brick(D.b[j][3],D.b[j][2])).join('')}</div>`:`<p class="fmr">${esc(D.roof)}</p>`};
-  $('#sFrameAll .fmx').innerHTML=`<span class="fmc0"></span>${P.map(([k,mg])=>`<div class="fmh"><span class="mg" data-mg="${mg}"></span><div><b>${FMH[k]}</b><em>${HOUSE[k].type}</em></div></div>`).join('')}
-   ${FRAME.map((f,r)=>`<div class="fml fl${r+1}" data-s="${r+1}"><b>${f[0]}</b><span>${f[1]}</span></div>${P.map(p=>`<div class="fmc fl${r+1}" data-s="${r+1}">${cell(r,p)}</div>`).join('')}`).join('')}
-   <p class="fmend" data-s="5">Cùng <b>4 câu tự hỏi</b>, chỉ khác nội dung: gặp đề nào trong trục cũng xây được nhà</p>`})();
-STEP.sFrameAll=(s,n)=>{n===5?SFX.chime():n?SFX.zip():SFX.tick()};
 
-/* closing: a prompt the class has not seen, built with the same four questions; bricks come from stop 2 and the council */
-(()=>{const T=[[0,'<p class="fmax"><b>Trục 2 · Công nghệ &amp; lao động</b><small>từ khóa: <i>artificial intelligence</i>, <i>jobs</i></small></p>'],
-   [1,'<ol class="fmq"><li>Người lao động được / mất gì ngay?</li><li>Lâu dài thì sao?</li><li>Doanh nghiệp, xã hội được / mất gì?</li></ol>'],
-   [2,`<div class="fmb">${brick('Người thu phí mất việc khi có thu phí không dừng',2)}${brick('Việc mới: giám sát, bảo trì hệ thống',2)}${brick('Người lớn tuổi khó học nghề mới',4)}${brick('Nhà nước mở lớp đào tạo lại',1)}</div><p class="tfsrc">Gạch lấy từ kho: Chặng 2 (người thu phí) và tờ trình 2 của phiên họp</p>`],
-   [3,'<p class="fmr">Đồng ý một phần: máy thay một số việc, nhưng tạo việc mới nếu người lao động được đào tạo lại</p>']];
-  $('#sTransfer .tfw').innerHTML=`<div class="tfl"><div class="bprompt"><span class="lab">Đề mới · Agree / Disagree</span><p>Some people believe that <b>artificial intelligence</b> and machines will take away many people's jobs in the future. To what extent do you agree or disagree?</p></div>
-    <div class="tfask"><span class="mg" data-mg="robot"></span><p>Nhóm tự đi qua 4 câu trước, rồi mới mở từng tầng để so.</p></div></div>
-   <div class="tfr">${T.map(([r,h])=>`<div class="tfrow fl${r+1}" data-s="${r+1}"><span class="fml"><b>${FRAME[r][0]}</b><span>${FRAME[r][1]}</span></span><div class="tfc">${h}</div></div>`).join('')}
-    <p class="fmend" data-s="5">Đề lạ vẫn đi đúng 4 bước: <b>móng → tầng → gạch → mái</b></p></div>`})();
-STEP.sTransfer=(s,n)=>{n>=5?SFX.cheer():n?SFX.pop(n):SFX.tick()};
 
-/* the "where am I" chip goes into every content slide's header */
-slides.forEach(s=>{const h=$('.hdr',s);if(h&&WHERE[s.id])h.insertAdjacentHTML('beforeend',whereChip(s.id))});
+/* ================= where this lesson sits: topic 2 of the 6-axis route ================= */
+(()=>{const T=['Tự động hoá','Làm việc & học online','Quảng cáo','Ứng dụng trực tuyến'];
+  $('#sRoad .road6').innerHTML=`<div class="r6">${AXN.map((a,i)=>`<div class="r6s${i===0?' dn':i===1?' cur':''}" style="--ac:${AXC[i]}"><span class="mg" data-mg="ax${i+1}"></span><i>${i+1}</i><b>${a}</b>${i===1?'<em>Hôm nay</em>':''}</div>`).join('<span class="r6l"></span>')}</div>
+   <div class="r6t" data-s="2">${T.map((t,i)=>`<span><i>${i+1}</i>${t}</span>`).join('')}</div>`})();
+STEP.sRoad=(s,n)=>{s.classList.toggle('z',n>=1);n?SFX.pop(n+2):SFX.tick()};
+
+/* ================= vocabulary taught alongside each topic: Vietnamese first, click → English + collocation + sound ================= */
+$$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty('--n',ks.length>4?3:ks.length);
+  g.innerHTML=ks.map(k=>{const v=VM[k];return v?`<div class="vcard" style="--gc:${VG[v[0]][1]}"><span class="vt" data-en="${v[1]}">${v[2]}</span><em>${esc(v[3])}</em></div>`:''}).join('')});
+
+/* ================= topic dividers: a short motion-graphics clip plays when the slide opens; click to replay ================= */
+const playClip=()=>{$$('video.tvid').forEach(v=>{if(!v.closest('.slide.on')){v.pause();return}try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}})};
+window.addEventListener('deck:show',playClip);
+document.addEventListener('click',e=>{const v=e.target.closest('video.tvid');if(v&&!editing()){v.currentTime=0;v.play().catch(()=>{})}});
 
 /* ================= Vocab Bank tracker: how many of the 25 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
@@ -624,7 +585,7 @@ fetch('edits.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
 
 /* ================= start ================= */
 slides.forEach(s=>{if(+s.dataset.steps){s.dataset.step=0;generic(s,0);if(STEP[s.id]&&!ENTER[s.id]&&s.id!=='sAxes'&&s.id!=='sLens'&&!s.classList.contains('tree'))STEP[s.id](s,0)}});
-STEP.sLens($('#sLens'),0);STEP.sIdeas($('#sIdeas'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
+if($('#sLens'))STEP.sLens($('#sLens'),0);STEP.sIdeas($('#sIdeas'),0);$$('.wslide').forEach(w=>STEP[w.id](w,0));
 SFX.stop();
 const m=/^#s(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);
 })();

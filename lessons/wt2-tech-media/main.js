@@ -381,7 +381,7 @@ STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.da
     else if(q.t==='ask'&&x<hist.length-1){const o=an[q.r]==='o';L.push(`<li class="mgch"><b>Chủ tịch</b> ${q.r===0?(o?'phản đối':'đồng tình'):(o?'chưa đồng ý':'đồng ý')}</li>`)}
     else if(q.t==='per')L.push(`<li class="mgA"><b>${SEATN[M.oppose[q.j][0]]}</b> · <i>${M.oppose[q.j][2][0]}</i></li>`);
     else if(q.t==='crit')L.push(`<li class="mgB"><b>${SEATN[M.agree[q.j][0]]}</b> · <i>${M.agree[q.j][2][0]}</i></li>`)});
-  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=6;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
+  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=4;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
   /* the chair's desk */
   const ask=P.t==='ask',vote=P.t==='vote';
   s.classList.toggle('kchair',ask);s.classList.toggle('kvote',vote&&!ok);s.classList.toggle('kreveal',ok);

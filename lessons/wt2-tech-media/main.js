@@ -528,42 +528,43 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
     <g transform="translate(0 -150)"><rect x="-30" y="0" width="60" height="46" rx="8" fill="${K.yel}" stroke="${K.ink}" stroke-width="3"/><g class="a-unlock" style="transform-origin:22px 0px"><path d="M-18 0V-18a18 18 0 0 1 36 0V0" fill="none" stroke="${K.grey}" stroke-width="8"/></g></g></g>
    ${Array.from({length:8},(_,i)=>{const a=-.6+i*.17;return mv(Math.cos(a)*260*(i%2?1:-1),Math.sin(a)*120+60,2.6,i*.32,`<g transform="translate(320 200)"><path d="M-12 -16h16l8 8v24h-24z" fill="#fff" stroke="${K.ink}" stroke-width="2"/><path d="M-6 -2h12M-6 6h12" stroke="${K.red}" stroke-width="2"/></g>`)}).join('')}`};
   /* ideas per slide: [scene, Vietnamese idea (with .vt vocab), English to note (collocation) or ''] */
+  /* scene order inside each aspect follows the house frame without showing it: ① short term → ② long term → ③ society (gains before losses) */
   const NB={
    n1a:[['robotBelt','Máy móc, phần mềm tự làm việc lặp lại thay con người: <span class="vt" data-en="automation">tự động hoá</span>',''],
         ['toll','VD: thu phí không dừng trên cao tốc (từ 8/2022): không cần người thu tiền','electronic toll collection'],
         ['output','Làm nhanh hơn, rẻ hơn, ít lỗi: <span class="vt" data-en="boost productivity">tăng năng suất</span>',''],
-        ['weld','Máy thay <span class="vt" data-en="manual labour">lao động chân tay</span> nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks']],
-   n1b:[['jobLoss','Người làm <span class="vt" data-en="repetitive tasks">công việc lặp đi lặp lại</span> (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>',''],
-        ['oldWorker','Người lớn tuổi, <span class="vt" data-en="low-skilled workers">lao động phổ thông</span> thiệt trước',''],
-        ['retrain','Việc mới (lập trình, bảo trì robot) cần học lại; không phải ai cũng kịp','retrain workers']],
+        ['jobLoss','Người làm <span class="vt" data-en="repetitive tasks">công việc lặp đi lặp lại</span> (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>','']],
+   n1b:[['weld','Máy thay <span class="vt" data-en="manual labour">lao động chân tay</span> nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks'],
+        ['retrain','Việc mới (lập trình, bảo trì robot) cần học lại; không phải ai cũng kịp','retrain workers'],
+        ['oldWorker','Người lớn tuổi, <span class="vt" data-en="low-skilled workers">lao động phổ thông</span> thiệt trước','']],
    n2a:[['traffic','Trước: mất 1–2 giờ mỗi ngày cho <span class="vt" data-en="commute">quãng đường đi làm</span>',''],
         ['remote','Nay: làm ở nhà, họp online: <span class="vt" data-en="remote working">làm việc từ xa</span>',''],
-        ['family','1 giờ/ngày ≈ 22 giờ/tháng cho gia đình: <span class="vt" data-en="work-life balance">cân bằng công việc – cuộc sống</span>',''],
-        ['officeCost','Công ty bớt tiền thuê văn phòng','cut office costs']],
-   n2b:[['lonely','Ít <span class="vt" data-en="face-to-face interaction">giao tiếp trực tiếp</span> → cô đơn, khó gắn bó với nhóm',''],
-        ['lateNight','Việc và nhà lẫn lộn: tối vẫn phải trả lời công việc','blur the line between work and home'],
+        ['officeCost','Công ty bớt tiền thuê văn phòng','cut office costs'],
+        ['lateNight','Việc và nhà lẫn lộn: tối vẫn phải trả lời công việc','blur the line between work and home']],
+   n2b:[['family','1 giờ/ngày ≈ 22 giờ/tháng cho gia đình: <span class="vt" data-en="work-life balance">cân bằng công việc – cuộc sống</span>',''],
+        ['lonely','Ít <span class="vt" data-en="face-to-face interaction">giao tiếp trực tiếp</span> → cô đơn, khó gắn bó với nhóm',''],
         ['onSite','Bác sĩ, thợ xây, shipper không làm từ xa được','jobs that require physical presence']],
    n2c:[['rewatch','Học qua video: xem lại bài bao nhiêu lần cũng được','learn at their own pace'],
+        ['distract','Dễ mất tập trung: game, tin nhắn, video','easily distracted'],
         ['farReach','Bài giảng hay đến được vùng xa','access to education'],
-        ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span>',''],
-        ['distract','Dễ mất tập trung: game, tin nhắn, video','easily distracted']],
+        ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span>','']],
    n3a:[['shopApp','Mua qua app, giao tận nhà: mua mọi lúc, đỡ đi lại','online shopping · home delivery'],
         ['compare','Nhiều lựa chọn, dễ so giá, đọc đánh giá','compare prices'],
-        ['seller','Người bán nhỏ bán được khắp cả nước','reach customers nationwide']],
-   n3b:[['freeApp','Nhà quảng cáo trả tiền → app, video được miễn phí','free content'],
+        ['freeApp','Nhà quảng cáo trả tiền → app, video được miễn phí','free content'],
         ['target','App theo dõi sở thích để quảng cáo đúng ý: <span class="vt" data-en="targeted advertising">quảng cáo nhắm mục tiêu</span>',''],
         ['impulse','Livestream "chốt đơn", giảm giá giờ vàng → <span class="vt" data-en="impulse buying">mua sắm bốc đồng</span>','']],
-   n3c:[['influencer','<span class="vt" data-en="influencer">Người có sức ảnh hưởng</span> khoe đồ; giới trẻ coi là <span class="vt" data-en="role model">hình mẫu</span> và mua theo',''],
-        ['loop','Mua → khoe → thấy thiếu → mua tiếp: <span class="vt" data-en="consumerism">chủ nghĩa tiêu dùng</span>',''],
+   n3b:[['loop','Mua → khoe → thấy thiếu → mua tiếp: <span class="vt" data-en="consumerism">chủ nghĩa tiêu dùng</span>',''],
         ['waste','Hệ quả: nợ, rác thải thời trang nhanh, lối sống <span class="vt" data-en="materialistic">chạy theo vật chất</span>','']],
+   n3c:[['seller','Người bán nhỏ bán được khắp cả nước','reach customers nationwide'],
+        ['influencer','<span class="vt" data-en="influencer">Người có sức ảnh hưởng</span> khoe đồ; giới trẻ coi là <span class="vt" data-en="role model">hình mẫu</span> và mua theo','']],
    n4a:[['screenTime','Thời gian nhìn màn hình mỗi ngày (WHO: trẻ 2–4 tuổi tối đa 1 giờ): <span class="vt" data-en="screen time">thời gian dùng màn hình</span>',''],
         ['scroll','Lướt mãi không dừng: <span class="vt" data-en="addictive">gây nghiện</span>',''],
-        ['attention','Video ngắn → <span class="vt" data-en="attention span">khả năng tập trung</span> giảm',''],
+        ['algorithm','<span class="vt" data-en="algorithm">Thuật toán</span> đẩy bài gây sốc lên đầu để giữ em xem lâu',''],
+        ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>','']],
+   n4b:[['attention','Video ngắn → <span class="vt" data-en="attention span">khả năng tập trung</span> giảm',''],
         ['sedentary','Ngồi một chỗ cả ngày: <span class="vt" data-en="sedentary">ít vận động</span>',''],
-        ['reading','Ít đọc sách dài → <span class="vt" data-en="literacy skills">kỹ năng đọc viết</span> yếu','']],
-   n4b:[['algorithm','<span class="vt" data-en="algorithm">Thuật toán</span> đẩy bài gây sốc lên đầu để giữ em xem lâu',''],
+        ['reading','Ít đọc sách dài → <span class="vt" data-en="literacy skills">kỹ năng đọc viết</span> yếu',''],
         ['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh ≈ 6 lần tin thật (MIT, 2018)',''],
-        ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>',''],
         ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span>','']]};
 const ANC={"robotBelt": [364, 250], "toll": [420, 150], "output": [520, 72], "weld": [250, 230], "jobLoss": [560, 250], "oldWorker": [150, 262], "retrain": [520, 180], "traffic": [300, 300], "remote": [420, 190], "family": [476, 190], "officeCost": [500, 240], "lonely": [270, 200], "lateNight": [450, 190], "onSite": [320, 250], "rewatch": [560, 160], "farReach": [570, 250], "divide": [480, 100], "distract": [320, 250], "shopApp": [140, 247], "compare": [320, 250], "seller": [110, 220], "freeApp": [515, 252], "target": [110, 300], "impulse": [202, 310], "influencer": [320, 190], "loop": [320, 200], "waste": [320, 290], "screenTime": [320, 230], "scroll": [320, 200], "attention": [530, 220], "sedentary": [300, 240], "reading": [200, 230], "algorithm": [410, 89], "fake": [320, 200], "myData": [500, 200], "breach": [320, 90]};
 const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobLoss": "tl", "oldWorker": "tr", "retrain": "tl", "traffic": "tc", "remote": "tr", "family": "tr", "officeCost": "tr", "lonely": "tr", "lateNight": "tc", "onSite": "tc", "rewatch": "br", "farReach": "tc", "divide": "tl", "distract": "tc", "shopApp": "tr", "compare": "bl", "seller": "tl", "freeApp": "tl", "target": "tl", "impulse": "tr", "influencer": "tl", "loop": "bl", "waste": "tl", "screenTime": "tl", "scroll": "tl", "attention": "bl", "sedentary": "tl", "reading": "tl", "algorithm": "bl", "fake": "tc", "myData": "tc", "breach": "bl"};
@@ -640,9 +641,9 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   LEAVE.push(()=>$$('video.phv').forEach(v=>v.pause()));
 })();
 
-/* ================= Overview → frame analysis per aspect → summary =================
+/* ================= Overview of aspects → summary =================
    sOver: what technology touches (4 aspects taught today, 3 more faint); each aspect node jumps to its divider.
-   f1–f4: after each aspect's motion slides, the class notes ideas into the house frame (implicit: questions only, no answers).
+   The house frame is taught before the aspects and is never shown again: the scene order inside each aspect follows it (see NB).
    sSum: every background idea of the four aspects on one slide, for the class to check their notes. */
 (()=>{
 const ASP=[['robot','Việc làm','Máy móc thay người','t1','#1F5FD6'],['wfh','Cách làm & học','Làm việc, học online','t2','#18794E'],
@@ -663,30 +664,6 @@ if(ov){const P=[[21,22],[79,22],[21,74],[79,74]];
   STEP.sOver=(s,n)=>{n===5?SFX.chime():n?SFX.pop(n):SFX.tick()}}
 /* --- dividers show where we are among the four aspects --- */
 ASP.forEach((a,i)=>{const d=$('#'+a[3]);if(!d)return;d.insertAdjacentHTML('beforeend',`<div class="aspbar">${ASP.map((b,j)=>`<span class="${j<i?'dn':j===i?'cur':''}" style="--c:${b[4]}"><span class="mg" data-mg="${b[0]}"></span>${b[1]}</span>`).join('')}</div>`)});
-/* --- frame analysis per aspect (implicit) --- */
-const LN={ax1:'Chính phủ & ngân sách',ax2:'Công nghệ & lao động',ax3:'Môi trường',ax4:'Giáo dục & con người',ax5:'Xã hội & sức khỏe',ax6:'Văn hóa & toàn cầu hóa'};
-const FA={
- f1:[0,['Người lao động, doanh nghiệp được / mất gì ngay?','5–10 năm nữa, thị trường việc làm ra sao?','Xã hội, nhà nước được / mất gì?'],['ax2','ax4','ax1']],
- f2:[1,['Người đi làm, đi học được / mất gì ngay?','Lâu dài: kỹ năng, sức khỏe, gia đình ra sao?','Công ty, thành phố, vùng xa được / mất gì?'],['ax2','ax4','ax5']],
- f3:[2,['Người mua, người bán được / mất gì ngay?','Lâu dài: tiền bạc, thói quen, lối sống ra sao?','Chợ truyền thống, môi trường, xã hội được / mất gì?'],['ax2','ax5','ax3','ax6']],
- f4:[3,['Người dùng (nhất là trẻ em) được / mất gì ngay?','Lâu dài: tập trung, đọc viết, sức khỏe ra sao?','Xã hội, nhà nước được / mất gì?'],['ax4','ax5','ax1']]};
-const house=(c,lab)=>`<svg class="fah" viewBox="0 0 300 300" aria-hidden="true">
-  <path class="froof" d="M30 96L150 22L270 96z" fill="#E2622D" stroke="#16213A" stroke-width="4" stroke-linejoin="round"/><text x="150" y="80" text-anchor="middle" class="fat w">Quan điểm</text>
-  ${[0,1,2].map(i=>`<g class="ffl" data-f="${i+1}"><rect x="46" y="${100+i*52}" width="208" height="46" rx="6"/><text x="150" y="${129+i*52}" text-anchor="middle" class="fat">${['③ Xã hội','② Dài hạn','① Ngắn hạn'][i]}</text></g>`).join('')}
-  <g class="fbr"><rect x="46" y="100" width="208" height="150" rx="6" fill="none" stroke-width="0"/></g>
-  <rect x="26" y="256" width="248" height="34" rx="6" fill="${c}"/><text x="150" y="279" text-anchor="middle" class="fat w">${lab}</text></svg>`;
-Object.entries(FA).forEach(([id,[ai,qs,ls]])=>{const s=$('#'+id);if(!s)return;const a=ASP[ai];s.dataset.steps=4;s.style.setProperty('--c',a[4]);
-  s.innerHTML=`<div class="hdr"><h2>${a[1]} · ghi theo khung</h2></div><div class="fa">
-   <div class="fal">${house(a[4],a[1])}</div>
-   <div class="far">
-    <div class="one">${qs.map((q,i)=>`<div class="faq" data-o="${i+1}"><span class="fan">${['① Ngắn hạn','② Dài hạn','③ Xã hội'][i]}</span><p>${q}</p>
-      <div class="fcols"><div class="fc g"><b>Được</b><i></i><i></i><i></i></div><div class="fc r"><b>Mất</b><i></i><i></i><i></i></div></div></div>`).join('')}
-     <div class="faq" data-o="4"><span class="fan">Gạch · lăng kính</span><p>Mỗi ý em vừa ghi nhìn từ góc nào? Ghi tên lăng kính cạnh ý.</p>
-      <div class="flens">${ls.map(k=>`<span><span class="mg" data-mg="${k}"></span>${LN[k]}</span>`).join('')}</div></div>
-    </div>
-    <p class="fnote"><span class="mg" data-mg="house"></span>Nghe giảng, tự ghi ý vào vở theo khung</p>
-   </div></div>`;
-  STEP[id]=(s,n)=>{$$('.ffl',s).forEach(g=>{const f=+g.dataset.f,k=4-f;g.classList.toggle('cur',n===k);g.classList.toggle('dn',n>k)});s.classList.toggle('lens',n===4);n?SFX.pop(n):SFX.tick()}});
 /* --- summary of all background knowledge --- */
 const SUM=[
  [['Tăng năng suất, làm nhanh, ít lỗi','Máy làm việc nặng, độc hại thay người','Dịch vụ nhanh hơn: thu phí không dừng'],

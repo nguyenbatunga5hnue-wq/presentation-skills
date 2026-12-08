@@ -1436,31 +1436,6 @@ body.editing .mc{color:var(--ink)}
 .aspbar .mg{width:3.4cqi;height:2.6cqi;display:block;background:#fff;border-radius:99px}
 .aspbar>span.dn{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.45)}
 .aspbar>span.cur{background:var(--c);border-color:var(--c);color:#fff;transform:scale(1.08)}
-/* ===== frame analysis per aspect (implicit) ===== */
-.fa{flex:1;min-height:0;display:grid;grid-template-columns:36% 1fr;gap:2.4cqi;align-items:center}
-.fal{height:100%;display:flex;align-items:center;justify-content:center}
-.fah{width:100%;max-height:100%}
-.fat{font:800 17px var(--f-head);fill:#16213A}.fat.w{fill:#fff}
-.ffl rect{fill:#fff;stroke:#8A5A34;stroke-width:3;transition:fill .4s,stroke .4s}
-.ffl.dn rect{fill:#F1E7DA}
-.ffl.cur rect{fill:var(--c);stroke:#16213A;stroke-width:4}
-.ffl.cur text{fill:#fff}
-.slide.lens .ffl rect{fill:#FDF1E4}
-.slide.lens .fbr rect{stroke:#E2622D;stroke-width:5;stroke-dasharray:10 6}
-.far{display:flex;flex-direction:column;gap:1.4cqi;height:100%;justify-content:center}
-.far .one{position:relative;min-height:28cqi}
-.faq .fan{display:inline-block;font:800 1.5cqi var(--f-body);color:#fff;background:var(--c);border-radius:8px;padding:.3cqi 1cqi;letter-spacing:.04em}
-.faq p{margin:.8cqi 0 1.2cqi;font:700 2.7cqi/1.3 var(--f-head);color:#16213A}
-.fcols{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqi}
-.fc{border:2px solid;border-radius:14px;padding:1cqi 1.4cqi 1.4cqi;background:#fff}
-.fc.g{border-color:#18794E}.fc.r{border-color:#B42318}
-.fc b{font:800 1.9cqi var(--f-head)}.fc.g b{color:#18794E}.fc.r b{color:#B42318}
-.fc i{display:block;height:2.6cqi;border-bottom:2px dashed #C9D3E3}
-.flens{display:flex;flex-wrap:wrap;gap:1cqi}
-.flens>span{display:flex;align-items:center;gap:.6cqi;background:#fff;border:2px solid #16213A;border-radius:12px;padding:.5cqi 1.2cqi .5cqi .5cqi;font:700 1.9cqi var(--f-body)}
-.flens .mg{width:5cqi;height:3.8cqi;display:block}
-.fnote{margin:0;display:flex;align-items:center;gap:.8cqi;font:700 1.6cqi var(--f-body);color:var(--ink-2)}
-.fnote .mg{width:4cqi;height:3cqi;display:block}
 /* ===== summary of all background knowledge ===== */
 .sumg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.1cqi}
 .sumc{display:flex;flex-direction:column;gap:.6cqi;background:#fff;border:2px solid var(--c);border-top:.7cqi solid var(--c);border-radius:12px;padding:.8cqi 1cqi;opacity:.12;transform:translateY(1.5cqi);transition:opacity .45s,transform .45s}

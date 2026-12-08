@@ -188,16 +188,18 @@ each with a photo) → **thinking frame (the house) taught first** → **overvie
 động đến những khía cạnh nào?": topic in the centre, one node per sub-topic, click a node to
 jump to its divider, a "và còn nữa…" row of aspects not covered) → for each sub-topic: dark
 divider (title + aspect bar showing where we are) → 2–3 full-screen motion slides with real
-photos → **"· ghi theo khung" slide** → one vocabulary slide → **summary slide** (one column
-per sub-topic: Được / Mất / Việt Nam / vocab chips) → Ideas Bank council meeting → apply the
-house to each prompt → guided writing → sample essay.
+photos → one vocabulary slide → **summary slide** (one column per sub-topic: Được / Mất /
+Việt Nam / vocab chips) → Ideas Bank council meeting → apply the house to each prompt →
+guided writing → sample essay.
 
-**Implicit frame teaching** ("dạy theo kiểu implicit – học sinh biết khung, giáo viên giảng, tự
-note lại ideas theo khung"): the "ghi theo khung" slide shows the house with the sub-topic on
-the foundation and, one card at a time, the floor question (① Ngắn hạn → ② Dài hạn → ③ Xã
-hội) with EMPTY Được/Mất columns, then the lens chips. The ideas are NOT printed; the teacher
-says them and students write them in their notebooks. The ideas appear in writing only once,
-on the summary slide after all sub-topics.
+**Implicit frame teaching** ("bài giảng tự đi theo quy trình khung tư duy, không cần show hẳn
+ra"): after the house is taught, the frame is NOT drawn again inside the sub-topics: no "ghi
+theo khung" slide, no empty Được/Mất note boxes, no floor labels. Instead the ORDER of the
+motion scenes inside each sub-topic follows the frame: ① short term → ② long term → ③ society,
+gains before losses at each level (see the `NB` comment in `main.js`). Slide titles are neutral
+("Việc làm · 1"). Students who know the frame recognise the order and note ideas themselves.
+A first try with a "ghi theo khung" slide per sub-topic was rejected: "không cần phải ghi cả
+cái vở ghi được/mất".
 
 **Pitfall:** `slides.html` must begin with `<main id="viewport"><div id="stage">` (the bar
 closes it). Without it the bottom tab bar disappears: "chưa có thanh tab bên dưới".

@@ -6,38 +6,47 @@ const slides=$$('.slide');let cur=0;
 const editing=()=>document.body.classList.contains('editing');
 
 /* ================= lesson data ================= */
-/* Vocab Bank (Chuyên đề 2 · Công nghệ, truyền thông & lao động): 29 terms */
-const VG={cv:['Công việc','#1F5FD6'],tt:['Truyền thông','#8E3FB0'],qc:['Quảng cáo','#C25E0C'],te:['Trẻ em & màn hình','#18794E'],dl:['Dữ liệu','#B42318']};
+/* Vocab Bank (Chuyên đề 2 · Công nghệ, truyền thông & lao động): "Từ vựng trọng tâm" of the six areas + the teacher's job words */
+const VG={m1:['Việc làm & AI','#1F5FD6'],m2:['Làm & học từ xa','#18794E'],m3:['Mạng xã hội','#8E3FB0'],m4:['Quảng cáo','#C25E0C'],m5:['Trẻ em & màn hình','#0E7490'],m6:['Dữ liệu','#B42318']};
 const V=[
- ['cv','remote working','làm việc từ xa','the rise of remote working'],
- ['cv','commute','quãng đường đi làm','a long daily commute'],
- ['cv','automation','tự động hóa','automation replaces repetitive jobs'],
- ['cv','job displacement','mất việc do công nghệ','AI-driven job displacement'],
- ['cv','boost productivity','tăng năng suất','technology can boost productivity'],
- ['cv','assembly line','dây chuyền lắp ráp','work on an assembly line'],
- ['cv','repetitive tasks','công việc lặp đi lặp lại','machines take over repetitive tasks'],
- ['cv','manual labour','lao động chân tay','reduce the need for manual labour'],
- ['cv','low-skilled workers','lao động phổ thông','low-skilled workers are hit hardest'],
- ['cv','work-life balance','cân bằng công việc – cuộc sống','maintain a healthy work-life balance'],
- ['tt','misinformation','thông tin sai lệch','spread misinformation online'],
- ['tt','algorithm','thuật toán','algorithms promote sensational content'],
- ['tt','role model','hình mẫu','celebrities act as role models for the young'],
- ['tt','influencer','người có sức ảnh hưởng','social media influencers'],
- ['tt','digital divide','khoảng cách số','bridge the digital divide'],
- ['qc','consumerism','chủ nghĩa tiêu dùng','a culture of consumerism'],
- ['qc','targeted advertising','quảng cáo nhắm mục tiêu','targeted advertising aimed at children'],
- ['qc','impulse buying','mua sắm bốc đồng','encourage impulse buying'],
- ['qc','materialistic','chạy theo vật chất','a materialistic lifestyle'],
- ['te','screen time','thời gian dùng màn hình',"limit children's screen time"],
- ['te','addictive','gây nghiện','video games can be highly addictive'],
- ['te','attention span','khả năng tập trung','a shorter attention span'],
- ['te','sedentary','ít vận động','a sedentary lifestyle'],
- ['te','face-to-face interaction','giao tiếp trực tiếp','less face-to-face interaction'],
- ['te','literacy skills','kỹ năng đọc viết','a decline in literacy skills'],
- ['dl','personal data','dữ liệu cá nhân','collect and store personal data'],
- ['dl','data breach','rò rỉ dữ liệu','a major data breach'],
- ['dl','privacy concerns','lo ngại về quyền riêng tư','raise serious privacy concerns'],
- ['dl','personalised services','dịch vụ cá nhân hóa','personalised recommendations']];
+ ['m1','automation','tự động hóa','automation replaces repetitive jobs'],
+ ['m1','artificial intelligence','trí tuệ nhân tạo','AI can now translate, write and analyse data'],
+ ['m1','job displacement','mất việc do công nghệ','AI-driven job displacement'],
+ ['m1','retrain / upskill','đào tạo lại / nâng cao kỹ năng','retrain workers for new roles'],
+ ['m1','low-skilled workers','lao động kỹ năng thấp','low-skilled workers are most at risk'],
+ ['m1','boost productivity','tăng năng suất','technology can boost productivity'],
+ ['m1','repetitive tasks','công việc lặp đi lặp lại','machines take over repetitive tasks'],
+ ['m1','assembly line','dây chuyền lắp ráp','work on an assembly line'],
+ ['m1','manual labour','lao động chân tay','reduce the need for manual labour'],
+ ['m2','remote working','làm việc từ xa','the rise of remote working'],
+ ['m2','commute','quãng đường đi làm hằng ngày','a long daily commute'],
+ ['m2','work-life balance','cân bằng công việc – cuộc sống','maintain a healthy work-life balance'],
+ ['m2','face-to-face interaction','giao tiếp trực tiếp','less face-to-face interaction'],
+ ['m2','hybrid working','làm việc kết hợp','adopt a hybrid working model'],
+ ['m3','algorithm','thuật toán','algorithms promote sensational content'],
+ ['m3','misinformation','thông tin sai lệch','spread misinformation online'],
+ ['m3','echo chamber','buồng vang','trapped in an echo chamber'],
+ ['m3','social media addiction','nghiện mạng xã hội','a growing problem of social media addiction'],
+ ['m3','digital divide','khoảng cách số','bridge the digital divide'],
+ ['m3','stay connected','giữ liên lạc','stay connected with relatives abroad'],
+ ['m4','consumerism','chủ nghĩa tiêu dùng','a culture of consumerism'],
+ ['m4','targeted advertising','quảng cáo nhắm mục tiêu','targeted advertising aimed at children'],
+ ['m4','impulse buying','mua sắm bốc đồng','encourage impulse buying'],
+ ['m4','materialistic','chạy theo vật chất','a materialistic lifestyle'],
+ ['m4','role model','hình mẫu','celebrities act as role models for the young'],
+ ['m4','influencer','người có sức ảnh hưởng','social media influencers'],
+ ['m5','screen time','thời gian dùng màn hình',"limit children's screen time"],
+ ['m5','addictive','gây nghiện','video games can be highly addictive'],
+ ['m5','attention span','khả năng tập trung','a shorter attention span'],
+ ['m5','sedentary','ít vận động','a sedentary lifestyle'],
+ ['m5','literacy skills','kỹ năng đọc viết','a decline in literacy skills'],
+ ['m5','problem-solving skills','kỹ năng giải quyết vấn đề','develop problem-solving skills'],
+ ['m6','personal data','dữ liệu cá nhân','collect and store personal data'],
+ ['m6','data breach','rò rỉ dữ liệu','a major data breach'],
+ ['m6','privacy concerns','lo ngại về quyền riêng tư','raise serious privacy concerns'],
+ ['m6','personalised services','dịch vụ cá nhân hóa','personalised recommendations'],
+ ['m6','data protection laws','luật bảo vệ dữ liệu','introduce strict data protection laws'],
+ ['m6','give consent','đồng ý, cho phép','users rarely read what they give consent to']];
 const VM={};V.forEach(v=>VM[v[1].toLowerCase()]=v);
 /* ================= navigation ================= */
 const STEP={},ENTER={},LEAVE=[];
@@ -148,13 +157,13 @@ const miniHouse=k=>{const on=(i,c)=>k>=i?c:'none',ln=k>=4?'#8A5A34':'#8FB2F5',da
   ${k>=3?[0,1,2,3].map(i=>`<rect x="${12+(i%2)*21}" y="${24+Math.floor(i/2)*11}" width="18" height="7" rx="1.5" fill="${AXC[i]}"/>`).join(''):''}
   <rect x="4" y="44" width="56" height="8" rx="2" fill="${on(2,'#16213A')}" stroke="${k>=2?'#16213A':'#8FB2F5'}" stroke-width="2"${k>=2?'':' stroke-dasharray="4 3"'}/></svg>`};
 const STOPS=[['Bản vẽ','Móng · tầng · gạch · mái'],['Đổ móng','Kiến thức trục 2 + từ vựng'],['Làm gạch','Phiên họp → ý'],['Xây nhà & viết','Đề 1 · 2 · 3 → bài mẫu']];
-const SUBS=['Việc làm & AI','Làm & học từ xa','Mạng xã hội & quảng cáo','Trẻ em & dữ liệu'];
+const SUBS=['Việc làm & AI','Làm & học từ xa','Mạng xã hội','Quảng cáo','Màn hình','Dữ liệu'];
 const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="rst${i+1<at?' dn':''}${i+1===at?' cur':''}"${reveal?` data-s="${i+1}"`:''}>
   <span class="rmh">${miniHouse(i+1)}</span><b><i>${i+1}</i>${s[0]}</b><span class="rds">${s[1]}</span>
   ${i===1?`<span class="rsub">${SUBS.map((x,j)=>`<em class="${sub===j+1?'on':''}">${x}</em>`).join('')}</span>`:''}</div>`).join('<span class="rarr"></span>')}</div>`;
 /* ================= P1 · the essay as a house: foundation = 6 axes, frame = thinking frame, bricks = lenses, roof = opinion ================= */
 (()=>{const svg=$('#houseSvg');
-  svg.innerHTML=`<g class="hfound" data-s="1">${['Tự động hoá','Làm &amp; học online','Quảng cáo','Ứng dụng'].map((t,i)=>`<rect x="${66+i*118}" y="352" width="114" height="46" rx="6" fill="${AXC[1]}" opacity="${1-i*.1}"/><text x="${123+i*118}" y="381" text-anchor="middle" class="fdt">${t}</text>`).join('')}<path d="M40 400h520" stroke="#10222B" stroke-width="5"/></g>
+  svg.innerHTML=`<g class="hfound" data-s="1">${['Việc làm','Từ xa','Mạng xã hội','Quảng cáo','Màn hình','Dữ liệu'].map((t,i)=>`<rect x="${66+i*79}" y="352" width="76" height="46" rx="6" fill="${AXC[1]}" opacity="${1-i*.08}"/><text x="${104+i*79}" y="381" text-anchor="middle" class="fdt sm">${t}</text>`).join('')}<path d="M40 400h520" stroke="#10222B" stroke-width="5"/></g>
   <g class="hframe" data-s="2"><path d="M90 350V130M510 350V130M300 350V130M90 350H510M90 277H510M90 204H510M90 131H510" stroke="#8A5A34" stroke-width="9" stroke-linecap="round" fill="none"/></g>
   <g class="hbricks" data-s="4">${[0,1,2].map(f=>[0,1].map(h=>[0,1].map(r=>[0,1,2].map(k=>{const x=98+h*210+k*66+(r?16:0),y=139+f*73+r*31;return `<rect class="hb" style="animation-delay:${(f*12+h*6+r*3+k)*.03}s" x="${x}" y="${y}" width="${r&&k===2?44:60}" height="26" rx="3" fill="${AXC[(f+h+r+k)%6]}" opacity=".6"/>`}).join('')).join('')).join('')).join('')}</g>
   <g class="hroof" data-s="5"><path d="M60 132L300 22L540 132z" fill="#E2622D" stroke="#16213A" stroke-width="5" stroke-linejoin="round"/><text x="300" y="104" text-anchor="middle" class="st1 w">Quan điểm cá nhân</text></g>
@@ -168,117 +177,71 @@ const FR=[['wfh','Đề 1 · Làm việc tại nhà','Discuss both views',['Ngư
 if($('#sFrames'))$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
   <div class="ffl">${f[3].map((q,k)=>`<span><i>${k+1}</i>${q}</span>`).join('')}</div><div class="ffound">${[1,2,3,4,5,6].map(a=>`<i class="${f[4].includes(a)?'on':''}">${a}</i>`).join('')}<small>trục nền</small></div></div>`).join('');
 
-/* ================= P3 · Ideas Bank as a council session taken in turns, seen from the chair:
-   one side proposes → the chair (the class) agrees or objects → agree: the other sides test the idea (3 turns);
-   object: the proposer and allies persuade (3 turns) → the class settles A, B or both; a wrong pick shows why it is wrong,
-   the right pick shows the answer and the Ideas Bank sentence from the lesson plan (verbatim). The minutes keep the chain. ================= */
-const SRC={
- flex:['Linh hoạt','<span class="vb">Remote working</span> saves hours of commuting and lets employees organise their time around family needs.'],
- access:['Tiếp cận tri thức','The internet gives people in rural areas access to online courses and information that were once available only in big cities.'],
- prod:['Năng suất','<span class="vb">Automation</span> takes over repetitive tasks, so workers can focus on creative and higher-value work.'],
- game:['Game có kiểm soát','Some video games, especially strategy and puzzle games, develop problem-solving skills and teamwork.'],
- pers:['Dịch vụ cá nhân hóa','Companies use <span class="vb">personal data</span> to offer free services, useful recommendations and faster fraud detection.'],
- lonely:['Cô lập','Working or studying online for long periods can cause loneliness and weaker social skills because <span class="vb">face-to-face interaction</span> is reduced.'],
- jobs:['Mất việc','<span class="vb">Automation</span> may destroy low-skilled jobs faster than new ones appear, so workers need retraining.'],
- screen:['Trẻ em và màn hình','Too much <span class="vb">screen time</span> replaces physical activity, reading and real conversations, which can harm children\'s concentration and mental health.'],
- lit:['Kỹ năng đọc viết','Short videos, text messages and autocorrect mean young people read fewer long texts and rely less on their own spelling and grammar.'],
- ads:['Quảng cáo','Advertising creates artificial needs and encourages <span class="vb">impulse buying</span>, sometimes pushing people into debt.'],
- data:['Dữ liệu cá nhân','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.']};
-/* six delegates at the table (drawn as motion graphics in the meeting room) */
-const SEATS=[['dn','Doanh nghiệp công nghệ'],['ld','Người lao động'],['nt','Nhà trường'],['bs','Bác sĩ'],['ph','Phụ huynh'],['nd','Người dùng mạng']];
+/* ================= P3 · Ideas Bank: the city council debates one proposal (document 2.7).
+   Round 1: each role argues, using its 3 must-use words · Round 2: each role is critiqued by another and replies ·
+   Round 3: the class votes on A and B. The minutes keep three columns: Lập luận – Phản biện – Đáp lại. ================= */
+const SEATS=[['ct','Lãnh đạo thành phố'],['cd','Công đoàn tổng đài'],['ng','Hội người cao tuổi'],['an','Chuyên gia an ninh dữ liệu'],['cc','Công chức trẻ']];
 const SEATN=Object.fromEntries(SEATS);
-/* motion: motion graphic, question, proposer [seat, view, keywords], agree branch (others test the idea), object branch (proposer + allies persuade),
-   answer 'A'|'B'|'AB', what the class settles, why each wrong pick is wrong, Ideas Bank keys, which prompt it serves */
-const MOT=[
- {mg:'wfh',q:'Cho nhân viên làm tại nhà 3 ngày mỗi tuần?',pro:['dn','Nhân viên đỡ 1–2 giờ đi lại, tự sắp xếp giờ cho gia đình',['remote working','commute']],
-  agree:[['bs','Ở nhà lâu dễ cô đơn, ít gặp đồng nghiệp',['face-to-face interaction']],['ph','Con quấy, việc nhà xen vào: việc – nhà lẫn lộn',['work-life balance']],['ld','Thợ máy, shipper không làm từ xa được: có công bằng không?',['not every job']]],
-  oppose:[['dn','Công ty bớt tiền thuê văn phòng, giữ được người giỏi',['office rents']],['ph','Bố mẹ có giờ đón con, ăn tối cùng nhau',['family needs']],['ld','Đỡ tắc đường, đỡ mệt nên làm việc tập trung hơn',['boost productivity']]],
-  ans:'AB',fin:'Làm từ xa vài ngày, vẫn họp nhóm trực tiếp: giữ lợi ích, bớt cô lập',
-  why:{A:'Bỏ qua nguy cơ cô lập: vẫn cần ngày gặp nhau',B:'Mất lợi ích mỗi ngày của hầu hết nhân viên'},src:['flex','lonely'],for:'Gạch cho Đề 1'},
- {mg:'robot',q:'Thay toàn bộ người thu phí bằng thu phí không dừng?',pro:['dn','Xe không phải dừng, máy làm việc lặp lại thay người',['automation','boost productivity']],
-  agree:[['ld','Hàng nghìn người thu phí mất việc',['job displacement']],['nt','Người lớn tuổi, ít kỹ năng khó học nghề mới',['retraining']],['nd','Tài khoản bị trừ tiền sai thì kêu ai?',['errors']]],
-  oppose:[['dn','Người thu phí chuyển sang giám sát, bảo trì hệ thống',['new jobs']],['nd','Không phải xếp hàng ở trạm, bớt ùn tắc',['save time']],['nt','Mở lớp đào tạo lại cho người lao động',['retraining']]],
-  ans:'AB',fin:'Tự động hóa, kèm đào tạo lại người lao động',
-  why:{A:'Người mất việc không có đường lui',B:'Bỏ lợi ích năng suất, cả xã hội chịu ùn tắc'},src:['prod','jobs'],for:'Kho gạch · đề AI, việc làm'},
- {mg:'kidgame',q:'Giới hạn trẻ em chơi game 1 giờ mỗi ngày?',pro:['bs','Màn hình lấy mất giờ vận động, giờ ngủ, giờ đọc sách',['screen time','sedentary']],
-  agree:[['dn','Game chiến thuật rèn tư duy, làm việc nhóm',['problem-solving','teamwork']],['nd','Trẻ mượn tài khoản người lớn: khó kiểm soát',['hard to enforce']],['nt','Bài tập online cũng cần màn hình',['online homework']]],
-  oppose:[['bs','Ngồi lâu, ngủ ít: trẻ mệt và dễ lo âu',['mental health']],['ph','Con chơi đến khuya, ít nói chuyện với bố mẹ',['face-to-face interaction']],['nt','Học sinh kém tập trung trong lớp',['attention span']]],
-  ans:'AB',fin:'Giới hạn giờ giải trí, khuyến khích game phù hợp',
-  why:{A:'Chặn cả game có ích và bài tập online',B:'Để mặc trẻ, tác hại tinh thần lớn hơn'},src:['screen','game'],for:'Gạch cho Đề 2'},
- {mg:'live',q:'Cấm quảng cáo nhắm vào trẻ em dưới 13 tuổi?',pro:['ph','Quảng cáo khiến con đòi mua, mua bốc đồng',['impulse buying','targeted advertising']],
-  agree:[['dn','Quảng cáo trả tiền cho phim, video miễn phí',['free content']],['nd','Trẻ dùng tài khoản người lớn: khó nhận ra',['hard to enforce']],['nt','Có cả quảng cáo sách, khóa học tốt',['useful ads']]],
-  oppose:[['ph','Trẻ chưa phân biệt quảng cáo với nội dung',['children']],['bs','Quảng cáo đồ ăn nhanh, nước ngọt gây béo phì',['health']],['nt','Trẻ chạy theo vật chất từ nhỏ',['materialistic']]],
-  ans:'A',fin:'Trẻ em chưa đủ tỉnh táo trước quảng cáo: nên cấm',
-  why:{B:'Nhu cầu giả hình thành rất sớm, trẻ không tự vệ được',AB:'Quảng cáo "có kiểm soát" vẫn nhắm vào trẻ: khó đặt giới hạn'},src:['ads'],for:'Gạch cho Đề 2'},
- {mg:'data',q:'Cho app dùng dữ liệu cá nhân để gợi ý nội dung?',pro:['dn','App miễn phí, gợi ý đúng ý, chặn gian lận nhanh',['personalised services','personal data']],
-  agree:[['nd','Dữ liệu bị lộ, bị bán thì sao?',['data breach']],['ph','Con bị theo dõi, quảng cáo bám đuổi',['privacy concerns']],['bs','Hồ sơ sức khỏe phải giữ bí mật',['sensitive data']]],
-  oppose:[['dn','Không có dữ liệu thì app phải thu phí',['free services']],['nd','Ngân hàng chặn được giao dịch lạ',['fraud detection']],['nt','Gợi ý bài học đúng trình độ',['personalised learning']]],
-  ans:'AB',fin:'Được dùng, nhưng phải có luật bảo vệ dữ liệu đủ mạnh',
-  why:{A:'Người dùng mất kiểm soát; rò rỉ rồi không lấy lại được',B:'Mất dịch vụ miễn phí và cả chặn gian lận'},src:['pers','data'],for:'Gạch cho Đề 3'},
- {mg:'school',q:'Thay toàn bộ sách giấy bằng máy tính bảng?',pro:['nt','Học sinh vùng xa cũng có tài liệu, khóa học online',['digital divide','online courses']],
-  agree:[['ph','Đọc lướt trên màn hình: kỹ năng đọc viết giảm',['literacy skills']],['bs','Thêm giờ màn hình, mỏi mắt',['screen time']],['ld','Nhà nghèo lấy đâu ra máy, ra mạng?',['digital divide']]],
-  oppose:[['nt','Một máy chứa cả thư viện',['access']],['dn','In sách giấy mỗi năm tốn kém hơn',['cost']],['nd','Tra cứu, nghe phát âm ngay',['instant help']]],
-  ans:'AB',fin:'Dùng thêm máy tính bảng, không bỏ sách giấy',
-  why:{A:'Kỹ năng đọc sâu giảm, trẻ nghèo bị bỏ lại',B:'Bỏ lỡ cơ hội tri thức cho vùng xa'},src:['access','lit'],for:'Gạch cho Đề 2'}];
-const PICK={A:'A · Theo bên đề xuất',B:'B · Theo bên phản biện',AB:'Kết hợp hai bên'};
-/* each motion is a run of phases: proposal, chair asks, (objects: one persuasion, ask again ... until the chair agrees), three critiques, vote.
-   The chair's answers per motion live in data-an{i} ('o' object / 'a' agree); an unanswered ask counts as agree. */
-let TL=[];
-function buildTL(s){TL=[];MOT.forEach((M,x)=>{const i=x+1,an=s.dataset['an'+i]||'';TL.push({i,t:'pro'});
-  for(let r=0;;r++){TL.push({i,t:'ask',r});if(an[r]==='o'&&r<3){TL.push({i,t:'per',j:r});continue}break}
-  [0,1,2].forEach(j=>TL.push({i,t:'crit',j}));TL.push({i,t:'vote'})});s.dataset.steps=TL.length}
-/* ---------- the meeting room, drawn as motion graphics (viewBox 1000×380, seen from the chair at the near end of the table) ---------- */
+const ROLES=[
+ {id:'ct',sh:'Lãnh đạo TP',st:'Ủng hộ cả A và B',k:'A',w:['automation','boost productivity','repetitive tasks'],arg:'Chatbot trả lời 24/7 các câu hỏi lặp lại, người dân không phải chờ máy, thành phố tiết kiệm ngân sách.',
+  by:'ng',crit:'Nhiều người già không dùng được chatbot và sẽ bị bỏ lại.',rep:'Giữ một nửa tổng đài viên cho các ca khó và người cao tuổi; chatbot chỉ xử lý câu hỏi đơn giản.',m:['Chatbot 24/7, tiết kiệm ngân sách','Người già bị bỏ lại','Giữ một nửa cho ca khó']},
+ {id:'cd',sh:'Công đoàn',st:'Phản đối A',k:'B',w:['job displacement','low-skilled workers','retrain / upskill'],arg:'Hàng trăm người sẽ mất việc, phần lớn đã ngoài 40 tuổi và khó tìm việc mới.',
+  by:'ct',crit:'Công nghệ không thể dừng lại; giữ việc bằng mọi giá sẽ làm dịch vụ công lạc hậu.',rep:'Không đòi dừng công nghệ mà đòi có lộ trình: đào tạo lại trước khi cắt giảm, chuyển người sang giám sát chatbot.',m:['Hàng trăm người mất việc','Dịch vụ công lạc hậu','Đào tạo lại trước khi cắt']},
+ {id:'ng',sh:'Người cao tuổi',st:'Phản đối A',k:'B',w:['digital divide','face-to-face interaction','stay connected'],arg:'Người già cần nói chuyện với người thật; máy khó hiểu giọng địa phương và các câu hỏi phức tạp.',
+  by:'cc',crit:'Con cháu có thể hướng dẫn ông bà dùng ứng dụng.',rep:'Không phải ai cũng sống cùng con cháu; người già sống một mình chính là người cần dịch vụ công nhất.',m:['Cần nói chuyện với người thật','Con cháu hướng dẫn','Người già sống một mình']},
+ {id:'an',sh:'An ninh dữ liệu',st:'Đồng ý A khi có điều kiện',k:'C',w:['personal data','data breach','privacy concerns'],arg:'Chatbot lưu số căn cước, địa chỉ của hàng triệu người; rò rỉ một lần là hậu quả rất lớn.',
+  by:'ct',crit:'Tổng đài viên cũng có thể làm lộ thông tin.',rep:'Một người làm lộ thì ít hồ sơ, một hệ thống bị tấn công thì lộ hàng triệu; chỉ thông qua khi có quy định bảo vệ dữ liệu và kiểm tra độc lập.',m:['Lộ hàng triệu hồ sơ','Tổng đài viên cũng làm lộ','Chỉ khi có luật và kiểm tra']},
+ {id:'cc',sh:'Công chức trẻ',st:'Ủng hộ B',k:'A',w:['remote working','commute','work-life balance'],arg:'Đỡ 2 tiếng đi lại mỗi ngày, có thời gian cho gia đình, làm việc tập trung hơn.',
+  by:'ng',crit:'Người dân đến cơ quan sẽ không gặp được ai để hỏi.',rep:'Xếp lịch luân phiên để luôn có người trực; đánh giá công chức theo kết quả công việc thay vì giờ ngồi ở cơ quan.',m:['Đỡ 2 giờ đi lại','Dân đến không gặp ai','Lịch trực luân phiên']}];
+const RNDS=[['Vòng 1 · Lập luận','8 phút',480],['Vòng 2 · Phản biện – Đáp lại','12 phút',720],['Vòng 3 · Biểu quyết','5 phút',300]];
+/* timeline: 5 arguments, then critique + reply for each role, then the vote */
+const TL=[...ROLES.map((r,i)=>({t:'arg',i})),...ROLES.flatMap((r,i)=>[{t:'crit',i},{t:'rep',i}]),{t:'vote'}];
+/* ---------- the meeting room, drawn as motion graphics (viewBox 1000×270, seen from the chair at the near end of the table) ---------- */
 const ROOM=(()=>{
   const W=1000,H=270;
-  /* six delegates sit in one row behind a long table, facing the chair */
-  const ORD=['dn','ld','nt','bs','ph','nd'];
-  const at=id=>{const i=ORD.indexOf(id),x=105+i*158;return {side:x>500?1:0,s:.82,x,y:206,ex:x}};
+  const ORD=SEATS.map(x=>x[0]);
+  const at=id=>{const i=ORD.indexOf(id),x=130+i*185;return {side:x>500?1:0,s:.82,x,y:206,ex:x}};
   const LOOK={
-   dn:{skin:'#F1C7A1',out:'#24364F',hair:'#2B1D14',kind:'short'},
-   ld:{skin:'#D9A47A',out:'#2F6FB3',hair:'#1F1A17',kind:'hat'},
-   nt:{skin:'#F3CDA8',out:'#3A7D5C',hair:'#3B2418',kind:'long'},
-   bs:{skin:'#EBC09A',out:'#F8F9FA',hair:'#8C8C8C',kind:'short'},
-   ph:{skin:'#E7B48C',out:'#9C5BB5',hair:'#2A1A12',kind:'bun'},
-   nd:{skin:'#F0C39B',out:'#E8590C',hair:'#151515',kind:'messy'}};
+   ct:{skin:'#F1C7A1',out:'#24364F',hair:'#2B1D14',kind:'short'},
+   cd:{skin:'#D9A47A',out:'#2F6FB3',hair:'#1F1A17',kind:'short'},
+   ng:{skin:'#EBC09A',out:'#8C6A4F',hair:'#D5D5D5',kind:'bun'},
+   an:{skin:'#F0C39B',out:'#343A40',hair:'#151515',kind:'messy'},
+   cc:{skin:'#F3CDA8',out:'#3A7D5C',hair:'#3B2418',kind:'long'}};
   const hair=(k,c)=>({short:`<path d="M-25 -140Q-27 -170 0 -170Q27 -170 25 -140Q20 -156 0 -157Q-18 -157 -25 -140Z" fill="${c}"/>`,
     long:`<path d="M-30 -128Q-34 -172 0 -172Q34 -172 30 -128L32 -96H-32Z" fill="${c}"/>`,
     bun:`<circle cx="0" cy="-174" r="12" fill="${c}"/><path d="M-26 -136Q-28 -170 0 -170Q28 -170 26 -136Q20 -158 0 -158Q-20 -158 -26 -136Z" fill="${c}"/>`,
-    messy:`<path d="M-26 -136Q-30 -168 -6 -172L2 -178L8 -171Q30 -170 26 -136Q22 -150 10 -156L4 -150L-4 -157Q-20 -154 -26 -136Z" fill="${c}"/>`,
-    hat:`<path d="M-29 -146Q-29 -178 0 -178Q29 -178 29 -146Z" fill="#FAB005" stroke="#9C6B00" stroke-width="2"/><rect x="-34" y="-150" width="68" height="8" rx="3" fill="#F59F00"/><path d="M0 -178V-150" stroke="#9C6B00" stroke-width="3"/>`})[k];
+    messy:`<path d="M-26 -136Q-30 -168 -6 -172L2 -178L8 -171Q30 -170 26 -136Q22 -150 10 -156L4 -150L-4 -157Q-20 -154 -26 -136Z" fill="${c}"/>`})[k];
   const outfit=id=>({
-   dn:`<path d="M-14 -100L0 -66L14 -100Z" fill="#fff"/><path d="M-4 -97H4L6 -64L0 -56L-6 -64Z" fill="#E8590C"/><path d="M-14 -100L-4 -60M14 -100L4 -60" stroke="#132236" stroke-width="3"/>`,
-   ld:`<path d="M-40 -88V0M40 -88V0" stroke="#F59F00" stroke-width="16"/><path d="M-48 -40H-32M32 -40H48" stroke="#E9ECEF" stroke-width="6"/><path d="M-10 -100L0 -84L10 -100" stroke="#1E4F87" stroke-width="3" fill="none"/>`,
-   nt:`<path d="M-16 -100L0 -58L16 -100Z" fill="#F1E7D0"/><circle cx="-4" cy="-48" r="3" fill="#F1E7D0"/><circle cx="-4" cy="-30" r="3" fill="#F1E7D0"/>`,
-   bs:`<path d="M-16 -100L0 -66L16 -100Z" fill="#38A3A5"/><path d="M-16 -100L-6 -40M16 -100L6 -40" stroke="#C5CED6" stroke-width="3"/><path d="M-12 -98Q-24 -62 -8 -52Q6 -46 10 -62" stroke="#343A40" stroke-width="3.5" fill="none"/><circle cx="10" cy="-64" r="5" fill="#868E96"/><rect x="22" y="-70" width="16" height="16" rx="2" fill="#fff" stroke="#C5CED6"/><path d="M30 -67v10M25 -62h10" stroke="#E03131" stroke-width="3"/>`,
-   ph:`<path d="M-14 -100Q0 -86 14 -100" stroke="#7B3F94" stroke-width="4" fill="none"/>`,
-   nd:`<path d="M-30 -100Q0 -84 30 -100L26 -108Q0 -94 -26 -108Z" fill="#C2410C"/><path d="M-8 -96V-70M8 -96V-70" stroke="#FFF4E6" stroke-width="2.5"/><circle cx="-8" cy="-69" r="2.5" fill="#FFF4E6"/><circle cx="8" cy="-69" r="2.5" fill="#FFF4E6"/>`})[id];
-  const person=id=>{const L=LOOK[id],P=at(id),dx=P.side?-4:4,line=id==='bs'?' stroke="#C5CED6" stroke-width="2"':'';
-    const kid=false?`<g transform="translate(${P.side?70:-70} 0) scale(.5)"><path d="M-40 0V-56Q-40 -84 -14 -86H14Q40 -84 40 -56V0Z" fill="#FCC419"/><rect x="-7" y="-102" width="14" height="18" fill="#F3CDA8"/><ellipse cx="0" cy="-122" rx="22" ry="24" fill="#F3CDA8"/><path d="M-22 -124Q-24 -150 0 -150Q24 -150 22 -124Q16 -140 0 -140Q-16 -140 -22 -124Z" fill="#3B2418"/><circle cx="${-7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><circle cx="${7+dx}" cy="-124" r="2.6" fill="#1D1D1D"/><path d="M-6 -110Q0 -105 6 -110" stroke="#1D1D1D" stroke-width="2" fill="none"/></g>`:'';
+   ct:`<path d="M-14 -100L0 -66L14 -100Z" fill="#fff"/><path d="M-4 -97H4L6 -64L0 -56L-6 -64Z" fill="#C92A2A"/><path d="M-14 -100L-4 -60M14 -100L4 -60" stroke="#132236" stroke-width="3"/>`,
+   cd:`<path d="M-10 -100L0 -84L10 -100" stroke="#1E4F87" stroke-width="3" fill="none"/><rect x="-30" y="-60" width="22" height="14" rx="3" fill="#fff"/><path d="M-26 -53h14" stroke="#2F6FB3" stroke-width="2.5"/>`,
+   ng:`<path d="M-16 -100L0 -60L16 -100" stroke="#6E513C" stroke-width="5" fill="none"/>${[0,1,2].map(i=>`<circle cx="0" cy="${-50+i*16}" r="3" fill="#E9DFCF"/>`).join('')}`,
+   an:`<path d="M-30 -100Q0 -84 30 -100L26 -108Q0 -94 -26 -108Z" fill="#212529"/><g transform="translate(0 -52)"><rect x="-11" y="-6" width="22" height="18" rx="3" fill="#FAB005"/><path d="M-7 -6V-12a7 7 0 0 1 14 0V-6" fill="none" stroke="#FAB005" stroke-width="3"/></g>`,
+   cc:`<path d="M-16 -100L0 -58L16 -100Z" fill="#F1E7D0"/><rect x="10" y="-74" width="14" height="18" rx="2" fill="#fff"/><path d="M13 -68h8M13 -63h8" stroke="#3A7D5C" stroke-width="2"/>`})[id];
+  const person=id=>{const L=LOOK[id],P=at(id),dx=P.side?-4:4;
     return `<g class="dl" data-seat="${id}" transform="translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) scale(${P.s.toFixed(3)})"><g class="dlb">
      <rect x="-48" y="-158" width="96" height="158" rx="20" fill="#33414B"/><ellipse class="glow" cx="0" cy="-110" rx="78" ry="86"/>
      ${L.kind==='long'?hair('long',L.hair):''}
-     <g class="arm"><path d="M38 -84L60 -150L62 -186" stroke="${L.out}" stroke-width="18" stroke-linecap="round" fill="none"${line}/><circle cx="62" cy="-196" r="12" fill="${L.skin}"/></g>
-     <path d="M-54 0V-62Q-54 -98 -18 -102H18Q54 -98 54 -62V0Z" fill="${L.out}"${line}/>${outfit(id)}
+     <g class="arm"><path d="M38 -84L60 -150L62 -186" stroke="${L.out}" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="62" cy="-196" r="12" fill="${L.skin}"/></g>
+     <path d="M-54 0V-62Q-54 -98 -18 -102H18Q54 -98 54 -62V0Z" fill="${L.out}"/>${outfit(id)}
      <rect x="-9" y="-118" width="18" height="20" fill="${L.skin}"/><circle cx="-24" cy="-136" r="5.5" fill="${L.skin}"/><circle cx="24" cy="-136" r="5.5" fill="${L.skin}"/>
      <ellipse cx="0" cy="-138" rx="24" ry="27" fill="${L.skin}"/>${L.kind==='long'?`<path d="M-24 -138Q-22 -168 0 -166Q22 -168 24 -138Q14 -156 -4 -154Q-16 -150 -24 -138Z" fill="${L.hair}"/>`:hair(L.kind,L.hair)}
-     ${id==='nt'?`<g fill="none" stroke="#343A40" stroke-width="2.2"><circle cx="${-9+dx}" cy="-139" r="7.5"/><circle cx="${9+dx}" cy="-139" r="7.5"/><path d="M${-1.5+dx} -139h3"/></g>`:''}
+     ${id==='cc'||id==='ng'?`<g fill="none" stroke="#343A40" stroke-width="2.2"><circle cx="${-9+dx}" cy="-139" r="7.5"/><circle cx="${9+dx}" cy="-139" r="7.5"/><path d="M${-1.5+dx} -139h3"/></g>`:''}
+     ${id==='cd'?`<path d="M-26 -140Q-26 -172 0 -172Q26 -172 26 -140" fill="none" stroke="#212529" stroke-width="5"/><rect x="-32" y="-146" width="10" height="18" rx="4" fill="#212529"/><path d="M-27 -130Q-24 -116 -10 -118" stroke="#212529" stroke-width="3" fill="none"/>`:''}
+     ${id==='ng'?`<path d="M-14 -124q4 3 8 0M6 -124q4 3 8 0" stroke="#B08968" stroke-width="1.6" fill="none"/>`:''}
      <path d="M${-15+dx} -150l10 -2M${5+dx} -152l10 2" stroke="#3B2A20" stroke-width="2.4" stroke-linecap="round"/>
      <circle cx="${-9+dx}" cy="-139" r="2.8" fill="#1D1D1D"/><circle cx="${9+dx}" cy="-139" r="2.8" fill="#1D1D1D"/>
      <path class="mc" d="M${-7+dx} -124Q${dx} -119 ${7+dx} -124" stroke="#7A3B2E" stroke-width="2.6" stroke-linecap="round" fill="none"/><ellipse class="mo" cx="${dx}" cy="-122" rx="6" ry="4.5" fill="#7A3B2E"/>
-     ${id==='nd'?`<g transform="translate(-26 -22) rotate(-12)"><rect x="-10" y="-18" width="20" height="34" rx="4" fill="#212529"/><rect class="m-pulse" x="-7" y="-14" width="14" height="24" rx="2" fill="#74C0FC"/></g>`:''}
      <g class="bdg"><circle cx="-40" cy="-182" r="16"/><text x="-40" y="-175" text-anchor="middle"></text></g>
-    </g>${kid}</g>`};
-  /* what lies on the table in front of each seat: a microphone (its light shows who has the floor) and a prop of their sector */
-  const prop=id=>{const P=at(id),s=P.s,px=P.x+46*s,py=P.y+6,f=1;
-    const extra={dn:`<g transform="translate(${18*f} -2)"><path d="M-22 0H22L18 -6H-18Z" fill="#ADB5BD"/><path d="M-16 -6L-14 -34H14L16 -6Z" fill="#495057"/><path d="M-11 -10L-10 -30H10L11 -10Z" fill="#74C0FC" class="m-pulse"/></g>`,
-     nt:`<g transform="translate(${18*f} -2)"><rect x="-18" y="-8" width="36" height="8" rx="1" fill="#C92A2A"/><rect x="-15" y="-16" width="30" height="8" rx="1" fill="#1971C2"/><rect x="-17" y="-23" width="34" height="7" rx="1" fill="#2B8A3E"/></g>`,
-     bs:`<g transform="translate(${18*f} -2)"><rect x="-14" y="-24" width="28" height="24" rx="3" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M-9 -16h18M-9 -10h12" stroke="#ADB5BD" stroke-width="2"/></g>`,
-     ph:`<g transform="translate(${18*f} -2)"><rect x="-14" y="-22" width="28" height="22" rx="5" fill="#F06595"/><path d="M-8 -22Q0 -32 8 -22" stroke="#C2255C" stroke-width="3" fill="none"/></g>`,
-     ld:`<g transform="translate(${18*f} -2)"><path d="M-14 0V-14Q-14 -26 0 -26Q14 -26 14 -14V0Z" fill="#FAB005"/><rect x="-18" y="-3" width="36" height="5" rx="2" fill="#F59F00"/></g>`,
-     nd:`<g transform="translate(${18*f} -2)"><path d="M-10 0V-18H10V0Z" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M10 -14q8 0 8 6t-8 6" stroke="#ADB5BD" stroke-width="2" fill="none"/></g>`}[id];
+    </g></g>`};
+  /* what lies on the table in front of each seat: a microphone (its light shows who has the floor) and a prop of their role */
+  const prop=id=>{const P=at(id),s=P.s,px=P.x+46*s,py=P.y+6;
+    const extra={ct:`<g transform="translate(18 -2)"><rect x="-16" y="-24" width="32" height="24" rx="2" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M-10 -16h20M-10 -10h14" stroke="#C92A2A" stroke-width="2"/></g>`,
+     cd:`<g transform="translate(18 -2)"><path d="M-14 0V-14Q-14 -26 0 -26Q14 -26 14 -14V0" fill="none" stroke="#212529" stroke-width="4"/><rect x="-18" y="-12" width="8" height="12" rx="3" fill="#212529"/><rect x="10" y="-12" width="8" height="12" rx="3" fill="#212529"/></g>`,
+     ng:`<g transform="translate(18 -2)"><path d="M-8 0V-22M8 0V-22" stroke="#8D6234" stroke-width="3"/><path d="M-8 -22Q0 -34 8 -22" stroke="#8D6234" stroke-width="3" fill="none"/></g>`,
+     an:`<g transform="translate(18 -2)"><path d="M-22 0H22L18 -6H-18Z" fill="#ADB5BD"/><path d="M-16 -6L-14 -34H14L16 -6Z" fill="#495057"/><path d="M-11 -10L-10 -30H10L11 -10Z" fill="#69DB7C" class="m-pulse"/></g>`,
+     cc:`<g transform="translate(18 -2)"><path d="M-10 0V-18H10V0Z" fill="#fff" stroke="#ADB5BD" stroke-width="2"/><path d="M10 -14q8 0 8 6t-8 6" stroke="#ADB5BD" stroke-width="2" fill="none"/></g>`}[id];
     return `<g class="crp" data-seat="${id}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${s.toFixed(3)})">
-     <ellipse cx="0" cy="0" rx="12" ry="4" fill="#343A40"/><path d="M0 0L${-10*f} -30" stroke="#343A40" stroke-width="3"/><rect x="${-10*f-4}" y="-40" width="8" height="12" rx="4" fill="#212529" transform="rotate(${-20*f} ${-10*f} -34)"/><circle class="mic" cx="${-3*f}" cy="-6" r="3"/>${extra}</g>`};
-  const ids=ORD;
+     <ellipse cx="0" cy="0" rx="12" ry="4" fill="#343A40"/><path d="M0 0L-10 -30" stroke="#343A40" stroke-width="3"/><rect x="-14" y="-40" width="8" height="12" rx="4" fill="#212529" transform="rotate(-20 -10 -34)"/><circle class="mic" cx="-3" cy="-6" r="3"/>${extra}</g>`};
   const svg=`<svg class="crsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
    <defs><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5D8FF"/><stop offset="1" stop-color="#E7F5FF"/></linearGradient></defs>
    <rect width="${W}" height="${H}" fill="#E9DFCF"/>
@@ -286,84 +249,69 @@ const ROOM=(()=>{
    <rect x="0" y="106" width="${W}" height="50" fill="#D4C1A4"/><path d="M0 106H${W}" stroke="#B89E7C" stroke-width="3"/>
    <rect x="0" y="156" width="${W}" height="${H-156}" fill="#56707B"/>
    <g transform="translate(500 50)"><circle r="30" fill="#FFF8EE" stroke="#8D7B63" stroke-width="5"/><path d="M0 0V-18M0 0L13 7" stroke="#10222B" stroke-width="4" stroke-linecap="round"/><circle r="3" fill="#10222B"/></g>
-   <g class="crppl">${ids.map(person).join('')}</g>
+   <g class="crppl">${ORD.map(person).join('')}</g>
    <rect x="20" y="200" width="960" height="18" rx="4" fill="#A9764D"/><rect x="34" y="218" width="932" height="52" fill="#7A4E2D"/><path d="M34 218H966" stroke="#5C3A20" stroke-width="4"/>
-   ${ids.map(prop).join('')}
+   ${ORD.map(prop).join('')}
   </svg>`;
-  const tags=ids.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:86%">${SEATN[id]}</span>`}).join('');
+  const tags=ORD.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:86%">${SEATN[id]}</span>`}).join('');
   return {svg,tags,px:id=>at(id).x/W,py:.36}})();
-(()=>{const s=$('#sIdeas');buildTL(s);
-  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
+(()=>{const s=$('#sIdeas');s.dataset.steps=TL.length;
+  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><span class="rndc"></span></div>
   <div class="croom">
-   <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div></div>`).join('')}</div>
+   <div class="crscreen"><div class="scr in"><span class="mg" data-mg="chair"></span><div><span class="lab">Kiến nghị</span>
+    <p class="mq2"><b>(A)</b> Chatbot AI thay một nửa nhân viên tổng đài dịch vụ công · <b>(B)</b> Công chức làm việc từ xa 2 ngày mỗi tuần</p><span class="mfor hot">Có nên thông qua không?</span></div></div></div>
    <div class="crcam">${ROOM.svg}${ROOM.tags}</div>
    <div class="crbub"></div>
-   <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
   </div>
   <div class="desk"><span class="mg" data-mg="chair"></span>
-   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
-   <div class="crmin"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
+   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div></div>
+   <div class="rts">${RNDS.map((r,i)=>`<div class="timer sm2 rt rt${i+1}" data-sec="${r[2]}" data-label="Vòng ${i+1}"></div>`).join('')}</div>
+   <div class="crmin"><span class="lab">Biên bản</span><table class="mtab"><thead><tr><th>Vai</th><th>Lập luận</th><th>Phản biện</th><th>Đáp lại</th></tr></thead>
+    <tbody>${ROLES.map(r=>`<tr data-r="${r.id}"><td>${r.sh}</td><td class="m0"><span>${r.m[0]}</span></td><td class="m1"><span>${r.m[1]}</span></td><td class="m2"><span>${r.m[2]}</span></td></tr>`).join('')}</tbody></table></div>
   </div>`;
-  /* the chair's buttons: agree / object at step 2, A / B / both at step 6 */
-  s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
-    const c=e.target.closest('[data-c]');if(c&&s.classList.contains('kchair')){const n=stepOf(s),P=TL[n-1];
-      s.dataset['an'+i]=(s.dataset['an'+i]||'').slice(0,P.r)+c.dataset.c;buildTL(s);SFX.ding();setStep(s,n+1);return}
-    const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
-    if(b.dataset.v===M.ans){s.dataset['ok'+i]=1;$('.dfb',s).textContent='';SFX.chime();STEP.sIdeas(s,stepOf(s),true)}
-    else{b.classList.add('no');$('.dfb',s).textContent='Chưa đúng: '+M.why[b.dataset.v]+'. Chọn lại.';SFX.thud()}})})();
-STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.dataset.mi=i;
-  if(P.t!=='vote')delete s.dataset['ok'+i];
-  const ok=!!s.dataset['ok'+i],an=s.dataset['an'+i]||'';
-  const hist=TL.slice(0,n).filter(q=>q.i===i);   /* this motion's phases so far, current one last */
-  const on=sel=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i)});on('.scr');on('.ans');
-  /* who has the floor: proposer, persuaders (A, green) while the chair objects, critics (B, orange) once the chair agrees */
-  const cur=P.t==='pro'?[...M.pro,'A','Đề xuất']:P.t==='per'?[...M.oppose[P.j],'A','Thuyết phục · lượt '+(P.j+1)]:P.t==='crit'?[...M.agree[P.j],'B','Phản biện · lượt '+(P.j+1)]:null;
-  const tb=$('.crbub',s),key=n+':'+i;
+  /* the vote: the class decides; the buttons only record the decision on the slide */
+  s.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
+    $$(`.vote[data-g="${b.dataset.g}"]`,s).forEach(x=>x.classList.toggle('me',x===b));SFX.ding()})})();
+STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{t:'idle'},R=P.i!=null?ROLES[P.i]:null;
+  const rnd=P.t==='arg'||P.t==='idle'?0:P.t==='vote'?2:1;
+  $('.rndc',s).textContent=RNDS[rnd][0]+' · '+RNDS[rnd][1];$$('.rt',s).forEach((t,i)=>t.classList.toggle('on',i===rnd));
+  /* who has the floor */
+  const cur=P.t==='arg'?[R.id,R.arg,R.w,'A',`Lập luận · ${R.st}`]:P.t==='crit'?[R.by,R.crit,[],'B',`Phản biện ${SEATN[R.id]}`]:P.t==='rep'?[R.id,R.rep,[],'A','Đáp lại']:null;
+  const tb=$('.crbub',s),key=String(n);
   if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' k'+cur[3]+(ROOM.px(cur[0])>.5?' L':' R'):'');
-    tb.innerHTML=cur?`<span class="sptag">${cur[4]} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
-  const spoke={};hist.forEach(q=>{const t=q.t==='pro'?[M.pro[0],'A']:q.t==='per'?[M.oppose[q.j][0],'A']:q.t==='crit'?[M.agree[q.j][0],'B']:null;if(t)spoke[t[0]]=spoke[t[0]]||t[1]});
+    tb.innerHTML=cur?`<span class="sptag">${SEATN[cur[0]]} · ${cur[4]}</span><p class="dv">${cur[1]}</p>${cur[2].length?`<div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}`:''}
   const talk=cur?cur[0]:'';
-  {const cam=$('.crcam',s);if(talk){const z=1.75,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
+  {const cam=$('.crcam',s);if(talk){const z=1.6,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
     cam.style.transform=`translate(${cl(50-z*px)}%,${cl(50-z*py)}%) scale(${z})`}else cam.style.transform=''}
+  const spoke={};TL.slice(0,n).forEach(q=>{if(q.t==='arg'||q.t==='rep')spoke[ROLES[q.i].id]='A';else if(q.t==='crit')spoke[ROLES[q.i].by]=spoke[ROLES[q.i].by]||'B'});
   $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
-  $$('.dl .bdg text',s).forEach(t=>{t.textContent=spoke[t.closest('.dl').dataset.seat]||''});
-  /* minutes: who spoke, key words, each answer of the chair, what was settled */
-  const L=[];hist.forEach((q,x)=>{
-    if(q.t==='pro')L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> · <i>${M.pro[2][0]}</i></li>`);
-    else if(q.t==='ask'&&x<hist.length-1){const o=an[q.r]==='o';L.push(`<li class="mgch"><b>Chủ tịch</b> ${q.r===0?(o?'phản đối':'đồng tình'):(o?'chưa đồng ý':'đồng ý')}</li>`)}
-    else if(q.t==='per')L.push(`<li class="mgA"><b>${SEATN[M.oppose[q.j][0]]}</b> · <i>${M.oppose[q.j][2][0]}</i></li>`);
-    else if(q.t==='crit')L.push(`<li class="mgB"><b>${SEATN[M.agree[q.j][0]]}</b> · <i>${M.agree[q.j][2][0]}</i></li>`)});
-  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=4;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
-  /* the chair's desk */
-  const ask=P.t==='ask',vote=P.t==='vote';
-  s.classList.toggle('kchair',ask);s.classList.toggle('kvote',vote&&!ok);s.classList.toggle('kreveal',ok);
-  $('.dq',s).textContent=ask?(P.r===0?'Đồng tình hay phản đối?':P.r<3?'Đã bị thuyết phục chưa?':'Các bên đã thuyết phục xong.'):vote?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Em chốt phương án nào?'):P.t==='per'?'Phản đối → các bên thuyết phục':P.t==='crit'?'Đồng ý → các bên phản biện':'';
-  const vb=$('.vbtn',s);const want=vote?'v':ask?'c'+P.r:'';
-  if(vb.dataset.mode!==want+':'+i){vb.dataset.mode=want+':'+i;$('.dfb',s).textContent='';
-    vb.innerHTML=vote?['A','B','AB'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):
-      ask?(P.r===0?`<button class="vote" data-c="a">Đồng tình</button><button class="vote" data-c="o">Phản đối</button>`:
-        `<button class="vote" data-c="a">Đồng ý</button>${P.r<3?'<button class="vote" data-c="o">Chưa đồng ý</button>':''}`):''}
-  if(ask)$$('.vote[data-c]',s).forEach(x=>x.classList.toggle('me',an[P.r]===x.dataset.c));
-  $$('.vote[data-v]',s).forEach(x=>x.classList.toggle('right',ok&&x.dataset.v===M.ans));
-  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&ok));d.classList.toggle('cur',j===i)});
-  if(quiet)return;vote||ask?SFX.tick():P.t==='pro'?SFX.thud():n?SFX.pop(Math.min(hist.length,6)):SFX.tick()};
+  $$('.dl .bdg text',s).forEach(t=>{t.textContent=''});
+  /* minutes: fill the three columns as the turns are taken */
+  ROLES.forEach((r,i)=>{const row=$(`tr[data-r="${r.id}"]`,s);const done=TL.slice(0,n).filter(q=>q.i===i).map(q=>q.t);
+    row.querySelector('.m0').classList.toggle('in',done.includes('arg'));row.querySelector('.m1').classList.toggle('in',done.includes('crit'));row.querySelector('.m2').classList.toggle('in',done.includes('rep'));
+    row.classList.toggle('cur',!!R&&R.id===r.id)});
+  const vote=P.t==='vote';s.classList.toggle('kvote',vote);
+  $('.dq',s).textContent=vote?'Biểu quyết từng phần:':P.t==='arg'?'Nghe lập luận, đánh dấu 3 từ bắt buộc':P.t==='crit'?'Phản biện: chỉ ra chỗ yếu':P.t==='rep'?'30 giây để đáp lại':'Mỗi nhóm một vai';
+  const vb=$('.vbtn',s);if(vb.dataset.mode!==String(vote)){vb.dataset.mode=String(vote);
+    vb.innerHTML=vote?`<span class="vg"><b>A</b>${['Thông qua','Có điều kiện','Không'].map(v=>`<button class="vote" data-g="A" data-v="${v}">${v}</button>`).join('')}</span><span class="vg"><b>B</b>${['Thông qua','Không'].map(v=>`<button class="vote" data-g="B" data-v="${v}">${v}</button>`).join('')}</span>`:''}
+  if(quiet)return;vote?SFX.cheer():P.t==='crit'?SFX.thud():n?SFX.pop(3):SFX.tick()};
 
 /* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
 const HOUSE={
- A:{h:'Đề 1 · Làm việc tại nhà',type:'Discuss both views',en:'Some people think that <b>working from home</b> is good for both employees and companies, while others believe it causes more problems. Discuss both views and give your own opinion.',
-  ax:[2],side:['Bất lợi','Lợi ích'],kn:['Cách làm & học',['Đỡ quãng đường đi làm (commute)','Cân bằng công việc – cuộc sống','Ít giao tiếp trực tiếp, cô đơn','Công ty bớt tiền thuê văn phòng']],q:['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],
+ A:{h:'Đề 1 · Làm việc tại nhà',type:'Advantages / Disadvantages',en:'Nowadays, many people <b>work from home</b> using modern technology. Do the <b>advantages</b> of this development outweigh the <b>disadvantages</b>?',
+  ax:[2],side:['Bất lợi','Lợi ích'],kn:['Làm & học từ xa',['Đỡ quãng đường đi làm (commute)','Cân bằng công việc – cuộc sống','Ít giao tiếp trực tiếp, cô đơn','Làm việc kết hợp (hybrid working)']],q:['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],
   b:[[1,0,5,'Cô đơn, ít gặp đồng nghiệp'],[1,1,2,'Đỡ 1–2 giờ đi lại mỗi ngày'],
-   [2,0,2,'Khó thăng tiến; việc – nhà lẫn lộn'],[2,1,5,'Cân bằng công việc – gia đình'],
+   [2,0,2,'Việc – nhà lẫn lộn; khó thăng tiến'],[2,1,5,'Cân bằng công việc – gia đình'],
    [3,0,2,'Văn hóa công ty yếu đi'],[3,1,2,'Công ty giảm tiền thuê văn phòng'],[3,1,3,'Bớt xe, bớt tắc đường']],
-  roof:'Lợi lớn hơn hại, nếu tổ chức tốt'},
+  roof:'Lợi nặng hơn: mỗi ngày, cho hầu hết mọi người; hại khắc phục được'},
  B:{h:'Đề 2 · TV, game và tinh thần trẻ',type:'Agree / Disagree',en:'Children watch a lot of <b>TV</b> and play <b>video games</b>. Some people think these activities are not good for a child\'s <b>mental health</b>. To what extent do you agree or disagree?',
-  ax:[2],side:['Có lợi','Có hại'],kn:['Màn hình & dữ liệu',['Thời gian dùng màn hình, gây nghiện','Video ngắn: khả năng tập trung giảm','Ít giao tiếp trực tiếp','Học online: xem lại bài, học ngoại ngữ']],q:['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],
+  ax:[2],side:['Có lợi','Có hại'],kn:['Trẻ em & màn hình',['Thời gian dùng màn hình, gây nghiện','Video ngắn: khả năng tập trung giảm','Game chiến thuật rèn tư duy','Cha mẹ đặt giới hạn, làm gương']],q:['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],
   b:[[1,0,4,'Game chiến thuật rèn tư duy'],[1,1,5,'Ngồi nhiều, ngủ ít'],
    [2,0,4,'Học ngoại ngữ qua video'],[2,1,5,'Giảm tập trung, dễ nghiện'],[2,1,4,'Ít đọc sách dài'],
    [3,0,2,'Chơi chung, làm việc nhóm'],[3,1,4,'Ít nói chuyện với bố mẹ']],
   roof:'Đồng ý phần lớn: quá nhiều thì hại; cần giới hạn'},
  C:{h:'Đề 3 (dự phòng) · Dữ liệu cá nhân',type:'Advantages / Disadvantages',en:'The <b>personal information</b> of many individuals is held by large internet companies and organisations. Do you think the advantages of this outweigh the disadvantages?',
-  ax:[2],side:['Lợi','Hại'],kn:['Màn hình & dữ liệu',['App miễn phí: trả bằng dữ liệu cá nhân','Dịch vụ cá nhân hóa','Rò rỉ dữ liệu, cuộc gọi lừa đảo','Luật Bảo vệ dữ liệu cá nhân (2026)']],q:['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],
+  ax:[2],side:['Lợi','Hại'],kn:['Dữ liệu cá nhân',['App miễn phí: trả bằng dữ liệu cá nhân','Dịch vụ cá nhân hóa','Rò rỉ dữ liệu, cuộc gọi lừa đảo','Luật Bảo vệ dữ liệu cá nhân (2026)']],q:['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],
   b:[[1,0,2,'App miễn phí, gợi ý đúng ý'],[1,1,2,'Bị theo dõi, quảng cáo bám đuổi'],
    [2,0,2,'Phát hiện gian lận nhanh'],[2,1,2,'Rò rỉ: không lấy lại được'],
    [3,0,1,'Luật bảo vệ: GDPR, NĐ 13/2023'],[3,1,2,'Người dùng khó kiểm soát dữ liệu']],
@@ -392,13 +340,13 @@ $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS
 
 
 /* ================= where this lesson sits: topic 2 of the 6-axis route ================= */
-(()=>{const T=['Tự động hoá','Làm việc & học online','Quảng cáo','Ứng dụng trực tuyến'];
+(()=>{const T=['Tự động hoá, AI','Làm & học từ xa','Mạng xã hội','Quảng cáo','Trẻ em & màn hình','Dữ liệu cá nhân'];
   $('#sRoad .road6').innerHTML=`<div class="r6">${AXN.map((a,i)=>`<div class="r6s${i===0?' dn':i===1?' cur':''}" style="--ac:${AXC[i]}"><span class="mg" data-mg="ax${i+1}"></span><i>${i+1}</i><b>${a}</b>${i===1?'<em>Hôm nay</em>':''}</div>`).join('<span class="r6l"></span>')}</div>
    <div class="r6t" data-s="2">${T.map((t,i)=>`<span><i>${i+1}</i>${t}</span>`).join('')}</div>`})();
 STEP.sRoad=(s,n)=>{s.classList.toggle('z',n>=1);n?SFX.pop(n+2):SFX.tick()};
 
 /* ================= vocabulary taught alongside each topic: Vietnamese first, click → English + collocation + sound ================= */
-$$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty('--n',ks.length>4?3:ks.length);
+$$('.vgrid').forEach(g=>{const ks=g.dataset.terms?g.dataset.terms.split(','):V.filter(v=>v[0]==='m'+g.dataset.m).map(v=>v[1]);g.style.setProperty('--n',ks.length>4?3:ks.length);
   g.innerHTML=ks.map(k=>{const v=VM[k];return v?`<div class="vcard" style="--gc:${VG[v[0]][1]}"><span class="vt" data-en="${v[1]}">${v[2]}</span><em>${esc(v[3])}</em></div>`:''}).join('')});
 
 /* ================= topic dividers: a short motion-graphics clip plays when the slide opens; click to replay ================= */
@@ -426,6 +374,36 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
   const heart=(x,y,s=1,c=K.red)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6q-12 -10 -12 -18q0 -8 8 -8q4 0 4 4q0 -4 4 -4q8 0 8 8q0 8 -12 18z" fill="${c}"/>`;
   const feedCard=(x,y,w,c,lab)=>`<rect x="${x}" y="${y}" width="${w}" height="58" rx="8" fill="${c}" stroke="${K.line}" stroke-width="2"/><rect x="${x+10}" y="${y+10}" width="38" height="38" rx="5" fill="rgba(255,255,255,.55)"/><text x="${x+58}" y="${y+35}" class="st5${c===K.red||c===K.pur?' w':''}">${lab}</text>`;
   const S={
+  /* ----- added with the revised document (Dec 2026) ----- */
+  aiDesk:bg(K.wall,330)+`<rect x="120" y="300" width="400" height="14" rx="4" fill="${K.wood}"/>`+laptop(170,130,250,`<g>${[0,1,2,3,4].map(i=>`<rect x="190" y="${152+i*22}" width="${[200,170,210,140,180][i]}" height="10" rx="5" fill="${i%2?K.blue:K.line}" class="a-prog" style="animation-delay:${i*.7}s"/>`).join('')}</g>`)+
+   `<g transform="translate(530 120)"><rect x="-46" y="-40" width="92" height="76" rx="18" fill="${K.ink}"/><circle cx="-18" cy="-4" r="10" fill="#51CF66" class="a-blink"/><circle cx="18" cy="-4" r="10" fill="#51CF66" class="a-blink" style="animation-delay:.2s"/><path d="M-16 20h32" stroke="#51CF66" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-58" stroke="${K.ink}" stroke-width="5"/><circle cx="0" cy="-62" r="7" fill="${K.ora}"/></g>
+   ${[['VI → EN',60,70,0],['Viết thư',60,150,.9],['Phân tích số liệu',40,230,1.8]].map(([t,x,y,d])=>`<g class="a-pop" style="animation-delay:${d}s"><rect x="${x}" y="${y}" width="${t.length*9+30}" height="40" rx="12" fill="#fff" stroke="${K.ora}" stroke-width="3"/><text x="${x+15}" y="${y+27}" class="st5">${t}</text></g>`).join('')}`,
+  connect:bg('#E3ECFC',330)+`${home(70,200,150,130,K.ora)}${P(145,322,K.pur,{hair:'#ADB5BD',s:.85})}${phone(186,220,40,70,`<rect x="194" y="238" width="24" height="34" fill="#A5D8FF"/>`)}
+   ${home(420,200,150,130,K.blue)}${P(495,322,K.grn,{s:.85})}${phone(414,220,40,70,`<rect x="422" y="238" width="24" height="34" fill="#A5D8FF"/>`)}
+   <path d="M230 200Q320 60 410 200" fill="none" stroke="${K.ink}" stroke-width="4" stroke-dasharray="10 10"/>${[0,1,2,3].map(i=>mv(180,0,2.6,i*.65,`<g transform="translate(232 150)">${heart(0,0,1.6)}</g>`)).join('')}${[0,1,2].map(i=>mv(-180,0,2.6,i*.85+.3,`<g transform="translate(408 120)"><rect x="-16" y="-12" width="32" height="24" rx="6" fill="${K.grn}"/></g>`)).join('')}`,
+  echo:bg('#1B2A44')+`<circle cx="320" cy="210" r="150" fill="#E3ECFC" opacity=".14" stroke="#A5D8FF" stroke-width="5" stroke-dasharray="14 10" class="a-spin" style="transform-origin:320px 210px;animation-duration:30s"/>
+   ${P(320,280,K.blue)}<g class="a-spin" style="transform-origin:320px 210px;animation-duration:9s">${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2,x=320+Math.cos(a)*112,y=210+Math.sin(a)*112;return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-26" y="-16" width="52" height="32" rx="10" fill="${K.blue}"/><path d="M-12 0h24" stroke="#fff" stroke-width="4"/></g>`}).join('')}</g>
+   ${[[60,80,0],[560,90,.8],[70,330,1.6],[570,320,2.4]].map(([x,y,d])=>`<g class="a-mv" style="--dx:${x<320?60:-60}px;--dy:${y<200?40:-40}px;--t:1.6s;--d:${d}s"><g transform="translate(${x} ${y})"><rect x="-26" y="-16" width="52" height="32" rx="10" fill="${K.ora}"/><path d="M-12 0h24M0 -10v20" stroke="#fff" stroke-width="4"/></g></g>`).join('')}`,
+  envy:bg(K.wall,330)+`${P(190,330,K.pur,{sad:1})}${phone(206,240,46,80,`<rect x="214" y="258" width="30" height="42" fill="#FFE8CC"/>`)}
+   ${[[330,60,'#FFE8CC',0],[450,110,'#D3F9D8',.9],[340,190,'#E5DBFF',1.8],[480,230,'#FFF3BF',2.7]].map(([x,y,c,d])=>`<g class="a-pop" style="animation-delay:${d}s"><rect x="${x}" y="${y}" width="120" height="96" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="3"/><rect x="${x+8}" y="${y+8}" width="104" height="60" fill="${c}"/><circle cx="${x+40}" cy="${y+40}" r="14" fill="${K.yel}"/><path d="M${x+8} ${y+68}l34 -24 24 16 46 -26v34z" fill="${K.grn}" opacity=".6"/>${heart(x+100,y+82,1.1)}<text x="${x+12}" y="${y+88}" class="st5">${['9,8k','12k','5,6k','21k'][Math.round(d/.9)]}</text></g>`).join('')}
+   ${[0,1].map(i=>`<path d="M${150+i*22} 212q4 10 0 18" stroke="#74C0FC" stroke-width="4" fill="none" class="a-blink" style="animation-delay:${i*.5}s"/>`).join('')}`,
+  roleGood:bg('#E3ECFC',320)+`<rect x="240" y="200" width="160" height="120" fill="${K.yel}" stroke="${K.ink}" stroke-width="4"/><text x="320" y="270" text-anchor="middle" class="st1">1</text><rect x="100" y="250" width="140" height="70" fill="#DEE2E6" stroke="${K.ink}" stroke-width="4"/><rect x="400" y="270" width="140" height="50" fill="#E9C46A" stroke="${K.ink}" stroke-width="4" opacity=".6"/>
+   <g class="a-nod" style="transform-origin:320px 200px">${P(320,200,K.ora,{acc:`<path d="M-24 -40L60 -92" stroke="${K.ora}" stroke-width="14" stroke-linecap="round"/><circle cx="0" cy="-30" r="11" fill="${K.yel}" stroke="${K.ink}" stroke-width="3"/>`})}</g>
+   ${[0,1,2].map(i=>P(110+i*42,382,[K.blue,K.grn,K.pur][i],{s:.55})).join('')}${[0,1,2].map(i=>`<g class="a-pop" style="animation-delay:${i*.6}s">${heart(130+i*42,300,1.2)}</g>`).join('')}
+   <g transform="translate(520 210)"><rect x="-44" y="-30" width="88" height="70" rx="6" fill="#fff" stroke="${K.ink}" stroke-width="4"/>${heart(0,4,2)}<rect x="-20" y="-36" width="40" height="8" rx="3" fill="${K.ink}"/></g>${[0,1,2].map(i=>mv(0,60,1.8,i*.6,`<g transform="translate(520 120)">${coin(0,0,12)}</g>`)).join('')}`,
+  gameGood:bg(K.wall,330)+`<rect x="170" y="70" width="300" height="180" rx="10" fill="${K.ink}"/><rect x="184" y="84" width="272" height="152" fill="#1B2A44"/>
+   ${[[214,190,K.blue],[262,190,K.ora],[310,190,K.grn],[358,190,K.pur],[214,142,K.yel],[262,142,K.blue],[406,190,K.grn]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="44" height="44" rx="5" fill="${c}"/>`).join('')}<g class="a-mv" style="--dx:0px;--dy:48px;--t:2.4s"><rect x="310" y="94" width="44" height="44" rx="5" fill="${K.red}"/></g>
+   ${P(240,360,K.blue)}${P(400,360,K.grn,{hair:'#5C3A20'})}<rect x="210" y="300" width="60" height="22" rx="10" fill="${K.ink}"/><rect x="370" y="300" width="60" height="22" rx="10" fill="${K.ink}"/>
+   <g class="a-blink"><circle cx="560" cy="90" r="26" fill="${K.yel}" stroke="${K.ink}" stroke-width="3"/><rect x="550" y="114" width="20" height="16" fill="${K.grey}"/></g>`,
+  parentLimit:bg(K.wall,330)+`${P(220,330,K.pur,{s:1.15})}${P(400,330,K.yel,{s:.7,hair:'#5C3A20'})}<g class="a-mv" style="--dx:0px;--dy:46px;--t:2.6s"><g transform="translate(140 200)"><rect x="-14" y="-24" width="28" height="48" rx="5" fill="${K.ink}"/><rect x="-10" y="-18" width="20" height="34" fill="#74C0FC"/></g></g>
+   <rect x="100" y="250" width="80" height="50" rx="6" fill="${K.wood}" stroke="${K.ink}" stroke-width="3"/><text x="140" y="282" text-anchor="middle" class="st5 w">OFF</text>
+   ${clock(520,140,58,2.4)}<rect x="470" y="210" width="100" height="34" rx="17" fill="${K.grn}"/><text x="520" y="233" text-anchor="middle" class="st5 w">1 giờ / ngày</text>${book(400,250)}`,
+  consent:bg(K.wall)+`<defs><clipPath id="nbTerms"><rect x="228" y="58" width="184" height="210" rx="4"/></clipPath></defs>${phone(220,40,200,330)}<g clip-path="url(#nbTerms)"><g class="a-scroll">${Array.from({length:36},(_,i)=>`<rect x="238" y="${66+i*14}" width="${120+(i*37)%44}" height="6" rx="3" fill="${K.line}"/>`).join('')}</g></g>
+   <rect x="244" y="282" width="152" height="46" rx="12" fill="${K.grn}"/><text x="320" y="312" text-anchor="middle" class="st2 w">Đồng ý</text><circle cx="340" cy="306" r="30" fill="none" stroke="${K.grn}" stroke-width="4" class="a-tap"/>
+   ${[['Vị trí',60,70],['Danh bạ',470,90],['Ảnh',480,220],['Micro',50,230]].map(([t,x,y],i)=>`<g class="a-pop" style="animation-delay:${i*.7}s"><rect x="${x}" y="${y}" width="${t.length*10+30}" height="38" rx="10" fill="#fff" stroke="${K.red}" stroke-width="3"/><text x="${x+15}" y="${y+25}" class="st5">${t}</text></g>`).join('')}`,
+  law:bg('#E3ECFC',330)+`<g transform="translate(320 210)"><path d="M0 -130L110 -90V0Q110 90 0 130Q-110 90 -110 0V-90Z" fill="${K.blue}" stroke="${K.ink}" stroke-width="5"/><rect x="-36" y="-14" width="72" height="58" rx="8" fill="${K.yel}" stroke="${K.ink}" stroke-width="4"/><path d="M-22 -14V-38a22 22 0 0 1 44 0V-14" fill="none" stroke="${K.ink}" stroke-width="8"/><circle cx="0" cy="12" r="7" fill="${K.ink}"/></g>
+   ${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2;return mv(Math.cos(a)*-40,Math.sin(a)*-40,2.4,i*.4,`<g transform="translate(${(320+Math.cos(a)*200).toFixed(0)} ${(210+Math.sin(a)*150).toFixed(0)})"><path d="M-12 -16h16l8 8v24h-24z" fill="#fff" stroke="${K.ink}" stroke-width="2"/><path d="M-6 -2h12M-6 6h12" stroke="${K.red}" stroke-width="2"/></g>`)}).join('')}
+   <g class="a-ham" style="transform-origin:560px 330px"><rect x="520" y="300" width="80" height="26" rx="6" fill="${K.wood}" stroke="${K.ink}" stroke-width="3"/><path d="M560 326V380" stroke="${K.wood}" stroke-width="10"/></g>`,
   /* ----- automation ----- */
   robotBelt:bg(K.wall,330)+belt(300,1)+robot(300,170,1),
   toll:bg('#DFF0FF',290)+`<rect y="290" width="640" height="80" fill="${K.grey}"/><path d="M0 330H640" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>
@@ -530,54 +508,62 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms.split(',');g.style.setProperty
   /* ideas per slide: [scene, Vietnamese idea (with .vt vocab), English to note (collocation) or ''] */
   /* scene order inside each aspect follows the house frame without showing it: ① short term → ② long term → ③ society (gains before losses) */
   const NB={
-   n1a:[['robotBelt','Máy móc, phần mềm tự làm việc lặp lại thay con người: <span class="vt" data-en="automation">tự động hoá</span>',''],
+   n1a:[['robotBelt','Máy móc, phần mềm làm thay <span class="vt" data-en="repetitive tasks">công việc lặp đi lặp lại</span>: <span class="vt" data-en="automation">tự động hoá</span>',''],
         ['toll','VD: thu phí không dừng trên cao tốc (từ 8/2022): không cần người thu tiền','electronic toll collection'],
-        ['output','Làm nhanh hơn, rẻ hơn, ít lỗi: <span class="vt" data-en="boost productivity">tăng năng suất</span>',''],
-        ['jobLoss','Người làm <span class="vt" data-en="repetitive tasks">công việc lặp đi lặp lại</span> (thu phí, nhập liệu, tổng đài) mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>','']],
-   n1b:[['weld','Máy thay <span class="vt" data-en="manual labour">lao động chân tay</span> nặng, nóng, độc hại → người an toàn hơn','do dangerous tasks'],
-        ['retrain','Việc mới (lập trình, bảo trì robot) cần học lại; không phải ai cũng kịp','retrain workers'],
-        ['oldWorker','Người lớn tuổi, <span class="vt" data-en="low-skilled workers">lao động phổ thông</span> thiệt trước','']],
+        ['aiDesk','<span class="vt" data-en="artificial intelligence">Trí tuệ nhân tạo</span> nay làm cả việc trí óc: dịch, viết, phân tích dữ liệu',''],
+        ['output','Làm nhanh hơn, ít lỗi, hàng rẻ hơn: <span class="vt" data-en="boost productivity">tăng năng suất</span>',''],
+        ['weld','Robot thay <span class="vt" data-en="manual labour">lao động chân tay</span> nặng, nguy hiểm ở mỏ, nhà máy → ít tai nạn','take over dangerous jobs']],
+   n1b:[['jobLoss','Thu phí, nhập liệu, tổng đài mất việc: <span class="vt" data-en="job displacement">mất việc do công nghệ</span>',''],
+        ['oldWorker','Thiệt nhất: người lớn tuổi, <span class="vt" data-en="low-skilled workers">lao động kỹ năng thấp</span>',''],
+        ['retrain','Cốt lõi: có kịp <span class="vt" data-en="retrain / upskill">đào tạo lại</span> không? Trường dạy kỹ năng máy khó thay: sáng tạo, giao tiếp, phản biện','invest in retraining programmes']],
    n2a:[['traffic','Trước: mất 1–2 giờ mỗi ngày cho <span class="vt" data-en="commute">quãng đường đi làm</span>',''],
         ['remote','Nay: làm ở nhà, họp online: <span class="vt" data-en="remote working">làm việc từ xa</span>',''],
-        ['officeCost','Công ty bớt tiền thuê văn phòng','cut office costs'],
-        ['lateNight','Việc và nhà lẫn lộn: tối vẫn phải trả lời công việc','blur the line between work and home']],
-   n2b:[['family','1 giờ/ngày ≈ 22 giờ/tháng cho gia đình: <span class="vt" data-en="work-life balance">cân bằng công việc – cuộc sống</span>',''],
-        ['lonely','Ít <span class="vt" data-en="face-to-face interaction">giao tiếp trực tiếp</span> → cô đơn, khó gắn bó với nhóm',''],
-        ['onSite','Bác sĩ, thợ xây, shipper không làm từ xa được','jobs that require physical presence']],
+        ['family','Linh hoạt, có giờ cho gia đình: <span class="vt" data-en="work-life balance">cân bằng công việc – cuộc sống</span>',''],
+        ['officeCost','Công ty bớt tiền thuê văn phòng; thành phố bớt tắc đường, khí thải','cut office costs']],
+   n2b:[['lonely','Ít <span class="vt" data-en="face-to-face interaction">giao tiếp trực tiếp</span> → cô đơn; nhân viên mới khó học từ đồng nghiệp',''],
+        ['lateNight','Khó tách công việc khỏi đời sống: tối vẫn trả lời tin nhắn','blur the line between work and home'],
+        ['onSite','Phẫu thuật, nhà máy, bếp không làm từ xa được → <span class="vt" data-en="hybrid working">làm việc kết hợp</span> phổ biến','']],
    n2c:[['rewatch','Học qua video: xem lại bài bao nhiêu lần cũng được','learn at their own pace'],
-        ['distract','Dễ mất tập trung: game, tin nhắn, video','easily distracted'],
-        ['farReach','Bài giảng hay đến được vùng xa','access to education'],
+        ['farReach','Người ở vùng xa học được khóa học online của thành phố','access to online courses'],
+        ['distract','Học online cần tự giác cao: game, tin nhắn, video gọi mời','easily distracted'],
         ['divide','Không máy, không sóng → bị bỏ lại: <span class="vt" data-en="digital divide">khoảng cách số</span>','']],
-   n3a:[['shopApp','Mua qua app, giao tận nhà: mua mọi lúc, đỡ đi lại','online shopping · home delivery'],
-        ['compare','Nhiều lựa chọn, dễ so giá, đọc đánh giá','compare prices'],
-        ['freeApp','Nhà quảng cáo trả tiền → app, video được miễn phí','free content'],
-        ['target','App theo dõi sở thích để quảng cáo đúng ý: <span class="vt" data-en="targeted advertising">quảng cáo nhắm mục tiêu</span>',''],
+   n3a:[['connect','Người thân ở xa vẫn gọi video mỗi ngày: <span class="vt" data-en="stay connected">giữ liên lạc</span>',''],
+        ['seller','Cửa hàng nhỏ bán được khắp cả nước qua mạng xã hội','help small businesses'],
+        ['algorithm','App miễn phí sống bằng quảng cáo → <span class="vt" data-en="algorithm">thuật toán</span> đẩy bài gây sốc để giữ em xem lâu','sensational content']],
+   n3b:[['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh hơn sự thật (MIT, 2018: ≈ 6 lần)',''],
+        ['echo','Chỉ thấy ý kiến giống mình: <span class="vt" data-en="echo chamber">buồng vang</span> → xã hội phân cực',''],
+        ['scroll','Lướt mãi không dừng: <span class="vt" data-en="social media addiction">nghiện mạng xã hội</span>',''],
+        ['envy','So mình với ảnh "hoàn hảo" → tự ti. Học sinh dùng MXH trên 7 giờ/ngày kém hạnh phúc hơn hẳn nhóm dưới 1 giờ','World Happiness Report 2026']],
+   n4a:[['compare','Quảng cáo báo có sản phẩm mới; các hãng cạnh tranh → giá tốt hơn','inform consumers'],
+        ['freeApp','Nhà quảng cáo trả tiền → báo mạng, video, mạng xã hội được miễn phí','free content'],
+        ['target','Dùng dữ liệu cá nhân để quảng cáo đúng ý: <span class="vt" data-en="targeted advertising">quảng cáo nhắm mục tiêu</span>; khó cưỡng nhất với trẻ em',''],
         ['impulse','Livestream "chốt đơn", giảm giá giờ vàng → <span class="vt" data-en="impulse buying">mua sắm bốc đồng</span>','']],
-   n3b:[['loop','Mua → khoe → thấy thiếu → mua tiếp: <span class="vt" data-en="consumerism">chủ nghĩa tiêu dùng</span>',''],
-        ['waste','Hệ quả: nợ, rác thải thời trang nhanh, lối sống <span class="vt" data-en="materialistic">chạy theo vật chất</span>','']],
-   n3c:[['seller','Người bán nhỏ bán được khắp cả nước','reach customers nationwide'],
-        ['influencer','<span class="vt" data-en="influencer">Người có sức ảnh hưởng</span> khoe đồ; giới trẻ coi là <span class="vt" data-en="role model">hình mẫu</span> và mua theo','']],
-   n4a:[['screenTime','Thời gian nhìn màn hình mỗi ngày (WHO: trẻ 2–4 tuổi tối đa 1 giờ): <span class="vt" data-en="screen time">thời gian dùng màn hình</span>',''],
-        ['scroll','Lướt mãi không dừng: <span class="vt" data-en="addictive">gây nghiện</span>',''],
-        ['algorithm','<span class="vt" data-en="algorithm">Thuật toán</span> đẩy bài gây sốc lên đầu để giữ em xem lâu',''],
-        ['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>','']],
-   n4b:[['attention','Video ngắn → <span class="vt" data-en="attention span">khả năng tập trung</span> giảm',''],
-        ['sedentary','Ngồi một chỗ cả ngày: <span class="vt" data-en="sedentary">ít vận động</span>',''],
-        ['reading','Ít đọc sách dài → <span class="vt" data-en="literacy skills">kỹ năng đọc viết</span> yếu',''],
-        ['fake','<span class="vt" data-en="misinformation">Thông tin sai lệch</span> lan nhanh ≈ 6 lần tin thật (MIT, 2018)',''],
-        ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span> → <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span>','']]};
-const ANC={"robotBelt": [364, 250], "toll": [420, 150], "output": [520, 72], "weld": [250, 230], "jobLoss": [560, 250], "oldWorker": [150, 262], "retrain": [520, 180], "traffic": [300, 300], "remote": [420, 190], "family": [476, 190], "officeCost": [500, 240], "lonely": [270, 200], "lateNight": [450, 190], "onSite": [320, 250], "rewatch": [560, 160], "farReach": [570, 250], "divide": [480, 100], "distract": [320, 250], "shopApp": [140, 247], "compare": [320, 250], "seller": [110, 220], "freeApp": [515, 252], "target": [110, 300], "impulse": [202, 310], "influencer": [320, 190], "loop": [320, 200], "waste": [320, 290], "screenTime": [320, 230], "scroll": [320, 200], "attention": [530, 220], "sedentary": [300, 240], "reading": [200, 230], "algorithm": [410, 89], "fake": [320, 200], "myData": [500, 200], "breach": [320, 90]};
-const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobLoss": "tl", "oldWorker": "tr", "retrain": "tl", "traffic": "tc", "remote": "tr", "family": "tr", "officeCost": "tr", "lonely": "tr", "lateNight": "tc", "onSite": "tc", "rewatch": "br", "farReach": "tc", "divide": "tl", "distract": "tc", "shopApp": "tr", "compare": "bl", "seller": "tl", "freeApp": "tl", "target": "tl", "impulse": "tr", "influencer": "tl", "loop": "bl", "waste": "tl", "screenTime": "tl", "scroll": "tl", "attention": "bl", "sedentary": "tl", "reading": "tl", "algorithm": "bl", "fake": "tc", "myData": "tc", "breach": "bl"};
+   n4b:[['loop','Tạo nhu cầu giả: mua → khoe → thấy thiếu → mua tiếp: <span class="vt" data-en="consumerism">chủ nghĩa tiêu dùng</span>',''],
+        ['waste','Hệ quả: nợ nần, lối sống <span class="vt" data-en="materialistic">chạy theo vật chất</span>','']],
+   n4c:[['roleGood','<span class="vt" data-en="role model">Hình mẫu</span> tốt: chăm chỉ, làm từ thiện, sống lành mạnh',''],
+        ['influencer','<span class="vt" data-en="influencer">Người có sức ảnh hưởng</span> quảng cáo hàng kém, khoe xa hoa, chuẩn đẹp phi thực tế','unrealistic beauty standards']],
+   n5a:[['screenTime','WHO: dưới 2 tuổi không xem màn hình; 2–4 tuổi tối đa 1 giờ/ngày: <span class="vt" data-en="screen time">thời gian dùng màn hình</span>',''],
+        ['sedentary','Ngồi một chỗ cả ngày, ngủ muộn: lối sống <span class="vt" data-en="sedentary">ít vận động</span>',''],
+        ['attention','Video ngắn, game <span class="vt" data-en="addictive">gây nghiện</span> → <span class="vt" data-en="attention span">khả năng tập trung</span> giảm',''],
+        ['reading','Tin nhắn, tự sửa lỗi, ít đọc dài → <span class="vt" data-en="literacy skills">kỹ năng đọc viết</span> đi xuống','']],
+   n5b:[['gameGood','Game chiến thuật, ứng dụng học: rèn <span class="vt" data-en="problem-solving skills">kỹ năng giải quyết vấn đề</span>, làm việc nhóm',''],
+        ['parentLimit','Vấn đề là thiếu giới hạn: cha mẹ đặt giờ, chọn nội dung, làm gương','lead by example']],
+   n6a:[['myData','App miễn phí: em trả bằng <span class="vt" data-en="personal data">dữ liệu cá nhân</span>, đổi lại <span class="vt" data-en="personalised services">dịch vụ cá nhân hóa</span>, chặn gian lận',''],
+        ['consent','Bấm "Đồng ý" mà không đọc: <span class="vt" data-en="give consent">đồng ý cho phép</span> mà gần như không kiểm soát được',''],
+        ['breach','<span class="vt" data-en="data breach">Rò rỉ dữ liệu</span>, bị mua bán, dùng để lừa đảo: <span class="vt" data-en="privacy concerns">lo ngại về quyền riêng tư</span>',''],
+        ['law','<span class="vt" data-en="data protection laws">Luật bảo vệ dữ liệu</span>: GDPR ở châu Âu (2018), Luật Bảo vệ dữ liệu cá nhân ở Việt Nam (1/1/2026)','']]};
+const ANC={"aiDesk": [300, 160], "connect": [320, 110], "echo": [320, 200], "envy": [200, 250], "roleGood": [320, 150], "gameGood": [330, 150], "parentLimit": [140, 210], "consent": [320, 305], "law": [320, 200], "robotBelt": [364, 250], "toll": [420, 150], "output": [520, 72], "weld": [250, 230], "jobLoss": [560, 250], "oldWorker": [150, 262], "retrain": [520, 180], "traffic": [300, 300], "remote": [420, 190], "family": [476, 190], "officeCost": [500, 240], "lonely": [270, 200], "lateNight": [450, 190], "onSite": [320, 250], "rewatch": [560, 160], "farReach": [570, 250], "divide": [480, 100], "distract": [320, 250], "shopApp": [140, 247], "compare": [320, 250], "seller": [110, 220], "freeApp": [515, 252], "target": [110, 300], "impulse": [202, 310], "influencer": [320, 190], "loop": [320, 200], "waste": [320, 290], "screenTime": [320, 230], "scroll": [320, 200], "attention": [530, 220], "sedentary": [300, 240], "reading": [200, 230], "algorithm": [410, 89], "fake": [320, 200], "myData": [500, 200], "breach": [320, 90]};
+const ZONE={"aiDesk": "tc", "connect": "tl", "echo": "tl", "envy": "tl", "roleGood": "tr", "gameGood": "tl", "parentLimit": "tc", "consent": "tl", "law": "tl", "robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobLoss": "tl", "oldWorker": "tr", "retrain": "tl", "traffic": "tc", "remote": "tr", "family": "tr", "officeCost": "tr", "lonely": "tr", "lateNight": "tc", "onSite": "tc", "rewatch": "br", "farReach": "tc", "divide": "tl", "distract": "tc", "shopApp": "tr", "compare": "bl", "seller": "tl", "freeApp": "tl", "target": "tl", "impulse": "tr", "influencer": "tl", "loop": "bl", "waste": "tl", "screenTime": "tl", "scroll": "tl", "attention": "bl", "sedentary": "tl", "reading": "tl", "algorithm": "bl", "fake": "tc", "myData": "tc", "breach": "bl"};
   /* full-screen scene (16:9 slice of the 640×400 drawing); on click the idea grows out of a point in the scene along a pointer line, like a caption on a short video */
   const AP=k=>{const [ax,ay]=ANC[k]||[320,200];return [ax/640*100,Math.max(4,Math.min(96,(ay-20)/360*100))]};
 
   const V=(vn,en)=>`<span class="vt" data-en="${en}">${vn}</span>`;
   /* file names spelled out so the offline export can inline them */
-  const PF={factoryvn:'factoryvn.jpg',toll2:'toll2.jpg',xeom:'xeom.jpg',jamhcm:'jamhcm.jpg',wfh:'wfh.jpg',msgs:'msgs.jpg',classvn:'classvn.jpg',meovac:'meovac.jpg',gameclass:'gameclass.jpg',fruitvendor:'fruitvendor.jpg',dongxuan:'dongxuan.jpg',emptymarket:'emptymarket.jpg',mall:'mall.jpg',live:'live.jpg',shopee:'shopee.jpg',idol:'idol.jpg',kidphone:'kidphone.jpg',cafephone:'cafephone.jpg',leak:'leak.jpg',atmtcb:'atmtcb.jpg',assembly:'assembly.jpg',live_mp4:'live.mp4'};
+  const PF={factoryvn:'factoryvn.jpg',toll2:'toll2.jpg',xeom:'xeom.jpg',jamhcm:'jamhcm.jpg',wfh:'wfh.jpg',msgs:'msgs.jpg',classvn:'classvn.jpg',meovac:'meovac.jpg',gameclass:'gameclass.jpg',dongxuan:'dongxuan.jpg',mall:'mall.jpg',live:'live.jpg',shopee:'shopee.jpg',idol:'idol.jpg',kidphone:'kidphone.jpg',cafephone:'cafephone.jpg',leak:'leak.jpg',atmtcb:'atmtcb.jpg',assembly:'assembly.jpg',live_mp4:'live.mp4'};
   const IM={factoryvn:[1280/831,'Dây chuyền lắp ráp ô tô ở Việt Nam'],toll2:[4/3,'Trạm thu phí trên cao tốc phía Bắc'],xeom:[1280/852,'Xe ôm trên phố'],
    jamhcm:[1280/854,'Giờ cao điểm ở TP. Hồ Chí Minh'],wfh:[1280/852,'Làm việc tại nhà'],msgs:[16/9,'Tin nhắn học sinh gửi thầy'],
    classvn:[1280/724,'Một lớp học ở Việt Nam'],meovac:[4/3,'Trường THCS ở Mèo Vạc, Hà Giang'],gameclass:[1200/630,'Giờ học online'],
-   fruitvendor:[1280/853,'Một con phố ở Hà Nội'],dongxuan:[4/3,'Chợ Đồng Xuân, Hà Nội'],emptymarket:[16/9,'Một chợ truyền thống vắng khách'],
+   dongxuan:[4/3,'Chợ Đồng Xuân, Hà Nội'],
    mall:[1280/853,'Trung tâm thương mại ở trung tâm Hà Nội'],live:[9/16,'Một phiên livestream bán hàng',1],shopee:[16/9,'Thống kê chi tiêu Shopee 12 tháng'],
    idol:[660/485,'Một “idol mạng” khoe tiền'],
    kidphone:[1280/854,'Một cảnh rất quen trong nhiều gia đình'],cafephone:[1280/1707,'Quán cà phê ở Hà Nội'],
@@ -593,18 +579,16 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
    rewatch:[['classvn',50,55,'Năm 2020–2021','Lớp học bỏ trống nhiều tháng. Học sinh học qua Zoom, qua ứng dụng và cả trên truyền hình.']],
    divide:[['meovac',50,45,'Thành phố và vùng núi','Ở nhiều xã vùng núi, có nơi phải leo đồi tìm sóng, nhiều nhà chỉ có một chiếc điện thoại cho hai, ba con. Năm 2021, chương trình “Sóng và máy tính cho em” phải quyên góp máy tính cho học sinh.']],
    distract:[['gameclass',53,43,'Bật camera học, tay chơi game','Màn hình máy tính đang là lớp học online, còn trên tay là trận game. Giáo viên không nhìn thấy, học sinh dễ mất tập trung nhất.']],
-   shopApp:[['fruitvendor',20,30,'Cửa hàng mặt phố','Nhiều cửa hàng quần áo vắng khách vì người mua chuyển sang Shopee, Lazada, TikTok Shop. Hàng giao tận ngõ, tận làng sau một hai ngày.']],
-   seller:[['dongxuan',50,40,'Chợ truyền thống','Tiểu thương ở các chợ lớn treo mã QR để khách chuyển khoản, nhiều người livestream bán hàng đi khắp các tỉnh.'],
-           ['emptymarket',52,45,'Mặt trái','Hàng quán trong chợ ngồi chờ khách cả buổi. Tiểu thương nào không chuyển sang bán online thì mất dần mối.','Chợ truyền thống vắng khách, tiểu thương tìm hướng kinh doanh trên không gian số']],
+   seller:[['dongxuan',50,40,'Chợ truyền thống lên mạng','Tiểu thương ở các chợ lớn livestream, bán qua Facebook, Zalo, TikTok, treo mã QR để khách chuyển khoản, gửi hàng đi khắp các tỉnh.']],
    freeApp:[['mall',55,60,'Biển quảng cáo','Quảng cáo ngoài trời vẫn còn, nhưng tiền quảng cáo chuyển dần lên mạng xã hội, nơi người trẻ dành nhiều giờ mỗi ngày.']],
    impulse:[['live',30,54,'“Chốt đơn”','Người bán la hét, nhảy múa, đếm ngược; góc màn hình liên tục báo “106 người khác đang mua”. Người xem sợ hết hàng nên bấm mua ngay.'],
             ['shopee',26,46,'Ví dụ thật: chính thầy','12 tháng: 185 đơn hàng, hơn 51 triệu đồng, bằng một chiếc iPhone. Từng đơn đều nhỏ, cộng lại mới thấy giật mình.']],
    influencer:[['idol',30,50,'“Idol mạng”','Khoe tiền, khoe đồ hiệu, liên tục có drama để giữ người xem. Nhiều bạn trẻ coi đó là hình mẫu thành công và chạy theo.']],
-   screenTime:[['kidphone',55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc.']],
+   screenTime:[['kidphone',55,35,'Từ rất nhỏ','Nhiều phụ huynh đưa điện thoại cho con khi ăn cơm hoặc khi bận việc. Trẻ tiếp xúc màn hình từ trước khi biết đọc, sớm hơn nhiều so với khuyến nghị của WHO.']],
    scroll:[['cafephone',50,40,'Ngồi cạnh nhau','Ra quán cà phê cùng bạn, nhưng mỗi người cắm mặt vào một chiếc điện thoại, lướt video ngắn không dừng.']],
-   myData:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi biết rõ họ tên, địa chỉ, con học trường nào. Kẻ gian giả làm công an, ngân hàng để lừa chuyển tiền.']],
-   breach:[['atmtcb',70,45,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.'],
-           ['assembly',50,55,'Luật đã vào cuộc','Nghị định 13/2023, rồi Luật Bảo vệ dữ liệu cá nhân do Quốc hội thông qua, có hiệu lực từ 1/1/2026: các công ty phải bảo vệ dữ liệu người dùng.']]};
+   breach:[['leak',30,40,'Cuộc gọi lạ','Nhiều người nhận cuộc gọi biết rõ họ tên, địa chỉ, con học trường nào. Kẻ gian giả làm công an, ngân hàng để lừa chuyển tiền.'],
+           ['atmtcb',70,45,'Từ 1/7/2024','Chuyển khoản trên 10 triệu đồng một lần phải xác thực bằng khuôn mặt. Ngân hàng chặn bớt giao dịch đáng ngờ.']],
+   law:[['assembly',50,55,'Luật có hiệu lực từ 1/1/2026','Luật Bảo vệ dữ liệu cá nhân công nhận quyền được biết, đồng ý, truy cập, chỉnh sửa và yêu cầu xóa dữ liệu; cấm mua bán dữ liệu cá nhân trái phép.']]};
   /* photo point -> where it sits on the full 16:9 screen once the photo covers it */
   const PP=(im,x,y)=>{const ri=IM[im][0],rc=16/9;let L=x/100,T=y/100;if(IM[im][2])L=.5+(L-.5)*ri/rc;else if(ri<rc)T=.5+(T-.5)*rc/ri;else L=.5+(L-.5)*ri/rc;
     return [Math.max(6,Math.min(94,L*100)),Math.max(8,Math.min(92,T*100))]};
@@ -641,55 +625,155 @@ const ZONE={"robotBelt": "tl", "toll": "tl", "output": "tl", "weld": "tl", "jobL
   LEAVE.push(()=>$$('video.phv').forEach(v=>v.pause()));
 })();
 
-/* ================= Overview of aspects → summary =================
-   sOver: what technology touches (4 aspects taught today, 3 more faint); each aspect node jumps to its divider.
-   The house frame is taught before the aspects and is never shown again: the scene order inside each aspect follows it (see NB).
-   sSum: every background idea of the four aspects on one slide, for the class to check their notes. */
 (()=>{
-const ASP=[['robot','Việc làm','Máy móc thay người','t1','#1F5FD6'],['wfh','Cách làm & học','Làm việc, học online','t2','#18794E'],
-  ['live','Mua sắm & quảng cáo','Sàn online, livestream','t3','#C25E0C'],['data','Màn hình & dữ liệu','Ứng dụng, mạng xã hội','t4','#B42318']];
+const ASP=[['robot','Việc làm & AI','Máy, AI thay người','t1','#1F5FD6'],['wfh','Làm & học từ xa','Văn phòng, lớp học online','t2','#18794E'],
+  ['lonely','Mạng xã hội','Thuật toán, tin giả','t3','#8E3FB0'],['live','Quảng cáo','Người nổi tiếng, tiêu dùng','t4','#C25E0C'],
+  ['kidgame','Trẻ em & màn hình','Game, đọc viết','t5','#0E7490'],['data','Dữ liệu cá nhân','Quyền riêng tư','t6','#B42318']];
 const MORE=[['hospital','Sức khỏe'],['ax3','Môi trường'],['ax6','Văn hóa & giải trí']];
-/* --- overview hub --- */
+/* --- overview hub: six areas, three a side --- */
 const ov=$('#sOver');
-if(ov){const P=[[21,22],[79,22],[21,74],[79,74]];
-  ov.innerHTML=`<div class="hdr"><h2>Công nghệ tác động đến những khía cạnh nào?</h2></div><div class="hub">
-   <svg class="hubln" viewBox="0 0 100 100" preserveAspectRatio="none">${P.map((p,i)=>`<line pathLength="1" data-s="${i+1}" x1="50" y1="52" x2="${p[0]}" y2="${p[1]}" style="--c:${ASP[i][4]}"/>`).join('')}
-<line class="faint" data-s="5" x1="50" y1="52" x2="50" y2="92"/></svg>
+if(ov){const P=[[17,15],[17,45],[17,75],[83,15],[83,45],[83,75]];
+  ov.innerHTML=`<div class="hdr"><h2>Công nghệ tác động đến những mảng nào?</h2></div><div class="hub h6">
+   <svg class="hubln" viewBox="0 0 100 100" preserveAspectRatio="none">${P.map((p,i)=>`<line pathLength="1" data-s="${i+1}" x1="50" y1="46" x2="${p[0]}" y2="${p[1]}" style="--c:${ASP[i][4]}"/>`).join('')}
+<line class="faint" data-s="7" x1="50" y1="56" x2="50" y2="86"/></svg>
    <div class="hubc"><span class="mg" data-mg="coder"></span><b>Công nghệ</b></div>
    ${ASP.map((a,i)=>`<div class="hubn" data-s="${i+1}" data-go="${a[3]}" style="left:${P[i][0]}%;top:${P[i][1]}%;--c:${a[4]}"><span class="mg" data-mg="${a[0]}"></span><div><i>${i+1}</i><b>${a[1]}</b><span>${a[2]}</span></div></div>`).join('')}
-   <div class="hubmore" data-s="5"><em>và còn nữa…</em>${MORE.map(m=>`<span><span class="mg" data-mg="${m[0]}"></span>${m[1]}</span>`).join('')}</div>
+   <div class="hubmore" data-s="7"><em>và còn nữa…</em>${MORE.map(m=>`<span><span class="mg" data-mg="${m[0]}"></span>${m[1]}</span>`).join('')}</div>
   </div>`;
-  ov.dataset.steps=5;
+  ov.dataset.steps=7;
   ov.addEventListener('click',e=>{const n=e.target.closest('.hubn[data-go]');if(!n||editing())return;e.stopPropagation();DECK.show(DECK.indexOf(n.dataset.go))});
-  STEP.sOver=(s,n)=>{n===5?SFX.chime():n?SFX.pop(n):SFX.tick()}}
-/* --- dividers show where we are among the four aspects --- */
+  STEP.sOver=(s,n)=>{n===7?SFX.chime():n?SFX.pop(n):SFX.tick()}}
+/* --- dividers show where we are among the six areas --- */
 ASP.forEach((a,i)=>{const d=$('#'+a[3]);if(!d)return;d.insertAdjacentHTML('beforeend',`<div class="aspbar">${ASP.map((b,j)=>`<span class="${j<i?'dn':j===i?'cur':''}" style="--c:${b[4]}"><span class="mg" data-mg="${b[0]}"></span>${b[1]}</span>`).join('')}</div>`)});
-/* --- summary of all background knowledge --- */
+
+/* --- "Hỏi trước": the opening questions of each area, one per click (the class answers from everyday life before the teacher explains) --- */
+const Q={
+ 1:['Người thu phí ở trạm BOT giờ làm gì khi đã có thu phí không dừng?','Kể 3 nghề đang bị máy móc hoặc AI thay thế và 3 nghề mới xuất hiện trong 10 năm qua. Hai nhóm nghề khác nhau ở điểm nào?','Hỏi một người đi làm: công việc của họ thay đổi thế nào từ khi có máy tính, điện thoại hoặc AI?'],
+ 2:['Hồi học online, em thích và không thích điều gì nhất?','Tiết kiệm 2 tiếng đi lại mỗi ngày hay mất giao tiếp trực tiếp với đồng nghiệp: bên nào nặng hơn?','Nghề nào không thể làm từ xa?'],
+ 3:['Ứng dụng miễn phí kiếm tiền từ đâu?','Vì sao video gây sốc được đề xuất nhiều hơn video bình thường?','Em có từng tin hoặc chia sẻ một tin sau này mới biết là sai không? Vì sao nó lan nhanh?'],
+ 4:['Lướt mạng xã hội 30 phút: em gặp bao nhiêu quảng cáo? Bao nhiêu cái đúng sở thích của em? Vì sao ứng dụng biết?','Vì sao em mua thứ mình không định mua sau khi xem livestream?','Chọn một người nổi tiếng mà giới trẻ theo dõi nhiều: họ ảnh hưởng đến người hâm mộ theo hướng tích cực hay tiêu cực?'],
+ 5:['Mở mục Thời gian sử dụng (Screen Time): 3 ngày qua em dùng điện thoại trung bình bao nhiêu giờ mỗi ngày? Ứng dụng nào nhiều nhất?','Lần cuối em đọc hết một cuốn sách là khi nào?','Game có hoàn toàn có hại không?'],
+ 6:['Mở phần cấp quyền của một ứng dụng em dùng: nó thu thập những dữ liệu gì?','"Ứng dụng miễn phí thật ra không miễn phí." Em đồng ý không?','Nếu số điện thoại và địa chỉ của em bị lộ thì điều gì có thể xảy ra?']};
+$$('.slide.qopen').forEach(s=>{const m=+s.dataset.m,A=ASP[m-1],L=Q[m];s.dataset.steps=L.length;s.style.setProperty('--c',A[4]);
+  s.innerHTML=`<div class="hdr"><h2>Hỏi trước · ${A[1]}</h2><div class="timer sm2" data-sec="120" data-label="Nghĩ & nói"></div></div>
+  <div class="qop"><span class="mg qmg" data-mg="${A[0]}"></span><div class="one">${L.map((q,i)=>`<div class="qq" data-o="${i+1}"><span class="lab">Câu ${i+1} / ${L.length}</span><p>${q}</p></div>`).join('')}</div>
+  <ol class="qdots">${L.map((q,i)=>`<li data-s="${i+1}"></li>`).join('')}</ol></div>`;
+  STEP[s.id]=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}});
+
+/* --- "Ra ý": the English ideas of each area (verbatim from the document); the class says which side each one serves, click → the side --- */
+const SIDE={g:['Được','g'],m:['Mất','r'],s:['Giải pháp','s']};
+const ID={
+ 1:[['g','Năng suất','<span class="vb">Automation</span> takes over repetitive tasks, so workers can focus on creative and higher-value work.'],
+    ['m','Mất việc','<span class="vb">Automation</span> may destroy low-skilled jobs faster than new ones appear, so workers need retraining.'],
+    ['s','Giải pháp','Governments and companies should invest in retraining programmes so that workers can move into the new jobs that technology creates.'],
+    ['g','An toàn','Robots can take over dangerous jobs in mines and factories, which reduces workplace accidents.']],
+ 2:[['g','Linh hoạt','<span class="vb">Remote working</span> saves hours of commuting and lets employees organise their time around family needs.'],
+    ['m','Cô lập','Working or studying online for long periods can cause loneliness and weaker social skills because <span class="vb">face-to-face interaction</span> is reduced.'],
+    ['g','Tiếp cận tri thức','The internet gives people in rural areas access to online courses and information that were once available only in big cities.'],
+    ['s','Giải pháp cân bằng','A hybrid model, with some days at home and some in the office, keeps most of the benefits while limiting isolation.']],
+ 3:[['m','Tin giả','Social media algorithms reward sensational content, so false information often spreads faster than the truth.'],
+    ['m','So sánh bản thân',"Constant exposure to edited photos of other people's lives makes many teenagers feel inadequate and anxious."],
+    ['g','Kết nối','Social media allows families separated by distance to <span class="vb">stay connected</span> and share daily life cheaply.'],
+    ['m','Khoảng cách số','People without internet access, often the elderly and the rural poor, risk being excluded from online services and information.']],
+ 4:[['g','Quảng cáo cung cấp thông tin','Advertising informs consumers about new products and pays for free content such as news websites and social media.'],
+    ['m','Mua sắm bốc đồng','Advertising creates artificial needs and encourages <span class="vb">impulse buying</span>, sometimes pushing people into debt.'],
+    ['g','Hình mẫu tích cực','Athletes who rose from poor backgrounds show young people that hard work and discipline can lead to success.'],
+    ['m','Hình mẫu tiêu cực',"Many celebrities promote materialism and unrealistic beauty standards, which can damage young people's self-esteem."]],
+ 5:[['m','Trẻ em và màn hình',"Too much <span class=\"vb\">screen time</span> replaces physical activity, reading and real conversations, which can harm children's concentration and mental health."],
+    ['m','Kỹ năng đọc viết','Short videos, text messages and autocorrect mean young people read fewer long texts and rely less on their own spelling and grammar.'],
+    ['g','Game có kiểm soát','Some video games, especially strategy and puzzle games, develop <span class="vb">problem-solving skills</span> and teamwork.'],
+    ['s','Vai trò cha mẹ','The problem is not technology itself but the lack of limits, so parents should set clear rules and lead by example.']],
+ 6:[['g','Dịch vụ cá nhân hóa','Companies use <span class="vb">personal data</span> to offer free services, useful recommendations and faster fraud detection.'],
+    ['m','Rủi ro','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.'],
+    ['s','Trách nhiệm hai phía','Laws can punish companies that misuse data, but users also need to be careful about what they share online.']]};
+$$('.slide.ideas').forEach(s=>{const m=+s.dataset.m,A=ASP[m-1],L=ID[m];s.dataset.steps=L.length;s.style.setProperty('--c',A[4]);
+  s.innerHTML=`<div class="hdr"><h2>Ra ý · ${A[1]}</h2><span class="idq">Ý này dùng cho phía nào? Thêm một ví dụ.</span></div>
+  <div class="idg">${L.map((x,i)=>`<div class="idc" data-s="${i+1}" tabindex="0"><span class="idt ${SIDE[x[0]][1]}">${SIDE[x[0]][0]} · ${x[1]}</span><p>${x[2]}</p></div>`).join('')}</div>`;
+  STEP[s.id]=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}});
+document.addEventListener('click',e=>{if(editing())return;const c=e.target.closest('.idc');if(!c||e.target.closest('.vb'))return;c.classList.toggle('shown');SFX.ding()});
+
+/* --- summary of all background knowledge: six areas in a 3 × 2 grid --- */
 const SUM=[
- [['Tăng năng suất, làm nhanh, ít lỗi','Máy làm việc nặng, độc hại thay người','Dịch vụ nhanh hơn: thu phí không dừng'],
-  ['Lao động phổ thông, việc lặp lại mất việc','Người lớn tuổi khó học kỹ năng mới','Cần đào tạo lại người lao động'],
-  'Thu phí không dừng từ 1/8/2022 · robot trong dây chuyền lắp ráp',['automation','assembly line','repetitive tasks','job displacement','boost productivity','low-skilled workers']],
- [['Bớt thời gian đi lại, kẹt xe','Cân bằng công việc – cuộc sống; công ty bớt chi phí','Học lại bài; bài giảng đến được vùng xa'],
-  ['Ít giao tiếp trực tiếp, cô đơn','Việc lẫn vào giờ nghỉ','Nhiều nghề không làm từ xa được; khoảng cách số; dễ mất tập trung'],
-  'Giãn cách 2020–2021 · “Sóng và máy tính cho em” (2021)',['remote working','commute','work-life balance','face-to-face interaction','digital divide']],
- [['Tiện, giao tận nhà, dễ so giá','Người bán nhỏ bán được khắp nước','Quảng cáo nuôi app, video miễn phí'],
-  ['Quảng cáo nhắm mục tiêu, mua bốc đồng','Chạy theo idol, chủ nghĩa tiêu dùng','Chợ truyền thống, cửa hàng nhỏ vắng khách'],
-  'Livestream “chốt đơn”, sale 11/11 · chợ truyền thống vắng khách',['targeted advertising','impulse buying','consumerism','influencer','materialistic','role model']],
- [['Dịch vụ cá nhân hóa, tiện lợi','Kết nối, tra cứu nhanh'],
-  ['Nghiện màn hình, giảm tập trung, ít vận động','Thuật toán đẩy tin sốc, tin sai lệch','Lộ dữ liệu cá nhân, lừa đảo'],
-  'Xác thực khuôn mặt từ 1/7/2024 · Luật Bảo vệ dữ liệu cá nhân (1/1/2026)',['screen time','addictive','attention span','algorithm','personal data','data breach']]];
+ [['Năng suất tăng, hàng rẻ hơn','Robot làm việc nguy hiểm'],['Lao động kỹ năng thấp, lớn tuổi mất việc','Đào tạo lại không kịp'],'Thu phí không dừng từ 1/8/2022',['automation','artificial intelligence','job displacement','retrain / upskill']],
+ [['Đỡ giờ đi lại, cân bằng cuộc sống','Công ty bớt chi phí; vùng xa học online'],['Ít giao tiếp trực tiếp, cô đơn','Việc lẫn vào giờ nghỉ'],'Học online 2020–2021 · “Sóng và máy tính cho em”',['remote working','commute','work-life balance','hybrid working']],
+ [['Giữ liên lạc với người thân','Cửa hàng nhỏ bán khắp nước'],['Thuật toán đẩy tin sốc, tin sai','Buồng vang, nghiện, so sánh bản thân'],'Tiểu thương livestream, bán qua Zalo, TikTok',['algorithm','misinformation','echo chamber','digital divide']],
+ [['Thông tin sản phẩm, cạnh tranh','Nuôi nội dung miễn phí; hình mẫu tốt'],['Nhu cầu giả, mua bốc đồng','Lối sống xa hoa, chuẩn đẹp phi thực tế'],'Livestream “chốt đơn” · “idol mạng”',['targeted advertising','impulse buying','consumerism','role model']],
+ [['Game chiến thuật rèn tư duy','App học ngoại ngữ, video giáo dục'],['Ít vận động, giảm tập trung','Kỹ năng đọc viết đi xuống'],'Trẻ cầm điện thoại từ trước khi biết đọc',['screen time','attention span','literacy skills','problem-solving skills']],
+ [['Dịch vụ cá nhân hóa, miễn phí','Phát hiện gian lận nhanh'],['Rò rỉ, mua bán, lừa đảo','Bấm “đồng ý” mà không đọc'],'Xác thực khuôn mặt 1/7/2024 · Luật BVDLCN 1/1/2026',['personal data','data breach','privacy concerns','data protection laws']]];
 const sm=$('#sSum');
-if(sm){sm.dataset.steps=4;
-  sm.innerHTML=`<div class="hdr"><h2>Tổng hợp kiến thức nền</h2></div><div class="sumg">${SUM.map((c,i)=>`<div class="sumc" data-s="${i+1}" style="--c:${ASP[i][4]}">
+if(sm){sm.dataset.steps=6;
+  sm.innerHTML=`<div class="hdr"><h2>Tổng hợp kiến thức nền</h2></div><div class="sumg s6">${SUM.map((c,i)=>`<div class="sumc" data-s="${i+1}" style="--c:${ASP[i][4]}">
    <div class="sumh"><span class="mg" data-mg="${ASP[i][0]}"></span><b>${ASP[i][1]}</b></div>
    <div class="sumr g"><em>Được</em><ul>${c[0].map(x=>`<li>${x}</li>`).join('')}</ul></div>
    <div class="sumr r"><em>Mất</em><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>
    <div class="sumr v"><em>Việt Nam</em><p>${c[2]}</p></div>
    <div class="sumv">${c[3].map(k=>{const v=VM[k];return v?`<span class="vt" data-en="${v[1]}">${v[2]}</span>`:''}).join('')}</div></div>`).join('')}</div>`;
-  STEP.sSum=(s,n)=>{n===4?SFX.chime():n?SFX.pop(n):SFX.tick()}}
+  STEP.sSum=(s,n)=>{n===6?SFX.chime():n?SFX.pop(n):SFX.tick()}}
 })();
 
-/* ================= Vocab Bank tracker: how many of the 29 terms the class has opened ================= */
+/* ================= the topic's own frame: the gains/losses matrix (who × when), then how to weigh the two sides ================= */
+(()=>{const f=$('#sFrame');if(!f)return;
+ const C=[['Cá nhân · ngắn hạn','g','Tiết kiệm thời gian đi lại'],['Cá nhân · dài hạn','r','Dễ cô lập xã hội, khó thăng tiến'],
+          ['Tổ chức, xã hội · ngắn hạn','g','Giảm chi phí văn phòng'],['Tổ chức, xã hội · dài hạn','b','Giảm tắc đường, nhưng văn hóa công ty yếu đi']];
+ const K3=[['crowd','Nhiều người hơn','Ảnh hưởng bao nhiêu người?'],['clock','Lâu hơn','Kéo dài bao lâu?'],['wrench','Khó khắc phục hơn','Sửa được không, bằng cách nào?']];
+ f.dataset.steps=6;
+ f.innerHTML=`<div class="hdr"><h2>Khung tư duy trục 2 · Ma trận lợi/hại</h2></div>
+ <div class="fm">
+  <div class="fmx"><span class="fmeg"><span class="mg" data-mg="wfh"></span>Ví dụ: làm việc từ xa</span>
+   <span class="fmc0"></span><span class="fmh">Ngắn hạn</span><span class="fmh">Dài hạn</span>
+   <span class="fmr">Cá nhân</span>${C.slice(0,2).map((c,i)=>`<div class="fmcell ${c[1]}" data-s="${i+1}"><em>${c[0]}</em><b>${c[2]}</b></div>`).join('')}
+   <span class="fmr">Tổ chức, xã hội</span>${C.slice(2).map((c,i)=>`<div class="fmcell ${c[1]}" data-s="${i+3}"><em>${c[0]}</em><b>${c[2]}</b></div>`).join('')}</div>
+  <div class="fmw" data-s="5"><span class="lab">Cân bên nào nặng hơn?</span>${K3.map(k=>`<div class="fmk"><span class="mg" data-mg="${k[0]==='crowd'?'ax5':k[0]==='clock'?'clock':'balance'}"></span><div><b>${k[1]}</b><p>${k[2]}</p></div></div>`).join('')}
+   <p class="fmend" data-s="6">Cái hại <b>khắc phục được</b> nhẹ hơn một lợi ích <b>lâu dài</b>.</p></div>
+ </div>`;
+ STEP.sFrame=(s,n)=>{n===6?SFX.chime():n===5?SFX.whoosh():n?SFX.pop(n+1):SFX.tick()}})();
+
+/* worked example with the follow-up question asked in each cell, ending in the Super Idea it leads to */
+(()=>{const f=$('#sFrameEx');if(!f)return;
+ const C=[['Cá nhân · ngắn hạn','Nhân viên mất việc','Ai khó chuyển việc?','Lao động lớn tuổi, kỹ năng thấp','8','Job Displacement and Skills Mismatch'],
+          ['Cá nhân · dài hạn','Thu nhập bấp bênh','Ngoài tiền còn mất gì?','Căng thẳng, mất tự tin','10','Financial Security and Psychological Well-being'],
+          ['Tổ chức · ngắn hạn','Công ty giảm chi phí, phục vụ 24/7','Khách có hài lòng hơn không?','Nhanh hơn, nhưng người già bực vì phải nói chuyện với máy','9','Convenience versus Human Well-being'],
+          ['Tổ chức · dài hạn','Nhân viên còn lại thoát việc lặp lại, xử lý ca khó','Họ được gì?','Được tự quyết nhiều hơn','12','Autonomy and Intrinsic Motivation']];
+ f.dataset.steps=9;
+ f.innerHTML=`<div class="hdr"><h2>Ma trận lợi/hại · ví dụ có đường đi</h2></div>
+ <div class="fx2"><div class="fxp"><span class="mg" data-mg="robot"></span><p><span class="lab">Đề</span>Nhiều công ty dùng AI thay nhân viên chăm sóc khách hàng.</p></div>
+  <div class="fxg">${C.map((c,i)=>`<div class="fxc" data-s="${i*2+1}"><em>${c[0]}</em><b class="fxraw">${c[1]}</b>
+    <p class="fxq"><i>Hỏi tiếp</i>${c[2]}</p><div class="fxa" data-s="${i*2+2}"><span>→ ${c[3]}</span><span class="si"><i>${c[4]}</i>${c[5]}</span></div></div>`).join('')}</div>
+  <p class="fxend" data-s="9"><b>Cân hai bên:</b> mất việc là hại lớn nhưng khắc phục được bằng đào tạo lại → kết luận phụ thuộc vào việc công ty và nhà nước có đào tạo lại người lao động hay không.</p></div>`;
+ STEP.sFrameEx=(s,n)=>{n===9?SFX.chime():n%2===0&&n?SFX.ding():n?SFX.pop(3):SFX.tick()}})();
+
+/* ================= Tự chốt Super Ideas: example → why (A → B → C) → still true elsewhere? → name; one example per step, click a box to reveal ================= */
+(()=>{const s=$('#sSuper');if(!s)return;
+ const R=[['Nhân viên làm thêm giờ liên tục hay sai sót và mất động lực','Làm việc & học từ xa',['Làm quá giờ','Kiệt sức thể chất, tinh thần','Giảm tập trung','Năng suất thấp hơn'],'7','Work-life Balance','Cân bằng công việc và cuộc sống','giờ làm, làm từ xa, tuần làm 4 ngày, hài lòng với công việc, căng thẳng, quan hệ gia đình'],
+  ['Người thu phí BOT mất việc, trong khi doanh nghiệp thiếu người biết lập trình','Tự động hoá, AI',['Công nghệ tiến bộ','Tự động hóa việc lặp lại','Nhu cầu lao động đổi','Lệch kỹ năng','Thất nghiệp cơ cấu'],'8','Job Displacement and Skills Mismatch','Thay thế việc làm và mất cân đối kỹ năng','AI, tự động hóa, thất nghiệp, học nghề, giáo dục đại học'],
+  ['Học sinh chép đáp án từ AI, dựa vào tự sửa lỗi thì yếu dần chính tả','Trẻ em & màn hình',['Tiện lợi hơn','Bớt nỗ lực thể chất, trí óc','Phụ thuộc','Kỹ năng thiết yếu yếu đi'],'9','Convenience versus Human Well-being','Tiện lợi và chất lượng sống','AI, điện thoại, ô tô riêng, mua sắm online, đồ ăn nhanh, lối sống ít vận động'],
+  ['Người giao hàng thu nhập bấp bênh khó dành tiền học thêm, khám sức khỏe','Việc làm',['Thu nhập bấp bênh','Căng thẳng kéo dài','Chỉ lo trước mắt','Chất lượng sống giảm'],'10','Financial Security and Psychological Well-being','An toàn tài chính và sức khỏe tinh thần','lương, ổn định việc làm, giá nhà, nghèo đói, nghỉ hưu, hài lòng với công việc'],
+  ['Nhân viên được tự sắp xếp giờ làm thường chủ động hơn','Làm việc & học từ xa',['Được tự chủ','Thấy việc là của mình','Động lực từ bên trong','Gắn bó, làm tốt hơn'],'12','Autonomy and Intrinsic Motivation','Quyền tự chủ và động lực nội tại','chọn nghề, làm việc linh hoạt, cách nuôi dạy con, môn học, hài lòng với công việc, sáng tạo']];
+ s.dataset.steps=R.length+1;
+ s.innerHTML=`<div class="hdr"><h2>Tự chốt Super Ideas</h2><ol class="sp3"><li><i>1</i>Chọn ví dụ</li><li><i>2</i>Hỏi vì sao: A → B → C</li><li><i>3</i>Còn đúng ở đâu? Đặt tên</li></ol></div>
+ <div class="one spw">${R.map((r,i)=>`<div class="spr" data-o="${i+1}">
+   <div class="spx"><span class="lab">Kiến thức nền · ${r[1]}</span><p>${r[0]}</p></div>
+   <div class="spcol"><div class="spb" tabindex="0"><span class="lab">Vì sao? Cơ chế</span><div class="spa spch">${r[2].map((x,k)=>`${k?'<span class="oar"></span>':''}<span>${x}</span>`).join('')}</div><p class="spph">?</p></div>
+    <div class="spb" tabindex="0"><span class="lab">Super Idea</span><div class="spa"><b class="spn"><i>${r[3]}</i>${r[4]}</b><span class="spvn">${r[5]}</span></div><p class="spph">?</p></div>
+    <div class="spb" tabindex="0"><span class="lab">Dùng cho đề nào khác?</span><div class="spa"><p>${r[6]}</p></div><p class="spph">?</p></div></div></div>`).join('')}
+  <div class="spr" data-o="${R.length+1}"><div class="spsum">${R.map(r=>`<span class="spn"><i>${r[3]}</i>${r[4]}</span>`).join('')}</div>
+   <p class="spre"><b>Dùng lại từ chuyên đề khác:</b> 6 Market Failure (Chuyên đề 1) cho đề quảng cáo, mạng xã hội, dữ liệu cá nhân · 11 Social Connectedness (Chuyên đề 5) cho đề làm việc, học trực tuyến · 20 Critical Thinking (Chuyên đề 4) cho đề tin giả.</p>
+   <p class="spre"><b>Khi viết:</b> không gọi tên nguyên lý; diễn đạt thẳng cơ chế bằng ví dụ của đề.</p></div></div>`;
+ s.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('.spb');if(!b)return;b.classList.toggle('open');SFX.ding()});
+ STEP.sSuper=(s,n)=>{n===R.length+1?SFX.chime():n?SFX.whoosh():SFX.tick()}})();
+
+/* ================= from the meeting to the essay: a counter-argument paragraph in 3 moves ================= */
+(()=>{const s=$('#sRebut');if(!s)return;
+ const T=['Critics may argue that …; however, …','Admittedly, … . Nevertheless, …','While it is true that …, this overlooks the fact that …','This argument only holds if …'];
+ s.dataset.steps=3;
+ s.innerHTML=`<div class="hdr"><h2>Từ phiên họp sang bài viết</h2><div class="timer sm2" data-sec="300" data-label="Viết"></div></div>
+ <div class="rbw"><div class="rb3">${['Nêu lập luận','Thừa nhận ý kiến ngược lại','Đáp lại'].map((t,i)=>`<span class="${['rba','rbb','rbc'][i]}"><i>${i+1}</i>${t}</span>`).join('<span class="oar"></span>')}</div>
+  <div class="rbt" data-s="1"><span class="lab">Chọn một lượt "Bị phản biện – Đáp lại" · viết 2–3 câu với một mẫu</span><div class="rbtl">${T.map(t=>`<span>${t}</span>`).join('')}</div></div>
+  <div class="rbs" data-s="2"><span class="lab">Câu mẫu · Công đoàn nhân viên tổng đài</span><p><span class="cp"><b>Admittedly,</b> replacing call-centre staff with chatbots will cost some workers their jobs.</span> <span class="rp"><b>Nevertheless,</b> this problem can be managed if employees are retrained before the changes take effect and moved into roles that supervise the system or handle complex cases.</span></p></div>
+  <p class="rbn" data-s="3">Đến lượt lớp: mỗi em một đoạn 2–3 câu.</p></div>`;
+ STEP.sRebut=(s,n)=>{n?SFX.pop(n+2):SFX.tick()}})();
+
+/* ================= Vocab Bank tracker: how many of the 38 terms the class has opened ================= */
 const SEEN=new Set();const vbc=document.createElement('button');vbc.className='ebtn vbc';vbc.title='Từ vựng Vocab Bank đã mở';
 const paintVB=()=>{vbc.textContent=`Vocab ${SEEN.size}/${Object.keys(VM).length}`;vbc.title=[...SEEN].join(' · ')||'Chưa mở từ nào'};paintVB();
 const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{const k=(t.dataset.en||'').toLowerCase();if(VM[k])SEEN.add(k)});if(SEEN.size>n){paintVB();vbc.classList.remove('bump');void vbc.offsetWidth;vbc.classList.add('bump')}},0);
@@ -699,12 +783,12 @@ vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.f
 /* guided writing: body paragraph 1 = counter-argument (Admittedly…) → rebuttal (However…), rebuttal longer */
 /* guided writing = the body paragraph of the sample essay, one sentence per click (prompt 1: main chain · prompt 2: counter-argument → rebuttal) */
 const WR={
- A:{tree:'Thân bài 2 · lập luận chính',mg:'wfh',S:[
-  ['Câu chủ đề','br','Lợi lớn nhất: tiết kiệm thời gian','More importantly, working from home brings benefits that …, and the most significant one is …','More importantly, working from home brings benefits that are felt every day, and the most significant one is the time it saves.'],
-  ['Mắt xích 1','q1','Không phải đi làm 1–2 giờ','Employees no longer …, so they can …','Employees no longer face a long daily <span class="vb">commute</span>, so they can spend those hours resting, exercising or looking after their families.'],
-  ['Mắt xích 2','q2','Cân bằng, bớt căng thẳng','As a result, they …','As a result, they enjoy a better <span class="vb">work-life balance</span> and feel less stressed.'],
-  ['Mắt xích 3','q2','Tập trung → năng suất tăng','Staff who are less tired and less stressed tend to …, so …','Staff who are less tired and less stressed tend to concentrate better, so this flexibility can even <span class="vb">boost productivity</span>.'],
-  ['Mắt xích 4','q3','Công ty hưởng năng suất, còn bớt tiền thuê','Such productivity gains …, and these firms can also …','Such productivity gains benefit companies directly, and these firms can also cut costs by renting smaller offices.']]},
+ A:{tree:'Thân bài 2 · lợi ích (nặng hơn)',mg:'wfh',S:[
+  ['Câu chủ đề','br','Lợi lớn nhất: đỡ thời gian và tiền','The most significant benefit of remote working is …','The most significant benefit of <span class="vb">remote working</span> is the time and money it saves.'],
+  ['Mắt xích 1','q1','Không đi làm xa → giờ cho nghỉ ngơi, gia đình → cân bằng','Employees no longer face …, so they can …, which …','Employees no longer face a long daily <span class="vb">commute</span>, so they can spend those hours resting, exercising or looking after their families, which improves their <span class="vb">work-life balance</span>.'],
+  ['Mắt xích 2','q2','Đỡ mệt → tập trung → năng suất','In many cases, this flexibility even helps to …, because …','In many cases, this flexibility even helps to <span class="vb">boost productivity</span>, because staff who are less tired tend to concentrate better.'],
+  ['Mắt xích 3','q3','Công ty bớt tiền thuê, chi phí','Companies also gain, as they can …','Companies also gain, as they can reduce office rents and running costs.'],
+  ['Cân hai bên','ck','Hại khắc phục được; lợi có mỗi ngày','Although some people miss …, this problem can be …, whereas …','Although some people miss <span class="vb">face-to-face interaction</span>, this problem can be reduced through regular team meetings, whereas the benefits apply to almost every worker every day.']]},
  B:{tree:'Thân bài 1 · phản đề → phản bác',mg:'kidgame',rebut:1,S:[
   ['Phản đề','ph','Có lợi: chương trình, game mang tính giáo dục','Admittedly, some TV programmes and video games …','Admittedly, some TV programmes and video games can be educational.'],
   ['Phản đề · ví dụ','ph','Phim tài liệu · game chiến thuật','Documentaries …, while strategy and puzzle games …','Documentaries teach children about the world, while strategy and puzzle games develop problem-solving skills and teamwork.'],
@@ -719,7 +803,7 @@ $$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S;
     s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)}});
 document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
 
-const SAMP={"A": ["Since the Covid-19 pandemic, working from home has become a common arrangement in many offices. While some people argue that it benefits both employees and companies, others claim that it creates more problems than it solves. In my opinion, its benefits for both groups outweigh its drawbacks, as long as it is organised well.", "<span class=\"cp\"><b>Those who oppose</b> working from home point to two main problems. For employees, working alone can be isolating, because they lose the daily <span class=\"vb\">face-to-face interaction</span> that helps them build relationships with colleagues. For companies, this isolation may weaken teamwork and make it harder for managers to supervise their staff.</span> <span class=\"rp\"><b>However,</b> both problems can largely be solved with simple measures. Regular video meetings and one or two office days a week allow colleagues to stay in touch, while online project tools let managers judge staff by their results rather than by the hours they spend at a desk. <b>In other words,</b> the drawbacks of <span class=\"vb\">remote working</span> come mainly from poor organisation rather than from the arrangement itself.</span>", "<b>More importantly,</b> working from home brings benefits that are felt every day, and the most significant one is the time it saves. Employees no longer face a long daily <span class=\"vb\">commute</span>, so they can spend those hours resting, exercising or looking after their families. <b>As a result,</b> they enjoy a better <span class=\"vb\">work-life balance</span> and feel less stressed. Staff who are less tired and less stressed tend to concentrate better, so this flexibility can even <span class=\"vb\">boost productivity</span>. Such productivity gains benefit companies directly, and these firms can also cut costs by renting smaller offices.", "<b>In conclusion,</b> although working from home can leave employees isolated and make teams harder to manage, these problems can be solved through regular contact and a few office days. Its daily benefits, from shorter commutes to a better work-life balance and higher productivity, make it a good choice for both employees and companies."], "B": ["Many children today spend hours watching TV and playing video games, and some people believe that these activities damage their mental health. Although carefully chosen programmes and games can be useful, I largely agree with this view, because too much <span class=\"vb\">screen time</span> affects young minds in ways that are hard to reverse.", "<span class=\"cp\"><b>Admittedly,</b> some TV programmes and video games can be educational. Documentaries teach children about the world, while strategy and puzzle games develop problem-solving skills and teamwork.</span> <span class=\"rp\"><b>However,</b> these benefits only appear when children watch and play for a limited time and choose suitable content. <b>In reality,</b> educational programmes make up only a small part of what children watch, and many children spend hours on violent or highly <span class=\"vb\">addictive</span> games that are designed to keep them playing. <b>Therefore,</b> the possible benefits do not cancel out the harm that excessive screen time does to their minds.</span>", "Excessive screen time harms children's mental health in two ways. <b>First,</b> fast-moving cartoons and short videos constantly reward children with new images, so their <span class=\"vb\">attention span</span> becomes shorter and they find it harder to focus on schoolwork or finish a book. <b>More seriously,</b> hours alone with a screen mean less <span class=\"vb\">face-to-face interaction</span> with parents and friends, which is how children learn to understand and express their feelings. Without this practice, many children turn back to the screen whenever they feel bored or upset instead of talking to someone, and this habit can gradually lead to anxiety and loneliness.", "<b>In conclusion,</b> although some programmes and games can train children's thinking, I largely agree that watching too much TV and playing too many video games harms their mental health. Parents should therefore set clear limits on screen time, as the World Health Organization recommends for young children, and encourage their children to read, play outside and talk with others."], "C": ["Large internet companies and organisations now store the <span class=\"vb\">personal data</span> of millions of people. Although this practice makes many services more convenient, I believe that its disadvantages outweigh its advantages, because the damage caused when such data is leaked or misused is far greater and much harder to undo.", "<span class=\"cp\"><b>Admittedly,</b> holding personal data allows these organisations to offer useful services. By recording what users search for and buy, online platforms can recommend suitable products and keep many apps free of charge, while banks can use customers' data to detect unusual transactions and stop fraud quickly.</span> <span class=\"rp\"><b>However,</b> these benefits are mostly about convenience, and many of them could be achieved with far less information than companies currently collect. Users are therefore paying a high price, namely their privacy, for advantages that are relatively small.</span>", "The greater disadvantage is that personal data, once leaked, cannot be taken back. When a company's database is hacked, names, phone numbers and addresses can be sold to criminals within days. <b>In Vietnam, for example,</b> many people have received calls from scammers who knew their full names and even their children's schools, and some victims were persuaded to transfer money to fake police officers. Such losses are rarely recovered, because the stolen information keeps circulating long after the company has repaired its system, so a single <span class=\"vb\">data breach</span> can harm its victims for years.", "<b>In conclusion,</b> while the personal data held by large companies makes online services more convenient and helps prevent some fraud, the risks of leaks and misuse are far more serious. Unless strict laws, such as Vietnam's new Personal Data Protection Law, are firmly enforced, the disadvantages of this practice will continue to outweigh its advantages."]};
+const SAMP={"A": ["Thanks to fast internet and video calls, a growing number of people now work from home instead of travelling to an office. Although this development has some drawbacks, I believe its advantages clearly outweigh them, because the benefits are felt every day by almost every worker, while the problems can be fixed.", "<span class=\"cp\"><b>Admittedly,</b> working from home has two main disadvantages. Without daily <span class=\"vb\">face-to-face interaction</span>, many employees feel isolated from their colleagues, and because their office is also their living room, the line between work and private life can become blurred.</span> <span class=\"rp\"><b>However,</b> both problems can be reduced with simple measures. Regular team meetings and one or two office days a week allow colleagues to stay in touch, while fixed working hours help employees to switch off in the evening. <b>In other words,</b> these drawbacks come from poor organisation rather than from <span class=\"vb\">remote working</span> itself.</span>", "The most significant benefit of <span class=\"vb\">remote working</span> is the time and money it saves. Employees no longer face a long daily <span class=\"vb\">commute</span>, so they can spend those hours resting, exercising or looking after their families, which improves their <span class=\"vb\">work-life balance</span>. In many cases, this flexibility even helps to <span class=\"vb\">boost productivity</span>, because staff who are less tired tend to concentrate better. Companies also gain, as they can reduce office rents and running costs. Although some people miss <span class=\"vb\">face-to-face interaction</span>, this problem can be reduced through regular team meetings, whereas the benefits apply to almost every worker every day.", "<b>In conclusion,</b> although working from home can leave employees isolated and blur the boundary between work and home, these problems can be managed through regular contact and clear working hours. The daily savings in time and money, together with a better work-life balance, affect far more people for far longer, so the advantages of this development outweigh its disadvantages."], "B": ["Many children today spend hours watching TV and playing video games, and some people believe that these activities damage their mental health. Although carefully chosen programmes and games can be useful, I largely agree with this view, because too much <span class=\"vb\">screen time</span> affects young minds in ways that are hard to reverse.", "<span class=\"cp\"><b>Admittedly,</b> some TV programmes and video games can be educational. Documentaries teach children about the world, while strategy and puzzle games develop problem-solving skills and teamwork.</span> <span class=\"rp\"><b>However,</b> these benefits only appear when children watch and play for a limited time and choose suitable content. <b>In reality,</b> educational programmes make up only a small part of what children watch, and many children spend hours on violent or highly <span class=\"vb\">addictive</span> games that are designed to keep them playing. <b>Therefore,</b> the possible benefits do not cancel out the harm that excessive screen time does to their minds.</span>", "Excessive screen time harms children's mental health in two ways. <b>First,</b> fast-moving cartoons and short videos constantly reward children with new images, so their <span class=\"vb\">attention span</span> becomes shorter and they find it harder to focus on schoolwork or finish a book. <b>More seriously,</b> hours alone with a screen mean less <span class=\"vb\">face-to-face interaction</span> with parents and friends, which is how children learn to understand and express their feelings. Without this practice, many children turn back to the screen whenever they feel bored or upset instead of talking to someone, and this habit can gradually lead to anxiety and loneliness.", "<b>In conclusion,</b> although some programmes and games can train children's thinking, I largely agree that watching too much TV and playing too many video games harms their mental health. Parents should therefore set clear limits on screen time, as the World Health Organization recommends for young children, and encourage their children to read, play outside and talk with others."], "C": ["Large internet companies and organisations now store the <span class=\"vb\">personal data</span> of millions of people. Although this practice makes many services more convenient, I believe that its disadvantages outweigh its advantages, because the damage caused when such data is leaked or misused is far greater and much harder to undo.", "<span class=\"cp\"><b>Admittedly,</b> holding personal data allows these organisations to offer useful services. By recording what users search for and buy, online platforms can recommend suitable products and keep many apps free of charge, while banks can use customers' data to detect unusual transactions and stop fraud quickly.</span> <span class=\"rp\"><b>However,</b> these benefits are mostly about convenience, and many of them could be achieved with far less information than companies currently collect. Users are therefore paying a high price, namely their privacy, for advantages that are relatively small.</span>", "The greater disadvantage is that personal data, once leaked, cannot be taken back. When a company's database is hacked, names, phone numbers and addresses can be sold to criminals within days. <b>In Vietnam, for example,</b> many people have received calls from scammers who knew their full names and even their children's schools, and some victims were persuaded to transfer money to fake police officers. Such losses are rarely recovered, because the stolen information keeps circulating long after the company has repaired its system, so a single <span class=\"vb\">data breach</span> can harm its victims for years.", "<b>In conclusion,</b> while the personal data held by large companies makes online services more convenient and helps prevent some fraud, the risks of leaks and misuse are far more serious. Unless strict laws, such as Vietnam's new Personal Data Protection Law, are firmly enforced, the disadvantages of this practice will continue to outweigh its advantages."]};
 /* ================= Writing: 4 steps per prompt · 1 analyse the prompt → 2 brainstorm (house + background knowledge) → 3 outline → 4 write =================
    Every writing slide carries data-ws (1–4); the bar in its header shows where the class is. Sample essays: see SAMP (graded with the ielts-writing-grader skill, sample-grading.md). */
 (()=>{
@@ -732,10 +816,10 @@ const P=$('#sProc');if(P){P.innerHTML=`<div class="hdr"><h2>Viết bài Task 2: 
 
 /* step 1 · analyse: who the prompt is about, what it covers (and what it does not), what it asks for */
 const ANA={
- A:{en:'Some people think that <span class="pk pv">working from home</span> is good for <span class="pk dt">both employees and companies</span>, while others believe it causes more problems. <span class="pk db">Discuss both views and give your own opinion.</span>',
-  c:[['dt','Đối tượng','employees + companies','Cả hai bên phải có mặt ở cả hai quan điểm.','Chỉ viết về nhân viên là bỏ sót nửa đề.'],
-     ['pv','Phạm vi','working from home','Chỉ làm việc tại nhà, lợi và hại cho hai đối tượng trên.','Học online, tắc đường thành phố: ngoài phạm vi.'],
-     ['db','Dạng bài','Discuss both views + opinion','3 phần: quan điểm 1 · quan điểm 2 · ý kiến của em.','Ý kiến phải rõ từ mở bài và giữ đến kết bài.']]},
+ A:{en:'Nowadays, <span class="pk dt">many people</span> <span class="pk pv">work from home using modern technology</span>. <span class="pk db">Do the advantages of this development outweigh the disadvantages?</span>',
+  c:[['dt','Đối tượng','many people (who work from home)','Người làm việc tại nhà; công ty và xã hội chỉ là bên chịu tác động thêm.','Viết sang học sinh học online là đổi đối tượng.'],
+     ['pv','Phạm vi','working from home with technology','Chỉ việc làm tại nhà nhờ công nghệ, và lợi, hại của nó.','Mạng xã hội, game, học online: ngoài phạm vi.'],
+     ['db','Dạng bài','Advantages vs disadvantages (bàn cân)','Nói rõ bên nào nặng hơn và vì sao: nhiều người hơn, lâu hơn, khó khắc phục hơn.','Liệt kê lợi, hại riêng rẽ là chưa trả lời câu hỏi.']]},
  B:{en:'<span class="pk dt">Children</span> watch a lot of <span class="pk pv">TV</span> and play <span class="pk pv">video games</span>. Some people think these activities are not good for <span class="pk dt">a child\'s</span> <span class="pk pv">mental health</span>. <span class="pk db">To what extent do you agree or disagree?</span>',
   c:[['dt','Đối tượng','children','Giữ một cách gọi: children / they đến hết bài.','Đổi sang teenagers, we, you là lệch đối tượng.'],
      ['pv','Phạm vi','TV + video games · mental health','Nói cả TV lẫn game; mọi ý quay về sức khỏe tinh thần.','Mắt kém, béo phì là sức khỏe thể chất: ngoài phạm vi.'],
@@ -752,9 +836,9 @@ $$('.slide.pana').forEach(s=>{const D=ANA[s.dataset.w];s.dataset.steps=3;
 
 /* step 3 · outline: roof (opinion) → body roles → topic points → counter-argument → linear order (out-of-scope bricks dropped) */
 const OUT={
- A:{roof:'Lợi lớn hơn hại, nếu tổ chức tốt',end:'Hại khắc phục được; lợi có mỗi ngày cho cả nhân viên và công ty',
-  b1:{pt:'Hại: cô đơn, khó quản lý → khắc phục được',cp:['Nhân viên cô đơn, ít gặp đồng nghiệp','Công ty: làm việc nhóm yếu, khó giám sát'],rp:['Họp video, 1–2 ngày lên văn phòng','Quản lý theo kết quả','Hại do tổ chức kém, không do bản thân cách làm']},
-  b2:{pt:'Lợi lớn nhất: tiết kiệm thời gian',ch:['Không phải đi làm 1–2 giờ','Có giờ nghỉ, lo gia đình','Cân bằng, bớt căng thẳng','Tập trung → năng suất tăng','Công ty hưởng năng suất, còn bớt tiền thuê'],cut:[['Bớt xe, bớt tắc đường','lợi cho thành phố, không phải nhân viên hay công ty']]}},
+ A:{roof:'Lợi nặng hơn: có mỗi ngày, lâu dài; hại khắc phục được',end:'Nhắc lại quan điểm; gợi ý làm việc kết hợp',
+  b1:{pt:'Bất lợi: cô lập, việc – nhà lẫn lộn',cp:['Thiếu giao tiếp trực tiếp, cô đơn','Ranh giới việc – nhà mờ đi'],rp:['Họp nhóm đều, 1–2 ngày lên văn phòng','Giờ làm cố định','Khắc phục được: do tổ chức, không do bản thân cách làm']},
+  b2:{pt:'Lợi lớn nhất: đỡ thời gian và tiền',ch:['Không phải đi làm xa','Có giờ nghỉ, lo gia đình → cân bằng','Đỡ mệt → tập trung → năng suất','Công ty còn bớt tiền thuê, chi phí','Hại khắc phục được; lợi có mỗi ngày'],cut:[['Bớt xe, bớt tắc đường','đúng đề nhưng làm đứt chuỗi; dùng nếu còn chỗ']]}},
  B:{roof:'Đồng ý phần lớn: quá nhiều thì hại tinh thần',end:'Đồng ý phần lớn; bố mẹ giới hạn giờ màn hình',
   b1:{pt:'Có lợi, nhưng chỉ khi ít và chọn kỹ',cp:['Phim tài liệu, game chiến thuật rèn tư duy'],rp:['Chỉ đúng khi xem, chơi ít và chọn kỹ','Thực tế: ít chương trình giáo dục, nhiều game gây nghiện','Lợi không bù được hại']},
   b2:{pt:'Hại tinh thần theo hai đường',ch:['Video nhanh → khó tập trung','Hàng giờ một mình → ít nói chuyện','Không học cách hiểu, nói ra cảm xúc','Buồn chán lại cầm máy','Lo âu, cô đơn'],cut:[['Ngồi nhiều, ngủ ít','sức khỏe thể chất, ngoài phạm vi'],['Ít đọc sách dài','kỹ năng đọc, không phải tinh thần']]}},

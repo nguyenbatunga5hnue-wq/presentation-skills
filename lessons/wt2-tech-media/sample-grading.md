@@ -16,60 +16,64 @@ Bản chữ của bài mẫu nằm ở `main.js` (`SAMP`). Ba bài được dùn
 
 ---
 
-## Đề 1 · Working from home (315 từ)
+## Đề 1 · Working from home: advantages vs disadvantages (299 từ)
 
-**Dạng đề:** Discuss both views + opinion, nhiều thành phần (employees **và** companies).
-- Soát keyword: cả hai đối tượng đều có mặt ở cả hai thân bài.
-- Quan điểm nhất quán từ mở bài đến kết bài: lợi lớn hơn hại, nếu tổ chức tốt.
-- Ý "bớt tắc đường" đã bị bỏ ở bước outline vì nằm ngoài đối tượng của đề.
+Đề (mục 3 "Áp dụng mẫu" của tài liệu Chuyên đề 2): *Nowadays, many people work from home using modern technology. Do the advantages of this development outweigh the disadvantages?*
+
+**Dạng đề:** Advantages / Disadvantages, so sánh (bàn cân).
+- Bài phải nói rõ bên nào nặng hơn và vì sao. Câu thesis cân theo 3 tiêu chí của ma trận lợi/hại: nhiều người hơn ("almost every worker"), lâu hơn ("every day"), khó khắc phục hơn ("the problems can be fixed").
+- Quan điểm giữ nguyên từ mở bài đến kết bài: lợi nặng hơn.
+- Ý "bớt tắc đường" bỏ ở bước outline: đúng đề nhưng làm đứt chuỗi của thân bài 2.
 
 **Thân bài 1 · dòng ý:**
 
-> hai vấn đề → (1) nhân viên cô đơn, mất giao tiếp trực tiếp → (2) chính sự cô đơn đó làm công ty yếu làm việc nhóm, khó giám sát → However: giải được → họp video + ngày lên văn phòng (giải 1) · quản lý theo kết quả (giải 2) → vậy hại do tổ chức, không do bản thân cách làm
+> hai bất lợi → (1) thiếu giao tiếp trực tiếp → cô lập · (2) văn phòng là phòng khách → việc – nhà lẫn lộn → However: giảm được → họp nhóm đều + 1–2 ngày lên văn phòng (giải 1) · giờ làm cố định (giải 2) → vậy hại do tổ chức kém, không do bản thân cách làm
 
-Nhân quả đi một chiều. Mỗi biện pháp khớp với đúng một vấn đề.
-
-| Câu | Theme | Kiểu nối |
-|---|---|---|
-| 1 | Those who oppose working from home | ERT (về "others claim…" ở mở bài) |
-| 2 | For employees, working alone | RT (two main problems → vấn đề thứ nhất) |
-| 3 | For companies, this isolation | RT (isolating → this isolation) |
-| 4 | However, both problems | ERT |
-| 5 | Regular video meetings and one or two office days | RT (simple measures → các biện pháp) |
-| 6 | In other words, the drawbacks of remote working | ETT |
-
-Kết quả: 6/6 câu nối, không có N.
-
-**Thân bài 2 · dòng ý:**
-
-> tiết kiệm thời gian → không phải đi làm xa → có giờ nghỉ, lo gia đình → cân bằng, bớt căng thẳng → đỡ mệt nên tập trung → năng suất tăng → công ty hưởng năng suất, *also* bớt tiền thuê
-
-- Hậu quả bao trùm cho công ty đứng cuối.
-- Vế "also" là vế nhẹ hơn, đúng quy tắc "A also B".
+Nhân quả đi một chiều. Mỗi biện pháp khớp với đúng một bất lợi.
 
 | Câu | Theme | Kiểu nối |
 |---|---|---|
-| 1 | More importantly, working from home | N có lý do (câu chủ đề) |
-| 2 | Employees | TT ngầm (time it saves → ai tiết kiệm) |
-| 3 | As a result, they | TT |
-| 4 | Staff who are less tired and less stressed | RT |
-| 5 | Such productivity gains | RT |
+| 1 | Admittedly, working from home | ETT (về chủ đề của mở bài) |
+| 2 | Without daily face-to-face interaction, many employees | RT (two main disadvantages → bất lợi thứ nhất) |
+| 3 | However, both problems | RT |
+| 4 | Regular team meetings and one or two office days | RT (simple measures → các biện pháp) |
+| 5 | In other words, these drawbacks | ETT |
 
-Kết quả: 4/5 câu nối.
+Kết quả: 5/5 câu nối, không có N.
 
-**Lỗi chặn:** không có. Lỗi nhỏ:
+**Thân bài 2 · dòng ý** (đoạn thân bài mẫu của tài liệu, dùng nguyên văn từng câu; chỉ đổi chỗ câu "Companies also gain" và câu năng suất):
+
+> lợi lớn nhất: đỡ thời gian và tiền → không đi làm xa → có giờ nghỉ, lo gia đình → cân bằng → đỡ mệt nên tập trung → năng suất tăng → công ty *also* bớt tiền thuê, chi phí → cân hai bên: hại giảm được, lợi có mỗi ngày cho gần như mọi người
+
+- Theo thứ tự trong tài liệu, câu "Companies also gain" chen giữa chuỗi của nhân viên rồi chuỗi lại quay về nhân viên ("staff who are less tired"): kiểu A → B → *also* C → quay lại B, lỗi "nhân quả chạy qua lại" ở dòng lập luận chính (trần C&C 5). Đổi chỗ hai câu thì chuỗi đi một chiều, vế "also" là vế nhẹ đứng sau năng suất, đúng quy tắc "A also B".
+- Câu cuối lấy lại "face-to-face interaction" làm Theme (thông tin đã biết) và đưa Rheme mới là phép cân ("whereas the benefits apply to almost every worker every day"), nên không tính là lặp ý.
+
+| Câu | Theme | Kiểu nối |
+|---|---|---|
+| 1 | The most significant benefit of remote working | N có lý do (câu chủ đề) |
+| 2 | Employees | RT ngầm (time it saves → ai tiết kiệm) |
+| 3 | In many cases, this flexibility | RT (tự sắp xếp giờ → this flexibility) |
+| 4 | Companies | RT (boost productivity → ai hưởng) |
+| 5 | Although some people miss face-to-face interaction | ERT (về thân bài 1) |
+
+Kết quả: 4/5 câu nối, câu N còn lại là câu chủ đề.
+
+**Lỗi chặn:** không có (sau khi đổi chỗ). Lỗi nhỏ:
 - Câu 2 thân bài 2 nối ngầm, chưa lặp lại chữ "time".
-- "less tired" chưa nói ở câu trước (gap nhỏ, đọc vẫn hiểu).
+- "less tired" chỉ suy ra từ "resting" (gap nhỏ, đọc vẫn hiểu).
+- Câu 4 đổi chủ thể sang "Companies" (theme shift, 1 chỗ).
 
-Hai lỗi này thuộc mức *a few lapses… minor*.
+Ba lỗi này thuộc mức *a few lapses… minor*.
 
 | Tiêu chí | Band | Căn cứ |
 |---|---|---|
-| TR | 7 | Đủ cả hai quan điểm và cả hai đối tượng; quan điểm rõ, nhất quán. Ý triển khai tới hệ quả, nhưng chưa có ví dụ cụ thể (tên, nơi, thời gian): *tendency to over-generalise* |
-| CC | 8 | Dòng ý tuyến tính cả hai thân bài. Tham chiếu linh hoạt (this isolation, both problems, such productivity gains, these firms). Câu thesis báo trước hai thân bài: *logically sequenced… cohesion well managed* |
-| LR | 7 | Collocation chính xác (daily commute, work-life balance, supervise their staff, boost productivity, productivity gains); chưa nhiều từ ít gặp |
-| GRA | 7 | Câu phức đa dạng (mệnh đề quan hệ, "rather than", "no longer… so…", "as long as"); không lỗi |
-| **Tổng** | **7.5** | (7+8+7+7)/4 = 7.25 → 7.5 |
+| TR | 7 | Trả lời đúng câu hỏi bàn cân: nói rõ bên nặng hơn và vì sao (số người, thời gian, khả năng khắc phục). Ý triển khai tới hệ quả nhưng chưa có ví dụ cụ thể: *tendency to over-generalise* |
+| CC | 7 | Dòng ý tuyến tính cả hai thân bài; ≥ 70% câu nối RT/TT. Một theme shift và hai gap nhỏ: *a few lapses* |
+| LR | 7 | Collocation chính xác (daily commute, work-life balance, running costs, switch off, boost productivity, blurred line); chưa nhiều từ ít gặp |
+| GRA | 7 | Câu phức đa dạng (mệnh đề quan hệ, "no longer… so…", "although… whereas…", "rather than"); không lỗi |
+| **Tổng** | **7.0** | (7+7+7+7)/4 = 7.0 |
+
+Bài mẫu do Claude viết theo dàn ý của tài liệu nên không qua bước kiểm tra AI.
 
 ---
 
@@ -157,6 +161,6 @@ Câu 4 mở bằng "Users", nối về "users" ở câu 2: ETT, N có lý do.
 ---
 
 **Kết luận:** cả 3 bài mẫu không có lỗi nào chặn điểm ở TR hay CC.
-- Đề 1: band 7.5.
+- Đề 1: band 7.0.
 - Đề 2: band 7.5.
 - Đề 3: band 7.0.

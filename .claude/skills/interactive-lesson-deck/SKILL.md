@@ -184,12 +184,25 @@ It took many rounds of feedback to reach; the rules below are what the user sett
 new topic deck should start here, not at the first draft.
 
 **Final lesson flow:** title → 6-axis route (this topic highlighted) → lead-in (3 real prompts,
-each with a photo) → **thinking frame (the house) taught first** → **overview hub** ("X tác
-động đến những khía cạnh nào?": topic in the centre, one node per sub-topic, click a node to
-jump to its divider, a "và còn nữa…" row of aspects not covered) → for each sub-topic: dark
-divider (title + aspect bar showing where we are) → 2–3 full-screen motion slides with real
-photos → one vocabulary slide → **summary slide** (one column per sub-topic: Được / Mất /
-Việt Nam / vocab chips) → Ideas Bank council meeting → **writing in 4 steps** (below).
+each with a photo) → **thinking frame (the house) taught first** → **the topic's own frame**
+from the document (for axis 2 the gains/losses matrix: who × when, then the 3 weighing tests
+"nhiều người · lâu · khó khắc phục", then the document's worked example with a "hỏi tiếp"
+question per cell ending in a Super Idea chip) → **overview hub** (one node per area of the
+document, click a node to jump to its divider, a "và còn nữa…" row) → for each area
+("mảng" 2.x of the document): dark divider (title + area bar) → **Hỏi trước** (the
+document's opening questions, one per click, with a 2-minute timer) → 1–3 full-screen motion
+slides with real photos → vocabulary slide (the area's "Từ vựng trọng tâm") → **Ra ý** (the
+document's English ideas verbatim; the class says which side, click → Được / Mất / Giải pháp)
+→ **summary slide** (one card per area, 3 × 2 for six areas) → Ideas Bank council meeting
+(the document's proposal and roles) → "Từ phiên họp sang bài viết" (3 moves + rebuttal
+templates + model sentence) → **Tự chốt Super Ideas** (one example per step: click to reveal
+mechanism A → B → C, the name, other prompts; last step lists the names and the ideas borrowed
+from other axes) → **writing in 4 steps** (below; prompt 1 = the document's "Áp dụng mẫu").
+
+This follows the teaching cycle of the overview document: hỏi trước → giảng và chốt → luyện
+từ → ra ý. When the document is revised, rebuild the areas from it rather than keeping old
+sub-topics: drop scenes and photos the new document no longer covers (Dec 2026: the online
+shopping scenes went), move an idea to the area where the document now puts it.
 
 **Writing in 4 steps** ("sắp xếp và tạo lại phần viết bài"): one overview slide of the 4 steps,
 then for EACH prompt the same sequence, every slide with a step bar (① ② ③ ④) in its header:
@@ -282,6 +295,13 @@ domain words the teacher names; for jobs and automation: assembly line, repetiti
 manual labour, low-skilled workers.
 
 ### Ideas Bank: the city council meeting (`#sIdeas`)
+
+When the topic document scripts the meeting (proposal, roles with must-use words, argument,
+who critiques whom, the reply), follow it: round 1 each role argues (bubble shows the 3
+must-use words), round 2 each role is critiqued and replies, round 3 the class votes on each
+part; the minutes are a 4-column table (Vai · Lập luận · Phản biện · Đáp lại) filled cell by
+cell; one timer per round sits on the chair's desk. The older flow below is for a topic
+document without such a script.
 
 A proposal is read, the chair decides. If the chair opposes, the members get persuasion
 turns and the chair is asked again after each one, until the chair agrees; only then come the

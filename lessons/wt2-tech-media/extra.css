@@ -1654,3 +1654,45 @@ body.editing .mc{color:var(--ink)}
 .hub.h6 .hubmore>span{font-size:1.2cqi;padding:.2cqi .7cqi .2cqi .3cqi}
 .hub.h6 .hubmore em{font-size:1.25cqi}
 .mtab{font-size:.95cqi;line-height:1.12}
+/* council v4: chair agrees / objects → persuasion or critiques → settle; round chip + timer + minutes on the desk */
+#sIdeas .desk{grid-template-columns:auto 1fr auto 34%}
+#sIdeas .hdr .rndc{margin-left:auto}#sIdeas .hdr .idots{margin-left:1.2cqi}
+#sIdeas .ans .asrc{font-size:1.45cqi;line-height:1.35}
+#sIdeas .dfb{font-size:1.1cqi;line-height:1.2;margin:0}
+
+/* ===== writing in 6 steps (Dec 2026): axis card, Super Ideas → background knowledge slide, Super Idea chips ===== */
+.acs.a4{grid-template-columns:repeat(4,1fr);gap:1.2cqi}
+.ac.tr{border-color:#8E3FB0}.ac.tr .lab{color:#8E3FB0}
+.wsb span{font-size:1.02cqi;padding:.2cqi .7cqi .2cqi .25cqi}.wsb{gap:.35cqi}
+.hdr:has(.wsb) h2{font-size:2.2cqi}
+.si.sm{font-size:1.05cqi;padding:.05cqi .6cqi .05cqi .1cqi;gap:.3cqi;margin-left:.5cqi;vertical-align:middle;align-self:auto;white-space:nowrap}
+.si.sm i{min-width:1.6cqi;height:1.6cqi;font-size:.95cqi}
+.siw{flex:1;min-height:0;display:flex;flex-direction:column;gap:.7cqi}
+.silook{display:flex;align-items:center;flex-wrap:wrap;gap:.6cqi 1.4cqi;background:#10222B;color:#fff;border-radius:14px;padding:.7cqi 1.2cqi}
+.silook .lab{color:#F2B84B;width:100%}
+.sirow{display:flex;align-items:center;gap:.35cqi}.sirow b{font:700 1.4cqi var(--f-body);margin-right:.3cqi}
+.sirow i{font:800 1.2cqi var(--f-body);font-style:normal;min-width:2.2cqi;height:2.2cqi;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+.sirow i.pk{background:#E2622D;color:#fff;box-shadow:0 0 0 .25cqi #F2B84B}
+.sihd{display:grid;grid-template-columns:22% 1fr 30%;gap:1cqi;font:800 1cqi var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:0 .4cqi}
+.sir{display:grid;grid-template-columns:22% 1fr 30%;gap:1cqi;align-items:stretch;flex:1;min-height:0}
+.sic{background:#fff;border-radius:12px;border-left:.5cqi solid #18794E;padding:.6cqi .9cqi;display:flex;flex-direction:column;gap:.3cqi;justify-content:center}
+.sic.cp{border-left-color:#C25E0C}
+.sic .si{font-size:1.25cqi;white-space:normal}
+.sic em{font:500 1.15cqi var(--f-body);color:var(--ink-2)}
+.siuse{font:800 1.15cqi var(--f-body);color:#1F5FD6}
+.sim{background:#fff;border-radius:12px;padding:.6cqi .9cqi;display:flex;flex-direction:column;justify-content:center;gap:.5cqi}
+.sigen,.sde{display:flex;flex-wrap:wrap;align-items:center;gap:.35cqi}
+.sigen em,.sde em{font:800 .95cqi var(--f-body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);width:5.2cqi;font-style:normal}
+.sigen>span:not(.oar){font:600 1.2cqi var(--f-body);color:#5B6B85;background:#F1F4F9;border-radius:8px;padding:.15cqi .6cqi}
+.sde>span:not(.oar){font:700 1.35cqi var(--f-body);color:#16213A;background:#FFF0C2;border-radius:8px;padding:.2cqi .6cqi}
+.sim .oar{width:.8cqi;height:.8cqi;border-width:.28cqi;margin:0 .15cqi}
+.sikn{background:#EAF4EE;border-radius:12px;padding:.6cqi .9cqi;display:flex;flex-direction:column;justify-content:center;gap:.4cqi}
+.sikn p{margin:0;font:500 1.25cqi/1.35 var(--f-body)}
+.sivb{display:flex;flex-wrap:wrap;gap:.3cqi}.sivb .vb{font-size:1.15cqi}
+.etag+.si.sm{margin-left:.4cqi}
+.orl .si.sm{font-weight:700}
+.prs{min-width:0;padding:1.6cqi .8cqi;gap:.8cqi}.prs .mg{width:9cqi;height:7cqi}.prs b{font-size:2cqi}.prs p{font-size:1.35cqi}
+.prs:nth-of-type(5){border-color:#8E3FB0}.prs:nth-of-type(6){border-color:#C25E0C}.prc{gap:.6cqi}.prar{width:1.4cqi;height:1.4cqi;border-width:.4cqi}
+.wsrc .sin{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:1.5cqi;height:1.5cqi;border-radius:50%;background:#E2622D;color:#fff;font:800 .9cqi var(--f-body);margin-left:.4cqi;vertical-align:middle}
+.psam .hdr h2{white-space:nowrap}
+.sim{padding:.4cqi .8cqi;gap:.3cqi}.sigen>span:not(.oar){font-size:1.1cqi;padding:.05cqi .5cqi}.sde>span:not(.oar){font-size:1.25cqi;padding:.1cqi .5cqi}.siw{gap:.55cqi}.silook{padding:.5cqi 1.1cqi}

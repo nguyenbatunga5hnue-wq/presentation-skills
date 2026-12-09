@@ -177,25 +177,49 @@ const FR=[['wfh','Đề 1 · Làm việc tại nhà','Discuss both views',['Ngư
 if($('#sFrames'))$('#sFrames .frames').innerHTML=FR.map((f,i)=>`<div class="fhouse" data-s="${i+1}"><div class="froof"><span class="mg" data-mg="${f[0]}"></span><b>${f[1]}</b><em>${f[2]}</em></div>
   <div class="ffl">${f[3].map((q,k)=>`<span><i>${k+1}</i>${q}</span>`).join('')}</div><div class="ffound">${[1,2,3,4,5,6].map(a=>`<i class="${f[4].includes(a)?'on':''}">${a}</i>`).join('')}<small>trục nền</small></div></div>`).join('');
 
-/* ================= P3 · Ideas Bank: the city council debates one proposal (document 2.7).
-   Round 1: each role argues, using its 3 must-use words · Round 2: each role is critiqued by another and replies ·
-   Round 3: the class votes on A and B. The minutes keep three columns: Lập luận – Phản biện – Đáp lại. ================= */
+/* ================= P3 · Ideas Bank: the city council (document 2.7), run as the chair sees it.
+   Each part of the proposal is read → the chair (the class) agrees or objects → object: the proposer and allies persuade,
+   the chair is asked again after each turn, until the chair agrees → then the other departments critique →
+   finally the chair settles: pass / pass with conditions / reject. A wrong pick shows why; the right one shows
+   the settled text and the Ideas Bank sentences (verbatim from the document). Minutes keep the chain. ================= */
 const SEATS=[['ct','Lãnh đạo thành phố'],['cd','Công đoàn tổng đài'],['ng','Hội người cao tuổi'],['an','Chuyên gia an ninh dữ liệu'],['cc','Công chức trẻ']];
 const SEATN=Object.fromEntries(SEATS);
-const ROLES=[
- {id:'ct',sh:'Lãnh đạo TP',st:'Ủng hộ cả A và B',k:'A',w:['automation','boost productivity','repetitive tasks'],arg:'Chatbot trả lời 24/7 các câu hỏi lặp lại, người dân không phải chờ máy, thành phố tiết kiệm ngân sách.',
-  by:'ng',crit:'Nhiều người già không dùng được chatbot và sẽ bị bỏ lại.',rep:'Giữ một nửa tổng đài viên cho các ca khó và người cao tuổi; chatbot chỉ xử lý câu hỏi đơn giản.',m:['Chatbot 24/7, tiết kiệm ngân sách','Người già bị bỏ lại','Giữ một nửa cho ca khó']},
- {id:'cd',sh:'Công đoàn',st:'Phản đối A',k:'B',w:['job displacement','low-skilled workers','retrain / upskill'],arg:'Hàng trăm người sẽ mất việc, phần lớn đã ngoài 40 tuổi và khó tìm việc mới.',
-  by:'ct',crit:'Công nghệ không thể dừng lại; giữ việc bằng mọi giá sẽ làm dịch vụ công lạc hậu.',rep:'Không đòi dừng công nghệ mà đòi có lộ trình: đào tạo lại trước khi cắt giảm, chuyển người sang giám sát chatbot.',m:['Hàng trăm người mất việc','Dịch vụ công lạc hậu','Đào tạo lại trước khi cắt']},
- {id:'ng',sh:'Người cao tuổi',st:'Phản đối A',k:'B',w:['digital divide','face-to-face interaction','stay connected'],arg:'Người già cần nói chuyện với người thật; máy khó hiểu giọng địa phương và các câu hỏi phức tạp.',
-  by:'cc',crit:'Con cháu có thể hướng dẫn ông bà dùng ứng dụng.',rep:'Không phải ai cũng sống cùng con cháu; người già sống một mình chính là người cần dịch vụ công nhất.',m:['Cần nói chuyện với người thật','Con cháu hướng dẫn','Người già sống một mình']},
- {id:'an',sh:'An ninh dữ liệu',st:'Đồng ý A khi có điều kiện',k:'C',w:['personal data','data breach','privacy concerns'],arg:'Chatbot lưu số căn cước, địa chỉ của hàng triệu người; rò rỉ một lần là hậu quả rất lớn.',
-  by:'ct',crit:'Tổng đài viên cũng có thể làm lộ thông tin.',rep:'Một người làm lộ thì ít hồ sơ, một hệ thống bị tấn công thì lộ hàng triệu; chỉ thông qua khi có quy định bảo vệ dữ liệu và kiểm tra độc lập.',m:['Lộ hàng triệu hồ sơ','Tổng đài viên cũng làm lộ','Chỉ khi có luật và kiểm tra']},
- {id:'cc',sh:'Công chức trẻ',st:'Ủng hộ B',k:'A',w:['remote working','commute','work-life balance'],arg:'Đỡ 2 tiếng đi lại mỗi ngày, có thời gian cho gia đình, làm việc tập trung hơn.',
-  by:'ng',crit:'Người dân đến cơ quan sẽ không gặp được ai để hỏi.',rep:'Xếp lịch luân phiên để luôn có người trực; đánh giá công chức theo kết quả công việc thay vì giờ ngồi ở cơ quan.',m:['Đỡ 2 giờ đi lại','Dân đến không gặp ai','Lịch trực luân phiên']}];
-const RNDS=[['Vòng 1 · Lập luận','8 phút',480],['Vòng 2 · Phản biện – Đáp lại','12 phút',720],['Vòng 3 · Biểu quyết','5 phút',300]];
-/* timeline: 5 arguments, then critique + reply for each role, then the vote */
-const TL=[...ROLES.map((r,i)=>({t:'arg',i})),...ROLES.flatMap((r,i)=>[{t:'crit',i},{t:'rep',i}]),{t:'vote'}];
+const IB={
+ auto:['Năng suất','<span class="vb">Automation</span> takes over repetitive tasks, so workers can focus on creative and higher-value work.'],
+ retrain:['Giải pháp','Governments and companies should invest in retraining programmes so that workers can move into the new jobs that technology creates.'],
+ law:['Rủi ro dữ liệu','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.'],
+ flex:['Linh hoạt','<span class="vb">Remote working</span> saves hours of commuting and lets employees organise their time around family needs.'],
+ lonely:['Cô lập','Working or studying online for long periods can cause loneliness and weaker social skills because <span class="vb">face-to-face interaction</span> is reduced.'],
+ hybrid:['Giải pháp cân bằng','A hybrid model, with some days at home and some in the office, keeps most of the benefits while limiting isolation.']};
+/* motion: proposal, proposer [seat, view, must-use words], persuasion turns (if the chair objects), critiques (once the chair agrees),
+   the right decision, the settled text, why each wrong pick is wrong, Ideas Bank keys */
+const MOT=[
+ {mg:'robot',k:'A',q:'Dùng chatbot AI thay một nửa nhân viên tổng đài dịch vụ công',
+  pro:['ct','Chatbot trả lời 24/7 các câu hỏi lặp lại, người dân không phải chờ máy, thành phố tiết kiệm ngân sách.',['automation','boost productivity','repetitive tasks']],
+  per:[['ct','Giữ việc bằng mọi giá sẽ làm dịch vụ công lạc hậu; người bị thay sẽ được đào tạo lại để giám sát chatbot.',['retrain / upskill']],
+       ['cc','Vẫn giữ một nửa tổng đài viên cho các ca khó và người cao tuổi; chatbot chỉ xử lý câu hỏi đơn giản.',['repetitive tasks']],
+       ['an','Tôi đồng ý nếu có quy định bảo vệ dữ liệu và kiểm tra độc lập trước khi chạy chatbot.',['personal data']]],
+  crit:[['cd','Hàng trăm người sẽ mất việc, phần lớn đã ngoài 40 tuổi và khó tìm việc mới.',['job displacement','low-skilled workers','retrain / upskill']],
+        ['ng','Người già cần nói chuyện với người thật; máy khó hiểu giọng địa phương và các câu hỏi phức tạp.',['digital divide','face-to-face interaction','stay connected']],
+        ['an','Chatbot lưu số căn cước, địa chỉ của hàng triệu người; rò rỉ một lần là hậu quả rất lớn.',['personal data','data breach','privacy concerns']]],
+  ans:'C',fin:'Đào tạo lại trước khi cắt giảm · giữ một nửa tổng đài viên cho ca khó và người cao tuổi · có quy định bảo vệ dữ liệu và kiểm tra độc lập',
+  why:{Y:'Thông qua ngay thì người mất việc, người già và dữ liệu của dân đều chưa được bảo vệ',N:'Bác bỏ thì mất dịch vụ 24/7 và khoản tiết kiệm; công nghệ không dừng lại'},src:['auto','retrain','law']},
+ {mg:'wfh',k:'B',q:'Cho công chức làm việc từ xa 2 ngày mỗi tuần',
+  pro:['cc','Đỡ 2 tiếng đi lại mỗi ngày, có thời gian cho gia đình, làm việc tập trung hơn.',['remote working','commute','work-life balance']],
+  per:[['cc','Xếp lịch luân phiên để ngày nào cũng có người trực tiếp dân.',['hybrid working']],
+       ['ct','Đánh giá công chức theo kết quả công việc thay vì giờ ngồi ở cơ quan.',['boost productivity']]],
+  crit:[['ng','Người dân đến cơ quan sẽ không gặp được ai để hỏi.',['face-to-face interaction']],
+        ['cd','Ở nhà lâu dễ cô đơn, khó tách công việc khỏi đời sống; nhân viên mới khó học hỏi từ đồng nghiệp.',['work-life balance']]],
+  ans:'C',fin:'Lịch trực luân phiên, luôn có người tiếp dân · đánh giá theo kết quả công việc · vài ngày vẫn lên cơ quan để gặp nhau',
+  why:{Y:'Thông qua ngay thì dân đến không gặp ai, nhân viên dễ cô lập',N:'Bác bỏ thì mất 2 giờ mỗi ngày của hàng nghìn công chức'},src:['flex','lonely','hybrid']}];
+const PICK={Y:'Thông qua',C:'Thông qua có điều kiện',N:'Bác bỏ'};
+const RNDS=[['Vòng 1 · Đề xuất – Thuyết phục','8 phút',480],['Vòng 2 · Phản biện','12 phút',720],['Vòng 3 · Chốt','5 phút',300]];
+/* each motion is a run of phases: proposal, chair asks, (objects: one persuasion, ask again … until the chair agrees), critiques, settle.
+   The chair's answers per motion live in data-an{i} ('o' object / 'a' agree); an unanswered ask counts as agree. */
+let TL=[];
+function buildTL(s){TL=[];MOT.forEach((M,x)=>{const i=x+1,an=s.dataset['an'+i]||'';TL.push({i,t:'pro'});
+  for(let r=0;;r++){TL.push({i,t:'ask',r});if(an[r]==='o'&&r<M.per.length){TL.push({i,t:'per',j:r});continue}break}
+  M.crit.forEach((c,j)=>TL.push({i,t:'crit',j}));TL.push({i,t:'vote'})});s.dataset.steps=TL.length}
 /* ---------- the meeting room, drawn as motion graphics (viewBox 1000×270, seen from the chair at the near end of the table) ---------- */
 const ROOM=(()=>{
   const W=1000,H=270;
@@ -255,63 +279,81 @@ const ROOM=(()=>{
   </svg>`;
   const tags=ORD.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:86%">${SEATN[id]}</span>`}).join('');
   return {svg,tags,px:id=>at(id).x/W,py:.36}})();
-(()=>{const s=$('#sIdeas');s.dataset.steps=TL.length;
-  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><span class="rndc"></span></div>
+(()=>{const s=$('#sIdeas');buildTL(s);
+  s.innerHTML=`<div class="hdr"><h2>Phiên họp Hội đồng thành phố</h2><span class="rndc"></span><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
   <div class="croom">
-   <div class="crscreen"><div class="scr in"><span class="mg" data-mg="chair"></span><div><span class="lab">Kiến nghị</span>
-    <p class="mq2"><b>(A)</b> Chatbot AI thay một nửa nhân viên tổng đài dịch vụ công · <b>(B)</b> Công chức làm việc từ xa 2 ngày mỗi tuần</p><span class="mfor hot">Có nên thông qua không?</span></div></div></div>
+   <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Kiến nghị · phần ${m.k}</span><p class="mq2">${m.q}</p><span class="mfor hot">Có nên thông qua không?</span></div></div>`).join('')}</div>
    <div class="crcam">${ROOM.svg}${ROOM.tags}</div>
    <div class="crbub"></div>
+   <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt (${m.k}): ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${IB[k][0]}</span>${IB[k][1]}</p>`).join('')}</div>`).join('')}</div>
   </div>
   <div class="desk"><span class="mg" data-mg="chair"></span>
-   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div></div>
+   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
    <div class="rts">${RNDS.map((r,i)=>`<div class="timer sm2 rt rt${i+1}" data-sec="${r[2]}" data-label="Vòng ${i+1}"></div>`).join('')}</div>
-   <div class="crmin"><span class="lab">Biên bản</span><table class="mtab"><thead><tr><th>Vai</th><th>Lập luận</th><th>Phản biện</th><th>Đáp lại</th></tr></thead>
-    <tbody>${ROLES.map(r=>`<tr data-r="${r.id}"><td>${r.sh}</td><td class="m0"><span>${r.m[0]}</span></td><td class="m1"><span>${r.m[1]}</span></td><td class="m2"><span>${r.m[2]}</span></td></tr>`).join('')}</tbody></table></div>
+   <div class="crmin"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
   </div>`;
-  /* the vote: the class decides; the buttons only record the decision on the slide */
-  s.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
-    $$(`.vote[data-g="${b.dataset.g}"]`,s).forEach(x=>x.classList.toggle('me',x===b));SFX.ding()})})();
-STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{t:'idle'},R=P.i!=null?ROLES[P.i]:null;
-  const rnd=P.t==='arg'||P.t==='idle'?0:P.t==='vote'?2:1;
-  $('.rndc',s).textContent=RNDS[rnd][0]+' · '+RNDS[rnd][1];$$('.rt',s).forEach((t,i)=>t.classList.toggle('on',i===rnd));
-  /* who has the floor */
-  const cur=P.t==='arg'?[R.id,R.arg,R.w,'A',`Lập luận · ${R.st}`]:P.t==='crit'?[R.by,R.crit,[],'B',`Phản biện ${SEATN[R.id]}`]:P.t==='rep'?[R.id,R.rep,[],'A','Đáp lại']:null;
-  const tb=$('.crbub',s),key=String(n);
+  /* the chair's buttons: agree / object after the proposal and after each persuasion; pass / with conditions / reject at the end */
+  s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
+    const c=e.target.closest('[data-c]');if(c&&s.classList.contains('kchair')){const n=stepOf(s),P=TL[n-1];
+      s.dataset['an'+i]=(s.dataset['an'+i]||'').slice(0,P.r)+c.dataset.c;buildTL(s);SFX.ding();setStep(s,n+1);return}
+    const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
+    if(b.dataset.v===M.ans){s.dataset['ok'+i]=1;$('.dfb',s).textContent='';SFX.chime();STEP.sIdeas(s,stepOf(s),true)}
+    else{b.classList.add('no');$('.dfb',s).textContent='Chưa ổn: '+M.why[b.dataset.v]+'. Chốt lại.';SFX.thud()}})})();
+STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.dataset.mi=i;
+  if(P.t!=='vote')delete s.dataset['ok'+i];
+  const ok=!!s.dataset['ok'+i],an=s.dataset['an'+i]||'';
+  const rnd=P.t==='crit'?1:P.t==='vote'?2:0;
+  $('.rndc',s).textContent=RNDS[rnd][0];$$('.rt',s).forEach((t,k)=>t.classList.toggle('on',k===rnd));
+  const hist=TL.slice(0,n).filter(q=>q.i===i);
+  const on=sel=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i)});on('.scr');on('.ans');
+  /* who has the floor: proposer, persuaders (green) while the chair objects, critics (orange) once the chair agrees */
+  const cur=P.t==='pro'?[...M.pro,'A','Đề xuất']:P.t==='per'?[...M.per[P.j],'A','Thuyết phục · lượt '+(P.j+1)]:P.t==='crit'?[...M.crit[P.j],'B','Phản biện · lượt '+(P.j+1)]:null;
+  const tb=$('.crbub',s),key=n+':'+i;
   if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' k'+cur[3]+(ROOM.px(cur[0])>.5?' L':' R'):'');
-    tb.innerHTML=cur?`<span class="sptag">${SEATN[cur[0]]} · ${cur[4]}</span><p class="dv">${cur[1]}</p>${cur[2].length?`<div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}`:''}
+    tb.innerHTML=cur?`<span class="sptag">${cur[4]} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
+  const spoke={};hist.forEach(q=>{const t=q.t==='pro'?[M.pro[0],'A']:q.t==='per'?[M.per[q.j][0],'A']:q.t==='crit'?[M.crit[q.j][0],'B']:null;if(t)spoke[t[0]]=spoke[t[0]]||t[1]});
   const talk=cur?cur[0]:'';
   {const cam=$('.crcam',s);if(talk){const z=1.6,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
     cam.style.transform=`translate(${cl(50-z*px)}%,${cl(50-z*py)}%) scale(${z})`}else cam.style.transform=''}
-  const spoke={};TL.slice(0,n).forEach(q=>{if(q.t==='arg'||q.t==='rep')spoke[ROLES[q.i].id]='A';else if(q.t==='crit')spoke[ROLES[q.i].by]=spoke[ROLES[q.i].by]||'B'});
   $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
   $$('.dl .bdg text',s).forEach(t=>{t.textContent=''});
-  /* minutes: fill the three columns as the turns are taken */
-  ROLES.forEach((r,i)=>{const row=$(`tr[data-r="${r.id}"]`,s);const done=TL.slice(0,n).filter(q=>q.i===i).map(q=>q.t);
-    row.querySelector('.m0').classList.toggle('in',done.includes('arg'));row.querySelector('.m1').classList.toggle('in',done.includes('crit'));row.querySelector('.m2').classList.toggle('in',done.includes('rep'));
-    row.classList.toggle('cur',!!R&&R.id===r.id)});
-  const vote=P.t==='vote';s.classList.toggle('kvote',vote);
-  $('.dq',s).textContent=vote?'Biểu quyết từng phần:':P.t==='arg'?'Nghe lập luận, đánh dấu 3 từ bắt buộc':P.t==='crit'?'Phản biện: chỉ ra chỗ yếu':P.t==='rep'?'30 giây để đáp lại':'Mỗi nhóm một vai';
-  const vb=$('.vbtn',s);if(vb.dataset.mode!==String(vote)){vb.dataset.mode=String(vote);
-    vb.innerHTML=vote?`<span class="vg"><b>A</b>${['Thông qua','Có điều kiện','Không'].map(v=>`<button class="vote" data-g="A" data-v="${v}">${v}</button>`).join('')}</span><span class="vg"><b>B</b>${['Thông qua','Không'].map(v=>`<button class="vote" data-g="B" data-v="${v}">${v}</button>`).join('')}</span>`:''}
-  if(quiet)return;vote?SFX.cheer():P.t==='crit'?SFX.thud():n?SFX.pop(3):SFX.tick()};
+  /* minutes: who spoke and the chair's answers */
+  const L=[];hist.forEach((q,x)=>{
+    if(q.t==='pro')L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> đề xuất (${M.k})</li>`);
+    else if(q.t==='ask'&&x<hist.length-1){const o=an[q.r]==='o';L.push(`<li class="mgch"><b>Chủ tọa</b> ${q.r===0?(o?'phản đối':'đồng ý'):(o?'chưa đồng ý':'đồng ý')}</li>`)}
+    else if(q.t==='per')L.push(`<li class="mgA"><b>${SEATN[M.per[q.j][0]]}</b> thuyết phục</li>`);
+    else if(q.t==='crit')L.push(`<li class="mgB"><b>${SEATN[M.crit[q.j][0]]}</b> phản biện</li>`)});
+  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=6;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
+  /* the chair's desk */
+  const ask=P.t==='ask',vote=P.t==='vote';
+  s.classList.toggle('kchair',ask);s.classList.toggle('kvote',vote&&!ok);s.classList.toggle('kreveal',ok);
+  $('.dq',s).textContent=ask?(P.r===0?'Chủ tọa đồng ý hay phản đối?':P.r<M.per.length?'Đã bị thuyết phục chưa?':'Các bên đã thuyết phục xong.'):vote?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Chủ tọa chốt thế nào?'):P.t==='per'?'Phản đối → các bên thuyết phục':P.t==='crit'?'Đồng ý → các sở phản biện':P.t==='pro'?'Nghe đề xuất, đánh dấu 3 từ bắt buộc':'';
+  const vb=$('.vbtn',s);const want=vote?'v':ask?'c'+P.r:'';
+  if(vb.dataset.mode!==want+':'+i){vb.dataset.mode=want+':'+i;$('.dfb',s).textContent='';
+    vb.innerHTML=vote?['Y','C','N'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):
+      ask?(P.r===0?`<button class="vote" data-c="a">Đồng ý</button><button class="vote" data-c="o">Phản đối</button>`:
+        `<button class="vote" data-c="a">Đồng ý</button>${P.r<M.per.length?'<button class="vote" data-c="o">Chưa đồng ý</button>':''}`):''}
+  if(ask)$$('.vote[data-c]',s).forEach(x=>x.classList.toggle('me',an[P.r]===x.dataset.c));
+  $$('.vote[data-v]',s).forEach(x=>x.classList.toggle('right',ok&&x.dataset.v===M.ans));
+  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&ok));d.classList.toggle('cur',j===i)});
+  if(quiet)return;vote||ask?SFX.tick():P.t==='pro'?SFX.thud():P.t==='crit'?SFX.thud():n?SFX.pop(Math.min(hist.length,6)):SFX.tick()};
 
 /* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
 const HOUSE={
  A:{h:'Đề 1 · Làm việc tại nhà',type:'Advantages / Disadvantages',en:'Nowadays, many people <b>work from home</b> using modern technology. Do the <b>advantages</b> of this development outweigh the <b>disadvantages</b>?',
-  ax:[2],side:['Bất lợi','Lợi ích'],kn:['Làm & học từ xa',['Đỡ quãng đường đi làm (commute)','Cân bằng công việc – cuộc sống','Ít giao tiếp trực tiếp, cô đơn','Làm việc kết hợp (hybrid working)']],q:['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],
+  ax:[2],side:['Bất lợi','Lợi ích'],kn:['Cân hai bên',['Ai chịu tác động: nhân viên, công ty, xã hội?','Ngắn hạn hay dài hạn?','Bên nào nhiều người hơn, lâu hơn?','Bên nào khó khắc phục hơn?']],q:['Người làm được / mất gì ngay?','Lâu dài thì sao?','Công ty, xã hội được / mất gì?'],
   b:[[1,0,5,'Cô đơn, ít gặp đồng nghiệp'],[1,1,2,'Đỡ 1–2 giờ đi lại mỗi ngày'],
    [2,0,2,'Việc – nhà lẫn lộn; khó thăng tiến'],[2,1,5,'Cân bằng công việc – gia đình'],
    [3,0,2,'Văn hóa công ty yếu đi'],[3,1,2,'Công ty giảm tiền thuê văn phòng'],[3,1,3,'Bớt xe, bớt tắc đường']],
   roof:'Lợi nặng hơn: mỗi ngày, cho hầu hết mọi người; hại khắc phục được'},
  B:{h:'Đề 2 · TV, game và tinh thần trẻ',type:'Agree / Disagree',en:'Children watch a lot of <b>TV</b> and play <b>video games</b>. Some people think these activities are not good for a child\'s <b>mental health</b>. To what extent do you agree or disagree?',
-  ax:[2],side:['Có lợi','Có hại'],kn:['Trẻ em & màn hình',['Thời gian dùng màn hình, gây nghiện','Video ngắn: khả năng tập trung giảm','Game chiến thuật rèn tư duy','Cha mẹ đặt giới hạn, làm gương']],q:['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],
+  ax:[2],side:['Có lợi','Có hại'],kn:['Đồng ý đến mức nào?',['Lợi chỉ có khi nào: xem ít, chọn kỹ?','Hại đến khi nào: quá nhiều giờ?','Thực tế trẻ xem, chơi bao nhiêu?','Hại nào khó đảo ngược?']],q:['Trẻ được / mất gì ngay?','Lâu dài thì sao?','Gia đình, bạn bè được / mất gì?'],
   b:[[1,0,4,'Game chiến thuật rèn tư duy'],[1,1,5,'Ngồi nhiều, ngủ ít'],
    [2,0,4,'Học ngoại ngữ qua video'],[2,1,5,'Giảm tập trung, dễ nghiện'],[2,1,4,'Ít đọc sách dài'],
    [3,0,2,'Chơi chung, làm việc nhóm'],[3,1,4,'Ít nói chuyện với bố mẹ']],
   roof:'Đồng ý phần lớn: quá nhiều thì hại; cần giới hạn'},
  C:{h:'Đề 3 (dự phòng) · Dữ liệu cá nhân',type:'Advantages / Disadvantages',en:'The <b>personal information</b> of many individuals is held by large internet companies and organisations. Do you think the advantages of this outweigh the disadvantages?',
-  ax:[2],side:['Lợi','Hại'],kn:['Dữ liệu cá nhân',['App miễn phí: trả bằng dữ liệu cá nhân','Dịch vụ cá nhân hóa','Rò rỉ dữ liệu, cuộc gọi lừa đảo','Luật Bảo vệ dữ liệu cá nhân (2026)']],q:['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],
+  ax:[2],side:['Lợi','Hại'],kn:['Cân hai bên',['Lợi cho ai: người dùng hay công ty?','Hại cho ai, kéo dài bao lâu?','Lợi có đạt được với ít dữ liệu hơn?','Rò rỉ rồi có sửa được không?']],q:['Người dùng được / mất gì?','Lâu dài thì sao?','Xã hội, nhà nước được / mất gì?'],
   b:[[1,0,2,'App miễn phí, gợi ý đúng ý'],[1,1,2,'Bị theo dõi, quảng cáo bám đuổi'],
    [2,0,2,'Phát hiện gian lận nhanh'],[2,1,2,'Rò rỉ: không lấy lại được'],
    [3,0,1,'Luật bảo vệ: GDPR, NĐ 13/2023'],[3,1,2,'Người dùng khó kiểm soát dữ liệu']],
@@ -321,7 +363,7 @@ $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS
   const cell=(f,side)=>D.b.map((x,k)=>[x,k]).filter(([x])=>x[0]===f&&x[1]===side).map(([x,k])=>`<span class="bk" data-s="${4+k}" style="--ac:${AXC[x[2]-1]}"><i>${x[2]}</i><span>${esc(x[3])}</span></span>`).join('');
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title||D.h}</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
   <div class="bh">
-   <div class="bhl"><div class="bprompt"><span class="lab">${D.type}</span><p>${D.en}</p></div>${D.kn?`<div class="bkn"><span class="lab">Kiến thức nền · ${D.kn[0]}</span><ul>${D.kn[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+   <div class="bhl"><div class="bprompt"><span class="lab">${D.type}</span><p>${D.en}</p></div>${D.kn?`<div class="bkn"><span class="lab">Khung tư duy · ${D.kn[0]}</span><ul>${D.kn[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
     </div>
    <div class="bhr">
     <div class="broof"><div class="brin"><span class="lab">Mái · quan điểm</span><p class="rq">?</p><p class="ra">${esc(D.roof)}</p></div></div>
@@ -646,51 +688,6 @@ if(ov){const P=[[17,15],[17,45],[17,75],[83,15],[83,45],[83,75]];
 /* --- dividers show where we are among the six areas --- */
 ASP.forEach((a,i)=>{const d=$('#'+a[3]);if(!d)return;d.insertAdjacentHTML('beforeend',`<div class="aspbar">${ASP.map((b,j)=>`<span class="${j<i?'dn':j===i?'cur':''}" style="--c:${b[4]}"><span class="mg" data-mg="${b[0]}"></span>${b[1]}</span>`).join('')}</div>`)});
 
-/* --- "Hỏi trước": the opening questions of each area, one per click (the class answers from everyday life before the teacher explains) --- */
-const Q={
- 1:['Người thu phí ở trạm BOT giờ làm gì khi đã có thu phí không dừng?','Kể 3 nghề đang bị máy móc hoặc AI thay thế và 3 nghề mới xuất hiện trong 10 năm qua. Hai nhóm nghề khác nhau ở điểm nào?','Hỏi một người đi làm: công việc của họ thay đổi thế nào từ khi có máy tính, điện thoại hoặc AI?'],
- 2:['Hồi học online, em thích và không thích điều gì nhất?','Tiết kiệm 2 tiếng đi lại mỗi ngày hay mất giao tiếp trực tiếp với đồng nghiệp: bên nào nặng hơn?','Nghề nào không thể làm từ xa?'],
- 3:['Ứng dụng miễn phí kiếm tiền từ đâu?','Vì sao video gây sốc được đề xuất nhiều hơn video bình thường?','Em có từng tin hoặc chia sẻ một tin sau này mới biết là sai không? Vì sao nó lan nhanh?'],
- 4:['Lướt mạng xã hội 30 phút: em gặp bao nhiêu quảng cáo? Bao nhiêu cái đúng sở thích của em? Vì sao ứng dụng biết?','Vì sao em mua thứ mình không định mua sau khi xem livestream?','Chọn một người nổi tiếng mà giới trẻ theo dõi nhiều: họ ảnh hưởng đến người hâm mộ theo hướng tích cực hay tiêu cực?'],
- 5:['Mở mục Thời gian sử dụng (Screen Time): 3 ngày qua em dùng điện thoại trung bình bao nhiêu giờ mỗi ngày? Ứng dụng nào nhiều nhất?','Lần cuối em đọc hết một cuốn sách là khi nào?','Game có hoàn toàn có hại không?'],
- 6:['Mở phần cấp quyền của một ứng dụng em dùng: nó thu thập những dữ liệu gì?','"Ứng dụng miễn phí thật ra không miễn phí." Em đồng ý không?','Nếu số điện thoại và địa chỉ của em bị lộ thì điều gì có thể xảy ra?']};
-$$('.slide.qopen').forEach(s=>{const m=+s.dataset.m,A=ASP[m-1],L=Q[m];s.dataset.steps=L.length;s.style.setProperty('--c',A[4]);
-  s.innerHTML=`<div class="hdr"><h2>Hỏi trước · ${A[1]}</h2><div class="timer sm2" data-sec="120" data-label="Nghĩ & nói"></div></div>
-  <div class="qop"><span class="mg qmg" data-mg="${A[0]}"></span><div class="one">${L.map((q,i)=>`<div class="qq" data-o="${i+1}"><span class="lab">Câu ${i+1} / ${L.length}</span><p>${q}</p></div>`).join('')}</div>
-  <ol class="qdots">${L.map((q,i)=>`<li data-s="${i+1}"></li>`).join('')}</ol></div>`;
-  STEP[s.id]=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}});
-
-/* --- "Ra ý": the English ideas of each area (verbatim from the document); the class says which side each one serves, click → the side --- */
-const SIDE={g:['Được','g'],m:['Mất','r'],s:['Giải pháp','s']};
-const ID={
- 1:[['g','Năng suất','<span class="vb">Automation</span> takes over repetitive tasks, so workers can focus on creative and higher-value work.'],
-    ['m','Mất việc','<span class="vb">Automation</span> may destroy low-skilled jobs faster than new ones appear, so workers need retraining.'],
-    ['s','Giải pháp','Governments and companies should invest in retraining programmes so that workers can move into the new jobs that technology creates.'],
-    ['g','An toàn','Robots can take over dangerous jobs in mines and factories, which reduces workplace accidents.']],
- 2:[['g','Linh hoạt','<span class="vb">Remote working</span> saves hours of commuting and lets employees organise their time around family needs.'],
-    ['m','Cô lập','Working or studying online for long periods can cause loneliness and weaker social skills because <span class="vb">face-to-face interaction</span> is reduced.'],
-    ['g','Tiếp cận tri thức','The internet gives people in rural areas access to online courses and information that were once available only in big cities.'],
-    ['s','Giải pháp cân bằng','A hybrid model, with some days at home and some in the office, keeps most of the benefits while limiting isolation.']],
- 3:[['m','Tin giả','Social media algorithms reward sensational content, so false information often spreads faster than the truth.'],
-    ['m','So sánh bản thân',"Constant exposure to edited photos of other people's lives makes many teenagers feel inadequate and anxious."],
-    ['g','Kết nối','Social media allows families separated by distance to <span class="vb">stay connected</span> and share daily life cheaply.'],
-    ['m','Khoảng cách số','People without internet access, often the elderly and the rural poor, risk being excluded from online services and information.']],
- 4:[['g','Quảng cáo cung cấp thông tin','Advertising informs consumers about new products and pays for free content such as news websites and social media.'],
-    ['m','Mua sắm bốc đồng','Advertising creates artificial needs and encourages <span class="vb">impulse buying</span>, sometimes pushing people into debt.'],
-    ['g','Hình mẫu tích cực','Athletes who rose from poor backgrounds show young people that hard work and discipline can lead to success.'],
-    ['m','Hình mẫu tiêu cực',"Many celebrities promote materialism and unrealistic beauty standards, which can damage young people's self-esteem."]],
- 5:[['m','Trẻ em và màn hình',"Too much <span class=\"vb\">screen time</span> replaces physical activity, reading and real conversations, which can harm children's concentration and mental health."],
-    ['m','Kỹ năng đọc viết','Short videos, text messages and autocorrect mean young people read fewer long texts and rely less on their own spelling and grammar.'],
-    ['g','Game có kiểm soát','Some video games, especially strategy and puzzle games, develop <span class="vb">problem-solving skills</span> and teamwork.'],
-    ['s','Vai trò cha mẹ','The problem is not technology itself but the lack of limits, so parents should set clear rules and lead by example.']],
- 6:[['g','Dịch vụ cá nhân hóa','Companies use <span class="vb">personal data</span> to offer free services, useful recommendations and faster fraud detection.'],
-    ['m','Rủi ro','<span class="vb">Personal data</span> can be leaked, sold or used to manipulate users, who often have little control over it, so strong data protection laws are needed.'],
-    ['s','Trách nhiệm hai phía','Laws can punish companies that misuse data, but users also need to be careful about what they share online.']]};
-$$('.slide.ideas').forEach(s=>{const m=+s.dataset.m,A=ASP[m-1],L=ID[m];s.dataset.steps=L.length;s.style.setProperty('--c',A[4]);
-  s.innerHTML=`<div class="hdr"><h2>Ra ý · ${A[1]}</h2><span class="idq">Ý này dùng cho phía nào? Thêm một ví dụ.</span></div>
-  <div class="idg">${L.map((x,i)=>`<div class="idc" data-s="${i+1}" tabindex="0"><span class="idt ${SIDE[x[0]][1]}">${SIDE[x[0]][0]} · ${x[1]}</span><p>${x[2]}</p></div>`).join('')}</div>`;
-  STEP[s.id]=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}});
-document.addEventListener('click',e=>{if(editing())return;const c=e.target.closest('.idc');if(!c||e.target.closest('.vb'))return;c.classList.toggle('shown');SFX.ding()});
 
 /* --- summary of all background knowledge: six areas in a 3 × 2 grid --- */
 const SUM=[
@@ -780,38 +777,96 @@ const syncVB=()=>setTimeout(()=>{const n=SEEN.size;$$('.vt.show').forEach(t=>{co
 document.addEventListener('click',syncVB);document.addEventListener('keydown',syncVB);
 vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.forEach(x=>{x.classList.add('show');const k=x.dataset.en.toLowerCase();if(VM[k])SEEN.add(k)});paintVB();if(all.length)SFX.whoosh()};
 
+/* steps 3–4 · Super Ideas → background knowledge (Tổng quan: Trục → Khung tư duy → Super Ideas → Kiến thức nền).
+   Click 1: look the prompt's topic up in the topic × Super Ideas matrix and pick 2–3. Then, per Super Idea:
+   the general mechanism A → B → C and the same chain told with this prompt's own example (step 3),
+   then the background knowledge that makes it concrete: fact, example, vocabulary (step 4). Each row says where it goes in the essay. */
+const SI={
+ A:{look:[['Employment',[7,8,10,12,19,23]],['Technology & AI',[8,9,12,20,23]],['Family & Children',[7,11,12,21,24,29]]],pick:[11,7],
+  r:[{n:11,name:'Social Connectedness',vn:'Gắn kết xã hội',from:'Chuyên đề 5',use:'Thân bài 1 · phản đề',side:'cp',
+      gen:['Ít gặp trực tiếp','Quan hệ lỏng dần','Cô đơn, kém gắn bó'],
+      de:['Làm ở nhà, chỉ gặp qua màn hình','Ít trò chuyện với đồng nghiệp','Thấy cô lập; việc và nhà lẫn lộn'],
+      kn:'Mảng 2.2: thiếu giao tiếp trực tiếp, khó tách công việc khỏi đời sống; mô hình kết hợp 1–2 ngày lên văn phòng giữ được phần lớn lợi ích.',v:['face-to-face interaction','hybrid working']},
+     {n:7,name:'Work-life Balance',vn:'Cân bằng công việc – cuộc sống',from:'Chuyên đề 2',use:'Thân bài 2 · lập luận chính',side:'rp',
+      gen:['Làm quá sức','Kiệt sức','Giảm tập trung','Năng suất thấp'],
+      de:['Bỏ 2 giờ đi lại mỗi ngày','Có giờ nghỉ, lo gia đình','Đỡ mệt, tập trung hơn','Năng suất tăng'],
+      kn:'Mảng 2.2: tiết kiệm thời gian và chi phí đi lại, linh hoạt, cân bằng công việc – cuộc sống; doanh nghiệp giảm tiền thuê văn phòng.',v:['remote working','commute','work-life balance','boost productivity']}]},
+ B:{look:[['Family & Children',[7,11,12,21,24,29]],['Social Media',[6,9,11,20,25,29]],['Education',[4,19,20,21,22,23,24]]],pick:[9,11,24],
+  r:[{n:9,name:'Convenience versus Human Well-being',vn:'Tiện lợi và chất lượng sống',from:'Chuyên đề 2',use:'Thân bài 2 · ý 1',side:'rp',
+      gen:['Tiện lợi hơn','Bớt nỗ lực','Phụ thuộc','Kỹ năng yếu đi'],
+      de:['Video ngắn liên tục có hình mới','Không cần cố tập trung','Quen nhịp nhanh','Khó ngồi học, đọc hết sách'],
+      kn:'Mảng 2.5: quá nhiều thời gian màn hình làm giảm khả năng tập trung và thói quen đọc sâu.',v:['screen time','attention span']},
+     {n:11,name:'Social Connectedness',vn:'Gắn kết xã hội',from:'Chuyên đề 5',use:'Thân bài 2 · ý 2',side:'rp',
+      gen:['Ít gặp trực tiếp','Quan hệ lỏng dần','Cô đơn, lo âu'],
+      de:['Hàng giờ một mình với màn hình','Ít nói chuyện với bố mẹ, bạn bè','Không học được cách nói ra cảm xúc'],
+      kn:'Mảng 2.5: màn hình thay chỗ vận động, đọc sách và những cuộc trò chuyện thật.',v:['face-to-face interaction']},
+     {n:24,name:'Early Intervention and Habit Formation',vn:'Can thiệp sớm, hình thành thói quen',from:'Chuyên đề 4',use:'Câu kết thân bài 2 + kết bài',side:'rp',
+      gen:['Thói quen hình thành sớm','Theo đến khi lớn','Sửa sớm dễ hơn sửa muộn'],
+      de:['Buồn chán là cầm máy','Thành thói quen, dẫn tới lo âu','Bố mẹ đặt giới hạn từ sớm'],
+      kn:'Mảng 2.5: WHO khuyến nghị trẻ 2–4 tuổi không quá 1 giờ màn hình mỗi ngày; cha mẹ đặt giới hạn, chọn nội dung, làm gương.',v:['addictive','screen time']}]},
+ C:{look:[['Technology & AI',[8,9,12,20,23]],['Advertising',[3,6,17,20]],['Social Media',[6,9,11,20,25,29]]],pick:[9,10,6],
+  r:[{n:9,name:'Convenience versus Human Well-being',vn:'Tiện lợi và chất lượng sống',from:'Chuyên đề 2',use:'Thân bài 1 · phản đề → phản bác',side:'cp',
+      gen:['Tiện lợi hơn','Ít cân nhắc','Phụ thuộc','Mất điều quan trọng hơn'],
+      de:['App miễn phí, gợi ý đúng ý','Bấm "đồng ý" không đọc','Đưa ngày càng nhiều dữ liệu','Đổi quyền riêng tư lấy lợi nhỏ'],
+      kn:'Mảng 2.6: người dùng "trả" cho dịch vụ miễn phí bằng dữ liệu cá nhân; dữ liệu dùng để cá nhân hóa, gợi ý, phát hiện gian lận.',v:['personalised services','give consent']},
+     {n:10,name:'Financial Security and Psychological Well-being',vn:'An toàn tài chính và sức khỏe tinh thần',from:'Chuyên đề 2',use:'Thân bài 2 · lập luận chính',side:'rp',
+      gen:['Bất an tài chính','Căng thẳng kéo dài','Chất lượng sống giảm'],
+      de:['Dữ liệu lộ, kẻ gian gọi lừa','Mất tiền, không lấy lại được','Hại nhiều năm'],
+      kn:'Mảng 2.6: rò rỉ dữ liệu, dữ liệu bị mua bán, bị dùng để lừa đảo; người dùng gần như không kiểm soát được dữ liệu của mình.',v:['data breach','personal data']},
+     {n:6,name:'Market Failure and Government Intervention',vn:'Thị trường thất bại, nhà nước can thiệp',from:'Chuyên đề 1',use:'Kết bài · điều kiện',side:'rp',
+      gen:['Công ty hưởng lợi, người khác chịu rủi ro','Thị trường không tự sửa','Nhà nước đặt luật'],
+      de:['Công ty thu lợi từ dữ liệu','Người dùng chịu rủi ro bị lộ','Luật bảo vệ dữ liệu phải được thực thi'],
+      kn:'Mảng 2.6: GDPR của EU (2018); Luật Bảo vệ dữ liệu cá nhân của Việt Nam có hiệu lực từ 1/1/2026, cấm mua bán dữ liệu trái phép.',v:['data protection laws','privacy concerns']}]}};
+$$('.slide.psi').forEach(s=>{const D=SI[s.dataset.w],R=D.r;s.dataset.steps=1+R.length*2;
+  const ch=a=>a.map((x,k)=>`${k?'<span class="oar"></span>':''}<span>${x}</span>`).join('');
+  const borrowed=D.pick.filter(p=>!D.look.some(l=>l[1].includes(p)));
+  s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
+  <div class="siw">
+   <div class="silook" data-s="1"><span class="lab">Tra ma trận chủ đề × Super Ideas · chọn 2–3</span>${D.look.map(l=>`<span class="sirow"><b>${l[0]}</b>${l[1].map(n=>`<i class="${D.pick.includes(n)?'pk':''}">${n}</i>`).join('')}</span>`).join('')}</div>
+   <div class="sihd"><span>Super Idea · dùng ở đâu</span><span>③ Cơ chế A → B → C, rồi kể lại bằng ví dụ của đề</span><span>④ Kiến thức nền làm ý cụ thể</span></div>
+   ${R.map((r,i)=>`<div class="sir" data-s="${2+i*2}">
+     <div class="sic ${r.side}"><span class="si"><i>${r.n}</i>${r.name}</span><em>${r.vn}${r.from!=='Chuyên đề 2'?' · mượn '+r.from:''}</em><b class="siuse">${r.use}</b></div>
+     <div class="sim"><div class="sigen"><em>Cơ chế</em>${ch(r.gen)}</div><div class="sde"><em>Vào đề</em>${ch(r.de)}</div></div>
+     <div class="sikn" data-s="${3+i*2}"><p>${r.kn}</p><div class="sivb">${r.v.map(w=>`<span class="vb">${w}</span>`).join('')}</div></div></div>`).join('')}
+  </div>`;
+  STEP[s.id]=(s,n)=>{const kn=n>=3&&n%2===1;$$('.wsb span',s).forEach((x,i)=>{x.classList.toggle('cur',i===(kn?3:2));x.classList.toggle('dn',i<(kn?3:2))});
+    n===+s.dataset.steps?SFX.chime():kn?SFX.ding():n?SFX.pop(n+1):SFX.tick()}});
+
+/* a small Super Idea chip used in the outline, guided writing and sample essay */
+const SIN={};Object.values(SI).forEach(d=>d.r.forEach(r=>SIN[r.n]=r.name));
+const sic=n=>`<span class="si sm" title="${SIN[n]||''}"><i>${n}</i>${SIN[n]||''}</span>`;
+
 /* guided writing: body paragraph 1 = counter-argument (Admittedly…) → rebuttal (However…), rebuttal longer */
 /* guided writing = the body paragraph of the sample essay, one sentence per click (prompt 1: main chain · prompt 2: counter-argument → rebuttal) */
 const WR={
  A:{tree:'Thân bài 2 · lợi ích (nặng hơn)',mg:'wfh',S:[
-  ['Câu chủ đề','br','Lợi lớn nhất: đỡ thời gian và tiền','The most significant benefit of remote working is …','The most significant benefit of <span class="vb">remote working</span> is the time and money it saves.'],
-  ['Mắt xích 1','q1','Không đi làm xa → giờ cho nghỉ ngơi, gia đình → cân bằng','Employees no longer face …, so they can …, which …','Employees no longer face a long daily <span class="vb">commute</span>, so they can spend those hours resting, exercising or looking after their families, which improves their <span class="vb">work-life balance</span>.'],
-  ['Mắt xích 2','q2','Đỡ mệt → tập trung → năng suất','In many cases, this flexibility even helps to …, because …','In many cases, this flexibility even helps to <span class="vb">boost productivity</span>, because staff who are less tired tend to concentrate better.'],
-  ['Mắt xích 3','q3','Công ty bớt tiền thuê, chi phí','Companies also gain, as they can …','Companies also gain, as they can reduce office rents and running costs.'],
-  ['Cân hai bên','ck','Hại khắc phục được; lợi có mỗi ngày','Although some people miss …, this problem can be …, whereas …','Although some people miss <span class="vb">face-to-face interaction</span>, this problem can be reduced through regular team meetings, whereas the benefits apply to almost every worker every day.']]},
- B:{tree:'Thân bài 1 · phản đề → phản bác',mg:'kidgame',rebut:1,S:[
-  ['Phản đề','ph','Có lợi: chương trình, game mang tính giáo dục','Admittedly, some TV programmes and video games …','Admittedly, some TV programmes and video games can be educational.'],
-  ['Phản đề · ví dụ','ph','Phim tài liệu · game chiến thuật','Documentaries …, while strategy and puzzle games …','Documentaries teach children about the world, while strategy and puzzle games develop problem-solving skills and teamwork.'],
-  ['Phản bác','rb','Chỉ đúng khi xem, chơi ít và chọn kỹ','However, these benefits only appear when …','However, these benefits only appear when children watch and play for a limited time and choose suitable content.'],
-  ['Phản bác · thực tế','rb','Ít chương trình giáo dục, nhiều game gây nghiện','In reality, educational programmes make up only …, and many children …','In reality, educational programmes make up only a small part of what children watch, and many children spend hours on violent or highly <span class="vb">addictive</span> games that are designed to keep them playing.'],
-  ['Câu chốt','ck','Lợi không bù được hại','Therefore, the possible benefits do not cancel out …','Therefore, the possible benefits do not cancel out the harm that excessive <span class="vb">screen time</span> does to their minds.']]}};
-$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S;
-  $('.wplan',s).innerHTML=`<div class="wtree"><span class="mg" data-mg="${D.mg}"></span><b>${D.tree}</b></div><ol class="wlist">${S.map(x=>`<li><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></li>`).join('')}</ol>`;
-  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${S.length}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span><span class="wleaf">${esc(x[2])}</span></div><p class="hnt">${x[3]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[4]}</p></div>`).join('')+
-   `<div class="ws all" data-k="5"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map((x,i)=>D.rebut?`<span class="${x[1]==='ph'?'cp':'rp'}">${x[4]}</span>`:x[4]).join(' ')}</p></div></div></div>`;
+  ['P · Luận điểm','br','Lợi lớn nhất: đỡ thời gian và tiền','The most significant benefit of remote working is …','The most significant benefit of <span class="vb">remote working</span> is the time and money it saves.'],
+  ['E · Giải thích','q1','Không đi làm xa → giờ cho nghỉ ngơi, gia đình → cân bằng','Employees no longer face …, so they can …, which …','Employees no longer face a long daily <span class="vb">commute</span>, so they can spend those hours resting, exercising or looking after their families, which improves their <span class="vb">work-life balance</span>.',7],
+  ['R · Hệ quả','q2','Đỡ mệt → tập trung → năng suất','In many cases, this flexibility even helps to …, because …','In many cases, this flexibility even helps to <span class="vb">boost productivity</span>, because staff who are less tired tend to concentrate better.',7],
+  ['+ Lợi cho công ty','q3','Công ty bớt tiền thuê, chi phí','Companies also gain, as they can …','Companies also gain, as they can reduce office rents and running costs.'],
+  ['Cân hai bên','ck','Hại khắc phục được; lợi có mỗi ngày','Although some people miss …, this problem can be …, whereas …','Although some people miss <span class="vb">face-to-face interaction</span>, this problem can be reduced through regular team meetings, whereas the benefits apply to almost every worker every day.',11]]},
+ B:{tree:'Thân bài 2 · hại tinh thần theo hai đường',mg:'kidgame',S:[
+  ['P · Luận điểm','br','Màn hình quá nhiều hại tinh thần theo hai đường','Excessive screen time harms children\'s mental health …','Excessive <span class="vb">screen time</span> harms children\'s mental health in two ways.'],
+  ['E · Đường 1','q1','Video nhanh → khó tập trung','First, fast-moving cartoons and short videos …, so their attention span …','<b>First,</b> fast-moving cartoons and short videos constantly reward children with new images, so their <span class="vb">attention span</span> becomes shorter and they find it harder to focus on schoolwork or finish a book.',9],
+  ['E · Đường 2','q2','Một mình với màn hình → ít nói chuyện → không học cách nói ra cảm xúc','More seriously, hours alone with a screen mean less …, which is how …','<b>More seriously,</b> hours alone with a screen mean less <span class="vb">face-to-face interaction</span> with parents and friends, which is how children learn to understand and express their feelings.',11],
+  ['R · Hệ quả','q3','Buồn lại cầm máy → thói quen → lo âu, cô đơn','Without this practice, many children turn back to the screen whenever …, and this habit …','Without this practice, many children turn back to the screen whenever they feel bored or upset instead of talking to someone, and this habit can gradually lead to anxiety and loneliness.',24]]}};
+$$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S,E=S.length;s.dataset.steps=E;
+  $('.wplan',s).innerHTML=`<div class="wtree"><span class="mg" data-mg="${D.mg}"></span><b>${D.tree}</b></div><ol class="wlist">${S.map(x=>`<li><span class="wsrc ${x[1]}">${x[0]}${x[5]?`<i class="sin" title="${SIN[x[5]]}">${x[5]}</i>`:''}</span><span class="wleaf">${esc(x[2])}</span></li>`).join('')}</ol>`;
+  $('.wmain',s).innerHTML=S.map((x,i)=>`<div class="ws" data-k="${i}"><span class="lab">Câu ${i+1} / ${S.length}</span><div class="wfrom"><span class="wsrc ${x[1]}">${x[0]}</span>${x[5]?sic(x[5]):''}<span class="wleaf">${esc(x[2])}</span></div><p class="hnt">${x[3]}</p><div class="wbox" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div><div class="row2"><div class="b2" data-act="sug">Gợi ý</div></div><p class="sug">${x[4]}</p></div>`).join('')+
+   `<div class="ws all" data-k="${S.length}"><span class="lab">Cả đoạn</span><div class="two2"><div><b>Đoạn của lớp</b><p class="mine"></p></div><div><b>Đoạn gợi ý</b> <span class="b2" data-act="sugall">Hiện</span><p class="sug">${S.map((x,i)=>D.rebut?`<span class="${x[1]==='ph'?'cp':'rp'}">${x[4]}</span>`:x[4]).join(' ')}</p></div></div></div>`;
   STEP[s.id]=(s,n)=>{$$('.ws',s).forEach(w=>w.classList.toggle('on',+w.dataset.k===n));$$('.wlist li',s).forEach((l,i)=>{l.classList.toggle('cur',i===n);l.classList.toggle('dn',i<n)});
-    s.classList.toggle('full',n===5);if(n===5)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===5?SFX.chime():SFX.pop(n+1)}});
+    s.classList.toggle('full',n===E);if(n===E)$('.mine',s).textContent=$$('.wbox',s).map(b=>b.textContent.trim()).filter(Boolean).join(' ')||'(chưa có câu nào)';n===E?SFX.chime():SFX.pop(n+1)}});
 document.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('[data-act="sug"],[data-act="sugall"]');if(!b)return;const w=b.closest('.ws');w.classList.toggle('sg');SFX.ding()});
 
 const SAMP={"A": ["Thanks to fast internet and video calls, a growing number of people now work from home instead of travelling to an office. Although this development has some drawbacks, I believe its advantages clearly outweigh them, because the benefits are felt every day by almost every worker, while the problems can be fixed.", "<span class=\"cp\"><b>Admittedly,</b> working from home has two main disadvantages. Without daily <span class=\"vb\">face-to-face interaction</span>, many employees feel isolated from their colleagues, and because their office is also their living room, the line between work and private life can become blurred.</span> <span class=\"rp\"><b>However,</b> both problems can be reduced with simple measures. Regular team meetings and one or two office days a week allow colleagues to stay in touch, while fixed working hours help employees to switch off in the evening. <b>In other words,</b> these drawbacks come from poor organisation rather than from <span class=\"vb\">remote working</span> itself.</span>", "The most significant benefit of <span class=\"vb\">remote working</span> is the time and money it saves. Employees no longer face a long daily <span class=\"vb\">commute</span>, so they can spend those hours resting, exercising or looking after their families, which improves their <span class=\"vb\">work-life balance</span>. In many cases, this flexibility even helps to <span class=\"vb\">boost productivity</span>, because staff who are less tired tend to concentrate better. Companies also gain, as they can reduce office rents and running costs. Although some people miss <span class=\"vb\">face-to-face interaction</span>, this problem can be reduced through regular team meetings, whereas the benefits apply to almost every worker every day.", "<b>In conclusion,</b> although working from home can leave employees isolated and blur the boundary between work and home, these problems can be managed through regular contact and clear working hours. The daily savings in time and money, together with a better work-life balance, affect far more people for far longer, so the advantages of this development outweigh its disadvantages."], "B": ["Many children today spend hours watching TV and playing video games, and some people believe that these activities damage their mental health. Although carefully chosen programmes and games can be useful, I largely agree with this view, because too much <span class=\"vb\">screen time</span> affects young minds in ways that are hard to reverse.", "<span class=\"cp\"><b>Admittedly,</b> some TV programmes and video games can be educational. Documentaries teach children about the world, while strategy and puzzle games develop problem-solving skills and teamwork.</span> <span class=\"rp\"><b>However,</b> these benefits only appear when children watch and play for a limited time and choose suitable content. <b>In reality,</b> educational programmes make up only a small part of what children watch, and many children spend hours on violent or highly <span class=\"vb\">addictive</span> games that are designed to keep them playing. <b>Therefore,</b> the possible benefits do not cancel out the harm that excessive screen time does to their minds.</span>", "Excessive screen time harms children's mental health in two ways. <b>First,</b> fast-moving cartoons and short videos constantly reward children with new images, so their <span class=\"vb\">attention span</span> becomes shorter and they find it harder to focus on schoolwork or finish a book. <b>More seriously,</b> hours alone with a screen mean less <span class=\"vb\">face-to-face interaction</span> with parents and friends, which is how children learn to understand and express their feelings. Without this practice, many children turn back to the screen whenever they feel bored or upset instead of talking to someone, and this habit can gradually lead to anxiety and loneliness.", "<b>In conclusion,</b> although some programmes and games can train children's thinking, I largely agree that watching too much TV and playing too many video games harms their mental health. Parents should therefore set clear limits on screen time, as the World Health Organization recommends for young children, and encourage their children to read, play outside and talk with others."], "C": ["Large internet companies and organisations now store the <span class=\"vb\">personal data</span> of millions of people. Although this practice makes many services more convenient, I believe that its disadvantages outweigh its advantages, because the damage caused when such data is leaked or misused is far greater and much harder to undo.", "<span class=\"cp\"><b>Admittedly,</b> holding personal data allows these organisations to offer useful services. By recording what users search for and buy, online platforms can recommend suitable products and keep many apps free of charge, while banks can use customers' data to detect unusual transactions and stop fraud quickly.</span> <span class=\"rp\"><b>However,</b> these benefits are mostly about convenience, and many of them could be achieved with far less information than companies currently collect. Users are therefore paying a high price, namely their privacy, for advantages that are relatively small.</span>", "The greater disadvantage is that personal data, once leaked, cannot be taken back. When a company's database is hacked, names, phone numbers and addresses can be sold to criminals within days. <b>In Vietnam, for example,</b> many people have received calls from scammers who knew their full names and even their children's schools, and some victims were persuaded to transfer money to fake police officers. Such losses are rarely recovered, because the stolen information keeps circulating long after the company has repaired its system, so a single <span class=\"vb\">data breach</span> can harm its victims for years.", "<b>In conclusion,</b> while the personal data held by large companies makes online services more convenient and helps prevent some fraud, the risks of leaks and misuse are far more serious. Unless strict laws, such as Vietnam's new Personal Data Protection Law, are firmly enforced, the disadvantages of this practice will continue to outweigh its advantages."]};
 /* ================= Writing: 4 steps per prompt · 1 analyse the prompt → 2 brainstorm (house + background knowledge) → 3 outline → 4 write =================
    Every writing slide carries data-ws (1–4); the bar in its header shows where the class is. Sample essays: see SAMP (graded with the ielts-writing-grader skill, sample-grading.md). */
 (()=>{
-const WS=[['Phân tích đề','Đối tượng · Phạm vi · Dạng bài','lens'],['Brainstorm','Khung tư duy + kiến thức nền','house'],['Outline','Mái → thân bài → luận điểm → phản đề → tuyến tính','stairs'],['Viết bài','Từng câu theo outline','coder']];
+const WS=[['Trục & đề','Vấn đề thật · đối tượng · phạm vi · dạng bài','lens'],['Khung tư duy','Ngôi nhà: ai được, ai mất; cân hai bên','house'],['Super Ideas','Nguyên lý nào giải thích? A → B → C','star'],['Kiến thức nền','Ví dụ, số liệu, từ vựng làm ý cụ thể','school'],['Dàn ý','Mái → thân bài → luận điểm → phản đề → tuyến tính','stairs'],['Viết (PEER)','Point → Explanation → Example → Result','coder']];
 /* the process, once, before the first prompt */
-const P=$('#sProc');if(P){P.innerHTML=`<div class="hdr"><h2>Viết bài Task 2: 4 bước</h2></div>
+const P=$('#sProc');if(P){P.innerHTML=`<div class="hdr"><h2>Viết bài Task 2: 6 bước</h2></div>
  <div class="prc">${WS.map((w,i)=>`<div class="prs" data-s="${i+1}"><span class="mg" data-mg="${w[2]}"></span><i>${i+1}</i><b>${w[0]}</b><p>${w[1]}</p></div>`).join('<span class="prar"></span>')}</div>
- <p class="prn" data-s="4">Bài mẫu cuối mỗi đề: liên kết, mạch lạc, đã chấm đạt 7.0+ theo 4 tiêu chí</p>`;
+ `;
  STEP.sProc=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}}
 
 /* step 1 · analyse: who the prompt is about, what it covers (and what it does not), what it asks for */
@@ -828,44 +883,49 @@ const ANA={
   c:[['dt','Đối tượng','individuals','Người có dữ liệu bị lưu: lợi, hại đối với họ.','Công ty, ngân hàng chỉ là bên giữ dữ liệu.'],
      ['pv','Phạm vi','personal information held by companies','Việc lưu giữ dữ liệu cá nhân và hệ quả của nó.','Nghiện mạng xã hội, tin giả: ngoài phạm vi.'],
      ['db','Dạng bài','Advantages vs disadvantages (bàn cân)','Đặt hai bên lên cân, nói rõ bên nào nặng hơn và vì sao.','Liệt kê lợi, hại riêng rẽ là chưa trả lời câu hỏi.']]}};
-$$('.slide.pana').forEach(s=>{const D=ANA[s.dataset.w];s.dataset.steps=3;
+const TRUC={
+ A:['Trục 2 · công nghệ & lao động','Vấn đề thật: làm việc tại nhà được gì, mất gì. Mượn thêm trục 5 (gắn kết xã hội).','Thấy "technology" mà chỉ viết về máy móc, quên người làm việc.'],
+ B:['Trục 2 · trẻ em & màn hình','Vấn đề thật: sức khỏe tinh thần của trẻ. Mượn thêm trục 4 (thói quen) và trục 5 (gia đình).','Thấy "TV" mà viết về ngành truyền hình, quảng cáo.'],
+ C:['Trục 2 · dữ liệu cá nhân','Vấn đề thật: quyền riêng tư và an toàn của người dùng. Mượn thêm trục 1 (luật, nhà nước can thiệp).','Thấy "companies" mà chỉ bàn lợi nhuận công ty.']};
+$$('.slide.pana').forEach(s=>{const D=ANA[s.dataset.w],T=TRUC[s.dataset.w];s.dataset.steps=4;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
   <div class="wana"><div class="wapr"><p>${D.en}</p></div>
-   <div class="acs">${D.c.map((c,i)=>`<div class="ac ${c[0]}" data-s="${i+1}"><span class="lab">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><p class="atr"><em>Bẫy</em>${c[4]}</p></div>`).join('')}</div></div>`;
-  STEP[s.id]=(s,n)=>{['dt','pv','db'].forEach((k,i)=>s.classList.toggle('h'+k,n===i+1));n?SFX.pop(n+2):SFX.tick()}});
+   <div class="acs a4"><div class="ac tr" data-s="1"><span class="lab">Trục</span><b>${T[0]}</b><p>${T[1]}</p><p class="atr"><em>Bẫy</em>${T[2]}</p></div>${D.c.map((c,i)=>`<div class="ac ${c[0]}" data-s="${i+2}"><span class="lab">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><p class="atr"><em>Bẫy</em>${c[4]}</p></div>`).join('')}</div></div>`;
+  STEP[s.id]=(s,n)=>{['dt','pv','db'].forEach((k,i)=>s.classList.toggle('h'+k,n===i+2));n?SFX.pop(n+2):SFX.tick()}});
 
 /* step 3 · outline: roof (opinion) → body roles → topic points → counter-argument → linear order (out-of-scope bricks dropped) */
 const OUT={
  A:{roof:'Lợi nặng hơn: có mỗi ngày, lâu dài; hại khắc phục được',end:'Nhắc lại quan điểm; gợi ý làm việc kết hợp',
-  b1:{pt:'Bất lợi: cô lập, việc – nhà lẫn lộn',cp:['Thiếu giao tiếp trực tiếp, cô đơn','Ranh giới việc – nhà mờ đi'],rp:['Họp nhóm đều, 1–2 ngày lên văn phòng','Giờ làm cố định','Khắc phục được: do tổ chức, không do bản thân cách làm']},
-  b2:{pt:'Lợi lớn nhất: đỡ thời gian và tiền',ch:['Không phải đi làm xa','Có giờ nghỉ, lo gia đình → cân bằng','Đỡ mệt → tập trung → năng suất','Công ty còn bớt tiền thuê, chi phí','Hại khắc phục được; lợi có mỗi ngày'],cut:[['Bớt xe, bớt tắc đường','đúng đề nhưng làm đứt chuỗi; dùng nếu còn chỗ']]}},
- B:{roof:'Đồng ý phần lớn: quá nhiều thì hại tinh thần',end:'Đồng ý phần lớn; bố mẹ giới hạn giờ màn hình',
+  b1:{si:[11],pt:'Bất lợi: cô lập, việc – nhà lẫn lộn',cp:['Thiếu giao tiếp trực tiếp, cô đơn','Ranh giới việc – nhà mờ đi'],rp:['Họp nhóm đều, 1–2 ngày lên văn phòng','Giờ làm cố định','Khắc phục được: do tổ chức, không do bản thân cách làm']},
+  b2:{si:[7],pt:'Lợi lớn nhất: đỡ thời gian và tiền',ch:['Không phải đi làm xa','Có giờ nghỉ, lo gia đình → cân bằng','Đỡ mệt → tập trung → năng suất','Công ty còn bớt tiền thuê, chi phí','Hại khắc phục được; lợi có mỗi ngày'],cut:[['Bớt xe, bớt tắc đường','đúng đề nhưng làm đứt chuỗi; dùng nếu còn chỗ']]}},
+ B:{roof:'Đồng ý phần lớn: quá nhiều thì hại tinh thần',end:'Đồng ý phần lớn; bố mẹ giới hạn giờ màn hình',esi:[24],
   b1:{pt:'Có lợi, nhưng chỉ khi ít và chọn kỹ',cp:['Phim tài liệu, game chiến thuật rèn tư duy'],rp:['Chỉ đúng khi xem, chơi ít và chọn kỹ','Thực tế: ít chương trình giáo dục, nhiều game gây nghiện','Lợi không bù được hại']},
-  b2:{pt:'Hại tinh thần theo hai đường',ch:['Video nhanh → khó tập trung','Hàng giờ một mình → ít nói chuyện','Không học cách hiểu, nói ra cảm xúc','Buồn chán lại cầm máy','Lo âu, cô đơn'],cut:[['Ngồi nhiều, ngủ ít','sức khỏe thể chất, ngoài phạm vi'],['Ít đọc sách dài','kỹ năng đọc, không phải tinh thần']]}},
- C:{roof:'Hại lớn hơn lợi',end:'Hại lớn hơn, trừ khi luật bảo vệ dữ liệu được thực thi nghiêm',
-  b1:{pt:'Lợi có, nhưng nhỏ',cp:['Gợi ý đúng ý, app miễn phí','Ngân hàng phát hiện gian lận'],rp:['Lợi chủ yếu là tiện','Làm được với ít dữ liệu hơn','Đổi quyền riêng tư lấy lợi nhỏ']},
-  b2:{pt:'Rò rỉ rồi không lấy lại được',ch:['Bị tấn công, lộ dữ liệu','Tên, số điện thoại bị bán','Kẻ gian gọi điện lừa tiền','Dữ liệu vẫn trôi nổi','Hại nhiều năm'],cut:[['Luật bảo vệ dữ liệu','không phải lý do hại: chuyển xuống kết bài làm điều kiện']]}}};
+  b2:{si:[9,11,24],pt:'Hại tinh thần theo hai đường',ch:['Video nhanh → khó tập trung','Hàng giờ một mình → ít nói chuyện','Không học cách hiểu, nói ra cảm xúc','Buồn chán lại cầm máy','Lo âu, cô đơn'],cut:[['Ngồi nhiều, ngủ ít','sức khỏe thể chất, ngoài phạm vi'],['Ít đọc sách dài','kỹ năng đọc, không phải tinh thần']]}},
+ C:{roof:'Hại lớn hơn lợi',end:'Hại lớn hơn, trừ khi luật bảo vệ dữ liệu được thực thi nghiêm',esi:[6],
+  b1:{si:[9],pt:'Lợi có, nhưng nhỏ',cp:['Gợi ý đúng ý, app miễn phí','Ngân hàng phát hiện gian lận'],rp:['Lợi chủ yếu là tiện','Làm được với ít dữ liệu hơn','Đổi quyền riêng tư lấy lợi nhỏ']},
+  b2:{si:[10],pt:'Rò rỉ rồi không lấy lại được',ch:['Bị tấn công, lộ dữ liệu','Tên, số điện thoại bị bán','Kẻ gian gọi điện lừa tiền','Dữ liệu vẫn trôi nổi','Hại nhiều năm'],cut:[['Luật bảo vệ dữ liệu','không phải lý do hại: chuyển xuống kết bài làm điều kiện']]}}};
 const OS=['Mái: quan điểm cá nhân','Thân bài: mỗi đoạn một vai','Luận điểm: câu chủ đề','Phản đề → phản bác','Sắp xếp tuyến tính'];
 $$('.slide.pout').forEach(s=>{const D=OUT[s.dataset.w];s.dataset.steps=5;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
   <div class="otl"><ol class="osl">${OS.map((t,i)=>`<li data-k="${i+1}"><i>${i+1}</i>${t}</li>`).join('')}</ol>
    <div class="obp">
     <div class="orow roof" data-s="1"><span class="otag">Mở bài</span><p><span class="mg" data-mg="house"></span>${D.roof}</p></div>
-    <div class="orow ob1" data-s="2"><span class="otag">Thân bài 1</span><div class="obd"><b class="orl">Phản đề → phản bác</b><p class="wopt" data-s="3">${D.b1.pt}</p>
+    <div class="orow ob1" data-s="2"><span class="otag">Thân bài 1</span><div class="obd"><b class="orl">Phản đề → phản bác${(D.b1.si||[]).map(sic).join('')}</b><p class="wopt" data-s="3">${D.b1.pt}</p>
       <div class="ocr" data-s="4"><div class="ocp"><em>Phản đề · ngắn</em>${D.b1.cp.map(x=>`<span>${x}</span>`).join('')}</div><span class="oar"></span><div class="orp"><em>Phản bác · dài hơn</em>${D.b1.rp.map(x=>`<span>${x}</span>`).join('')}</div></div></div></div>
-    <div class="orow ob2" data-s="2"><span class="otag">Thân bài 2</span><div class="obd"><b class="orl">Lập luận chính · ý mạnh nhất để sau</b><p class="wopt" data-s="3">${D.b2.pt}</p>
+    <div class="orow ob2" data-s="2"><span class="otag">Thân bài 2</span><div class="obd"><b class="orl">Lập luận chính · ý mạnh nhất để sau${(D.b2.si||[]).map(sic).join('')}</b><p class="wopt" data-s="3">${D.b2.pt}</p>
       <div class="och" data-s="5">${D.b2.ch.map((x,i)=>`${i?'<span class="oar"></span>':''}<span class="ocn">${x}</span>`).join('')}</div>
       <div class="ocut" data-s="5">${D.b2.cut.map(x=>`<span><s>${x[0]}</s><em>${x[1]}</em></span>`).join('')}</div></div></div>
-    <div class="orow roof" data-s="1"><span class="otag">Kết bài</span><p><span class="mg" data-mg="house"></span>${D.end}</p></div>
+    <div class="orow roof" data-s="1"><span class="otag">Kết bài</span><p><span class="mg" data-mg="house"></span>${D.end}${(D.esi||[]).map(sic).join('')}</p></div>
    </div></div>`;
   STEP[s.id]=(s,n)=>{$$('.osl li',s).forEach(l=>{const k=+l.dataset.k;l.classList.toggle('cur',k===n);l.classList.toggle('dn',k<n)});n===5?SFX.whoosh():n?SFX.pop(n+1):SFX.tick()}});
 
 /* step 4 · the sample essay, one paragraph per click; linking words bold, vocabulary highlighted, counter-argument / rebuttal shaded */
 const TAG=[['roof','Mở bài · mái'],['e1','Thân bài 1 · phản đề → phản bác'],['e2','Thân bài 2 · lập luận chính'],['roof','Kết bài · mái']];
-$$('.slide.psam').forEach(s=>{const E=SAMP[s.dataset.w];s.dataset.steps=4;
+const SIT={A:[[],[11],[7],[]],B:[[],[],[9,11,24],[24]],C:[[],[9],[10],[6]]};
+$$('.slide.psam').forEach(s=>{const E=SAMP[s.dataset.w],G=SIT[s.dataset.w];s.dataset.steps=4;
   const wc=E.map(p=>p.replace(/<[^>]+>/g,'')).join(' ').split(/\s+/).filter(Boolean).length;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2><span class="wc">${wc} words · band 7.0+</span></div>
-  <div class="essay">${E.map((p,i)=>`<div class="ep" data-s="${i+1}"><span class="etag ${TAG[i][0]}">${TAG[i][1]}</span><p>${p}</p></div>`).join('')}</div>`});
+  <div class="essay">${E.map((p,i)=>`<div class="ep" data-s="${i+1}"><span class="etag ${TAG[i][0]}">${TAG[i][1]}</span>${G[i].map(sic).join('')}<p>${p}</p></div>`).join('')}</div>`});
 /* step bar last: the builders above rewrite each slide's header */
 $$('[data-ws]').forEach(s=>{const k=+s.dataset.ws,h=$('.hdr',s);if(!h)return;
   h.insertAdjacentHTML('beforeend',`<div class="wsb">${WS.map((w,i)=>`<span class="${i+1===k?'cur':i+1<k?'dn':''}"><i>${i+1}</i>${w[0]}</span>`).join('')}</div>`)});

@@ -189,36 +189,40 @@ from the document (for axis 2 the gains/losses matrix: who × when, then the 3 w
 "nhiều người · lâu · khó khắc phục", then the document's worked example with a "hỏi tiếp"
 question per cell ending in a Super Idea chip) → **overview hub** (one node per area of the
 document, click a node to jump to its divider, a "và còn nữa…" row) → for each area
-("mảng" 2.x of the document): dark divider (title + area bar) → **Hỏi trước** (the
-document's opening questions, one per click, with a 2-minute timer) → 1–3 full-screen motion
-slides with real photos → vocabulary slide (the area's "Từ vựng trọng tâm") → **Ra ý** (the
-document's English ideas verbatim; the class says which side, click → Được / Mất / Giải pháp)
-→ **summary slide** (one card per area, 3 × 2 for six areas) → Ideas Bank council meeting
-(the document's proposal and roles) → "Từ phiên họp sang bài viết" (3 moves + rebuttal
-templates + model sentence) → **Tự chốt Super Ideas** (one example per step: click to reveal
-mechanism A → B → C, the name, other prompts; last step lists the names and the ideas borrowed
-from other axes) → **writing in 4 steps** (below; prompt 1 = the document's "Áp dụng mẫu").
+("mảng" 2.x of the document): dark divider (title + area bar) → 1–3 full-screen motion slides
+with real photos → vocabulary slide (the area's "Từ vựng trọng tâm") → **summary slide** (one
+card per area, 3 × 2 for six areas) → Ideas Bank council meeting (the document's proposal and
+roles, chair format below) → "Từ phiên họp sang bài viết" (3 moves + rebuttal templates + model
+sentence) → **Tự chốt Super Ideas** (one example per step: click to reveal mechanism A → B → C,
+the name, other prompts; last step lists the names and the ideas borrowed from other axes) →
+**writing in 6 steps** (below; prompt 1 = the document's "Áp dụng mẫu").
 
-This follows the teaching cycle of the overview document: hỏi trước → giảng và chốt → luyện
-từ → ra ý. When the document is revised, rebuild the areas from it rather than keeping old
+No "Hỏi trước" (opening questions) or "Ra ý" (English ideas) slides per area: tried in Dec 2026
+and cut, "slide quá dài, bỏ các phần câu hỏi trước bài và phần ra ý đi". The teacher asks the
+questions aloud; the document's English ideas live in the council's Ideas Bank instead.
+When the document is revised, rebuild the areas from it rather than keeping old
 sub-topics: drop scenes and photos the new document no longer covers (Dec 2026: the online
 shopping scenes went), move an idea to the area where the document now puts it.
 
-**Writing in 4 steps** ("sắp xếp và tạo lại phần viết bài"): one overview slide of the 4 steps,
-then for EACH prompt the same sequence, every slide with a step bar (① ② ③ ④) in its header:
-1. **Phân tích đề** (`.pana`): the prompt with three colour marks that light up one per click —
-   Đối tượng (who), Phạm vi (what it covers, and what it does not), Dạng bài (what it asks) —
-   each with a card and a "Bẫy" line (the trap: missing half the subject, drifting out of scope,
-   opinion changing between intro and conclusion…). Dạng bài follows the grader skill's types.
-2. **Brainstorm** (`.bhouse`): the house frame for the prompt plus a "Kiến thức nền" box with
-   the 3–4 background ideas from the topic lessons that fit this prompt.
-3. **Outline** (`.pout`): five sub-steps on the left (Mái → Thân bài → Luận điểm → Phản đề →
-   Tuyến tính); on the right the blueprint fills in: intro/conclusion = roof, body 1 = counter-
-   argument (short) → rebuttal (longer), body 2 = main argument as an arrow chain, strongest
-   consequence last, with the house bricks that were dropped crossed out and why (out of the
-   prompt's subject or scope).
-4. **Viết bài**: guided writing of one body paragraph (`.wslide`, sentences = the sample's body)
-   and the **sample essay** (`.psam`), one paragraph per click.
+**Writing in 6 steps** — the order of the overview document's "Sơ đồ học và dùng tài liệu"
+(Trục → Khung tư duy → Super Ideas → Kiến thức nền), then outline, then PEER. One overview slide
+of the 6 steps, then for EACH prompt the same sequence, every slide with a step bar in its header:
+1. **Trục & phân tích đề** (`.pana`): first card = the axis (the real issue, not the keyword, and
+   which axes it borrows), then three colour marks lit one per click — Đối tượng, Phạm vi,
+   Dạng bài — each with a card and a "Bẫy" line (the trap).
+2. **Khung tư duy** (`.bhouse`): the house frame for the prompt; its side box holds the weighing
+   questions (who, how long, how many, can it be fixed), not background knowledge.
+3–4. **Super Ideas → Kiến thức nền** (`.psi`, one slide): click 1 looks the prompt's topic up in the
+   topic × Super Ideas matrix and lights the 2–3 picked; then per Super Idea one click shows the
+   general mechanism A → B → C and the same chain told with this prompt's example (step 3 lit),
+   the next click shows the background knowledge that makes it concrete (area fact + vocabulary,
+   step 4 lit). Each row says where it goes in the essay (body 1 counter, body 2 chain, conclusion).
+   Ideas borrowed from another axis say "mượn Chuyên đề N". The user asked for this because
+   "chưa thấy được cách áp dụng super ideas trong lúc vận dụng làm bài".
+5. **Dàn ý** (`.pout`): as before; each body (and the conclusion) carries its Super Idea chips.
+6. **Viết (PEER)**: guided writing of one body paragraph (`.wslide`), sentences labelled
+   P · Luận điểm / E · Giải thích / R · Hệ quả with the Super Idea number they carry (`sic(n)`
+   chips), then the **sample essay** (`.psam`) with the Super Ideas tagged on each paragraph.
 
 **Sample essays must be coherent and graded band 7.0+ with the `ielts-writing-grader` skill**
 (repo nguyenbatunga5hnue-wq/ielts-grader): linear idea chains (one-way cause → effect, overarching
@@ -296,12 +300,17 @@ manual labour, low-skilled workers.
 
 ### Ideas Bank: the city council meeting (`#sIdeas`)
 
-When the topic document scripts the meeting (proposal, roles with must-use words, argument,
-who critiques whom, the reply), follow it: round 1 each role argues (bubble shows the 3
-must-use words), round 2 each role is critiqued and replies, round 3 the class votes on each
-part; the minutes are a 4-column table (Vai · Lập luận · Phản biện · Đáp lại) filled cell by
-cell; one timer per round sits on the chair's desk. The older flow below is for a topic
-document without such a script.
+Always run the meeting in the chair format, also when the topic document scripts it (roles with
+must-use words, arguments, critiques, replies): take the document's ideas, not its running
+order. A round-robin version (each role argues, then is critiqued and replies, then a vote, with
+a 4-column minutes table) was rejected in Dec 2026: "đúng ideas nhưng chưa đúng cách thức… có
+đồng ý, phản đối của người chủ trì; nếu phản đối thì có ideas thuyết phục, đồng ý thì có các sở
+khác phản biện rồi cuối cùng mới chốt". Map the document onto it: each part of the proposal is a
+motion; its proposer's argument opens; persuasion turns come from the proposer and allies (the
+document's replies are good persuasion); critiques come from the opposing roles; the settled
+answer gathers the replies as conditions ("Thông qua có điều kiện"), and the Ideas Bank shows the
+document's English ideas for that motion. One timer per round on the desk (round 1 proposal and
+persuasion, round 2 critiques, round 3 settle).
 
 A proposal is read, the chair decides. If the chair opposes, the members get persuasion
 turns and the chair is asked again after each one, until the chair agrees; only then come the

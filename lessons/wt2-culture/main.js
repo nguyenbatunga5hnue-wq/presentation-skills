@@ -582,22 +582,22 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms?g.dataset.terms.split(','):V.f
 /*PHOTOS*/
   /* file names spelled out so the offline export can inline them */
   const PF={aodai:'aodai.jpg',banhmi:'banhmi.jpg',city:'city.jpg',covax:'covax.jpg',flood:'flood.jpg',halong:'halong.jpg',hmong:'hmong.jpg',hoian:'hoian.jpg',lanterns:'lanterns.jpg',oanquan:'oanquan.jpg',rural:'rural.jpg',sapa:'sapa.jpg'};
-  const IM={aodai:[1.5026,"Áo dài"],
-   banhmi:[1.2500,"Một xe bánh mì"],
-   city:[1.3333,"Thành phố đông đúc"],
-   covax:[1.5000,"Lô vắc xin COVAX"],
-   flood:[1.5056,"Cứu trợ sau lũ"],
+  const IM={aodai:[0.7500,"Áo dài nam"],
+   banhmi:[1.5009,"Một quầy bánh mì"],
+   city:[0.7492,"Thành phố đông đúc"],
+   covax:[1.4995,"Lô vắc xin COVAX"],
+   flood:[1.3333,"Cứu trợ sau lũ"],
    halong:[1.3333,"Tàu du lịch"],
-   hmong:[1.5098,"Chợ phiên vùng cao"],
-   hoian:[1.5545,"Phố cổ Hội An"],
-   lanterns:[1.5056,"Đèn lồng, hàng lưu niệm"],
-   oanquan:[1.3333,"Trẻ em chơi trò chơi dân gian"],
-   rural:[1.5056,"Làng quê"],
-   sapa:[1.6124,"Ruộng bậc thang Sa Pa"]};
+   hmong:[1.7778,"Chợ phiên vùng cao"],
+   hoian:[1.4989,"Phố cổ Hội An"],
+   lanterns:[1.5012,"Phố Hàng Mã, Hà Nội"],
+   oanquan:[1.5000,"Kéo co"],
+   rural:[1.5000,"Làng quê"],
+   sapa:[1.5009,"Ruộng bậc thang Sa Pa"]};
   /* scene -> [[photo, x%, y% on the photo, heading, explanation], ...] shown right after that scene's idea; every photo is used once */
   const RL={
    twoWay:[["banhmi",50,50,"Bánh mì đi ra thế giới","Bánh mì, phở, cà phê Việt có mặt ở nhiều thành phố lớn trên thế giới. Toàn cầu hóa không chỉ mang đồ ngoại vào: nó còn đưa món Việt ra ngoài."]],
-   language:[["hmong",50,40,"Phiên chợ vùng cao","Ở chợ phiên vùng cao, nhiều người vẫn nói tiếng dân tộc mình. Khi người trẻ chỉ học, làm việc bằng tiếng phổ thông hay tiếng Anh, tiếng mẹ đẻ của làng có thể mai một dần."]],
+   language:[["hmong",50,40,"Phiên chợ vùng cao","Ở chợ phiên vùng cao như Bắc Hà, nhiều người vẫn nói tiếng dân tộc mình. Khi người trẻ chỉ học, làm việc bằng tiếng phổ thông hay tiếng Anh, tiếng mẹ đẻ của làng có thể mai một dần."]],
    games:[["oanquan",50,55,"Trò chơi dân gian","Kéo co, ô ăn quan, nhảy dây: chơi bằng đồ đơn giản, chơi cùng nhau, mặt đối mặt."]],
    coexist:[["aodai",50,40,"Áo dài ngày lễ","Áo dài vẫn được mặc trong lễ tốt nghiệp, ngày Tết, đám cưới: truyền thống sống cùng đời sống hiện đại."]],
    revenue:[["hoian",50,50,"Phố cổ Hội An","Khách đến Hội An mang doanh thu, việc làm, và tiền để tu bổ nhà cổ."]],
@@ -605,7 +605,7 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms?g.dataset.terms.split(','):V.f
    show:[["lanterns",50,50,"Phố đèn lồng, hàng lưu niệm","Cửa hàng cũ dần thành quầy lưu niệm giống nhau: bán được cho khách, nhưng mất dần nét riêng của phố."]],
    limit:[["sapa",50,55,"Ruộng bậc thang Sa Pa","Du lịch cộng đồng: khách ở homestay của người dân bản, tiền đi thẳng vào túi người địa phương."]],
    cityOver:[["city",50,50,"Thành phố chật chội","Nhà ống, hẻm nhỏ, xe kín đường: dân đổ về nhanh hơn tốc độ xây đường, xây nhà."]],
-   /*RURAL emptyVillage:[["rural",50,50,"Làng quê còn người già","Thanh niên đi làm ở thành phố, ở nhà còn ông bà và trẻ nhỏ; nhiều ruộng thiếu người làm."]], */
+   emptyVillage:[["rural",50,50,"Làng quê còn người già","Thanh niên đi làm ở thành phố, ở nhà còn ông bà và trẻ nhỏ; nhiều ruộng thiếu người làm."]],
    vaccine:[["covax",50,50,"Vắc xin chia sẻ đến Việt Nam","Năm 2021, những lô vắc xin COVID-19 đầu tiên từ chương trình chia sẻ quốc tế COVAX đến Việt Nam."]],
    aidTwo:[["flood",50,50,"Cứu trợ sau lũ","Sau thiên tai, viện trợ nhân đạo đến trước; xây lại trường, đường, nước sạch là viện trợ dài hạn."]]};
 /*END PHOTOS*/

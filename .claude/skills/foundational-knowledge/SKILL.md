@@ -110,16 +110,51 @@ grading as `sample-grading.md` next to the lesson. The grading must show:
 When the document's own paragraph breaks linearity, reorder its sentences without changing the
 words, and tell the teacher.
 
+## Real photos
+
+The teacher asked for "hình ảnh thực tế phù hợp và khác nhau, đa dạng hơn":
+
+- Every photo is a real Vietnamese scene that matches its idea: a place, an event, people
+  doing the thing. Never a stock-looking or generic foreign photo when a Vietnamese one exists.
+- **No photo is reused across decks.** Before choosing, list `lessons/wt2-*/media/*.jpg` on all
+  PR branches and pick something different, also in kind (not a second market or traffic jam
+  when another deck already has one).
+- Plan the list first: one photo per lead-in prompt, one for the council title slide, and about
+  one per area scene where a photo adds something (12–16 per deck). Wire them in `main.js`:
+  `PF` (key → file name, spelled out for the offline packer), `IM` (key → [width/height, short
+  Vietnamese label]) and `RL` (scene → [[photo, x%, y%, heading, explanation]]).
+- **No source credits** on slides or in files: the teacher said "không phải ghi nguồn".
+- **Getting the files.** The default cloud environment blocks image hosts. Use the environment
+  "Lesson decks (photo sources)", which reaches Google, Wikimedia, Flickr, Pexels and Unsplash.
+  The Commons API needs a User-Agent, and only `upload.wikimedia.org` serves the files (not
+  `thumb.wikimedia.org` or `live.staticflickr.com`). Wikimedia throttles a shared IP fast (HTTP
+  429): one request every 20 s or more, and stop when it keeps refusing. Search with Commons
+  categories (`Category:…`) rather than full-text search, which is often "too busy".
+- **The fastest route is the teacher.** When the hosts throttle or a scene has no free photo
+  (Tết exodus, an overcrowded hospital, nhà trọ), send the teacher a numbered list: what each
+  photo should show, landscape, at least 1600 px wide. Map the uploads by their number, look at
+  each one before wiring it, resize to 1600 px wide at JPEG quality about 82, and set the `IM`
+  ratio from the real file.
+- **Fix captions to match the photo actually used** (the teacher sent kéo co for "ô ăn quan",
+  Hàng Mã for Hội An lanterns, men's áo dài): update the `IM` label and the `RL` heading and text.
+- **Portrait photos** are cropped top and bottom when they cover the 16:9 screen. Prefer
+  landscape; when a portrait one is used, put its point (x%, y%) on the subject and tell the
+  teacher it is cropped.
+- If a photo is still missing at delivery, comment out its `RL` line rather than ship a blank,
+  and say which one is missing.
+
 ## Delivery
 
 1. Build with `build_deck.py`, then step through every slide in Playwright and check for JS
-   errors and overflow.
-2. Publish or republish the artifact. Read the live `edits.json` first: those are the teacher's
+   errors and overflow. Check every `<img>` has a `naturalWidth` above 0.
+2. Publish or republish the artifact from files under `/home/user` (publish_files may refuse other
+   folders), with every media file listed, then declare the `artifact` capability
+   (`declare_capabilities`) so the in-deck Lưu button works. Read the live `edits.json` first: those are the teacher's
    in-deck edits. Edit keys count text elements, so if a change moves one, write the edit into
    the source and drop the key.
 3. Commit the lesson and `media/edits.json` to the PR branch.
 4. For "tạo file html", pack with `pack_offline.py` and inline `edits.json` into the packed file
    (replace the `fetch('edits.json')` call with the JSON). Check the result with the network
-   blocked.
+   blocked. Save it to `/mnt/project-files/decks/WT2 - <Topic> CD<n> - offline.html`.
 5. Write to the teacher in Vietnamese ("em" and "thầy"). Say which figures and dates need
    checking before class.

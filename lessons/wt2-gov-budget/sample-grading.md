@@ -1,12 +1,13 @@
 # Chấm bài mẫu · WT2 Chính phủ & ngân sách
 
-Ba bài mẫu ở slide "Bài mẫu" của mỗi đề. Viết theo phương pháp tuyến tính và theme–rheme của kỹ năng chấm Writing (kho `ielts-grader`, `skills/ielts-writing-grader`), rồi chấm lại bằng chính bảng tiêu chí đó. Mỗi luận điểm đi đủ 3 tầng (nhận định → cơ chế → hệ quả); tầng 2 là chuỗi của một Super Idea trong chuyên đề.
+Hai bài mẫu ở slide "Bài mẫu" của mỗi đề. Viết theo phương pháp tuyến tính và theme–rheme của kỹ năng chấm Writing (kho `ielts-grader`, `skills/ielts-writing-grader`), rồi chấm lại bằng chính bảng tiêu chí đó. Mỗi luận điểm đi đủ 3 tầng (nhận định → cơ chế → hệ quả); tầng 2 là chuỗi của một Super Idea trong chuyên đề.
 
 Quy ước:
 
+- **Ba tầng**: tầng 1 đọc đề (đối tượng, phạm vi, dạng bài); tầng 2 dùng khung tư duy (ngôi nhà) để nghĩ ý; tầng 3 dùng Super Ideas giải thích cơ chế của từng ý. Có cơ chế rồi mới lập outline và viết.
 - **Dòng ý**: các ý của thân bài xếp thành mũi tên, (\*) là ý ẩn phải viết ra, ý in đậm là hậu quả bao trùm đứng cuối.
 - **Bảng nối câu**: đầu câu (theme) nối với chỗ nào của câu trước. RT = nối vào cuối câu trước (rheme), ERT = gom phần cuối của câu trước hoặc vài câu trước, TT = lặp lại chủ đề câu trước. Mục tiêu: RT + ERT từ 70% số câu trở lên.
-- Câu gợi ý ở slide "Bước 4: Viết" lấy nguyên văn từ thân bài tương ứng (Đề 1, Đề 3: thân bài 2; Đề 2: thân bài 1). Dữ liệu slide và bài mẫu sinh từ cùng một nguồn, có kiểm tra khớp nguyên văn.
+- Câu gợi ý ở slide "Viết" lấy nguyên văn từ thân bài tương ứng (Đề 1: thân bài 2; Đề 2: thân bài 1). Dữ liệu slide và bài mẫu sinh từ cùng một nguồn, có kiểm tra khớp nguyên văn.
 
 ---
 
@@ -43,12 +44,22 @@ Bài không gọi tên nguyên lý; cơ chế được kể bằng ví dụ củ
 | Thân bài 1 → 2 | 1 · Opportunity Cost | Cùng số tiền thuế: đường rộng mua cái tạm thời, đường sắt chở nhiều người hơn trên mỗi đồng. |
 | Thân bài 2 | 2 · Economic Multiplier Effect | Đi lại nhanh → cửa hàng quanh ga có khách, thuê thêm người → thu nhập, việc làm lan ra cả thành phố. |
 
-### Ba tầng của mỗi luận điểm
+### Ba tầng: đọc đề → nghĩ ý → cơ chế
 
-| Luận điểm | Tầng 1 · nhận định | Tầng 2 · cơ chế | Tầng 3 · hệ quả |
+**Tầng 1 · Đọc đề**
+
+- **Đối tượng:** train and subway lines · more and wider roads (rail lines / wider roads đến hết bài)
+- **Phạm vi:** tiền nhà nước; mọi ý quay về mục tiêu giảm tắc đường
+- **Dạng bài:** Discuss both views · so sánh (Comparative)
+
+**Tầng 2 · Ý từ khung tư duy → Tầng 3 · Super Idea giải thích cơ chế**
+
+| Đoạn | Tầng 2 · Ý | Super Idea | Tầng 3 · Cơ chế trong đề |
 |---|---|---|---|
-| Thân bài 1 · phản bác | Đường rộng chỉ giảm tắc tạm thời | Lái xe tiện → thêm người mua xe → xe mới lấp đầy làn mới | Tiền thuế chỉ mua được vài năm thông xe |
-| Thân bài 2 | Đường sắt giảm tắc tận gốc | 1 tàu ≈ 1.000 người; ≈ 60% khách bỏ xe máy | Nhanh, sạch hơn cho mọi người → cửa hàng quanh ga đông khách → thu nhập, việc làm hàng chục năm |
+| Thân bài 1 | Vài năm sau tắc lại: tiền chỉ mua cái tạm thời | 3 · Economic Incentives | Đường rộng → lái xe tiện, rẻ hơn → thêm người mua xe, đi nhiều hơn → xe mới lấp đầy làn mới |
+| Thân bài 1 | Rẻ hơn, tốn ít tiền thuế hơn | 1 · Opportunity Cost | Tiền thuế có hạn → chi cho làn đường chỉ thông vài năm là bớt tiền cho giải pháp lâu dài |
+| Thân bài 2 | 1 tàu ≈ 1.000 người, dùng hàng chục năm | 1 · Opportunity Cost | Cùng một đồng tiền công: tàu chở ≈ 1.000 người, không chiếm mặt đường → ≈ 60% khách Cát Linh bỏ xe máy |
+| Thân bài 2 | Đi làm xa hơn, cửa hàng quanh ga đông khách | 2 · Economic Multiplier Effect | Xây metro → việc làm → đi làm nhanh hơn, cửa hàng quanh ga đông khách, thuê thêm người → thu nhập, việc làm hàng chục năm |
 
 ### Bảng nối câu
 
@@ -121,12 +132,21 @@ Bài không gọi tên nguyên lý; cơ chế được kể bằng ví dụ củ
 | Thân bài 1 · phản bác | 6 · Market Failure and Government Intervention | Tư nhân không thu được tiền từng người dùng đèn đường, đê → không làm → nhà nước phải chi bằng thuế. |
 | Thân bài 2 | 4 · Equality of Opportunity | Khởi đầu không bằng nhau → thuế lũy tiến trả học phí → trẻ nghèo học tiếp → nghèo không truyền đời. |
 
-### Ba tầng của mỗi luận điểm
+### Ba tầng: đọc đề → nghĩ ý → cơ chế
 
-| Luận điểm | Tầng 1 · nhận định | Tầng 2 · cơ chế | Tầng 3 · hệ quả |
+**Tầng 1 · Đọc đề**
+
+- **Đối tượng:** people (people / they đến hết bài)
+- **Phạm vi:** all the money · not pay tax: bỏ hẳn thuế, không phải giảm mức thuế
+- **Dạng bài:** To what extent · tuyệt đối (Extreme)
+
+**Tầng 2 · Ý từ khung tư duy → Tầng 3 · Super Idea giải thích cơ chế**
+
+| Đoạn | Tầng 2 · Ý | Super Idea | Tầng 3 · Cơ chế trong đề |
 |---|---|---|---|
-| Thân bài 1 · phản bác | Đề hỏi bỏ hẳn thuế, không hỏi mức thuế | Không thuế → không có hàng hóa công; tư nhân không làm vì không thu được tiền | Chỉ thuế lấp được chỗ trống, cả người thu nhập cao cũng cần |
-| Thân bài 2 | Thuế cho mọi trẻ em một khởi đầu công bằng | Thuế lũy tiến → miễn học phí, bảo hiểm y tế → trẻ nghèo học lâu hơn | Việc lương cao → nghèo không truyền sang đời sau |
+| Thân bài 1 | Thuế quá cao → nản làm, chuyển tiền ra nước ngoài | 3 · Economic Incentives | Thuế cao → phần thưởng của làm thêm giảm → có người nản làm: lý do để giảm mức thuế, không phải bỏ thuế |
+| Thân bài 1 | Tư nhân không làm đèn đường, đê: không có lãi | 6 · Market Failure | Tư nhân chỉ làm việc có lãi → không thu tiền từng người được → không ai làm → chỉ thuế lấp được chỗ trống |
+| Thân bài 2 | Không thuế: chỉ người có tiền mới được học | 4 · Equality of Opportunity | Thuế lũy tiến → miễn học phí, bảo hiểm y tế cho hộ nghèo → trẻ nhà nghèo học lâu hơn → việc lương cao → nghèo không truyền sang đời sau |
 
 ### Bảng nối câu
 
@@ -166,87 +186,9 @@ Nối vào cuối câu trước (RT + ERT): **10/10 câu (100%)**.
 
 ---
 
-## Đề 3 (dự phòng) · Lớp máy tính cho người 65 tuổi
-
-**Đề.** Training 65-year-olds to use computers would be a good use of government money. To what extent do you agree or disagree?
-
-**Loại đề.** Multifaceted (nhiều khía cạnh): người 65+ · kỹ năng máy tính · tiền nhà nước ("a good use").
-**Quan điểm (mái).** Đồng ý: chi phí nhỏ, lợi ngay, đỡ chi sau này. Giữ nguyên "agree" từ mở bài đến kết bài.
-**Cách gọi đối tượng.** people over 65 (không đổi qua elderly, old people, citizens)
-
-### Bài mẫu (383 từ)
-
-> As more and more everyday services move online, some people believe that teaching people over 65 to use computers would be a good use of government money. I agree with this view, because such classes cost little and help people over 65 manage their own affairs and stay safe in a digital world.
-
-> Critics argue that this money would be better spent on young people, who will use new skills for far more years. Young people, they add, can teach people over 65 in their own families for free. However, this free help is often unavailable, because many people over 65 in Vietnam live apart from their children and grandchildren, who have moved to big cities for work. Without family members nearby, these people have no one at home to teach them, so a public class is their only realistic option. Such classes are not expensive: a basic course at a local community centre costs far less than a new classroom or hospital ward. The opportunity cost for young people is therefore small, while the benefit for people over 65 is immediate.
-
-> More importantly, many public services in Vietnam have moved online. Residence registration, for instance, is now done through the VNeID app, and many pensions are paid directly into bank accounts. These tools are difficult for many people over 65, who then have to rely on others or wait in long queues at government offices. This dependence could be ended by simple computer classes, which would help to bridge the digital divide and let them manage such tasks on their own. The same skills would also help them keep in touch with their families and recognise online scams, which often target their age group. Fewer lonely or cheated people over 65 would mean lower spending on healthcare and on dealing with fraud later, so a small amount of money spent now would save the state much more in the future.
-
-> In conclusion, I agree that training people over 65 to use computers is a good use of government money. The classes are cheap, they help people over 65 who live far from their families, and they allow them to use online public services safely. Such training would bring the greatest benefit if it were offered free of charge in every local community.
-
-### Dòng ý
-
-- **Thân bài 1 (phản đề → phản bác):** Phía kia: tiền nên cho người trẻ; con cháu dạy miễn phí → nhưng nhiều người 65+ sống xa con cháu (*) → không ai ở nhà dạy → lớp công là cách duy nhất, và rẻ → **chi phí cơ hội cho người trẻ nhỏ, lợi cho người 65+ đến ngay**
-- **Thân bài 2 (lập luận chính):** Dịch vụ công lên mạng → VNeID, lương hưu qua tài khoản → khó dùng nên phải nhờ người, xếp hàng → lớp học giúp tự làm, thu hẹp khoảng cách số → giữ liên lạc, nhận ra lừa đảo → **tốn ít bây giờ, đỡ chi y tế và xử lý lừa đảo sau này**
-
-### Super Ideas trong bài
-
-Bài không gọi tên nguyên lý; cơ chế được kể bằng ví dụ của đề.
-
-| Đoạn | Super Idea | Cơ chế trong bài |
-|---|---|---|
-| Thân bài 1 | 1 · Opportunity Cost | Tiền có hạn: lớp ở nhà văn hóa rẻ hơn nhiều một phòng học mới, nên phần bớt đi của người trẻ nhỏ. |
-| Thân bài 2 | 4 · Equality of Opportunity | Người không dùng được máy tính bị loại khỏi dịch vụ công trực tuyến: lớp học trả lại cơ hội tự làm. |
-| Thân bài 2 · câu cuối | 5 · Prevention over Remediation | Dạy sớm → bớt cô đơn, bớt bị lừa → đỡ tiền y tế và xử lý lừa đảo về sau. |
-
-### Ba tầng của mỗi luận điểm
-
-| Luận điểm | Tầng 1 · nhận định | Tầng 2 · cơ chế | Tầng 3 · hệ quả |
-|---|---|---|---|
-| Thân bài 1 · phản bác | Con cháu thường không ở gần để dạy | Không ai ở nhà dạy → lớp công là cách duy nhất; lớp ở nhà văn hóa rẻ | Chi phí cơ hội nhỏ, lợi cho người 65+ đến ngay |
-| Thân bài 2 | Dịch vụ công đã lên mạng | VNeID khó dùng → nhờ người, xếp hàng → lớp học giúp tự làm | Giữ liên lạc, nhận ra lừa đảo → đỡ chi y tế, xử lý lừa đảo sau này |
-
-### Bảng nối câu
-
-**Thân bài 1**
-
-| # | Đầu câu (theme) | Nối với | Loại |
-|---|---|---|---|
-| 1 | Critics argue that this money | mở đoạn | — |
-| 2 | Young people, they add, | "young people" (câu 1) | RT |
-| 3 | However, this free help | "teach … for free" (cuối câu 2) | RT |
-| 4 | Without family members nearby | "live apart from their children and grandchildren" (câu 3) | RT |
-| 5 | Such classes | "a public class" (cuối câu 4) | RT |
-| 6 | The opportunity cost for young people | "costs far less than a new classroom…" (câu 5) | ERT |
-
-**Thân bài 2**
-
-| # | Đầu câu (theme) | Nối với | Loại |
-|---|---|---|---|
-| 1 | More importantly, many public services | mở đoạn | — |
-| 2 | Residence registration, for instance, | "public services … online" (câu 1) | RT |
-| 3 | These tools | "VNeID app … bank accounts" (câu 2) | RT |
-| 4 | This dependence | "rely on others or wait in long queues" (câu 3) | ERT |
-| 5 | The same skills | "manage such tasks on their own" (câu 4) | ERT |
-| 6 | Fewer lonely or cheated people over 65 | "keep in touch … online scams" (câu 5) | ERT |
-
-Nối vào cuối câu trước (RT + ERT): **10/10 câu (100%)**.
-
-### Điểm
-
-| Tiêu chí | Band | Nhận xét |
-|---|---|---|
-| Task Response | 7 | Đủ ba thành phần: người 65+, máy tính, tiền nhà nước (chi phí cơ hội được bàn thẳng). Hai lý do phản đối đều được đáp. Quan điểm "agree" nhất quán. Ví dụ Việt Nam: VNeID, lương hưu qua tài khoản. |
-| Coherence & Cohesion | 7 | Phản đề 2 câu, phản bác 4 câu. Thân bài 2 đi đủ 3 tầng, hệ quả tiết kiệm cho nhà nước đứng cuối. 10/10 câu nối vào câu trước. Một cách gọi đối tượng xuyên suốt: people over 65. |
-| Lexical Resource | 7 | opportunity cost, bridge the digital divide, residence registration, pensions, online scams, community centre, dependence. Chính xác, tự nhiên. |
-| Grammatical Range & Accuracy | 7 | Mệnh đề quan hệ không xác định, bị động (is now done, are paid), điều kiện ẩn (would help, would mean), cụm "far less than". Không thấy lỗi. |
-| **Overall** | **7.0** | |
-
----
-
 ## Số liệu cần thầy kiểm tra lại trước khi dạy
 
 - Cát Linh – Hà Đông: năm 2025 chở hơn 13,6 triệu lượt (≈ 37.000 lượt/ngày); khoảng 60% hành khách đã bỏ xe máy (khảo sát của đơn vị vận hành).
 - Một đoàn tàu chở khoảng 1.000 người (4 toa, ~960 khách).
 - Học sinh trường công được miễn học phí từ tháng 9/2025.
-- Đăng ký cư trú qua ứng dụng VNeID; lương hưu chi trả qua tài khoản ngân hàng.
+- Thuế thu nhập cá nhân lũy tiến từ 2026: 5 bậc, 5% → 35%.

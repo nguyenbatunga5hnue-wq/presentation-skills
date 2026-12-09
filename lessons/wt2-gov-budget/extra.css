@@ -1642,37 +1642,28 @@ body.editing .mc{color:var(--ink)}
 .hwr p{font-size:1.6cqi;line-height:1.4}
 .bk .bsi{--sc:#1F5FD6;font:800 .95cqi var(--f-body);font-style:normal;color:#fff;background:var(--sc);border-radius:6px;padding:.05cqi .4cqi;margin-left:.3cqi;white-space:nowrap}
 .etag+.sic{margin-left:.6cqi}
-/* council: the proposition with three options, minutes in 3 columns */
-#sIdeas .scr.kn{flex-direction:column;align-items:stretch;justify-content:center;gap:.5cqi}
-.kopt{display:flex;gap:1cqi}
-.ko{flex:1;display:flex;align-items:center;gap:.7cqi;background:#1B3340;border:2px solid #33505E;border-radius:12px;padding:.4cqi .8cqi;transition:.3s}
-.ko .mg{width:5.4cqi!important;height:4cqi!important;flex:none;background:#fff;border-radius:8px}
-.ko i{font:800 2.2cqi var(--f-head);color:#F2B84B;font-style:normal}
-.ko b{font:700 1.5cqi/1.25 var(--f-head);color:#fff}
-.ko.on{background:#F2B84B;border-color:#F2B84B}.ko.on b,.ko.on i{color:#10222B}
-#sIdeas .desk{grid-template-columns:auto 25% 1fr!important}
-#sIdeas .dq{font-size:1.35cqi;line-height:1.3}
-.mtab{display:flex;flex-direction:column;gap:.2cqi;font-size:1.05cqi}
-.mth,.mtr{display:grid;grid-template-columns:8.5cqi 1fr 1fr 1fr;gap:.6cqi}
-.mth span{font:800 .9cqi var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-.mtr{border-top:1px solid #E6D9C6;padding-top:.15cqi;line-height:1.25}
-.mtr.cur{background:#FFF0C2;border-radius:4px}
-.mtr b{font-weight:800}
-.mtr .m0{color:#18794E}.mtr .m1{color:#E8590C}.mtr .m2{color:#1F5FD6}
-#sIdeas .ans .sim{display:grid;grid-template-columns:20cqi 1fr auto;gap:1cqi;align-items:center;font-size:1.5cqi;border-top:1px solid #33475A;padding-top:.35cqi}
-#sIdeas .ans .sim b{color:#FFD66B}
-#sIdeas .ans .sic{background:#fff}
-
-#sIdeas .scr>.kopt{flex-direction:row;align-items:stretch;flex:none;width:100%}
-#sIdeas .dask{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:.2cqi 1cqi}
-#sIdeas .dask .lab{width:100%}
-.mtr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sIdeas .ans{gap:.3cqi}
-#sIdeas .ans .sim{grid-template-columns:22cqi 1fr auto;font-size:1.4cqi;margin:0}
-.simc{display:flex;gap:.3cqi}
-#sIdeas .croom{aspect-ratio:1000/372}
-.mth,.mtr{grid-template-columns:10cqi 1fr 1fr 1fr}
-.mtr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bhl .bprompt p{font-size:1.4cqi!important;line-height:1.4!important}
 .bhl{justify-content:flex-start;overflow:hidden}
 .bkn li{font-size:1.25cqi;line-height:1.3}
+
+/* v4 · tier 3 = Super Ideas explain each idea's mechanism */
+.t3g{flex:1;min-height:0;display:flex;flex-direction:column;gap:.55cqi}
+.t3hd,.t3r{display:grid;grid-template-columns:24% 30% 1fr;gap:1cqi}
+.t3hd span{font:800 1.05cqi var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.t3h{font:800 1.2cqi var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-top:.3cqi}
+.t3r>div{background:#fff;border:2px solid #E6EAF2;border-radius:12px;padding:.55cqi 1cqi;display:flex;flex-direction:column;justify-content:center;gap:.3cqi}
+.t3r .lab{font-size:.85cqi}
+.t3i p{font:600 1.5cqi/1.3 var(--f-head)}
+.t3s{border-color:#D6E0F5!important;background:#F5F8FF!important}
+.t3c{font:500 1.05cqi/1.3 var(--f-body);color:var(--ink-2)}
+.t3m{border-color:#BFE3CF!important;background:#F1FBF5!important}
+.t3m p{font:600 1.4cqi/1.32 var(--f-head);color:#14532D}
+.htask{font:700 1.2cqi var(--f-body);background:#FFF0C2;color:#7A4B00;border:1.5px solid #F2B84B;border-radius:999px;padding:.2cqi .9cqi;white-space:nowrap}
+#sHook .hooks{grid-template-columns:1fr 1fr;gap:3cqi}
+#sHook .hq{font-size:1.9cqi}
+.prs b{font-size:2.1cqi}
+.htask{align-self:flex-start;margin:-.4cqi 0 .2cqi}
+.slide[data-ws] .hdr{flex-wrap:nowrap}
+.slide[data-ws] .hdr h2{white-space:nowrap;flex:none}
+.slide[data-ws] .hdr .timer .tl{white-space:nowrap}
+.slide[data-ws] .hdr .wsb span{white-space:nowrap}

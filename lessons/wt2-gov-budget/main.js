@@ -174,7 +174,7 @@ const miniHouse=k=>{const on=(i,c)=>k>=i?c:'none',ln=k>=4?'#8A5A34':'#8FB2F5',da
   <path d="M10 22v22M54 22v22M32 22v22M10 33h44" stroke="${ln}" stroke-width="2.5" fill="none"${da}/>
   ${k>=3?[0,1,2,3].map(i=>`<rect x="${12+(i%2)*21}" y="${24+Math.floor(i/2)*11}" width="18" height="7" rx="1.5" fill="${AXC[i]}"/>`).join(''):''}
   <rect x="4" y="44" width="56" height="8" rx="2" fill="${on(2,'#16213A')}" stroke="${k>=2?'#16213A':'#8FB2F5'}" stroke-width="2"${k>=2?'':' stroke-dasharray="4 3"'}/></svg>`};
-const STOPS=[['Bản vẽ','Móng · tầng · gạch · mái'],['Đổ móng','Kiến thức trục 1 + từ vựng'],['Làm gạch','Phiên họp → ý'],['Xây nhà & viết','Đề 1 · 2 · 3 → bài mẫu']];
+const STOPS=[['Bản vẽ','Móng · tầng · gạch · mái'],['Đổ móng','Kiến thức trục 1 + từ vựng'],['Làm gạch','Phiên họp → ý'],['Xây nhà & viết','Đề 1 mẫu · Đề 2 tự viết']];
 const SUBS=['Thuế','Ngân sách','Hàng hóa công','Hạ tầng','Văn hóa'];
 const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="rst${i+1<at?' dn':''}${i+1===at?' cur':''}"${reveal?` data-s="${i+1}"`:''}>
   <span class="rmh">${miniHouse(i+1)}</span><b><i>${i+1}</i>${s[0]}</b><span class="rds">${s[1]}</span>
@@ -188,41 +188,58 @@ const rmap=(at,sub,reveal)=>`<div class="rmap">${STOPS.map((s,i)=>`<div class="r
   <g class="hfl" data-s="3">${['① Ai hưởng lợi, bao lâu?','② Ai trả tiền?','③ Tư nhân tự làm được?'].map((t,i)=>`<g><rect x="145" y="${300-i*73-14}" width="310" height="34" rx="17" fill="#fff" stroke="#16213A" stroke-width="3"/><text x="300" y="${300-i*73+9}" text-anchor="middle" class="st2">${t}</text></g>`).join('')}</g>`})();
 STEP.sHouse=(s,n)=>{n===5?SFX.chime():n===4?SFX.zip():n?SFX.thud():SFX.tick()};
 
-/* ================= Council session: one proposition (500 tỷ: A metro · B hospital · C statue + square), five roles.
-   Each role: argument (with 3 must-use phrases) → criticised by another role → replies. Then a class vote (no single right answer),
-   then the arguments are gathered into Super Ideas. The minutes keep 3 columns: argument · criticism · reply. ================= */
-const OPT={A:['metro','Xây thêm một đoạn metro'],B:['hospital','Nâng cấp bệnh viện quận'],C:['statue','Tượng đài + quảng trường trung tâm']};
+/* ================= P3 · Ideas Bank as a council session taken in turns, seen from the chair:
+   one side proposes → the chair (the class) agrees or objects → agree: the other sides test the idea (3 turns);
+   object: the proposer and allies persuade (3 turns) → the class settles A, B or both; a wrong pick shows why it is wrong,
+   the right pick shows the answer and the Ideas Bank sentence from the lesson plan (verbatim). The minutes keep the chain. ================= */
+const SRC={
+ metro:['Metro là đầu tư dài hạn','A metro line is expensive to build, but it serves millions of passengers for decades and reduces congestion and air pollution.'],
+ goods:['Hàng hóa công','Taxes pay for <span class="vb">public goods</span> that private companies have no incentive to provide, such as street lighting, rural roads and national defence.'],
+ notax:['Nếu không có thuế','Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.'],
+ jobs:['Quanh ga: việc làm, cửa hàng đông khách','Building a metro line creates jobs, and once trains run, shops and services around each station gain more customers.'],
+ subsidy:['Trợ giá xe buýt, tàu','Subsidising buses and trains makes public transport cheaper than private vehicles, which encourages people to change their habits.'],
+ cost:['Chi phí cơ hội','Every budget is limited, so money spent on prestige projects such as statues or stadiums is money not spent on hospitals or schools.'],
+ culture:['Bảo tàng, công viên: bản sắc, du lịch, chỗ gặp gỡ','Museums, public art and parks strengthen national identity, attract tourists and give residents free places to relax and meet.'],
+ artcrit:['Phản biện về nghệ thuật','Public art may be valuable, but when hospitals are overcrowded, spending millions on a sculpture is hard to justify.']};
+/* six delegates at the table (drawn as motion graphics in the meeting room) */
 const SEATS=[['dn','Doanh nghiệp'],['ld','Người lao động'],['nt','Kiến trúc sư & nghệ sĩ'],['bs','Giám đốc bệnh viện'],['ph','Sở Tài chính'],['nd','Người dân']];
 const SEATN=Object.fromEntries(SEATS);
-const CR=[
- {id:'ph',name:'Sở Tài chính',pick:'A',side:'ủng hộ A',w:["taxpayers' money",'opportunity cost','cost-effective'],
-  arg:'Ngân sách có hạn; metro chở hàng nghìn người mỗi giờ và phục vụ hàng chục năm, nên mỗi đồng tiền thuế tạo ra nhiều lợi ích nhất.',
-  by:'bs',crit:'Metro mất nhiều năm mới chạy, còn người bệnh cần được chữa ngay bây giờ.',
-  rep:'Chính vì metro lâu mới xong nên phải bắt đầu sớm; bệnh viện có thể nâng cấp dần bằng ngân sách hằng năm.',
-  m:['Mỗi đồng thuế: nhiều người nhất','Metro lâu mới chạy','Phải bắt đầu sớm'],si:[1]},
- {id:'bs',name:'Giám đốc bệnh viện',pick:'B',side:'ủng hộ B',w:['allocate funds to','public goods','market failure'],
-  arg:'Y tế là dịch vụ thiết yếu; bệnh viện quá tải thì người dân, nhất là người nghèo, không được chữa kịp.',
-  by:'dn',crit:'Bệnh viện tư có thể làm việc này, nhà nước không cần bỏ tiền.',
-  rep:'Bệnh viện tư chỉ phục vụ người trả được tiền; nhà nước phải lo phần thị trường bỏ trống.',
-  m:['Y tế thiết yếu, người nghèo','Để bệnh viện tư làm','Tư nhân bỏ trống người nghèo'],si:[6,4]},
- {id:'dn',name:'Hiệp hội doanh nghiệp',pick:'A',side:'ủng hộ A',w:['infrastructure','long-term investment','ease traffic congestion'],
-  arg:'Metro giảm tắc đường, người lao động đi làm xa hơn, cửa hàng quanh ga đông khách, nên cả nền kinh tế được lợi.',
-  by:'ld',crit:'Vé metro đắt thì người nghèo vẫn đi xe máy, còn giá nhà quanh ga tăng đẩy họ ra xa.',
-  rep:'Trợ giá vé cho học sinh và người thu nhập thấp; dành một phần đất quanh ga cho nhà ở xã hội.',
-  m:['Bớt tắc, cửa hàng quanh ga','Vé đắt, nhà quanh ga tăng giá','Trợ giá vé, nhà ở xã hội'],si:[2,3]},
- {id:'ld',name:'Hội người lao động thu nhập thấp',pick:'B',side:'ủng hộ B · phản đối C',w:['public spending','redistribute wealth','prestige project'],
-  arg:'Tượng đài là công trình biểu tượng, không giúp ai khỏe hơn hay đi lại rẻ hơn; tiền thuế phải dành cho người cần nhất.',
-  by:'nt',crit:'Không gian công cộng cũng là phúc lợi; người nghèo không có tiền vào khu vui chơi tư nhân càng cần quảng trường miễn phí.',
-  rep:'Đồng ý cần không gian chung, nhưng một công viên nhỏ rẻ hơn nhiều so với tượng đài lớn mà vẫn mang lại cùng lợi ích.',
-  m:['Tượng đài: không ai khỏe hơn','Quảng trường miễn phí cũng là phúc lợi','Công viên nhỏ: rẻ hơn, cùng lợi ích'],si:[1,4]},
- {id:'nt',name:'Hội kiến trúc sư và nghệ sĩ',pick:'C',side:'ủng hộ C',w:['public amenities','heritage','national identity'],
-  arg:'Quảng trường và tượng đài tạo bản sắc cho thành phố, thu hút du khách, là nơi người dân gặp gỡ miễn phí.',
-  by:'ph',crit:'Lợi ích du lịch rất khó đo, trong khi chi phí thì rõ ràng.',
-  rep:'Có thể kêu gọi doanh nghiệp tài trợ để giảm phần ngân sách nhà nước; nhiều thành phố thu hút du khách chính nhờ biểu tượng của mình.',
-  m:['Bản sắc, du khách, chỗ gặp gỡ','Lợi ích khó đo, chi phí rõ','Doanh nghiệp tài trợ'],si:[2]}];
-const PH=[['arg','Lập luận'],['crit','Phản biện'],['rep','Đáp lại']];
-let TL=[];CR.forEach((r,i)=>PH.forEach((p,j)=>TL.push({i,t:p[0]})));TL.push({t:'vote'});TL.push({t:'si'});
-const VOTES={A:0,B:0,C:0};
+/* one proposition: the city has 500 tỷ (A metro · B district hospital · C statue + square); each motion is one role's case.
+   motion: motion graphic, question, proposer [seat, view, keywords], agree branch (others criticise), object branch (proposer + allies persuade),
+   answer 'A'|'B'|'AB', what the class settles, why each wrong pick is wrong, Ideas Bank keys, which prompt it serves */
+const MOT=[
+ {mg:'metro',q:'Dùng 500 tỷ xây thêm một đoạn metro (A)?',pro:['ph','Ngân sách có hạn: metro chở hàng nghìn người mỗi giờ, phục vụ hàng chục năm',["taxpayers' money",'opportunity cost','cost-effective']],
+  agree:[['bs','Metro mất nhiều năm mới chạy, còn người bệnh cần chữa ngay bây giờ',['urgent needs']],['ld','Vé đắt thì người nghèo vẫn đi xe máy',['affordable']],['nd','Dân dọc tuyến chịu công trường nhiều năm',['disruption']]],
+  oppose:[['ph','Chính vì lâu mới xong nên phải bắt đầu sớm; bệnh viện nâng cấp dần bằng ngân sách hằng năm',['long-term investment']],['dn','Bớt tắc đường, cửa hàng quanh ga đông khách',['ease traffic congestion']],['nd','Khảo sát Cát Linh: khoảng 60% khách trước đây đi xe máy',['public transport']]],
+  ans:'A',fin:'Metro phải bắt đầu sớm; bệnh viện nâng cấp dần bằng ngân sách hằng năm',
+  why:{B:'Bỏ metro thì tắc đường kéo dài hàng chục năm nữa',AB:'500 tỷ không đủ chia đôi: mỗi bên đều dở dang'},src:['metro'],for:'Gạch cho Đề 1'},
+ {mg:'hospital',q:'Dùng 500 tỷ nâng cấp bệnh viện quận (B)?',pro:['bs','Y tế là thiết yếu: bệnh viện quá tải thì người nghèo không được chữa kịp',['allocate funds to','public goods','market failure']],
+  agree:[['dn','Bệnh viện tư có thể làm, nhà nước không cần bỏ tiền',['private sector']],['ph','Nâng cấp xong vẫn quá tải nếu thiếu bác sĩ',['staff shortage']],['nt','Dồn hết cho y tế thì không còn chỗ vui chơi chung',['public amenities']]],
+  oppose:[['bs','Bệnh viện tư chỉ phục vụ người trả được tiền; nhà nước phải lo phần thị trường bỏ trống',['market failure']],['ld','Người lao động ốm không được chữa thì mất việc',['basic services']],['ph','Chữa sớm rẻ hơn chữa muộn',['cost-effective']]],
+  ans:'A',fin:'Y tế cơ bản là việc của nhà nước: tư nhân bỏ trống người nghèo',
+  why:{B:'Giao tư nhân thì người nghèo không được chữa',AB:'Tư nhân vẫn không phục vụ người không trả được tiền'},src:['goods','notax'],for:'Gạch cho Đề 2'},
+ {mg:'salary',q:'Xây metro vì lợi ích kinh tế của thành phố (A)?',pro:['dn','Metro giảm tắc đường, người lao động đi làm xa hơn, cửa hàng quanh ga đông khách',['infrastructure','long-term investment','ease traffic congestion']],
+  agree:[['ld','Vé đắt, giá nhà quanh ga tăng đẩy người nghèo ra xa',['affordable housing']],['ph','Lợi ích kinh tế lâu mới thấy',['long-term']],['bs','Bụi và tiếng ồn công trường hại sức khỏe',['air pollution']]],
+  oppose:[['dn','Trợ giá vé, dành đất quanh ga cho nhà ở xã hội',['subsidise']],['ph','Đầu tư dài hạn: lợi ích kéo dài hàng chục năm',['long-term investment']],['nd','Mỗi ngày đỡ tắc là đỡ mất thời gian, xăng xe',['commute']]],
+  ans:'AB',fin:'Xây metro, kèm trợ giá vé và nhà ở xã hội quanh ga',
+  why:{A:'Bỏ qua người nghèo bị đẩy ra xa',B:'Bỏ metro thì mất cả lợi ích kinh tế lẫn đi lại'},src:['jobs','subsidy'],for:'Gạch cho Đề 1'},
+ {mg:'statue',q:'Không xây tượng đài, dồn tiền cho người cần nhất?',pro:['ld','Tượng đài không giúp ai khỏe hơn hay đi lại rẻ hơn',['public spending','redistribute wealth','prestige project']],
+  agree:[['nt','Quảng trường miễn phí cũng là phúc lợi cho người nghèo',['public amenities']],['dn','Biểu tượng thành phố hút du khách',['attract tourists']],['nd','Thành phố cần chỗ tổ chức lễ hội',['community']]],
+  oppose:[['ld','Một công viên nhỏ rẻ hơn nhiều mà vẫn có cùng lợi ích',['cost-effective']],['bs','Tiền tượng đài bằng cả một khoa bệnh viện',['opportunity cost']],['ph','Nhu cầu thiết yếu phải đi trước',['priorities']]],
+  ans:'AB',fin:'Không xây tượng đài lớn; làm công viên, quảng trường nhỏ miễn phí, phần còn lại cho nhu cầu thiết yếu',
+  why:{A:'Bỏ hết không gian chung thì người nghèo mất chỗ vui chơi miễn phí',B:'Tượng đài lớn tốn tiền mà ít người được lợi'},src:['cost','culture'],for:'Kho gạch · đề chi tiêu công'},
+ {mg:'museum',q:'Dùng 500 tỷ xây tượng đài và quảng trường trung tâm (C)?',pro:['nt','Tạo bản sắc, hút du khách, cho dân chỗ gặp gỡ miễn phí',['public amenities','heritage','national identity']],
+  agree:[['ph','Lợi ích du lịch rất khó đo, trong khi chi phí thì rõ ràng',['opportunity cost']],['bs','Bệnh viện còn quá tải, nên ưu tiên trước',['allocate funds to']],['ld','Công trình biểu tượng không giúp người cần nhất',['prestige project']]],
+  oppose:[['nt','Kêu gọi doanh nghiệp tài trợ để giảm phần ngân sách',['sponsorship']],['dn','Nhiều thành phố hút du khách nhờ biểu tượng của mình',['landmark']],['nd','Có chỗ đi dạo miễn phí mỗi tối',['free public space']]],
+  ans:'B',fin:'Tiền có hạn: ưu tiên y tế, giao thông; tượng đài chỉ làm khi có nhà tài trợ',
+  why:{A:'Bỏ qua chi phí cơ hội: bệnh viện còn quá tải',AB:'500 tỷ không đủ làm cả tượng đài lẫn việc thiết yếu'},src:['cost','artcrit'],for:'Kho gạch · đề chi tiêu công'}];
+const PICK={A:'A · Theo bên đề xuất',B:'B · Theo bên phản biện',AB:'Kết hợp hai bên'};
+/* each motion is a run of phases: proposal, chair asks, (objects: one persuasion, ask again ... until the chair agrees), three critiques, vote.
+   The chair's answers per motion live in data-an{i} ('o' object / 'a' agree); an unanswered ask counts as agree. */
+let TL=[];
+function buildTL(s){TL=[];MOT.forEach((M,x)=>{const i=x+1,an=s.dataset['an'+i]||'';TL.push({i,t:'pro'});
+  for(let r=0;;r++){TL.push({i,t:'ask',r});if(an[r]==='o'&&r<3){TL.push({i,t:'per',j:r});continue}break}
+  [0,1,2].forEach(j=>TL.push({i,t:'crit',j}));TL.push({i,t:'vote'})});s.dataset.steps=TL.length}
 /* ---------- the meeting room, drawn as motion graphics (viewBox 1000×380, seen from the chair at the near end of the table) ---------- */
 const ROOM=(()=>{
   const W=1000,H=270;
@@ -288,43 +305,61 @@ const ROOM=(()=>{
   </svg>`;
   const tags=ids.map(id=>{const P=at(id);return `<span class="crn" data-seat="${id}" style="left:${(P.x/W*100).toFixed(2)}%;top:86%">${SEATN[id]}</span>`}).join('');
   return {svg,tags,px:id=>at(id).x/W,py:.36}})();
-(()=>{const s=$('#sIdeas');s.dataset.steps=TL.length;
-  s.innerHTML=`<div class="hdr"><h2>Phiên họp: thành phố có 500 tỷ đồng</h2><div class="timer sm2" data-sec="480" data-label="Vòng 1"></div><div class="idots">${CR.map((r,i)=>`<i data-i="${i}"></i>`).join('')}</div></div>
+(()=>{const s=$('#sIdeas');buildTL(s);
+  s.innerHTML=`<div class="hdr"><h2>Phiên họp: thành phố có 500 tỷ đồng</h2><div class="idots">${MOT.map((m,i)=>`<i data-i="${i+1}"></i>`).join('')}</div></div>
   <div class="croom">
-   <div class="crscreen"><div class="scr in kn"><span class="lab">Kiến nghị · chọn một</span><div class="kopt">${Object.entries(OPT).map(([k,o])=>`<span class="ko" data-k="${k}"><span class="mg" data-mg="${o[0]}"></span><i>${k}</i><b>${o[1]}</b></span>`).join('')}</div></div></div>
+   <div class="crscreen">${MOT.map((m,i)=>`<div class="scr" data-i="${i+1}"><span class="mg" data-mg="${m.mg}"></span><div><span class="lab">Tờ trình ${i+1} / ${MOT.length}</span><p class="mq2">${m.q}</p><span class="mfor${m.for.startsWith('Gạch')?' hot':''}">${m.for}</span></div></div>`).join('')}</div>
    <div class="crcam">${ROOM.svg}${ROOM.tags}</div>
    <div class="crbub"></div>
-   <div class="dans"><div class="ans in" data-i="1"><span class="lab">Gom lập luận thành Super Ideas</span>${CR.map(r=>`<p class="sim"><b>${r.name}</b><span>${r.m[0]}</span><span class="simc">${r.si.map(k=>sic(k)).join('')}</span></p>`).join('')}</div></div>
+   <div class="dans">${MOT.map((m,i)=>`<div class="ans" data-i="${i+1}"><p class="av"><b>Chốt: ${PICK[m.ans]}</b> · ${m.fin}</p>${m.src.map(k=>`<p class="asrc"><span class="lab">Ideas Bank · ${SRC[k][0]}</span>${SRC[k][1]}</p>`).join('')}</div>`).join('')}</div>
   </div>
   <div class="desk"><span class="mg" data-mg="chair"></span>
-   <div class="dask"><span class="lab">Cả lớp</span><p class="dq"></p><div class="vbtn">${['A','B','C'].map(k=>`<button class="vote" data-v="${k}">${k} · <b>0</b></button>`).join('')}</div></div>
-   <div class="crmin"><span class="lab">Biên bản</span><div class="mtab"><div class="mth"><span></span><span>Lập luận</span><span>Phản biện</span><span>Đáp lại</span></div><div class="mtb"></div></div></div>
+   <div class="dask"><span class="lab">Chủ tọa (cả lớp)</span><p class="dq"></p><div class="vbtn"></div><p class="dfb"></p></div>
+   <div class="crmin"><span class="lab">Biên bản</span><ol class="mlog"></ol></div>
   </div>`;
-  /* vote: each click adds one hand for that option; shift-click takes one away */
-  s.addEventListener('click',e=>{if(editing())return;const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
-    const k=b.dataset.v;VOTES[k]=Math.max(0,VOTES[k]+(e.shiftKey?-1:1));$('b',b).textContent=VOTES[k];SFX.pop(3);STEP.sIdeas(s,stepOf(s),true)})})();
-STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{t:'idle'},R=P.i!=null?CR[P.i]:null;
-  const vote=P.t==='vote',si=P.t==='si';
-  /* who has the floor */
-  const sp=R?(P.t==='crit'?R.by:R.id):'';
-  const tb=$('.crbub',s),key=String(n);
-  if(tb.dataset.key!==key){tb.dataset.key=key;const kB=P.t==='crit';tb.className='crbub'+(R?' k'+(kB?'B':'A')+(ROOM.px(sp)>.5?' L':' R'):'');
-    tb.innerHTML=R?`<span class="sptag">${P.t==='arg'?'Lập luận · '+R.name+' · '+R.side:P.t==='crit'?'Phản biện · '+SEATN[R.by]+' → '+SEATN[R.id]:'Đáp lại · '+R.name}</span><p class="dv">${P.t==='arg'?R.arg:P.t==='crit'?'"'+R.crit+'"':R.rep}</p>${P.t==='arg'?`<div class="idk">${R.w.map(w=>`<span>${w}</span>`).join('')}</div>`:''}`:''}
-  {const cam=$('.crcam',s);if(sp){const z=1.75,px=ROOM.px(sp)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
+  /* the chair's buttons: agree / object at step 2, A / B / both at step 6 */
+  s.addEventListener('click',e=>{if(editing())return;const i=+s.dataset.mi,M=MOT[i-1];if(!i)return;
+    const c=e.target.closest('[data-c]');if(c&&s.classList.contains('kchair')){const n=stepOf(s),P=TL[n-1];
+      s.dataset['an'+i]=(s.dataset['an'+i]||'').slice(0,P.r)+c.dataset.c;buildTL(s);SFX.ding();setStep(s,n+1);return}
+    const b=e.target.closest('.vote[data-v]');if(!b||!s.classList.contains('kvote'))return;
+    if(b.dataset.v===M.ans){s.dataset['ok'+i]=1;$('.dfb',s).textContent='';SFX.chime();STEP.sIdeas(s,stepOf(s),true)}
+    else{b.classList.add('no');$('.dfb',s).textContent='Chưa đúng: '+M.why[b.dataset.v]+'. Chọn lại.';SFX.thud()}})})();
+STEP.sIdeas=(s,n,quiet)=>{const P=n?TL[n-1]:{i:1,t:'idle'},i=P.i,M=MOT[i-1];s.dataset.mi=i;
+  if(P.t!=='vote')delete s.dataset['ok'+i];
+  const ok=!!s.dataset['ok'+i],an=s.dataset['an'+i]||'';
+  const hist=TL.slice(0,n).filter(q=>q.i===i);   /* this motion's phases so far, current one last */
+  const on=sel=>$$(sel,s).forEach(x=>{const j=+x.dataset.i;x.classList.toggle('in',j===i);x.classList.toggle('gone',j<i)});on('.scr');on('.ans');
+  /* who has the floor: proposer, persuaders (A, green) while the chair objects, critics (B, orange) once the chair agrees */
+  const cur=P.t==='pro'?[...M.pro,'A','Đề xuất']:P.t==='per'?[...M.oppose[P.j],'A','Thuyết phục · lượt '+(P.j+1)]:P.t==='crit'?[...M.agree[P.j],'B','Phản biện · lượt '+(P.j+1)]:null;
+  const tb=$('.crbub',s),key=n+':'+i;
+  if(tb.dataset.key!==key){tb.dataset.key=key;tb.className='crbub'+(cur?' k'+cur[3]+(ROOM.px(cur[0])>.5?' L':' R'):'');
+    tb.innerHTML=cur?`<span class="sptag">${cur[4]} · ${SEATN[cur[0]]}</span><p class="dv">${cur[1]}</p><div class="idk">${cur[2].map(w=>`<span>${w}</span>`).join('')}</div>`:''}
+  const spoke={};hist.forEach(q=>{const t=q.t==='pro'?[M.pro[0],'A']:q.t==='per'?[M.oppose[q.j][0],'A']:q.t==='crit'?[M.agree[q.j][0],'B']:null;if(t)spoke[t[0]]=spoke[t[0]]||t[1]});
+  const talk=cur?cur[0]:'';
+  {const cam=$('.crcam',s);if(talk){const z=1.75,px=ROOM.px(talk)*100,py=ROOM.py*100,cl=v=>Math.max((1-z)*100,Math.min(0,v));
     cam.style.transform=`translate(${cl(50-z*px)}%,${cl(50-z*py)}%) scale(${z})`}else cam.style.transform=''}
-  /* seats: roles that have argued hold up their option letter */
-  const done=TL.slice(0,n).filter(q=>q.t==='arg').map(q=>CR[q.i]);const pick={};done.forEach(r=>pick[r.id]=r.pick);
-  $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat;x.classList.toggle('upA',!!pick[id]&&!(P.t==='crit'&&id===sp));x.classList.toggle('upB',P.t==='crit'&&id===sp);x.classList.toggle('talk',sp===id)});
-  $$('.dl .bdg text',s).forEach(t=>{t.textContent=pick[t.closest('.dl').dataset.seat]||''});
-  $$('.ko',s).forEach(o=>o.classList.toggle('on',!!R&&P.t==='arg'&&R.pick===o.dataset.k||(R&&P.t==='arg'&&R.id==='ld'&&o.dataset.k==='C')));
-  /* minutes: one row per role, columns filled as the turns go; last 3 rows */
-  const rows=CR.map((r,i)=>{const k=TL.slice(0,n).filter(q=>q.i===i).length;return k?`<div class="mtr${P.i===i?' cur':''}"><b>${SEATN[r.id]}</b>${[0,1,2].map(j=>`<span class="m${j}">${j<k?r.m[j]:''}</span>`).join('')}</div>`:''}).filter(Boolean);
-  $('.mtb',s).innerHTML=rows.slice(-2).join('');
-  s.classList.toggle('kvote',vote);s.classList.toggle('kreveal',si);s.classList.toggle('kchair',false);
-  $('.dq',s).textContent=vote?'Biểu quyết · không có đáp án duy nhất':si?'Lập luận nào dùng được cho nhiều đề?':R?`Lượt ${P.i+1}/5 · ${PH.find(p=>p[0]===P.t)[1]}`:'Lập luận → bị phản biện → đáp lại';
-  const tot=VOTES.A+VOTES.B+VOTES.C,mx=Math.max(VOTES.A,VOTES.B,VOTES.C);$$('.vote[data-v]',s).forEach(x=>x.classList.toggle('right',(vote||si)&&tot>0&&VOTES[x.dataset.v]===mx));
-  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',R?j<P.i:(vote||si));d.classList.toggle('cur',!!R&&j===P.i)});
-  if(quiet)return;si?SFX.chime():vote?SFX.ding():P.t==='arg'?SFX.thud():P.t==='crit'?SFX.whoosh():n?SFX.pop(4):SFX.tick()};
+  $$('[data-seat]',s).forEach(x=>{const id=x.dataset.seat,sd=spoke[id];x.classList.toggle('upA',sd==='A');x.classList.toggle('upB',sd==='B');x.classList.toggle('talk',talk===id)});
+  $$('.dl .bdg text',s).forEach(t=>{t.textContent=spoke[t.closest('.dl').dataset.seat]||''});
+  /* minutes: who spoke, key words, each answer of the chair, what was settled */
+  const L=[];hist.forEach((q,x)=>{
+    if(q.t==='pro')L.push(`<li class="mgA"><b>${SEATN[M.pro[0]]}</b> · <i>${M.pro[2][0]}</i></li>`);
+    else if(q.t==='ask'&&x<hist.length-1){const o=an[q.r]==='o';L.push(`<li class="mgch"><b>Chủ tịch</b> ${q.r===0?(o?'phản đối':'đồng tình'):(o?'chưa đồng ý':'đồng ý')}</li>`)}
+    else if(q.t==='per')L.push(`<li class="mgA"><b>${SEATN[M.oppose[q.j][0]]}</b> · <i>${M.oppose[q.j][2][0]}</i></li>`);
+    else if(q.t==='crit')L.push(`<li class="mgB"><b>${SEATN[M.agree[q.j][0]]}</b> · <i>${M.agree[q.j][2][0]}</i></li>`)});
+  if(ok)L.push(`<li class="mgfin"><b>Chốt:</b> ${PICK[M.ans]}</li>`);const ml=$('.mlog',s),K=4;ml.start=Math.max(1,L.length-K+1);ml.innerHTML=L.slice(-K).join('');
+  /* the chair's desk */
+  const ask=P.t==='ask',vote=P.t==='vote';
+  s.classList.toggle('kchair',ask);s.classList.toggle('kvote',vote&&!ok);s.classList.toggle('kreveal',ok);
+  $('.dq',s).textContent=ask?(P.r===0?'Đồng tình hay phản đối?':P.r<3?'Đã bị thuyết phục chưa?':'Các bên đã thuyết phục xong.'):vote?(ok?'Ghi câu tiếng Anh vào Ideas Bank.':'Em chốt phương án nào?'):P.t==='per'?'Phản đối → các bên thuyết phục':P.t==='crit'?'Đồng ý → các bên phản biện':'';
+  const vb=$('.vbtn',s);const want=vote?'v':ask?'c'+P.r:'';
+  if(vb.dataset.mode!==want+':'+i){vb.dataset.mode=want+':'+i;$('.dfb',s).textContent='';
+    vb.innerHTML=vote?['A','B','AB'].map(v=>`<button class="vote" data-v="${v}">${PICK[v]}</button>`).join(''):
+      ask?(P.r===0?`<button class="vote" data-c="a">Đồng tình</button><button class="vote" data-c="o">Phản đối</button>`:
+        `<button class="vote" data-c="a">Đồng ý</button>${P.r<3?'<button class="vote" data-c="o">Chưa đồng ý</button>':''}`):''}
+  if(ask)$$('.vote[data-c]',s).forEach(x=>x.classList.toggle('me',an[P.r]===x.dataset.c));
+  $$('.vote[data-v]',s).forEach(x=>x.classList.toggle('right',ok&&x.dataset.v===M.ans));
+  $$('.idots i',s).forEach(d=>{const j=+d.dataset.i;d.classList.toggle('dn',j<i||(j===i&&ok));d.classList.toggle('cur',j===i)});
+  if(quiet)return;vote||ask?SFX.tick():P.t==='pro'?SFX.thud():n?SFX.pop(Math.min(hist.length,6)):SFX.tick()};
 
 /* ================= P4 · build each prompt's house: pick 1–2 axes as the foundation, raise the frame, lay idea bricks, roof = opinion ================= */
 const HQ=['Ai hưởng lợi? Bao nhiêu người, bao lâu?','Ai trả tiền? Lấy mất của việc gì?','Tư nhân có tự làm được không?'];
@@ -340,14 +375,8 @@ const HOUSE={
   b:[[1,0,1,'Người làm vất vả giữ hết tiền công',0],[1,1,4,'Trẻ nhà nghèo học miễn phí → thoát nghèo',4],[1,1,5,'Ai cũng dùng đèn đường, đê điều',6],
    [2,0,1,'Thuế quá cao → nản làm, chuyển tiền ra nước ngoài',3],[2,1,1,'Thu nhập cao đóng nhiều hơn (lũy tiến)',4],
    [3,0,5,'Tự trả trường tư, viện tư',0],[3,1,1,'Tư nhân không làm đèn đường, đê: không có lãi',6],[3,1,5,'Không thuế: chỉ người có tiền mới được học',4]],
-  roof:'Không đồng ý: cần thuế; câu hỏi là đóng bao nhiêu, chi ra sao'},
- C:{type:'To what extent',en:'Training <b>65-year-olds</b> to use computers would be a good use of <b>government money</b>. To what extent do you agree or disagree?',
-  ax:[1],side:['Không đáng chi','Đáng chi'],q:HQ,kn:['Ngân sách · Dịch vụ công',['Chi phí cơ hội: chi chỗ này thì bớt chỗ kia','Thủ tục trên VNeID, lương hưu qua tài khoản','Lớp ở nhà văn hóa rẻ hơn nhiều một phòng học mới','Bridge the digital divide: thu hẹp khoảng cách số']],
-  b:[[1,0,4,'Người trẻ dùng kỹ năng nhiều năm hơn',1],[1,1,2,'Tự làm thủ tục trên VNeID',4],[1,1,5,'Nhận ra lừa đảo, bớt cô đơn',5],
-   [2,0,1,'Tiền đó cho trường, viện thì hơn',1],[2,1,1,'Lớp ở nhà văn hóa: chi phí nhỏ',1],
-   [3,0,5,'Con cháu dạy miễn phí',0],[3,1,5,'Nhiều người sống xa con cháu',4],[3,1,2,'Ngân hàng, nhà mạng chỉ dạy ứng dụng của họ',6]],
-  roof:'Đồng ý: chi phí nhỏ, lợi ngay, đỡ chi sau này'}};
-const BSTEPS=['Móng: 1 trục gần đề nhất','Tầng: 3 câu hỏi để brainstorm','Gạch: ý, ghi rõ lăng kính','Mái: quan điểm cá nhân'];
+  roof:'Không đồng ý: cần thuế; câu hỏi là đóng bao nhiêu, chi ra sao'}};
+const BSTEPS=['Móng: 1 trục gần đề nhất','Tầng nhà: 3 câu hỏi để nghĩ ý','Gạch: ý, ghi rõ lăng kính','Mái: quan điểm cá nhân'];
 $$('.slide.bhouse').forEach(s=>{const D=HOUSE[s.dataset.task],N=D.b.length,roofS=4+N;s.dataset.steps=roofS;
   const cell=(f,side)=>D.b.map((x,k)=>[x,k]).filter(([x])=>x[0]===f&&x[1]===side).map(([x,k])=>`<span class="bk" data-s="${4+k}" style="--ac:${AXC[x[2]-1]}"><i>${x[2]}</i><span>${esc(x[3])}</span>${x[4]?`<em class="bsi" style="--sc:${SI[x[4]-1][4]}">SI ${x[4]}</em>`:''}</span>`).join('');
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
@@ -697,12 +726,12 @@ vbc.onclick=()=>{const all=$$('.vt',slides[cur]).filter(x=>x.offsetParent);all.f
    Every writing slide carries data-ws (1–4); the bar in its header shows where the class is.
    SAMP = sample essays (graded 7.0 with the ielts-writing-grader skill, see sample-grading.md); WR = the guided body paragraph,
    its sentences identical to the same paragraph in SAMP. Both are generated from one source so they cannot drift apart. */
-const SAMP={"A": ["Traffic congestion has become a daily problem in many large cities. Some people believe that governments should spend money on rail lines, such as train and subway networks, while others argue that building more and wider roads is a better way to <span class=\"vb\">ease traffic congestion</span>. In my opinion, although wider roads bring quick relief, rail lines are the better <span class=\"vb\">long-term investment</span>.", "<span class=\"cp\"><b>Admittedly,</b> wider roads can be built quickly and cheaply. This speed and low cost allow governments to reduce congestion within a few years without spending as much <span class=\"vb\">taxpayers' money</span> as a rail line requires.</span> <span class=\"rp\"><b>However,</b> this relief rarely lasts, <b>because</b> wider roads also make driving faster and more convenient. Faster, more convenient driving encourages more people to buy motorbikes and cars and to use them more often. These extra vehicles soon fill the new lanes, <b>so</b> within a few years the wider roads are as congested as before. Such a quick return of congestion means that the money spent on wider roads buys only temporary relief, a pattern known as <span class=\"vb\">induced demand</span>.</span>", "Rail lines, <b>by contrast,</b> reduce congestion at its source, <b>because</b> they move large numbers of people without using road space. Such efficiency makes rail lines highly <span class=\"vb\">cost-effective</span>: a single train carries around a thousand passengers, <b>so</b> every dong of public money moves far more people than it would on a new road. Many of these passengers are <span class=\"vb\">commuters</span> who used to ride motorbikes: on Hanoi's Cat Linh – Ha Dong line, <b>for example,</b> around 60% of passengers say they have given up their motorbikes to take the train. Fewer motorbikes on the roads mean faster journeys and cleaner air for everyone, including those who still drive. Faster journeys <b>also</b> widen the area in which people can work and shop, <b>so</b> businesses around each station gain more customers and hire more staff. <b>As a result,</b> the money spent on a rail line keeps generating income and jobs for the whole city for decades.", "<b>In conclusion,</b> wider roads can reduce congestion quickly and cheaply, but their benefits soon disappear as the new lanes attract more vehicles. Rail lines cost more at first, yet they carry far more people for every dong spent and support jobs around their stations for decades. I <b>therefore</b> believe that governments should give priority to rail lines in large cities and build wider roads mainly in rural areas, where trains are too expensive to build."], "B": ["It is sometimes argued that people should be able to keep all the money they earn and should not have to pay any tax to the state. Although I understand why this idea appeals to many workers, I completely disagree with it, <b>because</b> tax pays for services that no individual could provide alone and gives every child a fair start in life.", "<span class=\"cp\"><b>Admittedly,</b> people who work hard often feel that every dong they earn should belong to them. This feeling is understandable, <b>since</b> very high taxes can discourage people from working harder and can push wealthy individuals to move their money abroad.</span> <span class=\"rp\"><b>However,</b> this argument is about how much tax people should pay, not about whether they should pay any at all. Paying no tax at all would leave no money for <span class=\"vb\">public goods</span> such as street lights, flood defences and rural roads. Such goods benefit everyone, but <b>because</b> a private company cannot charge each person who uses them, it has no incentive to provide them. Only <span class=\"vb\">tax revenue</span> can fill this gap, <b>so</b> even people who earn a great deal depend on the taxes they pay.</span>", "<b>More importantly,</b> tax helps to give every child a fair start in life. This fair start is funded through <span class=\"vb\">progressive taxation</span>: people with high incomes contribute more, and the money pays for free public schooling and health insurance for low-income families. Free schooling of this kind already exists in Vietnam, where students at public schools have paid no tuition fees since September 2025. Without these fees, children from poor households can stay in school longer instead of leaving early to work. A longer education gives them the skills to find better-paid jobs, <b>so</b> they are less likely to remain in poverty as adults. <b>In this way,</b> tax prevents poverty from passing from one generation to the next, which benefits the whole of society, including the people who pay the most.", "<b>In conclusion,</b> I completely disagree that people should keep all their income and pay no tax. Tax pays for public goods that private companies will not provide, and it gives children from poor families the education they need to escape poverty. The real question, <b>therefore,</b> is not whether people should pay tax but how much they should pay and how well the government spends it."], "C": ["As more and more everyday services move online, some people believe that teaching people over 65 to use computers would be a good use of government money. I agree with this view, <b>because</b> such classes cost little and help people over 65 manage their own affairs and stay safe in a digital world.", "<span class=\"cp\">Critics argue that this money would be better spent on young people, who will use new skills for far more years. Young people, they add, can teach people over 65 in their own families for free.</span> <span class=\"rp\"><b>However,</b> this free help is often unavailable, <b>because</b> many people over 65 in Vietnam live apart from their children and grandchildren, who have moved to big cities for work. Without family members nearby, these people have no one at home to teach them, <b>so</b> a public class is their only realistic option. Such classes are not expensive: a basic course at a local community centre costs far less than a new classroom or hospital ward. The <span class=\"vb\">opportunity cost</span> for young people is <b>therefore</b> small, <b>while</b> the benefit for people over 65 is immediate.</span>", "<b>More importantly,</b> many public services in Vietnam have moved online. Residence registration, <b>for instance,</b> is now done through the VNeID app, and many pensions are paid directly into bank accounts. These tools are difficult for many people over 65, who then have to rely on others or wait in long queues at government offices. This dependence could be ended by simple computer classes, which would help to <span class=\"vb\">bridge the digital divide</span> and let them manage such tasks on their own. The same skills would <b>also</b> help them keep in touch with their families and recognise online scams, which often target their age group. Fewer lonely or cheated people over 65 would mean lower spending on healthcare and on dealing with fraud later, <b>so</b> a small amount of money spent now would save the state much more in the future.", "<b>In conclusion,</b> I agree that training people over 65 to use computers is a good use of government money. The classes are cheap, they help people over 65 who live far from their families, and they allow them to use online public services safely. Such training would bring the greatest benefit if it were offered free of charge in every local community."]};
-const WR={"A": {"tree": "Thân bài 2 · lập luận chính", "mg": "metro", "rebut": false, "S": [["Câu chủ đề · Tầng 1", "br", "Đường sắt giảm tắc tận gốc: chở người mà không chiếm mặt đường", "Rail lines, by contrast, reduce congestion …, because they …", "Rail lines, by contrast, reduce congestion at its source, because they move large numbers of people without using road space."], ["Tầng 2 · cơ chế", "q2", "1 tàu ≈ 1.000 người: mỗi đồng tiền công chở nhiều người hơn", "Such efficiency makes rail lines highly …: a single train …, so every dong of public money …", "Such efficiency makes rail lines highly <span class=\"vb\">cost-effective</span>: a single train carries around a thousand passengers, so every dong of public money moves far more people than it would on a new road."], ["Tầng 2 · ví dụ", "q2", "Cát Linh – Hà Đông: khoảng 60% khách đã bỏ xe máy", "Many of these passengers are … who …: on Hanoi's … line, for example, …", "Many of these passengers are <span class=\"vb\">commuters</span> who used to ride motorbikes: on Hanoi's Cat Linh – Ha Dong line, for example, around 60% of passengers say they have given up their motorbikes to take the train."], ["Tầng 3 · hệ quả", "q3", "Bớt xe máy → nhanh hơn, sạch hơn cho mọi người", "Fewer motorbikes on the roads mean … for everyone, including …", "Fewer motorbikes on the roads mean faster journeys and cleaner air for everyone, including those who still drive."], ["Tầng 3 · lan tỏa", "q3", "Đi làm xa hơn → cửa hàng quanh ga đông khách, thuê thêm người", "Faster journeys also widen …, so businesses around each station …", "Faster journeys also widen the area in which people can work and shop, so businesses around each station gain more customers and hire more staff."], ["Hệ quả bao trùm", "q3", "Tiền đầu tư sinh thu nhập, việc làm hàng chục năm", "As a result, the money spent on a rail line keeps …", "As a result, the money spent on a rail line keeps generating income and jobs for the whole city for decades."]]}, "B": {"tree": "Thân bài 1 · phản đề → phản bác", "mg": "salary", "rebut": true, "S": [["Phản đề", "ph", "Làm vất vả → thấy tiền là của mình", "Admittedly, people who … often feel that …", "Admittedly, people who work hard often feel that every dong they earn should belong to them."], ["Phản đề · lý do", "ph", "Thuế quá cao → nản làm, chuyển tiền ra nước ngoài", "This feeling is understandable, since very high taxes can … and can …", "This feeling is understandable, since very high taxes can discourage people from working harder and can push wealthy individuals to move their money abroad."], ["Phản bác · Tầng 1", "rb", "Đề hỏi \"không đóng đồng nào\", không hỏi mức thuế", "However, this argument is about …, not about …", "However, this argument is about how much tax people should pay, not about whether they should pay any at all."], ["Phản bác · Tầng 2", "rb", "Không thuế → không có tiền cho hàng hóa công", "Paying no tax at all would leave no money for … such as …", "Paying no tax at all would leave no money for <span class=\"vb\">public goods</span> such as street lights, flood defences and rural roads."], ["Phản bác · cơ chế", "rb", "Tư nhân không thu tiền từng người được → không làm", "Such goods benefit everyone, but because a private company cannot …, it has no …", "Such goods benefit everyone, but because a private company cannot charge each person who uses them, it has no incentive to provide them."], ["Phản bác · Tầng 3", "rb", "Chỉ thuế lấp được chỗ trống, cả người giàu cũng cần", "Only … can fill this gap, so even people who … depend on …", "Only <span class=\"vb\">tax revenue</span> can fill this gap, so even people who earn a great deal depend on the taxes they pay."]]}, "C": {"tree": "Thân bài 2 · lập luận chính", "mg": "oldphone", "rebut": false, "S": [["Câu chủ đề · Tầng 1", "br", "Dịch vụ công đã lên mạng", "More importantly, many … in Vietnam have moved …", "More importantly, many public services in Vietnam have moved online."], ["Tầng 2 · ví dụ", "q2", "VNeID, lương hưu qua tài khoản ngân hàng", "Residence registration, for instance, is now done through …, and many pensions …", "Residence registration, for instance, is now done through the VNeID app, and many pensions are paid directly into bank accounts."], ["Tầng 2 · cơ chế", "q2", "Khó dùng → phải nhờ người, xếp hàng", "These tools are difficult for …, who then have to …", "These tools are difficult for many people over 65, who then have to rely on others or wait in long queues at government offices."], ["Tầng 2 · giải pháp", "q2", "Lớp học ngắn → tự làm, thu hẹp khoảng cách số", "This dependence could be ended by …, which would help to … and let them …", "This dependence could be ended by simple computer classes, which would help to <span class=\"vb\">bridge the digital divide</span> and let them manage such tasks on their own."], ["Tầng 3 · hệ quả", "q3", "Giữ liên lạc với con cháu, nhận ra lừa đảo", "The same skills would also help them … and …, which …", "The same skills would also help them keep in touch with their families and recognise online scams, which often target their age group."], ["Tầng 3 · tiết kiệm", "q3", "Tốn ít bây giờ, đỡ chi y tế và xử lý lừa đảo sau này", "Fewer lonely or cheated people over 65 would mean …, so a small amount of money spent now …", "Fewer lonely or cheated people over 65 would mean lower spending on healthcare and on dealing with fraud later, so a small amount of money spent now would save the state much more in the future."]]}};
+const SAMP={"A": ["Traffic congestion has become a daily problem in many large cities. Some people believe that governments should spend money on rail lines, such as train and subway networks, while others argue that building more and wider roads is a better way to <span class=\"vb\">ease traffic congestion</span>. In my opinion, although wider roads bring quick relief, rail lines are the better <span class=\"vb\">long-term investment</span>.", "<span class=\"cp\"><b>Admittedly,</b> wider roads can be built quickly and cheaply. This speed and low cost allow governments to reduce congestion within a few years without spending as much <span class=\"vb\">taxpayers' money</span> as a rail line requires.</span> <span class=\"rp\"><b>However,</b> this relief rarely lasts, <b>because</b> wider roads also make driving faster and more convenient. Faster, more convenient driving encourages more people to buy motorbikes and cars and to use them more often. These extra vehicles soon fill the new lanes, <b>so</b> within a few years the wider roads are as congested as before. Such a quick return of congestion means that the money spent on wider roads buys only temporary relief, a pattern known as <span class=\"vb\">induced demand</span>.</span>", "Rail lines, <b>by contrast,</b> reduce congestion at its source, <b>because</b> they move large numbers of people without using road space. Such efficiency makes rail lines highly <span class=\"vb\">cost-effective</span>: a single train carries around a thousand passengers, <b>so</b> every dong of public money moves far more people than it would on a new road. Many of these passengers are <span class=\"vb\">commuters</span> who used to ride motorbikes: on Hanoi's Cat Linh – Ha Dong line, <b>for example,</b> around 60% of passengers say they have given up their motorbikes to take the train. Fewer motorbikes on the roads mean faster journeys and cleaner air for everyone, including those who still drive. Faster journeys <b>also</b> widen the area in which people can work and shop, <b>so</b> businesses around each station gain more customers and hire more staff. <b>As a result,</b> the money spent on a rail line keeps generating income and jobs for the whole city for decades.", "<b>In conclusion,</b> wider roads can reduce congestion quickly and cheaply, but their benefits soon disappear as the new lanes attract more vehicles. Rail lines cost more at first, yet they carry far more people for every dong spent and support jobs around their stations for decades. I <b>therefore</b> believe that governments should give priority to rail lines in large cities and build wider roads mainly in rural areas, where trains are too expensive to build."], "B": ["It is sometimes argued that people should be able to keep all the money they earn and should not have to pay any tax to the state. Although I understand why this idea appeals to many workers, I completely disagree with it, <b>because</b> tax pays for services that no individual could provide alone and gives every child a fair start in life.", "<span class=\"cp\"><b>Admittedly,</b> people who work hard often feel that every dong they earn should belong to them. This feeling is understandable, <b>since</b> very high taxes can discourage people from working harder and can push wealthy individuals to move their money abroad.</span> <span class=\"rp\"><b>However,</b> this argument is about how much tax people should pay, not about whether they should pay any at all. Paying no tax at all would leave no money for <span class=\"vb\">public goods</span> such as street lights, flood defences and rural roads. Such goods benefit everyone, but <b>because</b> a private company cannot charge each person who uses them, it has no incentive to provide them. Only <span class=\"vb\">tax revenue</span> can fill this gap, <b>so</b> even people who earn a great deal depend on the taxes they pay.</span>", "<b>More importantly,</b> tax helps to give every child a fair start in life. This fair start is funded through <span class=\"vb\">progressive taxation</span>: people with high incomes contribute more, and the money pays for free public schooling and health insurance for low-income families. Free schooling of this kind already exists in Vietnam, where students at public schools have paid no tuition fees since September 2025. Without these fees, children from poor households can stay in school longer instead of leaving early to work. A longer education gives them the skills to find better-paid jobs, <b>so</b> they are less likely to remain in poverty as adults. <b>In this way,</b> tax prevents poverty from passing from one generation to the next, which benefits the whole of society, including the people who pay the most.", "<b>In conclusion,</b> I completely disagree that people should keep all their income and pay no tax. Tax pays for public goods that private companies will not provide, and it gives children from poor families the education they need to escape poverty. The real question, <b>therefore,</b> is not whether people should pay tax but how much they should pay and how well the government spends it."]};
+const WR={"A": {"tree": "Thân bài 2 · lập luận chính", "mg": "metro", "rebut": false, "S": [["Câu chủ đề", "br", "Đường sắt giảm tắc tận gốc: chở người mà không chiếm mặt đường", "Rail lines, by contrast, reduce congestion …, because they …", "Rail lines, by contrast, reduce congestion at its source, because they move large numbers of people without using road space."], ["Mắt xích · cơ chế", "q2", "1 tàu ≈ 1.000 người: mỗi đồng tiền công chở nhiều người hơn", "Such efficiency makes rail lines highly …: a single train …, so every dong of public money …", "Such efficiency makes rail lines highly <span class=\"vb\">cost-effective</span>: a single train carries around a thousand passengers, so every dong of public money moves far more people than it would on a new road."], ["Mắt xích · ví dụ", "q2", "Cát Linh – Hà Đông: khoảng 60% khách đã bỏ xe máy", "Many of these passengers are … who …: on Hanoi's … line, for example, …", "Many of these passengers are <span class=\"vb\">commuters</span> who used to ride motorbikes: on Hanoi's Cat Linh – Ha Dong line, for example, around 60% of passengers say they have given up their motorbikes to take the train."], ["Mắt xích · hệ quả", "q3", "Bớt xe máy → nhanh hơn, sạch hơn cho mọi người", "Fewer motorbikes on the roads mean … for everyone, including …", "Fewer motorbikes on the roads mean faster journeys and cleaner air for everyone, including those who still drive."], ["Mắt xích · lan tỏa", "q3", "Đi làm xa hơn → cửa hàng quanh ga đông khách, thuê thêm người", "Faster journeys also widen …, so businesses around each station …", "Faster journeys also widen the area in which people can work and shop, so businesses around each station gain more customers and hire more staff."], ["Hệ quả bao trùm", "q3", "Tiền đầu tư sinh thu nhập, việc làm hàng chục năm", "As a result, the money spent on a rail line keeps …", "As a result, the money spent on a rail line keeps generating income and jobs for the whole city for decades."]]}, "B": {"tree": "Thân bài 1 · phản đề → phản bác", "mg": "salary", "rebut": true, "S": [["Phản đề", "ph", "Làm vất vả → thấy tiền là của mình", "Admittedly, people who … often feel that …", "Admittedly, people who work hard often feel that every dong they earn should belong to them."], ["Phản đề · lý do", "ph", "Thuế quá cao → nản làm, chuyển tiền ra nước ngoài", "This feeling is understandable, since very high taxes can … and can …", "This feeling is understandable, since very high taxes can discourage people from working harder and can push wealthy individuals to move their money abroad."], ["Phản bác · câu chủ đề", "rb", "Đề hỏi \"không đóng đồng nào\", không hỏi mức thuế", "However, this argument is about …, not about …", "However, this argument is about how much tax people should pay, not about whether they should pay any at all."], ["Phản bác · mắt xích", "rb", "Không thuế → không có tiền cho hàng hóa công", "Paying no tax at all would leave no money for … such as …", "Paying no tax at all would leave no money for <span class=\"vb\">public goods</span> such as street lights, flood defences and rural roads."], ["Phản bác · cơ chế", "rb", "Tư nhân không thu tiền từng người được → không làm", "Such goods benefit everyone, but because a private company cannot …, it has no …", "Such goods benefit everyone, but because a private company cannot charge each person who uses them, it has no incentive to provide them."], ["Phản bác · kết luận", "rb", "Chỉ thuế lấp được chỗ trống, cả người giàu cũng cần", "Only … can fill this gap, so even people who … depend on …", "Only <span class=\"vb\">tax revenue</span> can fill this gap, so even people who earn a great deal depend on the taxes they pay."]]}};
 (()=>{
-const WS=[['Phân tích đề','Đối tượng · Phạm vi · Dạng bài','lens'],['Brainstorm','Khung tư duy + kiến thức nền + Super Ideas','house'],['Outline','3 tầng → mái → thân bài → phản đề → tuyến tính','stairs'],['Viết bài','Từng câu theo outline, rồi đọc bài mẫu','receipt']];
+const WS=[['Tầng 1 · Đọc đề','Đối tượng · Phạm vi · Dạng bài','lens'],['Tầng 2 · Nghĩ ý','Khung tư duy + kiến thức nền → ý','house'],['Tầng 3 · Cơ chế','Super Ideas giải thích vì sao ý đúng','stairs'],['Outline & viết','Mái → thân bài → viết từng câu → bài mẫu','receipt']];
 /* the process, once, before the first prompt: one step per click */
-const P=$('#sProc');if(P){P.innerHTML=`<div class="hdr"><h2>Từ đề đến bài: 4 bước</h2></div>
+const P=$('#sProc');if(P){P.innerHTML=`<div class="hdr"><h2>Từ đề đến bài: 3 tầng, rồi viết</h2></div>
  <div class="prc">${WS.map((w,i)=>`<div class="prs" data-s="${i+1}"><span class="mg" data-mg="${w[2]}"></span><i>${i+1}</i><b>${w[0]}</b><p>${w[1]}</p></div>`).join('<span class="prar"></span>')}</div>
  <p class="prn" data-s="4">Bài mẫu cuối mỗi đề: liên kết, mạch lạc, đã chấm đạt 7.0 theo 4 tiêu chí</p>`;
  STEP.sProc=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}}
@@ -716,11 +745,7 @@ const ANA={
  B:{en:'<span class="pk dt">People</span> believe that they should be able to keep <span class="pk pv">all the money they earn</span> and <span class="pk pv">should not pay tax to the state</span>. <span class="pk db">To what extent do you agree or disagree?</span>',
   c:[['dt','Đối tượng','people','Mọi người đi làm, kiếm tiền. Giữ một cách gọi: people / they đến hết bài.','Chuyển sang "the rich", "businesses" là chỉ bàn một nhóm: bỏ sót phần lớn đối tượng.'],
      ['pv','Phạm vi','all the money · not pay tax','Nhận định tuyệt đối: giữ toàn bộ tiền, không đóng đồng thuế nào.','Bàn "thuế nên thấp hơn" là lạc phạm vi: đề không hỏi mức thuế.'],
-     ['db','Dạng bài','To what extent · tuyệt đối (Extreme)','Đánh vào chữ "all" và "not pay": chỉ cần chứng minh xã hội cần thuế.','Mở bài "disagree", thân bài lại khen bỏ thuế: quan điểm lung lay.']]},
- C:{en:'Training <span class="pk dt">65-year-olds</span> to use <span class="pk pv">computers</span> would be a good use of <span class="pk pv">government money</span>. <span class="pk db">To what extent do you agree or disagree?</span>',
-  c:[['dt','Đối tượng','65-year-olds','Người từ 65 tuổi. Giữ một cách gọi: people over 65 đến hết bài.','Đổi qua lại elderly, old people, citizens: người đọc không chắc vẫn là một nhóm.'],
-     ['pv','Phạm vi','computers · government money','Kỹ năng máy tính, và tiền là tiền nhà nước: phải bàn cả lợi ích lẫn chi phí.','Chỉ khen "công nghệ tốt cho người già", quên "tiền nhà nước": sót nửa đề.'],
-     ['db','Dạng bài','To what extent · nhiều khía cạnh (Multifaceted)','Ba thành phần: người 65+, máy tính, tiền nhà nước. Nêu mức đồng ý và giữ đến cuối bài.','Mở bài "agree", kết bài "partly agree": quan điểm đổi giữa mở bài và kết bài.']]}};
+     ['db','Dạng bài','To what extent · tuyệt đối (Extreme)','Đánh vào chữ "all" và "not pay": chỉ cần chứng minh xã hội cần thuế.','Mở bài "disagree", thân bài lại khen bỏ thuế: quan điểm lung lay.']]}};
 $$('.slide.pana').forEach(s=>{const D=ANA[s.dataset.w];s.dataset.steps=3;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
   <div class="wana"><div class="wapr"><p>${D.en}</p></div>
@@ -734,10 +759,7 @@ const OUT={
   b2:{pt:'Đường sắt giảm tắc tận gốc',ch:['Chở người, không chiếm đường','1 tàu ≈ 1.000 người','≈ 60% khách bỏ xe máy','Nhanh hơn, sạch hơn cho mọi người','Cửa hàng quanh ga đông khách','Thu nhập, việc làm hàng chục năm'],cut:[['Tư nhân làm đường, thu phí','ngoài trọng tâm: đề hỏi cách giảm tắc'],['Đường bộ cần ở nông thôn','chuyển xuống kết bài']]}},
  B:{roof:'Không đồng ý: cần thuế; câu hỏi là đóng bao nhiêu, chi ra sao',end:'Thuế trả cho hàng hóa công, cho trẻ nghèo cơ hội học → không đồng ý; câu hỏi đúng: đóng bao nhiêu, chi ra sao',
   b1:{pt:'Muốn giữ tiền là dễ hiểu, nhưng đề hỏi "không đóng đồng nào"',cp:['Làm vất vả → tiền là của mình','Thuế quá cao → nản làm'],rp:['Đó là chuyện mức thuế, không phải bỏ thuế','Không thuế → không có hàng hóa công','Tư nhân không thu tiền từng người được','Chỉ thuế lấp được chỗ trống']},
-  b2:{pt:'Thuế cho mọi trẻ em một khởi đầu công bằng',ch:['Thuế lũy tiến: thu nhập cao đóng nhiều','Miễn học phí từ 9/2025','Trẻ nhà nghèo học lâu hơn','Có kỹ năng → việc lương cao','Nghèo không truyền sang đời sau'],cut:[['Tự trả trường tư, viện tư','trùng ý "không thuế thì không có dịch vụ"'],['Người giàu giữ được nhiều nhất','chỉ một nhóm, ngoài đối tượng "people"']]}},
- C:{roof:'Đồng ý: chi phí nhỏ, lợi ngay, đỡ chi sau này',end:'Chi phí nhỏ, giúp người sống xa con cháu, dùng dịch vụ công an toàn → đồng ý; lớp miễn phí ở mọi địa phương',
-  b1:{pt:'Hai lý do phản đối đều yếu',cp:['Tiền nên cho người trẻ','Con cháu dạy miễn phí'],rp:['Nhiều người sống xa con cháu','Không có ai ở nhà để dạy','Lớp ở nhà văn hóa: rẻ','Chi phí cơ hội nhỏ, lợi ngay']},
-  b2:{pt:'Dịch vụ công đã lên mạng',ch:['Dịch vụ công lên mạng','VNeID, lương hưu qua tài khoản','Khó dùng → nhờ người, xếp hàng','Lớp học → tự làm được','Giữ liên lạc, nhận ra lừa đảo','Đỡ chi y tế, xử lý lừa đảo sau này'],cut:[['Ngân hàng, nhà mạng dạy','chỉ dạy ứng dụng của họ'],['Người trẻ dùng kỹ năng lâu hơn','đã nằm trong phản đề']]}}};
+  b2:{pt:'Thuế cho mọi trẻ em một khởi đầu công bằng',ch:['Thuế lũy tiến: thu nhập cao đóng nhiều','Miễn học phí từ 9/2025','Trẻ nhà nghèo học lâu hơn','Có kỹ năng → việc lương cao','Nghèo không truyền sang đời sau'],cut:[['Tự trả trường tư, viện tư','trùng ý "không thuế thì không có dịch vụ"'],['Người giàu giữ được nhiều nhất','chỉ một nhóm, ngoài đối tượng "people"']]}}};
 const OS=['Mái: quan điểm cá nhân','Thân bài: mỗi đoạn một vai','Luận điểm: câu chủ đề','Phản đề → phản bác','Sắp xếp tuyến tính'];
 $$('.slide.pout').forEach(s=>{const D=OUT[s.dataset.w];s.dataset.steps=5;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
@@ -753,22 +775,30 @@ $$('.slide.pout').forEach(s=>{const D=OUT[s.dataset.w];s.dataset.steps=5;
    </div></div>`;
   STEP[s.id]=(s,n)=>{$$('.osl li',s).forEach(l=>{const k=+l.dataset.k;l.classList.toggle('cur',k===n);l.classList.toggle('dn',k<n)});n===5?SFX.whoosh():n?SFX.pop(n+1):SFX.tick()}});
 
-/* step 3 · dig each point three tiers deep: claim → mechanism (a Super Idea's chain, in the prompt's own example) → consequence */
+/* tier 3 · the house gave the ideas (tier 2); now each idea gets the Super Idea that explains WHY it is true:
+   idea from the house → Super Idea (its general chain) → the same chain told with the prompt's own example */
 const TIER={
- A:{b1:[['Đường rộng: lái xe dễ hơn → chỉ giảm tắc tạm thời',0,'WHY?'],['Lái xe tiện → thêm người mua xe → xe mới lấp đầy làn mới',3,'HOW?'],['Tiền thuế chỉ mua được vài năm thông xe (induced demand)',1,'AT WHAT COST?']],
-    b2:[['Đường sắt giảm tắc tận gốc: chở người, không chiếm đường',0,'WHY?'],['1 tàu ≈ 1.000 người → mỗi đồng chở nhiều người hơn; ≈ 60% khách Cát Linh bỏ xe máy',1,'HOW?'],['Đi nhanh hơn → cửa hàng quanh ga đông khách, thuê thêm người → thu nhập, việc làm hàng chục năm',2,'SO WHAT?']]},
- B:{b1:[['Đề hỏi bỏ hẳn thuế, không hỏi mức thuế',0,'UNDER WHAT CONDITIONS?'],['Không thuế → không có hàng hóa công; tư nhân không thu tiền từng người được nên không làm',6,'HOW?'],['Chỉ thuế lấp được chỗ trống: cả người thu nhập cao cũng cần',6,'FOR WHOM?']],
-    b2:[['Thuế cho mọi trẻ em một khởi đầu công bằng',0,'WHY?'],['Thuế lũy tiến → miễn học phí, bảo hiểm y tế cho hộ nghèo → trẻ học lâu hơn',4,'HOW?'],['Có kỹ năng → việc lương cao → nghèo không truyền sang đời sau',4,'SO WHAT?']]},
- C:{b1:[['Con cháu thường không ở gần để dạy',0,'UNDER WHAT CONDITIONS?'],['Không ai ở nhà dạy → lớp công là cách duy nhất; lớp ở nhà văn hóa rẻ',1,'AT WHAT COST?'],['Chi phí cơ hội cho người trẻ nhỏ, lợi cho người trên 65 đến ngay',1,'FOR WHOM?']],
-    b2:[['Dịch vụ công đã lên mạng',0,'WHY?'],['VNeID khó dùng → nhờ người, xếp hàng → lớp học giúp tự làm, thu hẹp khoảng cách số',4,'HOW?'],['Giữ liên lạc, nhận ra lừa đảo → đỡ chi y tế, xử lý lừa đảo sau này',5,'SO WHAT?']]}};
-const TN=[['Tầng 1','Nhận định'],['Tầng 2','Cơ chế'],['Tầng 3','Hệ quả']];
-$$('.slide.ptier').forEach(s=>{const D=TIER[s.dataset.w];s.dataset.steps=7;
-  const cell=(c,k)=>`<div class="ptc" data-s="${k}"><p>${c[0]}</p><div class="ptm">${c[1]?sic(c[1]):'<span class="ptn">chưa có cơ chế</span>'}<span class="ptq">${c[2]}</span></div></div>`;
+ A:[['Thân bài 1 · phản bác',[
+    ['Vài năm sau tắc lại: tiền chỉ mua cái tạm thời',3,'Đường rộng → lái xe tiện, rẻ hơn → thêm người mua xe, đi nhiều hơn → xe mới lấp đầy làn mới'],
+    ['Rẻ hơn, tốn ít tiền thuế hơn',1,'Tiền thuế có hạn → chi cho làn đường chỉ thông vài năm là bớt tiền cho giải pháp lâu dài']]],
+   ['Thân bài 2 · lập luận chính',[
+    ['1 tàu ≈ 1.000 người, dùng hàng chục năm',1,'Cùng một đồng tiền công: tàu chở ≈ 1.000 người, không chiếm mặt đường → ≈ 60% khách Cát Linh bỏ xe máy'],
+    ['Đi làm xa hơn, cửa hàng quanh ga đông khách',2,'Xây metro → việc làm → đi làm nhanh hơn, cửa hàng quanh ga đông khách, thuê thêm người → thu nhập, việc làm hàng chục năm']]]],
+ B:[['Thân bài 1 · phản đề → phản bác',[
+    ['Thuế quá cao → nản làm, chuyển tiền ra nước ngoài',3,'Thuế cao → phần thưởng của làm thêm giảm → có người nản làm: lý do để giảm mức thuế, không phải bỏ thuế'],
+    ['Tư nhân không làm đèn đường, đê: không có lãi',6,'Tư nhân chỉ làm việc có lãi → không thu tiền từng người đi qua đèn đường, đê được → không ai làm → chỉ thuế lấp được chỗ trống']]],
+   ['Thân bài 2 · lập luận chính',[
+    ['Không thuế: chỉ người có tiền mới được học',4,'Thuế lũy tiến → miễn học phí (từ 9/2025), bảo hiểm y tế cho hộ nghèo → trẻ nhà nghèo học lâu hơn → việc lương cao → nghèo không truyền sang đời sau']]]]};
+$$('.slide.ptier').forEach(s=>{const D=TIER[s.dataset.w];let k=0;
+  const rows=D.map(([h,R])=>`<b class="t3h">${h}</b>`+R.map(r=>{const c=SI[r[1]-1];k+=2;
+    return `<div class="t3r"><div class="t3i" data-s="${k-1}"><span class="lab">Ý từ ngôi nhà</span><p>${r[0]}</p></div>
+     <div class="t3s" data-s="${k}">${sic(r[1])}<p class="t3c"><b>${c[0]}</b> · ${c[2].join(' → ')}</p></div>
+     <div class="t3m" data-s="${k}"><span class="lab">Cơ chế trong đề</span><p>${r[2]}</p></div></div>`}).join('')).join('');
+  s.dataset.steps=k+1;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2></div>
-  <div class="ptg"><span></span><b class="ptgh">Thân bài 1 · phản bác</b><b class="ptgh">Thân bài 2 · lập luận chính</b>
-   ${TN.map((t,i)=>`<span class="ptl t${i+1}"><i>${t[0]}</i>${t[1]}</span>${cell(D.b1[i],i+1)}${cell(D.b2[i],i+4)}`).join('')}</div>
-  <p class="frs" data-s="7">Khi viết: tầng 2 là <b>chuỗi của Super Idea</b>, kể bằng ví dụ của đề; không gọi tên nguyên lý</p>`;
-  STEP[s.id]=(s,n)=>{n===7?SFX.chime():n?SFX.pop((n-1)%3+2):SFX.tick()}});
+  <div class="t3g"><div class="t3hd"><span>Tầng 2 · Ý</span><span>Super Idea · chuỗi chung</span><span>Tầng 3 · Cơ chế, kể bằng ví dụ của đề</span></div>${rows}</div>
+  <p class="frs" data-s="${k+1}">Khi viết: viết <b>cơ chế</b> bằng ví dụ của đề, không gọi tên nguyên lý</p>`;
+  STEP[s.id]=(s,n)=>{n===k+1?SFX.chime():n?SFX.pop(n%2?3:5):SFX.tick()}});
 
 /* step 4 · guided writing: one body paragraph of the sample essay, one sentence per click; last click compares the class's paragraph with it */
 $$('.wslide').forEach(s=>{const D=WR[s.dataset.w],S=D.S,N=S.length;s.dataset.steps=N;
@@ -781,17 +811,24 @@ document.addEventListener('click',e=>{if(editing())return;const b=e.target.close
 
 /* step 4 · the sample essay, one paragraph per click; linking words bold, vocabulary yellow, counter-argument green / rebuttal orange */
 const TAG=[['roof','Mở bài · mái'],['e1','Thân bài 1 · phản đề → phản bác'],['e2','Thân bài 2 · lập luận chính'],['roof','Kết bài · mái']];
-const SSI={A:[[],[3,1],[1,2],[]],B:[[],[3,6],[4],[]],C:[[],[1],[4,5],[]]};
+const SSI={A:[[],[3,1],[1,2],[]],B:[[],[3,6],[4],[]]};
 $$('.slide.psam').forEach(s=>{const E=SAMP[s.dataset.w];s.dataset.steps=4;
   const wc=E.map(p=>p.replace(/<[^>]+>/g,'')).join(' ').split(/\s+/).filter(Boolean).length;
   s.innerHTML=`<div class="hdr"><h2>${s.dataset.title}</h2><span class="wc">${wc} words · band 7.0</span></div>
   <div class="essay">${E.map((p,i)=>`<div class="ep" data-s="${i+1}"><span class="etag ${TAG[i][0]}">${TAG[i][1]}</span>${SSI[s.dataset.w][i].map(k=>sic(k)).join('')}<p>${p}</p></div>`).join('')}</div>`;
   STEP[s.id]=(s,n)=>{n===4?SFX.chime():n?SFX.pop(n+1):SFX.tick()}});
 
+/* Đề 2 is the class's own: each step opens on a task with a timer; the answers stay behind the teacher's clicks */
+const HST={sAnaB:['Nhóm gạch đối tượng, phạm vi, dạng bài',180],sHouseB:['Nhóm nghĩ ý cho 3 tầng nhà, hai phía',300],sTierB:['Nhóm chọn Super Idea giải thích từng ý',240],
+ sOutB:['Nhóm lập outline: mái, hai thân bài',240],sWriteB:['Nhóm viết từng câu trước, rồi mới xem gợi ý',600]};
+Object.entries(HST).forEach(([id,[t,sec]])=>{const s=$('#'+id),h=s&&$('.hdr',s);if(!h)return;
+  if(!$('.timer',h))h.insertAdjacentHTML('beforeend',`<div class="timer sm2" data-sec="${sec}" data-label="Nhóm"></div>`);
+  h.insertAdjacentHTML('afterend',`<span class="htask">HS làm · ${t}</span>`)});
+
 /* step bar last: the builders above rewrite each slide's header */
 $$('[data-ws]').forEach(s=>{const k=+s.dataset.ws,h=$('.hdr',s);if(!h)return;
   h.insertAdjacentHTML('beforeend',`<div class="wsb">${WS.map((w,i)=>`<span class="${i+1===k?'cur':i+1<k?'dn':''}"><i>${i+1}</i>${w[0]}</span>`).join('')}</div>`)});
-['w1','w2','w3'].forEach(id=>{const d=$('#'+id);if(d)d.insertAdjacentHTML('beforeend',`<div class="wsb dk">${WS.map((w,i)=>`<span><i>${i+1}</i>${w[0]}</span>`).join('')}</div>`)});
+['w1','w2'].forEach(id=>{const d=$('#'+id);if(d)d.insertAdjacentHTML('beforeend',`<div class="wsb dk">${WS.map((w,i)=>`<span><i>${i+1}</i>${w[0]}</span>`).join('')}</div>`)});
 })();
 
 (()=>{const F=$('#sFrame');if(F){F.innerHTML=`<div class="hdr"><h2>Ngân sách có hạn: chi cho A là bớt cho B</h2></div>
@@ -820,50 +857,6 @@ $$('[data-ws]').forEach(s=>{const k=+s.dataset.ws,h=$('.hdr',s);if(!h)return;
  </div>`;
  STEP.sSI=(s,n)=>{n?SFX.pop(n+2):SFX.tick()}}})();
 
-/* ================= each knowledge area: opening questions first (the class answers from everyday life), then teaching, vocabulary, summary table ================= */
-const QM={
- 1:[['Trên đường từ nhà đến trường, em thấy công trình nào do nhà nước xây? Ai đã trả tiền cho chúng?','taxflow'],['Xem một hóa đơn mua hàng: dòng VAT là gì? Vậy em đã từng nộp thuế chưa?','receipt'],['Vì sao thuốc lá bị đánh thuế cao mà rau thì không?','nosmoke'],['Không có thuế thì người nghèo đi học, khám bệnh bằng tiền nào?','school']],
- 2:[['Số tiền xây một tượng đài lớn có thể dùng làm gì khác?','statue'],['Nếu đèn đường do một công ty tư nhân làm, họ sẽ thu tiền của ai?','lamp'],['Nhà nước nên chi tiền dạy người 65 tuổi dùng máy tính, hay dồn tiền đó cho học sinh?','oldphone']],
- 3:[['Cấm hút thuốc nơi công cộng có xâm phạm tự do cá nhân không? Cấm ăn đồ ngọt thì sao?','nosmoke'],['Vì sao xe buýt được trợ giá mà taxi thì không?','bus'],['Việc gì tư nhân làm tốt hơn nhà nước, việc gì thì ngược lại?','private']],
- 4:[['Hà Nội đã mở rộng nhiều tuyến đường (Lĩnh Nam, La Thành). Sau vài năm, những tuyến đó có hết tắc không?','road'],['Đường rộng hơn thì có thêm xe hay bớt xe?','who'],['Nếu em là thị trưởng, em chọn xây metro hay mở rộng đường? Ai được lợi, ai chịu thiệt?','metro']],
- 5:[['Một bức tượng, quảng trường hay bảo tàng không bán vé thì mang lại lợi ích gì?','museum'],['Tìm một công trình cũ được trùng tu và một công trình bị phá để xây mới. Cách nào đúng hơn?','statue'],['Một sân vận động lớn xây cho một giải đấu quốc tế sẽ được dùng thế nào sau giải?','balance']]};
-$$('.slide.qslide').forEach(s=>{const L=QM[s.dataset.m];s.dataset.steps=L.length;
-  s.innerHTML=`<div class="hdr"><h2>Câu hỏi mở đầu</h2><div class="timer sm2" data-sec="120" data-label="Cả lớp"></div></div>
-  <div class="qgr q${L.length}">${L.map((q,i)=>`<div class="qc" data-s="${i+1}"><span class="mg" data-mg="${q[1]}"></span><i>${i+1}</i><p>${q[0]}</p></div>`).join('')}</div>`;
-  STEP[s.id]=(s,n)=>{n?SFX.pop(n+1):SFX.tick()}});
-
-/* summary after each area: knowledge → which frame question finds it → Super Idea → the English idea to use in writing */
-const SUM={
- 1:[['Thuế trả cho dịch vụ công: trường, viện, đường',2,[6],'Taxes pay for public services such as schools, hospitals and roads, which every citizen relies on.'],
-    ['Thuế lũy tiến: thu nhập cao đóng thuế suất cao hơn',1,[4],'Progressive taxation means the rich contribute more, so that poorer families can still access free education and healthcare.'],
-    ['Thuế đổi hành vi: thuốc lá, nước ngọt (Anh, 2018)',1,[3,5],'A tax on cigarettes or sugary drinks discourages unhealthy habits and raises money for the health system at the same time.'],
-    ['Nếu không có thuế',1,[4],'Without taxes, only people who could afford them would have access to basic services, which would widen the gap between rich and poor.'],
-    ['Phản biện: thuế quá cao',2,[3],'Very high taxes may discourage people from working harder and push wealthy individuals and companies to move their money abroad.']],
- 2:[['Chi phí cơ hội: tượng đài hay bệnh viện',2,[1],'Every budget is limited, so money spent on prestige projects such as statues or stadiums is money not spent on hospitals or schools.'],
-    ['Hàng hóa công: đèn đường, đê, đường nông thôn',3,[6],'Taxes pay for public goods that private companies have no incentive to provide, such as street lighting, rural roads and national defence.'],
-    ['Đầu tư dài hạn: giáo dục, metro, khoa học',1,[2],'Spending on education and research is a long-term investment, because its benefits last for decades.'],
-    ['Người 65 tuổi học máy tính',1,[4,5],'Teaching older people basic computer skills is a cost-effective way to help them use online services and stay in touch with their families.']],
- 3:[['Phản biện: tự do cá nhân',1,[],'Too much state intervention restricts personal freedom; adults should make their own choices as long as they do not harm others.'],
-    ['Khi nào cần luật: hành vi hại người khác',1,[6],'When one person\'s behaviour harms others, as with smoking in public places, a legal ban is justified.'],
-    ['Vai trò của tư nhân: cạnh tranh, nhà nước điều tiết',3,[6],'Private companies may run some services more efficiently because competition pushes them to cut costs; the government\'s role is to regulate, not to run everything.'],
-    ['Trợ giá xe buýt, tàu',2,[3],'Subsidising buses and trains makes public transport cheaper than private vehicles, which encourages people to change their habits.'],
-    ['Giáo dục trước, cấm sau',2,[5],'Educating people about health costs far less than treating the diseases caused by unhealthy lifestyles.']],
- 4:[['Metro là đầu tư dài hạn',1,[1],'A metro line is expensive to build, but it serves millions of passengers for decades and reduces congestion and air pollution.'],
-    ['Quanh ga: việc làm, cửa hàng đông khách',1,[2],'Building a metro line creates jobs, and once trains run, shops and services around each station gain more customers.'],
-    ['Đường rộng kéo thêm xe (nhu cầu cảm sinh)',1,[3],'Building wider roads often encourages more people to buy private vehicles, so congestion soon returns.'],
-    ['Đường bộ vẫn cần ở vùng xa',3,[1],'Roads remain essential in rural areas and for transporting goods, where railways are too expensive to build.'],
-    ['Người dùng trả: phí cao tốc, vé tàu',2,[3],'Charging tolls makes the people who use a road pay for it, rather than every taxpayer.']],
- 5:[['Bảo tàng, công viên: bản sắc, du lịch, chỗ gặp gỡ',1,[2,4],'Museums, public art and parks strengthen national identity, attract tourists and give residents free places to relax and meet.'],
-    ['Cải tạo thay vì xây mới',2,[1],'Renovating existing buildings is usually cheaper and more sustainable than building new ones, and it preserves a city\'s heritage.'],
-    ['Thể thao cộng đồng thay vì sân lớn',1,[1,5],'Small local sports facilities serve far more people every day than a huge stadium used only for a few events a year.'],
-    ['Phản biện về nghệ thuật',2,[1],'Public art may be valuable, but when hospitals are overcrowded, spending millions on a sculpture is hard to justify.'],
-    ['Nghệ thuật truyền thống không sống nổi bằng vé',3,[6],'Many traditional art forms cannot survive on ticket sales alone, so without government funding they may disappear.']]};
-$$('.slide.sumt').forEach(s=>{const L=SUM[s.dataset.m];s.dataset.steps=L.length;
-  s.innerHTML=`<div class="hdr"><h2>Bảng tổng hợp</h2></div>
-  <div class="smt"><div class="smh"><span>Kiến thức nền</span><span>Khung</span><span>Super Idea</span><span>Ý dùng trong bài viết</span></div>
-  ${L.map((r,i)=>`<div class="smr" data-s="${i+1}"><b>${r[0]}</b><i title="${esc(FQ[r[1]-1][1])}">${fqn[r[1]-1]}</i><span class="smsi">${r[2].length?r[2].map(k=>sic(k)).join(''):'<em>phản biện</em>'}</span><p>${r[3]}</p></div>`).join('')}</div>`;
-  STEP[s.id]=(s,n)=>{n===L.length?SFX.chime():n?SFX.pop(n+1):SFX.tick()}});
-
 /* ================= from the council to the essay: one counter-argument turn → 2–3 sentences ================= */
 (()=>{const D=$('#sDeb');if(!D)return;
  D.innerHTML=`<div class="hdr"><h2>Từ phiên họp sang bài viết</h2></div>
@@ -872,12 +865,12 @@ $$('.slide.sumt').forEach(s=>{const L=SUM[s.dataset.m];s.dataset.steps=L.length;
   <div data-o="1"><span class="lab">Một lượt trong phiên họp</span>
    <div class="dbt"><p class="dba"><em>Sở Tài chính · lập luận</em>Ngân sách có hạn; metro chở hàng nghìn người mỗi giờ, phục vụ hàng chục năm.</p>
    <p class="dbb"><em>Giám đốc bệnh viện · phản biện</em>Metro mất nhiều năm mới chạy, còn người bệnh cần được chữa ngay bây giờ.</p>
-   <p class="dbc"><em>Sở Tài chính · đáp lại</em>Chính vì metro lâu mới xong nên phải bắt đầu sớm; bệnh viện có thể nâng cấp dần bằng ngân sách hằng năm.</p></div></div>
+   <p class="dbc"><em>Sở Tài chính · thuyết phục</em>Chính vì metro lâu mới xong nên phải bắt đầu sớm; bệnh viện có thể nâng cấp dần bằng ngân sách hằng năm.</p></div></div>
   <div data-o="2"><span class="lab">4 mẫu câu phản biện</span><div class="dbm">
    <p><b>Critics may argue that</b> … ; <b>however,</b> …</p><p><b>Admittedly,</b> … . <b>Nevertheless,</b> …</p>
    <p><b>While it is true that</b> …, <b>this overlooks the fact that</b> …</p><p><b>This argument only holds if</b> …</p></div></div>
   <div data-o="3"><span class="lab">Câu mẫu</span><p class="dbx"><span class="dbb2"><b>Critics may argue that</b> a metro line takes years to build while patients need treatment now.</span> <span class="dbc2"><b>However,</b> this is precisely why construction should begin as early as possible: hospitals can be upgraded gradually through annual budgets, whereas a transport network cannot be built overnight.</span></p></div>
-  <div data-o="4"><span class="lab">Đến lượt em · 2–3 câu</span><p class="mid">Chọn một lượt <b>Bị phản biện → Đáp lại</b> khác trong biên bản phiên họp, viết bằng một trong 4 mẫu câu.</p><div class="wbox dbw" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div></div>
+  <div data-o="4"><span class="lab">Đến lượt em · 2–3 câu</span><p class="mid">Chọn một cặp <b>Phản biện ↔ Thuyết phục</b> khác trong phiên họp, viết bằng một trong 4 mẫu câu.</p><div class="wbox dbw" contenteditable="true" spellcheck="false" data-ph="Câu của lớp…"></div></div>
  </div>`;
  STEP.sDeb=(s,n)=>{$$('.dbst span',s).forEach(x=>{const k=+x.dataset.k;x.classList.toggle('on',n===1||n===3)});n===3?SFX.chime():n?SFX.pop(n+1):SFX.tick()}})();
 
@@ -886,27 +879,14 @@ $$('.slide.sumt').forEach(s=>{const L=SUM[s.dataset.m];s.dataset.steps=L.length;
  const R=[['Tiền xây một tượng đài lớn có thể xây trạm y tế (mảng 2)',1],['Xây metro tạo việc làm; khi tàu chạy, cửa hàng quanh ga đông khách (mảng 4)',2],['Anh đánh thuế đồ uống có đường, các hãng giảm lượng đường (mảng 1)',3],
   ['Miễn học phí giúp học sinh nghèo học tiếp và thoát nghèo (mảng 1)',4],['Giáo dục sức khỏe tốn ít tiền hơn chữa bệnh do lối sống (mảng 3)',5],['Doanh nghiệp xả thải để giảm chi phí khi không có luật môi trường (mảng 3)',6]];
  S2.dataset.steps=R.length*3;
- S2.innerHTML=`<div class="hdr"><h2>Tự chốt Super Ideas</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
+ S2.innerHTML=`<div class="hdr"><h2>Hệ thống Super Ideas của chuyên đề</h2><div class="timer sm2" data-sec="300" data-label="Nhóm"></div></div>
  <div class="spst"><span><i>1</i>Chọn ví dụ</span><span><i>2</i>Hỏi vì sao: A → B → C</span><span><i>3</i>Còn đúng ở đâu? ≥ 2 chủ đề → đặt tên</span></div>
  <div class="sut"><div class="suh"><span>Kiến thức nền (ví dụ)</span><span>Vì sao? (A → B → C)</span><span>Super Idea</span><span>Dùng cho đề nào khác?</span></div>
  ${R.map((r,i)=>{const c=SI[r[1]-1];return `<div class="sur"><b>${r[0]}</b><span class="suc" data-s="${i*3+1}">${c[2].join(' → ')}</span><span data-s="${i*3+2}">${sic(r[1],1)}</span><span class="sut2" data-s="${i*3+3}">${c[3]}</span></div>`}).join('')}</div>`;
  STEP.sSuper=(s,n)=>{n&&n%3===0?SFX.ding():n?SFX.pop(n%3+2):SFX.tick()}})();
 
-/* ================= three tiers: claim → mechanism (the Super Idea's chain) → consequence ================= */
-(()=>{const T=$('#sTier');if(!T)return;
- const TI=[['Tầng 1','Nhận diện lợi ích','Education helps people find better jobs.','Mới nêu nhận định, chưa giải thích cơ chế.'],
-  ['Tầng 2','Giải thích cơ chế','Education equips individuals with specialised knowledge and practical skills, making them more competitive in the labour market.','Cơ chế = chuỗi lập luận của Super Idea.'],
-  ['Tầng 3','Mở rộng hệ quả','Improved employability enables individuals to achieve financial independence and upward social mobility, while a more highly skilled workforce contributes to national productivity and economic competitiveness.','Hệ quả sâu xa: cho cá nhân, rồi cho cả xã hội.']];
- const Q6=[['WHY?','Tại sao điều này xảy ra?'],['HOW?','Nó diễn ra qua cơ chế nào?'],['SO WHAT?','Nó dẫn tới hệ quả sâu xa gì?'],['FOR WHOM?','Ai hưởng lợi, ai chịu bất lợi?'],['UNDER WHAT CONDITIONS?','Điều này đúng trong điều kiện nào?'],['AT WHAT COST?','Để có lợi ích đó, xã hội phải đánh đổi gì?']];
- T.innerHTML=`<div class="hdr"><h2>Tư duy ba tầng: đào sâu một ý</h2></div>
- <div class="tir"><div class="tist">${TI.map((t,i)=>`<div class="tis t${i+1}" data-s="${i+1}"><span class="tin">${t[0]}</span><div><b>${t[1]}</b><p class="tie">${t[2]}</p><p class="tiv">${t[3]}</p></div></div>`).join('')}</div>
-  <div class="tiq" data-s="4"><span class="lab">6 câu hỏi để tự đào sâu</span>${Q6.map(q=>`<p><b>${q[0]}</b>${q[1]}</p>`).join('')}</div></div>
- <p class="frs" data-s="5">Mỗi luận điểm đi đủ <b>3 tầng</b> · tầng 2 = <b>chuỗi của Super Idea</b>, kể bằng ví dụ của đề</p>`;
- STEP.sTier=(s,n)=>{n===5?SFX.chime():n?SFX.pop(n+1):SFX.tick()}})();
-
 /* ================= practice prompts and homework ================= */
-(()=>{const P=$('#sPrac');if(P){const L=[['People believe that they should be able to keep all the money they earn and should not pay tax to the state. To what extent do you agree or disagree?','Extreme',[4,6,3]],
-  ['Money should be spent on creating new public buildings such as museums or town halls rather than renovating the existing ones. To what extent do you agree or disagree?','Comparative',[1,5]],
+(()=>{const P=$('#sPrac');if(P){const L=[['Money should be spent on creating new public buildings such as museums or town halls rather than renovating the existing ones. To what extent do you agree or disagree?','Comparative',[1,5]],
   ['Many people think that it is important for the government to pay for large pieces of art such as sculptures to be displayed in public. To what extent do you agree or disagree?','Multifaceted',[1,2,6]],
   ['It is important for all towns and cities to have large public outdoor places like squares and parks. To what extent do you agree or disagree?','Multifaceted',[4,5,2]],
   ['Training 65-year-olds to use computers would be a good use of government money. To what extent do you agree or disagree?','Multifaceted',[4,5,1]]];
@@ -916,7 +896,7 @@ $$('.slide.sumt').forEach(s=>{const L=SUM[s.dataset.m];s.dataset.steps=L.length;
  <div class="hwg"><div class="hwl">
   <div class="hwi" data-s="1"><span class="mg" data-mg="balance"></span><div><b>Hội đồng thành phố: chia 100 tỷ đồng</b><p>4 hạng mục: metro, bệnh viện, tượng đài, công viên. Viết 3–4 câu giải thích, có dùng <i>opportunity cost</i>.</p></div></div>
   <div class="hwi" data-s="2"><span class="mg" data-mg="salary"></span><div><b>Tranh luận ngắn</b><p>"Người dân nên được giữ toàn bộ số tiền mình kiếm được." Mỗi phe ít nhất 2 lý do.</p></div></div>
-  <div class="hwi" data-s="4"><span class="mg" data-mg="receipt"></span><div><b>Một đoạn thân bài</b><p>Đề luyện tập 1 hoặc 2, dùng ít nhất 5 cụm trong phần từ vựng, đi đủ 3 tầng.</p></div></div></div>
+  <div class="hwi" data-s="4"><span class="mg" data-mg="receipt"></span><div><b>Một đoạn thân bài</b><p>Đề luyện tập 1 hoặc 2, dùng ít nhất 5 cụm trong phần từ vựng, có ý từ khung tư duy và cơ chế từ Super Ideas.</p></div></div></div>
   <div class="hwp" data-s="3"><span class="lab">Phiếu thu hoạch</span>
    <div class="hwr"><b>Dữ kiện</b><p>3 thông tin hoặc số liệu, mỗi thông tin ghi rõ nguồn</p></div>
    <div class="hwr"><b>Ý tưởng</b><p>2 ý viết bằng tiếng Anh, mỗi ý có lý do và ví dụ</p></div>

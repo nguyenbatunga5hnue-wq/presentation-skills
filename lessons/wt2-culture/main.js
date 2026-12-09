@@ -582,9 +582,9 @@ $$('.vgrid').forEach(g=>{const ks=g.dataset.terms?g.dataset.terms.split(','):V.f
 /*PHOTOS*/
   /* file names spelled out so the offline export can inline them */
   const PF={aodai:'aodai.jpg',banhmi:'banhmi.jpg',city:'city.jpg',covax:'covax.jpg',flood:'flood.jpg',halong:'halong.jpg',hmong:'hmong.jpg',hoian:'hoian.jpg',lanterns:'lanterns.jpg',oanquan:'oanquan.jpg',rural:'rural.jpg',sapa:'sapa.jpg'};
-  const IM={aodai:[0.7500,"Áo dài nam"],
+  const IM={aodai:[1.7778,"Áo dài nam"],
    banhmi:[1.5009,"Một quầy bánh mì"],
-   city:[0.7492,"Thành phố đông đúc"],
+   city:[1.7778,"Thành phố đông đúc"],
    covax:[1.4995,"Lô vắc xin COVAX"],
    flood:[1.3333,"Cứu trợ sau lũ"],
    halong:[1.3333,"Tàu du lịch"],

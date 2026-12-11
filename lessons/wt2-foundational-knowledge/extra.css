@@ -82,3 +82,44 @@
 .z5sp p{margin:.4cqi 0 0;font-size:1.5cqi;line-height:1.35;font-weight:600;flex:1}
 .z5sp small{font-size:1.25cqi;line-height:1.35;color:#2B3650;background:#fff;border-radius:10px;padding:.6cqi;width:100%;box-sizing:border-box}
 </style>
+<style>
+.z5sw{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4cqi}
+.z5sw .z5si{flex:1}
+#sSI.det .z5si{flex:none;height:10cqi}
+#sSI.det .z5sp{padding:.6cqi .4cqi;gap:.2cqi;cursor:pointer;opacity:.45;transition:opacity .3s}
+#sSI.det .z5sp.on{opacity:1;box-shadow:0 0 0 .4cqi #F2B84B}
+#sSI.det .z5sp .mg{width:5cqi;height:3.6cqi}
+#sSI.det .z5sp p,#sSI.det .z5sp small,#sSI.det .z5sp em{display:none}
+#sSI.det .z5sp b{font-size:1.35cqi}
+#sSI .z5sp{cursor:pointer}
+.z5sd{display:none}
+#sSI.det .z5sd{display:flex;flex-direction:column;gap:1cqi;flex:1;min-height:0;animation:z5in .45s ease-out}
+.z5sd .sdh{display:flex;align-items:center;gap:1cqi}
+.z5sd .sdh i{font:800 2cqi var(--f-body);font-style:normal;color:#fff;background:#D99A12;border-radius:50%;width:3.6cqi;height:3.6cqi;display:grid;place-items:center}
+.z5sd .sdh b{font:700 2.3cqi var(--f-head);display:block}.z5sd .sdh span{color:#8A6D2A;font-weight:700;font-size:1.4cqi}
+.z5sd .sdg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:1.2cqi}
+.z5sd .sdl,.z5sd .sdr{display:flex;flex-direction:column;gap:1cqi;min-height:0}
+.z5sd .sdc{background:var(--paper);border-radius:14px;padding:.9cqi 1.2cqi}
+.z5sd .sdc .lab{color:#9A6B00;font-size:1.1cqi}
+.z5sd .sdc p{margin:.3cqi 0 0;font-size:1.5cqi;line-height:1.45}
+.z5sd .sdp{background:#FFF0EB;border-left:.5cqi solid #FF8A65}.z5sd .sdp p{font-size:1.35cqi}
+.z5sd .sdm{display:flex;flex-direction:column;align-items:flex-start;gap:.15cqi;margin-top:.4cqi}
+.z5sd .sdm span{background:#fff;border:2px solid #D99A12;border-radius:99px;padding:.25cqi 1cqi;font-size:1.4cqi;font-weight:700;opacity:0;animation:z5in .45s ease-out forwards;animation-delay:var(--d)}
+.z5sd .sdm em{font-style:normal;color:#B07A0A;font-weight:800;margin-left:1.2cqi;line-height:1}
+.z5sd .sdu{display:flex;flex-wrap:wrap;gap:.5cqi;margin-top:.4cqi}
+.z5sd .sdu span{background:#EAF1FD;color:#1F5FD6;border-radius:99px;padding:.15cqi .8cqi;font-size:1.25cqi;font-weight:700}
+.z5sd .sds p{display:none;font-style:italic}.z5sd .sds.sg p{display:block}
+</style>
+<style>@keyframes z5in{from{opacity:0;transform:translateY(.8cqi)}to{opacity:1;transform:none}}</style><style>
+.z5sd .sdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.4cqi}
+.z5sd .sdm em{margin:0 .1cqi}
+.z5sd .sdm span{font-size:1.3cqi;padding:.2cqi .8cqi}
+#sSI.det .z5si{height:8.6cqi}
+#sSI.det .z5sp .mg{width:4cqi;height:3cqi}
+#sSI .z5sw{gap:1cqi}
+.z5sd{gap:.7cqi!important}
+.z5sd .sdh b{font-size:2cqi}.z5sd .sdh i{width:3cqi;height:3cqi;font-size:1.6cqi}
+.z5sd .sdc{padding:.7cqi 1.1cqi}
+.z5sd .sdc p{font-size:1.4cqi;line-height:1.4}
+.z5sd .sdl,.z5sd .sdr{gap:.7cqi}
+</style><style>#sSI.det .z5si{height:auto}#sSI.det .z5sp{height:auto}#sSI.det .z5sp i{font-size:1.1cqi;padding:0 .7cqi}</style>

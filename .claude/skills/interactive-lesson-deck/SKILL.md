@@ -309,6 +309,10 @@ slides in place; the parts below plug in.
    **city council (phiên họp)**.
 4. **6 Super Ideas recap** right after the council. Each pillar shows its number, Vietnamese
    name, English name, a one-line mechanism and one example taken from this topic's slides.
+   Steps 7–12 (or a click on a pillar) open each idea in detail, taken from the teacher's
+   "30 SI" file: hiểu đơn giản, ví dụ, dùng cho đề, the mechanism as English chips
+   (A → B → C), the "câu dùng trong bài" behind a Hiện button, and its opposite pair. Use the
+   teacher's names for the ideas exactly.
 5. **Practice, prompt 1**: house → rebuttal plan → outline → sentence-by-sentence writing →
    model essay last.
 6. **Practice, prompt 2 (worked prompt)**, in this order:

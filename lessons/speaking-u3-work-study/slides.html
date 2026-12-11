@@ -1,0 +1,251 @@
+<main id="viewport"><div id="stage">
+
+<section class="slide dark" id="sTitle" data-title="Speaking Part 1" style="justify-content:center"><h1>IELTS Speaking Part 1<br>Work &amp; study</h1></section>
+
+<section class="slide" id="sScore" data-title="Bảng điểm nhóm">
+ <div class="hdr"><h2>Bảng điểm nhóm</h2>
+  <div class="tools"><button class="b pri" id="scBack" hidden>↩ Quay lại</button><button class="b sm" data-act="sc-add">+ Thêm nhóm</button><button class="b sm" data-act="sc-del">− Bớt nhóm</button><button class="b sm" data-act="sc-reset">Về 0</button></div></div>
+ <div class="board" id="board"></div>
+</section>
+
+<section class="slide" id="sAll1" data-title="P1 · Toàn bộ từ Unit 1">
+ <div class="hdr"><h2>Unit 1 · Food &amp; daily routine</h2><div class="tools"><button class="b" data-act="all-mode">Đổi chiều: Việt → Anh</button><button class="b" data-act="all-show">Hiện hết</button><button class="b" data-act="all-hide">Úp hết</button></div></div>
+ <div class="allg" data-unit="1"></div>
+</section>
+<section class="slide" id="sAll2" data-title="P1 · Toàn bộ từ Unit 2">
+ <div class="hdr"><h2>Unit 2 · Leisure activities</h2><div class="tools"><button class="b" data-act="all-mode">Đổi chiều: Việt → Anh</button><button class="b" data-act="all-show">Hiện hết</button><button class="b" data-act="all-hide">Úp hết</button></div></div>
+ <div class="allg" data-unit="2"></div>
+</section>
+
+<section class="slide" id="sPack" data-title="P1 · Chọn gói câu hỏi">
+ <div class="hdr"><h2></h2><div class="tools unitsel"><span class="us" data-u="1">Unit 1</span><span class="us" data-u="2">Unit 2</span><span class="us on" data-u="0">Cả hai</span></div></div>
+ <div class="packs">
+  <div class="pack beg" data-go="qBeg"><span class="lvl">Beginner</span><span class="pts"><b>5</b> điểm</span><p>Đoán từ theo nghĩa</p><ul><li>5 từ · 1 điểm / từ</li><li>5 giây / câu</li></ul></div>
+  <div class="pack int" data-go="qInt"><span class="lvl">Intermediate</span><span class="pts"><b>7</b> điểm</span><p>Nói nghĩa + đặt câu</p><ul><li>7 từ · 1 điểm / từ</li><li>5 giây / câu</li></ul></div>
+  <div class="pack adv" data-go="qAdv"><span class="lvl">Advanced</span><span class="pts"><b>10</b> điểm</span><p>Nghe từ → nghĩa, đồng nghĩa, đặt câu</p><ul><li>5 từ · 2 điểm / từ</li><li>10 giây / câu</li></ul></div>
+ </div>
+</section>
+
+<section class="slide qz" id="qBeg" data-title="P1 · Gói Beginner" data-quiz="beg">
+ <div class="hdr"><h2>Beginner · 5 điểm</h2><div class="tools"><button class="b" data-act="to-pack">↩ Chọn gói</button></div></div>
+ <div class="qwrap"></div>
+</section>
+<section class="slide qz" id="qInt" data-title="P1 · Gói Intermediate" data-quiz="int">
+ <div class="hdr"><h2>Intermediate · 7 điểm</h2><div class="tools"><button class="b" data-act="to-pack">↩ Chọn gói</button></div></div>
+ <div class="qwrap"></div>
+</section>
+<section class="slide qz" id="qAdv" data-title="P1 · Gói Advanced" data-quiz="adv">
+ <div class="hdr"><h2>Advanced · 10 điểm</h2><div class="tools"><button class="b" data-act="to-pack">↩ Chọn gói</button></div></div>
+ <div class="qwrap"></div>
+</section>
+
+<section class="slide" id="sTF" data-title="P2 · Câu đúng hay sai?">
+ <div class="hdr"><h2></h2><div class="tools"><div class="timer sm2" data-sec="30" data-label="Nghĩ"></div></div></div>
+ <div class="tf">
+  <div class="tfl">
+   <p class="ttop"></p>
+   <p class="tsent"></p>
+   <div class="tvote"><div class="tv ok" data-tv="1">✓ Đúng</div><div class="tv no" data-tv="0">✗ Sai</div></div>
+   <div class="tres"></div>
+  </div>
+  <div class="chr">
+   <div class="cscore tsc"></div>
+   <div class="tmk"></div>
+   <div class="qgrp"></div><button class="b" data-act="t-add">Cộng vào bảng điểm</button>
+   <div class="cnav"><button class="b sm" data-act="t-prev">‹ Trước</button><button class="b sm pri" data-act="t-rand">🎲 Bốc thăm</button><button class="b sm" data-act="t-next">Sau ›</button></div>
+   <div class="cdots tdots"></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sMake" data-title="P2 · Đặt câu với từ cho sẵn">
+ <div class="hdr"><h2></h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Viết"></div></div></div>
+ <div class="ch">
+  <div class="chl">
+   <div class="mwords"></div>
+   <div class="wbox mbox"></div>
+   <div class="sugrow"><button class="b" data-act="mk-sug">Câu mẫu</button><div class="sug msug"></div></div>
+  </div>
+  <div class="chr">
+   <div class="mchk"></div>
+   <div class="cscore msc"></div>
+   <div class="qgrp"></div><button class="b" data-act="mk-add">Cộng vào bảng điểm</button>
+   <div class="cnav"><button class="b sm pri" data-act="mk-new">🎲 Từ mới</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="vMaj" data-title="P3 · 8 ngành học">
+ <div class="hdr"><h2>Majors</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g4" data-vset="MAJ"></div>
+</section>
+
+<section class="slide" id="sField" data-title="P3 · Em muốn làm ngành gì?">
+ <div class="hdr"><h2>What field do you want to work in? Why?</h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Cặp đôi"></div></div></div>
+ <div class="likes">
+  <div class="lk y"><span class="face mg" data-mg="E"></span><p class="big">I'd like to work in <b>…</b></p><p class="eg mid">because it's my <b>passion</b> / there's a huge <b>demand</b> for …</p></div>
+  <div class="lk n"><span class="face mg" data-mg="A"></span><p class="big">It would <b>…</b></p><p class="eg mid">offer a <b>competitive salary</b> / give me a sense of achievement</p></div>
+ </div>
+</section>
+
+<section class="slide" id="vW1" data-title="P3 · Từ vựng (1)">
+ <div class="hdr"><h2>Topic vocabulary (1)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g4" data-vset="W1"></div>
+</section>
+<section class="slide" id="vW2" data-title="P3 · Từ vựng (2)">
+ <div class="hdr"><h2>Topic vocabulary (2)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g4" data-vset="W2"></div>
+</section>
+<section class="slide" id="vW3" data-title="P3 · Từ vựng (3)">
+ <div class="hdr"><h2>Topic vocabulary (3)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g4" data-vset="W3"></div>
+</section>
+<section class="slide" id="vC1" data-title="P3 · Collocations (1)">
+ <div class="hdr"><h2>Collocations (1)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g3c" data-vset="C1"></div>
+</section>
+<section class="slide" id="vC2" data-title="P3 · Collocations (2)">
+ <div class="hdr"><h2>Collocations (2)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
+ <div class="fgrid vg g3c" data-vset="C2"></div>
+</section>
+<section class="slide" id="gDraw" data-title="P3 · Xem máy vẽ – đoán từ">
+ <div class="hdr"><h2></h2><div class="tools dcount"></div></div>
+ <div class="dw">
+  <div class="dpad"><div class="dpic pic"></div><div class="dprog"><i></i></div><div class="dstat"></div></div>
+  <div class="chr dside">
+   <div class="dsets"><span class="ds on" data-ds="W">Từ vựng</span><span class="ds" data-ds="C">Collocations</span><span class="ds" data-ds="M">Ngành học</span></div>
+   <div class="dctl"><button class="b pri" data-act="d-go">▶ Vẽ (Space)</button><button class="b" data-act="d-step">+1 nét</button></div>
+   <div class="dspd"><span class="dgl">Tốc độ</span><span class="ds" data-sp="1.1">Chậm</span><span class="ds on" data-sp=".65">Vừa</span><span class="ds" data-sp=".35">Nhanh</span></div>
+   <div class="dhint"><button class="b sm" data-act="d-len">Số chữ cái</button><button class="b sm" data-act="d-first">Chữ cái đầu</button><button class="b sm" data-act="d-vi">Nghĩa</button><button class="b sm pri" data-act="d-ans">Đáp án</button></div>
+   <div class="dans"></div>
+   <div class="dpts"></div>
+   <div class="qgrp dgrp"></div>
+   <button class="b dok" data-act="d-ok">Nhóm này đoán đúng</button>
+   <div class="cnav"><button class="b sm" data-act="d-prev">‹ Trước</button><button class="b sm" data-act="d-rand">🎲 Từ khác</button><button class="b sm" data-act="d-next">Sau ›</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="gM1" data-title="P3 · Nối từ – nghĩa">
+ <div class="hdr"><h2></h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Thời gian"></div><button class="b" data-act="m-reset">↺ Chơi lại</button></div></div>
+ <div class="match" data-mset="W"></div>
+</section>
+<section class="slide" id="gM2" data-title="P3 · Nối collocation – nghĩa">
+ <div class="hdr"><h2></h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Thời gian"></div><button class="b" data-act="m-reset">↺ Chơi lại</button></div></div>
+ <div class="match" data-mset="C"></div>
+</section>
+<section class="slide" id="sEPACT" data-title="P4 · E – P – A – C – T" data-steps="5">
+ <div class="hdr"><h2></h2><div class="tools"><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="ep5">
+  <div class="epc ep-e" data-s="1"><span class="mg" data-mg="E"></span><b>E</b><span class="en">Example</span><span class="vn">Ví dụ</span></div>
+  <div class="epc ep-p" data-s="2"><span class="mg" data-mg="P"></span><b>P</b><span class="en">Popularity</span><span class="vn">Độ phổ biến</span></div>
+  <div class="epc ep-a" data-s="3"><span class="mg" data-mg="A"></span><b>A</b><span class="en">Advantage</span><span class="vn">Lợi ích</span></div>
+  <div class="epc ep-c" data-s="4"><span class="mg" data-mg="C"></span><b>C</b><span class="en">Cost</span><span class="vn">Giá cả</span></div>
+  <div class="epc ep-t" data-s="5"><span class="mg" data-mg="T"></span><b>T</b><span class="en">Time</span><span class="vn">Thời gian</span></div>
+ </div>
+</section>
+
+<section class="slide" id="sE" data-title="P4 · E · Example" data-steps="1">
+ <div class="hdr"><h2>E · Example</h2><div class="tools"><button class="b" data-act="dm-all">Gạch chân tất cả</button><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="dm2">
+  <div class="dlg">
+   <p><i class="sp a1">Q</i><span>What subjects do you like?</span></p>
+   <p><i class="sp b1">A</i><span>I like science subjects, <span class="dm">such as</span> Physics and Chemistry. <span class="dm">For example,</span> last week we did an experiment with magnets, and it was so much fun.</span></p>
+  </div>
+  <div class="pbox" data-s="1">
+   <p class="pt">Example</p>
+   <div class="pl"><span>For example, …</span><span>For instance, …</span><span>Take A as an example</span><span>Such as …</span><span>Like …</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sP" data-title="P4 · P · Popularity" data-steps="2">
+ <div class="hdr"><h2>P · Popularity</h2><div class="tools"><button class="b" data-act="dm-all">Gạch chân tất cả</button><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="dm2">
+  <div class="dlg">
+   <p><i class="sp a1">Q</i><span>Is English a popular subject in your country?</span></p>
+   <p><i class="sp b1">A</i><span>Yes, it <span class="dm">is extremely popular</span>. It's taught in almost every school, and there is <span class="dm">society's huge demand for</span> English speakers in the labor market.</span></p>
+  </div>
+  <div class="pbox2">
+   <div class="pbox" data-s="1"><p class="pt">Positive</p><div class="pl"><span>be extremely / pretty popular</span><span>be common / widespread / demanding</span><span>be trending</span><span>be famous / well-known for</span><span>society's huge demand for</span></div></div>
+   <div class="pbox neg" data-s="2"><p class="pt">Negative</p><div class="pl"><span>be notorious for</span><span>get a bad reputation for</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sA" data-title="P4 · A · Advantage" data-steps="4">
+ <div class="hdr"><h2>A · Advantage</h2><div class="tools"><button class="b" data-act="dm-all">Gạch chân tất cả</button><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="acol">
+  <div class="dlg wide">
+   <p><i class="sp a1">Q</i><span>Do you like studying in a group?</span></p>
+   <p><i class="sp b1">A</i><span>Yes, I do. Studying with friends <span class="dm">can do wonders for</span> my motivation. We also <span class="dm">have a blast</span> together, and it really <span class="dm">cements our friendship</span>.</span></p>
+  </div>
+  <div class="key" data-s="1">Help me (to) do something = <b>Can do wonders for</b> something</div>
+  <div class="a3">
+   <div class="pbox" data-s="2"><p class="pt">Physical</p><div class="pl"><span>Keep fit</span><span>Stay in shape</span></div></div>
+   <div class="pbox" data-s="3"><p class="pt">Mental</p><div class="pl"><span>Let one's hair down</span><span>Have a blast</span><span>Give one a sense of achievement / satisfaction</span></div></div>
+   <div class="pbox" data-s="4"><p class="pt">Relationship</p><div class="pl"><span>Bond with</span><span>Cement one's friendship</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sC" data-title="P4 · C · Cost" data-steps="2">
+ <div class="hdr"><h2>C · Cost</h2><div class="tools"><button class="b" data-act="dm-all">Gạch chân tất cả</button><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="dm2">
+  <div class="dlg">
+   <p><i class="sp a1">Q</i><span>Do you go to extra classes?</span></p>
+   <p><i class="sp b1">A</i><span>Not really. Most English centres in my city are <span class="dm">pricey</span>, and some courses <span class="dm">cost a fortune</span>. Online courses are <span class="dm">a real bargain</span>, though.</span></p>
+  </div>
+  <div class="pbox2">
+   <div class="pbox neg" data-s="1"><p class="pt">Expensive</p><div class="pl"><span>Pricey</span><span>Cost a fortune</span><span>Be way beyond one's financial reach</span></div></div>
+   <div class="pbox" data-s="2"><p class="pt">Good value</p><div class="pl"><span>Reasonable / affordable price</span><span>A real bargain</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sT" data-title="P4 · T · Time" data-steps="1">
+ <div class="hdr"><h2>T · Time</h2><div class="tools"><button class="b" data-act="dm-all">Gạch chân tất cả</button><button class="b pri" data-act="step">Tiếp ▸</button></div></div>
+ <div class="dm2">
+  <div class="dlg">
+   <p><i class="sp a1">Q</i><span>Are you busy these days?</span></p>
+   <p><i class="sp b1">A</i><span>Yes, extremely. I'm <span class="dm">drowning in</span> assignments, and I <span class="dm">have a hectic schedule</span> with exams next week. Honestly, I'm <span class="dm">under</span> a lot of <span class="dm">pressure</span>.</span></p>
+  </div>
+  <div class="pbox" data-s="1">
+   <p class="pt">Time</p>
+   <div class="pl"><span>Be drowning in something</span><span>Have a lot on one's plate</span><span>(Have) a hectic schedule</span><span>Be under pressure</span><span>Have one's hands full</span><span>Have a heavy workload</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sPr" data-title="P5 · Trả lời theo EPACT · 14 câu">
+ <div class="hdr"><h2 class="prq"></h2><div class="tools"><div class="timer sm2" data-sec="120" data-label="Thời gian"></div></div></div>
+ <div class="pr">
+  <div class="prl">
+   <p class="prtop"></p>
+   <div class="prtech"></div>
+   <button class="b" data-act="p-ideas">Gợi ý ý tưởng</button>
+   <ul class="pridea"></ul>
+   <div class="cdots prdots"></div>
+  </div>
+  <div class="wcard"><div class="wbox prbox"></div>
+   <div class="sugrow"><button class="b" data-act="p-sug">Gợi ý</button><p class="sug prsug"></p></div>
+   <div class="cnav"><button class="b sm" data-act="p-prev">‹ Câu trước</button><button class="b sm" data-act="p-next">Câu sau ›</button></div></div>
+ </div>
+</section>
+
+<section class="slide" id="sChal" data-title="P6 · Thử thách nói · 3 từ bắt buộc">
+ <div class="hdr"><h2></h2><div class="tools"><div class="timer sm2" data-sec="60" data-label="Nói"></div></div></div>
+ <div class="ch">
+  <div class="chl"><p class="ctop"></p><p class="cq"></p>
+   <div class="clab">Từ bắt buộc <span>+1 / từ</span></div><div class="cwords"></div>
+   <div class="clab">EPACT <span>+1 / kỹ thuật · tối đa +3</span></div><div class="cdm"></div>
+   <div class="sugrow"><button class="b" data-act="c-sug">Gợi ý</button><p class="sug csug"></p></div>
+  </div>
+  <div class="chr">
+   <div class="cscore"></div>
+   <div class="qgrp"></div><button class="b" data-act="c-add">Cộng vào bảng điểm</button>
+   <div class="cnav"><button class="b sm" data-act="c-prev">‹ Trước</button><button class="b sm pri" data-act="c-rand">🎲 Bốc thăm</button><button class="b sm" data-act="c-next">Sau ›</button></div>
+   <div class="cdots"></div>
+  </div>
+ </div>
+</section>

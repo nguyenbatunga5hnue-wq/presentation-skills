@@ -12,9 +12,12 @@ everything; students watch the projector. Reference builds:
   paragraphs, two modules: trend / no trend). Copy it for any chart, table or writing lesson:
   it holds the chart engines with zoom, the one-block-at-a-time layout, the guided sentence
   writing and the teacher edit mode described below.
-- `lessons/speaking-u2-leisure/` (IELTS Speaking Part 1, Leisure activities). Copy it for any
-  vocabulary or speaking lesson: vocab-check packs with a timer, illustrated word cards,
-  picture guessing games, matching, a speaking challenge with must-use words. See
+- `lessons/speaking-u3-work-study/` (IELTS Speaking Part 1, Work & study, EPACT; approved by
+  the teacher). Copy it for any vocabulary or speaking lesson: review boards of every earlier
+  unit, vocab-check packs with a timer and a unit filter, a sentence check, illustrated word
+  cards, a computer-drawn draw-and-guess game, matching, strategy phrase slides, guided
+  practice and a speaking challenge with must-use words. `lessons/speaking-u2-leisure/` is
+  the older Unit 2 build. See
   "Vocabulary and speaking lessons" below.
 - `lessons/reading-matching-headings/` (IELTS Reading, Matching Headings, 5 passages of one
   textbook unit). Copy it for any reading task that matches paragraphs to headings or
@@ -76,20 +79,44 @@ everything; students watch the projector. Reference builds:
   so the jump list reads by module. Each module runs: recognise → overview formula → worked
   analysis → language (flip cards) → quick practice → body-paragraph methods → guided writing.
 
-## Vocabulary and speaking lessons (Speaking U1–U2 pattern)
+## Vocabulary and speaking lessons (Speaking U1–U3 pattern)
 
 What the user asked for, in their words: "Bỏ qua các chỗ hướng dẫn, tips, focus vào phần dạy
 từ - thực hành. Bỏ tất cả các bài điền từ, làm từ vựng kiểu explicit và tương tác"; "tham
-khảo cách dạy từ mới ở slide html trước tôi gửi" (the Unit 1 deck). Build in
-`lessons/speaking-u2-leisure/` shows every piece below.
+khảo cách dạy từ mới ở slide html trước tôi gửi" (the Unit 1 deck). Unit 3: "trước khi vào
+bài chính hãy làm 1 mục kiểm tra lại toàn bộ từ vựng cho unit 1 và 2, sau kiểm tra từ có
+phần kiểm tra câu dùng từ đã cho". **Copy `lessons/speaking-u3-work-study/`** (the newest,
+approved build); `lessons/speaking-u2-leisure/` is the older one.
+
+Running order of a unit deck (no divider slides between parts, see the title rule):
+title → scoreboard → review of ALL earlier units' words → sentence check → the new unit's
+words (cards, draw-and-guess, matching) → the unit's speaking strategy (phrase slides) →
+guided practice of the book's questions → speaking challenge.
 
 - **No gap-fill exercises** (no blanks in sentences or passages, no missing-letter
   collocations), and no instruction / tips / definition slides. Keep every speaking task.
   The book's gap-fill passages become **model answers**: full text, the target words
   underlined; clicking a word shows its Vietnamese meaning in a chip above it and reads it
-  aloud; "🔊 Nghe cả đoạn" reads the whole answer.
-- **Part 1 of every lesson = vocabulary check of the previous unit**, as three packs on one
-  "Chọn gói câu hỏi" slide (big coloured cards; clicking one opens its quiz slide):
+  aloud; "🔊 Nghe cả đoạn" reads the whole answer. Short gap-fill **sentences** (a "complete
+  the sentences" exercise) are dropped, not turned into "Words in use" slides: Tino removed
+  those ("Bỏ các bài luyện tập word in use"); reuse the sentences as the cards' examples.
+- **Review of every earlier unit first.** Keep each unit's word list in `main.js` as data
+  (`U1`, `U2`… word → [IPA, Vietnamese, example, synonyms]) and carry the lists forward to the
+  next unit's deck. One board slide per earlier unit shows all its words as tiles (`.allg`):
+  click a tile to flip to the meaning and hear the word; "Đổi chiều" switches to Vietnamese
+  → English; Hiện hết / Úp hết.
+- **Sentence check after the word review** (two slides, both data-driven, group chips +
+  "Cộng vào bảng điểm"):
+  - *Đúng hay sai?* (`TF`): a sentence using an earlier word, the word underlined; the class
+    votes ✓ Đúng / ✗ Sai; wrong ones show the corrected sentence (fix in green) and a one-line
+    Vietnamese reason (meaning, preposition, V-ing…). +1 right verdict, +1 correct fix.
+    About half the sentences are wrong; dots coloured by unit; 🎲 Bốc thăm.
+  - *Đặt câu với từ cho sẵn*: two random earlier words (IPA, 🔊, meaning hidden until
+    clicked), a typing box, checklist Đúng nghĩa / Đúng dạng từ – giới từ / Đúng ngữ pháp
+    (+1 each), "Câu mẫu" shows the words' example sentences.
+  A Unit 1 / Unit 2 / Cả hai filter on the packs slide also filters these two slides.
+- **Vocabulary check packs** (after the boards), as three packs on one slide (big coloured
+  cards; clicking one opens its quiz slide), drawing from every earlier unit:
   | Pack | Task per word | Points | Words | Time |
   |---|---|---|---|---|
   | Beginner | meaning + first letter shown → say the word | 1 | 5 | 5 s |
@@ -118,18 +145,34 @@ khảo cách dạy từ mới ở slide html trước tôi gửi" (the Unit 1 de
   viewBox 400×300, ground at y = 250) and add one entry per word; the `.a-*` animation
   classes are in that lesson's `extra.css`. A collocation gets its own picture.
 - **Games after the cards**, all teacher-driven:
-  - *Lật ô đoán từ*: the picture under 12 numbered tiles; click tiles to uncover, buttons
-    Mở hết tranh / Chữ cái đầu / Nghĩa / Đáp án (fills the letters, reads the word), dots to
-    jump between words.
-  - *Soi đèn pin*: the picture in the dark under a wandering torch circle that follows the
-    pointer; Bật đèn turns the lights on.
+  - *Máy vẽ – đoán từ* (the picture game; it replaces the older tile and torch games).
+    Tino: "máy tự vẽ, vẽ dần dần để học sinh đoán, không 1 phát vẽ full luôn". The computer
+    draws the word's `PICS` picture one shape at a time: every leaf shape (rect, circle,
+    ellipse, path, line, polyline, text) is hidden (`visibility`, not `opacity`, so shapes
+    that carry their own `opacity` attribute keep it), then traced by a pencil clone
+    (`pathLength="1"`, `stroke-dashoffset` 1 → 0) and coloured in; the picture's own `.a-*`
+    animations are off (`.sketch`) until the drawing ends. ▶ / Space draws and pauses, "+1
+    nét" adds one shape, speeds Chậm / Vừa / Nhanh, sets Từ vựng / Collocations / topic set,
+    progress bar "Đã vẽ n%". Hints: Số chữ cái, Chữ cái đầu, Nghĩa, Đáp án. **Early guesses
+    score more**: ≤ 40 % drawn → +3, ≤ 75 % → +2, later → +1; pick the group and press
+    "… đoán đúng · +N" (adds to the scoreboard, finishes the picture, shows and reads the
+    word). Nothing starts until the teacher presses ▶. Students do not draw.
   - *Nối từ – nghĩa*: shuffled words left, meanings right; click one on each side; right →
     both turn green and fade, wrong → shake + buzz; "Đã nối n / 8"; ↺ reshuffles.
+- **The unit's speaking strategy** (discourse markers in U2, EPACT in U3) as phrase slides:
+  one slide that builds the acronym letter by letter with a motion graphic each (its title
+  stays: it explains a term), then one slide per letter: a short Q/A on the unit's topic with
+  the phrases clickable to underline, and the book's phrase lists revealed step by step
+  (blanks filled; say which fills you derived).
+- **Guided practice** (`PR`): one slide for all the book's practice questions (question as
+  the heading, dots, ‹ ›), the technique letters lit for that question, "Gợi ý ý tưởng" shows
+  the book's suggested ideas, a typing box, "Gợi ý" shows a model answer with the strategy
+  phrases in orange and the unit's words in bold; 2-minute timer reset per question.
 - **Speaking challenge** ("Thử thách nói · 3 từ bắt buộc") replaces the book's practice
   pages: one slide, all the book's Part 1 questions (dots 1–N, ‹ ›, 🎲 Bốc thăm), each with
   three must-use words of the unit as big chips (click when said: +1 each, cheer at 3/3)
-  and the unit's discourse markers in rows Opening / Clarifying / Adding (click when used:
-  +1 each, bonus capped at +3). Score panel (Từ bắt buộc · Bonus DM · Tổng), group chips,
+  and the unit's strategy phrases in rows (U2: discourse markers Opening / Clarifying /
+  Adding, +1 each; U3: EPACT rows E P A C T, +1 per technique used), bonus capped at +3. Score panel (Từ bắt buộc · Bonus DM · Tổng), group chips,
   "Cộng vào bảng điểm", a 1-minute timer that resets on each new question, "Gợi ý" shows a
   model answer that uses the three words, markers highlighted.
 
@@ -264,7 +307,7 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
 | Map data | `maps.js` in the lesson (`window.MAPDATA`): roads `{id,name,c:[x1,y1,x2,y2]}` (horizontal or vertical), buildings `{name,x,y,w,h,road,letter?,hide?}`, areas `park/water/square` |
 | Controller patterns | `examples/map-labelling/main.js`: steps (`STEP[id]=(slide,n)=>…`, `data-steps`), 3D POV plane (CSS `@property --rz`), IN/ON/AT overlays, walker on a path, flip cards, draggable figure + start marker, timers, exercise audio with seek/speed/CC, A/B/C picking |
 | Book exercise slides | `examples/map-labelling/exercises.py` (`html()` builds them from data: page image, options, answer index, transcript lines with `K()` answer / `T()` trap / `P()` paraphrase marks) |
-| Vocabulary lesson controller | `lessons/speaking-u2-leisure/main.js`: word cards from data (`V`), `speak()`, timed quiz packs (`QUIZ`, `deal`, `goT`, `reveal`), picture games (`GSET`, `gShow`), matching (`buildMatch`), speaking challenge (`CH`, `DMK`) |
+| Vocabulary lesson controller | `lessons/speaking-u3-work-study/main.js`: word cards from data (`V`), earlier units' words (`U1`, `U2`, `ALL`, filter `UNIT`), review boards (`.allg`), timed quiz packs (`QUIZ`, `deal`, `goT`, `reveal`), sentence check (`TF`, `tfPaint`) and make-a-sentence (`MS`, `mkNew`), computer-drawn guessing (`DSET`, `dLoad`, `dStroke`, `dGo`), matching (`buildMatch`), guided practice (`PR`, `prPaint`), speaking challenge (`CH`, `DMK`) |
 | Word pictures | `pics.js` in the lesson folder (`window.PICS`); `build_deck.py` loads it before `main.js` |
 | Motion graphics | `lessons/reading-matching-headings/pics.js` (`window.MG`, `fillMG`) + the `.m-*` keyframes in its `extra.css` |
 | Reading solver | `lessons/reading-matching-headings/main.js`: task data `T` (heading/paragraph markup), keyword slide, grouping slide, solver (`paintX`, `KX`, `GI`) |
@@ -299,7 +342,13 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
 - Don't commit textbook scans or copyrighted audio to a repository; keep them in `media/`
   locally.
 - `pgrep -f name` matches the waiting shell itself; check with `ps -eo args | grep "[n]ame"`.
-- A class named `.a` collides with the animation helper class; keep answer spans `.ga`.
+- A class named `.a` collides with the animation helper class; keep answer spans `.ga`
+  (an EPACT chip `.tk.a` vanished for this reason: use prefixed names such as `.t-a`).
+  `.dmk` is the orange phrase highlight: don't reuse it for a container.
+- Teacher edits that blank a heading save `"<br>"`, not `""`: `applyMap` treats a value of
+  only whitespace / `<br>` as empty so `.hdr h2:empty` still hides it.
+- CSS `opacity` / `transform` on an SVG shape override its `opacity` / `transform`
+  attributes: to hide shapes while drawing them, toggle `visibility`.
 - `SVG <text>` with emoji renders as tofu in headless Chrome; keep map labels plain text.
 - Route checker: a named place that is not ahead must stop the walker (no false ✓);
   "go straight on, take the first right" means the same junction.

@@ -1,6 +1,6 @@
 ---
 name: interactive-lesson-deck
-description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
+description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), IELTS Writing Task 2 foundational-knowledge topic decks (house-metaphor intro, Super Ideas, brainstorm to paragraph), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
 ---
 
 # Interactive lesson deck (teacher's house style)
@@ -22,6 +22,10 @@ everything; students watch the projector. Reference builds:
 - `lessons/reading-matching-headings/` (IELTS Reading, Matching Headings, 5 passages of one
   textbook unit). Copy it for any reading task that matches paragraphs to headings or
   information to categories: see "Reading lessons" below.
+- `lessons/wt2-foundational-knowledge/` (IELTS Writing Task 2, chuyên đề 1 Chính phủ & ngân
+  sách: house-metaphor intro, today's axis, 6 Super Ideas recap, worked prompt from brainstorm
+  to paragraph). Use it for any "kiến thức nền" topic deck: see "Foundational knowledge
+  lessons" below.
 
 ## House style (what the user has asked for, in their words, over several rounds)
 
@@ -273,6 +277,75 @@ Never show the model answer first. The writing part of a module is four slides:
    sentences joined as a paragraph beside the suggested paragraph (hidden until clicked).
 Each writing slide carries a timer. Each body sentence must hold a number, a trend/time and
 a comparison.
+
+## Foundational knowledge lessons (WT2 chuyên đề pattern)
+
+For a Writing Task 2 topic deck ("kiến thức nền", one chuyên đề per trục). Reference:
+`lessons/wt2-foundational-knowledge/`, built for chuyên đề 1 (Chính phủ & ngân sách) and
+approved after six rounds of feedback. When the teacher gives their own deck, edit their
+slides in place; the parts below plug in.
+
+**The house metaphor (the teacher's final mapping, use these words):**
+- kiến thức nền = gạch (bricks);
+- 6 trục = nền móng (foundation);
+- Super Ideas = ý tưởng chính, cốt lõi, drawn as the pillars (cột) between foundation and walls;
+- khung tư duy = đọc bản vẽ (reading the blueprint), in three floors:
+  - tầng 1: read the prompt (dạng câu hỏi / đối tượng / phạm vi);
+  - tầng 2: use the axis's 3 questions to brainstorm;
+  - tầng 3: use Super Ideas to explain why;
+- tuyến tính = laying bricks in the right order, so finishing storey 1 tells you the order of storey 2;
+- theme–rheme = xi măng, vữa (mortar joining the bricks).
+
+**Deck order:**
+1. **House intro.** Two slides: a title slide, then one SVG scene with a camera that zooms to
+   each part, one step per term. Each step shows only a one-line caption ("6 trục = nền
+   móng"), plus a 3-row blueprint card for tầng 1–3 and a mortar close-up for theme–rheme
+   (the same 3 sentences with and without linking). The last step zooms out to the whole
+   house with labels. Make it one flowing intro, not separate sections.
+2. **Deck title**, then **"Hôm nay: Trục N"**: the axis's question, the topic's 5 knowledge
+   bricks and the axis's 3 brainstorm questions. No 6-axis overview, no "lăng kính", no
+   route map.
+3. **Lead-in prompts**, then the **knowledge slides** (one per brick, with vocab) and the
+   **city council (phiên họp)**.
+4. **6 Super Ideas recap** right after the council. Each pillar shows its number, Vietnamese
+   name, English name, a one-line mechanism and one example taken from this topic's slides.
+5. **Practice, prompt 1**: house → rebuttal plan → outline → sentence-by-sentence writing →
+   model essay last.
+6. **Practice, prompt 2 (worked prompt)**, in this order:
+   - read the prompt (tầng 1), with the trap (e.g. "a greater role" = say which side is greater);
+   - brainstorm house: 3 questions × 2 sides, bricks numbered Ý 1–n;
+   - sort ideas onto the Super Idea pillars (FLIP animation; drop off-topic ideas, merge
+     generic ones into the topic sentence), then line them up into TB1 → TB2 order;
+   - one pillar → argument chain in Vietnamese (luận điểm → cơ chế A→B→C → ví dụ → hệ quả);
+   - sentence-by-sentence writing (`WR` slide: plan list, frame, empty box, Gợi ý);
+   - the model paragraph, with each sentence tagged by its pillar, on the last slide.
+
+**What the teacher corrected (do not repeat these):**
+- "slide minh hoạ / motion graphic" means lecture slides the teacher clicks through, not
+  an MP4 video, even when Remotion is mentioned.
+- The metaphor slides were too wordy: picture first, one caption per step.
+- Knowledge slides must not repeat a topic. Merge slides that cover the same idea (Thuế 1 + 2;
+  metro + road widening). Drop a comparison matrix that repeats the knowledge slides.
+- Drop a practice prompt when the teacher removes it (the metro prompt). Remove its council
+  motion, house, writing slides and lead-in card too, then renumber the remaining prompts
+  everywhere.
+- Slides 4–6 repeated each other: only introduce today's axis; remove the lenses everywhere,
+  including "ghi rõ lăng kính" in the brick step and axis numbers on bricks (number the
+  ideas instead).
+- After the council, recap the axis's 6 Super Ideas before practice.
+- Practice for every prompt gets the same sentence-by-sentence writing. Never show English
+  model sentences before the class writes: the chain slide stays in Vietnamese and the model
+  paragraph comes last.
+- When the teacher names a prompt that only exists in a linked Claude Doc, read the doc
+  (Claude Docs `read`) for the prompt and its worked brainstorm; do not ask again.
+
+**Build notes:**
+- Keep the teacher's saved edits. Read `edits.json` before every republish. For the offline
+  file, bake them in by replacing the deck's `fetch('edits.json'…)` with
+  `Promise.resolve({…})`.
+- Scope new CSS: the teacher's deck already uses `.today`, `.b2`, `.hl`, `.th`, `.rh`. Prefix
+  new classes (`.xi`, `.z5`) and set `font:inherit` on spans inside new cards.
+- Guard JS that targets a removed slide (`if($('#sLens'))…`), or the whole script stops.
 
 ## Teacher edit mode
 

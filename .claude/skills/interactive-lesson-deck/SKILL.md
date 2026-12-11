@@ -24,9 +24,20 @@ everything; students watch the projector. Reference builds:
 
 - **Teacher controls everything.** Nothing autoplays or auto-advances. Answers, clues and
   traps stay hidden until clicked. → / ← move through build steps first, then slides.
-- **Title slides carry only the title.** Content slides have one heading; no eyebrow,
-  subtitle, hint line, legend or footnote. Do not add a "lesson agenda" slide: the plan is
-  for the teacher, not the class.
+- **A title only when it carries content** ("slide bạn làm luôn có những title của từng phần
+  không cần thiết, lúc nào tôi cũng phải xoá đi"; "ghi hay không tuỳ thuộc vào độ quan trọng,
+  thuật ngữ, khó hiểu thì nên ghi, tên các hoạt động dạy thì không cần").
+  - No section divider slides: ONE deck title slide (slide 1), the scoreboard, then content
+    slides back to back; no "Phần 1 · …" / "M1 ·" label on any slide. Parts show only in the
+    jump list, through a `data-title` prefix (`P1 · …`), which the class never sees.
+  - No heading that only names the teaching activity or the game ("Chọn gói câu hỏi",
+    "Nối từ với nghĩa", "Lật ô đoán từ", "Thử thách nói", "Đặt câu với từ cho sẵn"): leave
+    the `<h2>` empty (`.hdr h2:empty` hides it, the tools stay on the right).
+  - Keep a heading that teaches: a key term or concept, something hard to grasp, the
+    question being answered, a category of words ("E · Example", "EPACT" with each letter
+    explained, "Collocations", "Majors", "What field do you want to work in?").
+- **No eyebrow, subtitle, instruction line, hint line, legend or footnote** on content
+  slides. Do not add a "lesson agenda" slide: the plan is for the teacher, not the class.
 - **Every concept is illustrated in motion**, not listed: build it step by step, with a
   sound effect on each step (`SFX.pop/ding/chime/whoosh/thud/tick/zip/pour/splash/cheer`).
 - **Group scoreboard** on slide 2, names and scores typed in place, reachable from any
@@ -61,8 +72,8 @@ everything; students watch the projector. Reference builds:
   (three pies in a row) use `.ana.col`: chart on top, card below. A narrow box gets a compact
   chart layout (pies in a triangle, `PieChart(svg,cfg,{tri:true})`), never a shrunken row.
 - **Modules.** A lesson that covers two kinds of material (charts with / without a trend)
-  is ONE deck with a dark title slide per module; `data-title` starts with `M1 ·` / `M2 ·` so
-  the jump list reads by module. Each module runs: recognise → overview formula → worked
+  is ONE deck with no divider slide between modules; `data-title` starts with `M1 ·` / `M2 ·`
+  so the jump list reads by module. Each module runs: recognise → overview formula → worked
   analysis → language (flip cards) → quick practice → body-paragraph methods → guided writing.
 
 ## Vocabulary and speaking lessons (Speaking U1–U2 pattern)
@@ -263,7 +274,7 @@ gợi ý | Câu của em". No answers unless asked (offer a separate teacher tab
 1. **Read the source.** A Claude Docs lesson plan: read it with the Claude Docs connector
    (`read` the project, then its tab node; the XML holds headings, tables and ASCII maps).
    A PDF: `pdftotext -layout`, `pdfimages -list` then `-png` for figures.
-2. **Map the plan to slides**: title slide per section; one interactive slide per concept;
+2. **Map the plan to slides**: one deck title slide, no section title slides; one interactive slide per concept;
    activities with timers; book exercises with audio. Drop teacher-only material.
 3. **Audio** for exercises: transcribe with `ielts-listening-review/scripts/transcribe.py`
    (sherpa-onnx Whisper; models from GitHub releases), then hand-correct and mark

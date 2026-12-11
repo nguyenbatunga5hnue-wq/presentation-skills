@@ -412,7 +412,6 @@ const MCHK=[['n','Dùng đúng nghĩa'],['f','Đúng dạng từ / giới từ']
 function mkNew(){const L=ALL.filter(inUnit);MS.ws=shuffle(L).slice(0,2);Object.assign(MS,{m:{},added:false,sug:false,vi:new Set()});
   const bx=$('#sMake .mbox');if(bx)bx.innerHTML='';mkPaint()}
 function mkPaint(){const s=$('#sMake');if(!s)return;
-  $('.mtop',s).textContent=`Dùng ${MS.ws.length} từ dưới đây trong một hoặc hai câu`;
   $('.mwords',s).innerHTML=MS.ws.map((x,k)=>`<div class="mw"><span class="u">Unit ${x.u}</span><b>${esc(x.w)}</b><span class="ipa">${esc(x.ipa)} <span class="say" data-say="${esc(x.w)}" role="button" aria-label="Nghe">${SPK}</span></span><span class="mvi${MS.vi.has(k)?' on':''}" data-mv="${k}">${MS.vi.has(k)?esc(x.vi):'Nghĩa?'}</span></div>`).join('');
   const sg=$('.msug',s);sg.innerHTML=MS.ws.map(x=>`<p>${markList(esc(x.ex),[x.w.replace(/one’s|oneself/,'').trim()],'mkw')}</p>`).join('');sg.classList.toggle('on',MS.sug);
   $('.mchk',s).innerHTML=MCHK.map(([k,t])=>`<div class="mk2${MS.m[k]?' on':''}" data-mm="${k}"><span>${t}</span><b>+1</b></div>`).join('');
@@ -595,7 +594,7 @@ function clean(html){const t=document.createElement('template');t.innerHTML=Stri
   t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input').forEach(x=>x.remove());
   t.content.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/^(href|src|xlink:href)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value))||a.name==='contenteditable')el.removeAttribute(a.name)}));
   return t.innerHTML}
-function applyMap(m){Object.entries(m||{}).forEach(([k,v])=>{const el=BYK[k];if(!el)return;el.innerHTML=v==null?el._orig:clean(v)})}
+function applyMap(m){Object.entries(m||{}).forEach(([k,v])=>{const el=BYK[k];if(!el)return;if(typeof v==="string"&&/^(\s|<br\s*\/?>|&nbsp;)*$/.test(v))v="";el.innerHTML=v==null?el._orig:clean(v)})}
 let DRAFT_KEY='spk3deck:draft';
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(PEND))}catch(e){}}
 document.addEventListener('input',e=>{const el=e.target.closest('[data-ek]');if(!el)return;PEND[el.dataset.ek]=el.innerHTML;saveDraft();paintSave()});

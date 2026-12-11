@@ -118,45 +118,20 @@
  <div class="hdr"><h2>Collocations (2)</h2><div class="tools"><button class="b" data-act="flip-all">Lật tất cả</button></div></div>
  <div class="fgrid vg g3c" data-vset="C2"></div>
 </section>
-
-<section class="slide gslide g-tiles" id="gTiles" data-title="P3 · Lật ô đoán từ" data-gset="W">
- <div class="hdr"><h2>Lật ô đoán từ</h2><div class="tools gdots"></div></div>
- <div class="gwrap">
-  <div class="gpic"><div class="gimg pic"></div><div class="tiles"><div class="tile">1</div><div class="tile">2</div><div class="tile">3</div><div class="tile">4</div><div class="tile">5</div><div class="tile">6</div><div class="tile">7</div><div class="tile">8</div><div class="tile">9</div><div class="tile">10</div><div class="tile">11</div><div class="tile">12</div></div></div>
-  <div class="col gside">
-   <div class="gword"></div><div class="gvi"></div>
-   <div class="gbtns"><button class="b" data-act="g-open">Mở hết tranh</button><button class="b" data-act="g-first">Chữ cái đầu</button><button class="b" data-act="g-vi">Nghĩa</button><button class="b pri" data-act="g-ans">Đáp án</button></div>
-   <div class="gnav"><button class="b" data-act="g-prev">‹ Trước</button><button class="b" data-act="g-next">Sau ›</button></div>
-  </div>
- </div>
-</section>
-
-<section class="slide gslide g-spot" id="gSpot" data-title="P3 · Soi đèn pin" data-gset="C">
- <div class="hdr"><h2>Soi đèn pin</h2><div class="tools gdots"></div></div>
- <div class="gwrap">
-  <div class="gpic"><div class="gimg pic"></div><div class="spot"></div></div>
-  <div class="col gside">
-   <div class="gword"></div><div class="gvi"></div>
-   <div class="gbtns"><button class="b" data-act="g-open">Bật đèn</button><button class="b" data-act="g-first">Chữ cái đầu</button><button class="b" data-act="g-vi">Nghĩa</button><button class="b pri" data-act="g-ans">Đáp án</button></div>
-   <div class="gnav"><button class="b" data-act="g-prev">‹ Trước</button><button class="b" data-act="g-next">Sau ›</button></div>
-  </div>
- </div>
-</section>
-
-<section class="slide" id="gDraw" data-title="P3 · Vẽ hình đoán từ">
- <div class="hdr"><h2>Vẽ hình đoán từ</h2><div class="tools"><div class="timer sm2" data-sec="60" data-label="Vẽ"></div></div></div>
+<section class="slide" id="gDraw" data-title="P3 · Xem máy vẽ – đoán từ">
+ <div class="hdr"><h2>Xem máy vẽ – đoán từ</h2><div class="tools dcount"></div></div>
  <div class="dw">
-  <div class="dpad"><canvas class="dcv"></canvas><div class="dsec"></div></div>
+  <div class="dpad"><div class="dpic pic"></div><div class="dprog"><i></i></div><div class="dstat"></div></div>
   <div class="chr dside">
    <div class="dsets"><span class="ds on" data-ds="W">Từ vựng</span><span class="ds" data-ds="C">Collocations</span><span class="ds" data-ds="M">Ngành học</span></div>
-   <button class="b pri" data-act="d-new">🎲 Bốc từ cho người vẽ</button>
-   <button class="b" data-act="d-peek">Xem từ (chỉ người vẽ)</button>
-   <div class="dtools"><span class="dc on" data-dc="#16213A" style="background:#16213A"></span><span class="dc" data-dc="#D9534F" style="background:#D9534F"></span><span class="dc" data-dc="#3E6FD8" style="background:#3E6FD8"></span><span class="dc" data-dc="#4CAF7A" style="background:#4CAF7A"></span><span class="dc" data-dc="#F2B84B" style="background:#F2B84B"></span><span class="dc er" data-dc="er">Tẩy</span><button class="b sm" data-act="d-clear">Xoá hết</button></div>
-   <div class="dhint"><button class="b sm" data-act="d-len">Số chữ cái</button><button class="b sm" data-act="d-first">Chữ cái đầu</button><button class="b sm pri" data-act="d-ans">Đáp án</button></div>
+   <div class="dctl"><button class="b pri" data-act="d-go">▶ Vẽ (Space)</button><button class="b" data-act="d-step">+1 nét</button></div>
+   <div class="dspd"><span class="dgl">Tốc độ</span><span class="ds" data-sp="1.1">Chậm</span><span class="ds on" data-sp=".65">Vừa</span><span class="ds" data-sp=".35">Nhanh</span></div>
+   <div class="dhint"><button class="b sm" data-act="d-len">Số chữ cái</button><button class="b sm" data-act="d-first">Chữ cái đầu</button><button class="b sm" data-act="d-vi">Nghĩa</button><button class="b sm pri" data-act="d-ans">Đáp án</button></div>
    <div class="dans"></div>
-   <div class="dmks"><div class="mk2" data-dm="g"><span>Nhóm đoán đúng</span><b>+2</b></div><div class="mk2" data-dm="d"><span>Nhóm người vẽ (có người đoán ra)</span><b>+1</b></div></div>
+   <div class="dpts"></div>
    <div class="qgrp dgrp"></div>
-   <button class="b" data-act="d-add">Cộng vào bảng điểm</button>
+   <button class="b dok" data-act="d-ok">Nhóm này đoán đúng</button>
+   <div class="cnav"><button class="b sm" data-act="d-prev">‹ Trước</button><button class="b sm" data-act="d-rand">🎲 Từ khác</button><button class="b sm" data-act="d-next">Sau ›</button></div>
   </div>
  </div>
 </section>
@@ -169,30 +144,6 @@
  <div class="hdr"><h2>Nối collocation với nghĩa</h2><div class="tools"><div class="timer sm2" data-sec="90" data-label="Thời gian"></div><button class="b" data-act="m-reset">↺ Chơi lại</button></div></div>
  <div class="match" data-mset="C"></div>
 </section>
-
-<section class="slide" id="sEx1" data-title="P3 · Câu mẫu dùng từ (1)">
- <div class="hdr"><h2>Words in use (1)</h2><div class="tools"><button class="b" data-act="vw-all">Hiện nghĩa</button></div></div>
- <ol class="exl">
-  <li>Linda has a lifelong <span class="vw" data-vi="niềm đam mê">passion</span> for playing the piano.</li>
-  <li>Jake and Coby have always wanted to be <span class="vw" data-vi="chuyên nghiệp">professional</span> baseball players since they were small.</li>
-  <li>Leslie said she doesn't <span class="vw" data-vi="hoà hợp">get along well</span> with her children and can't get them to clean their rooms.</li>
-  <li>Mindy was tired of working <span class="vw" data-vi="công việc giờ hành chính">a nine-to-five job</span>, so she quit to be a freelance content editor last year.</li>
-  <li>By visiting schools, the president hopes to <span class="vw" data-vi="truyền cảm hứng">inspire</span> children to study hard for their future.</li>
-  <li>Besides Thai as her <span class="vw" data-vi="tiếng mẹ đẻ">mother tongue</span>, Lisa also speaks Korean and English.</li>
- </ol>
-</section>
-<section class="slide" id="sEx2" data-title="P3 · Câu mẫu dùng từ (2)">
- <div class="hdr"><h2>Words in use (2)</h2><div class="tools"><button class="b" data-act="vw-all">Hiện nghĩa</button></div></div>
- <ol class="exl" start="7">
-  <li>The organization was formed to <span class="vw" data-vi="phục vụ (service)">serve</span> the needs of children and older people.</li>
-  <li>Louis and his friends run a successful small <span class="vw" data-vi="doanh nghiệp">enterprise</span> on Fifth Avenue.</li>
-  <li>Cecilia is <span class="vw" data-vi="lãng phí thời gian">wasting her time</span> trying to convince the boss to increase the budget.</li>
-  <li>The unemployed should seek jobs through the <span class="vw" data-vi="thị trường lao động">labor market</span>.</li>
-  <li>Last week, Bill's manager offered him <span class="vw" data-vi="sự thăng chức">a job promotion</span> as he had been working really hard.</li>
-  <li>My mom has a new dishwasher, but she hasn't figured out how to <span class="vw" data-vi="vận hành, sử dụng">operate</span> it yet.</li>
- </ol>
-</section>
-
 <!-- ======================= PHẦN 4 · EPACT ======================= -->
 <section class="slide dark" id="m3" data-title="P4 · Technique EPACT" style="justify-content:center"><p class="mod">Phần 4 · In class</p><h1>Technique EPACT</h1></section>
 

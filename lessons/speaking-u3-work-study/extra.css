@@ -652,28 +652,31 @@ table.pc th{font-size:2.3cqi}
 #sTF [data-act="t-add"],#sMake [data-act="mk-add"]{font-size:1.6cqi;padding:.7cqi 1.2cqi}
 #sPr .prl>.b,#sPr .sugrow .b,#sMake .sugrow .b{font-size:1.6cqi;padding:.5cqi 1.1cqi}
 
-/* draw and guess */
-.dw{display:grid;grid-template-columns:1.75fr 1fr;gap:1.6cqi;flex:1;min-height:0}
-.dpad{position:relative;background:#fff;border:2.5px dashed var(--ink-2);border-radius:18px;overflow:hidden;min-height:0}
-.dcv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
-.dsec{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqi;background:var(--ink);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;cursor:pointer;text-align:center;padding:2cqi}
-.dsec.on{opacity:1;pointer-events:auto}
-.dsec b{font:700 5cqi/1.1 var(--f-head);color:#FFD66B}.dsec i{font-size:2.2cqi}.dsec span{font-size:1.4cqi;opacity:.7}
+/* draw and guess (the computer draws) */
+.dw{display:grid;grid-template-columns:1.6fr 1fr;gap:1.6cqi;flex:1;min-height:0}
+.dpad{position:relative;background:#FFFDF6;border:2.5px solid var(--line);border-radius:18px;overflow:hidden;min-height:0;display:flex;align-items:center;justify-content:center}
+.dpic{position:absolute;inset:2cqi 2cqi 4cqi}
+.dpic svg{width:100%;height:100%}
+.sketch *{animation:none!important}
+.dz{visibility:hidden}
+.dz.dfill{visibility:visible}
+.dtrace{stroke-dasharray:1;stroke-dashoffset:1}
+.dprog{position:absolute;left:2cqi;right:2cqi;bottom:1.4cqi;height:.7cqi;border-radius:99px;background:#E6EBF2;overflow:hidden}
+.dprog i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .4s}
+.dstat{position:absolute;left:2cqi;top:1cqi;font:700 1.4cqi var(--f-body);color:var(--ink-2)}
+.dcount{font:700 1.5cqi var(--f-body);color:var(--ink-2)}
 .dside{gap:.75cqi}
-.dside>.b{font-size:1.6cqi;padding:.6cqi 1.1cqi}
-.dsets{display:flex;gap:.4cqi;flex-wrap:wrap}
+.dsets,.dspd{display:flex;gap:.4cqi;flex-wrap:wrap;align-items:center}
 .ds{font:700 1.4cqi var(--f-body);border:2px solid var(--line);border-radius:99px;padding:.25cqi 1cqi;cursor:pointer}
 .ds.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.dtools{display:flex;gap:.5cqi;align-items:center;flex-wrap:wrap}
-.dc{width:2.8cqi;height:2.8cqi;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
-.dc.on{box-shadow:0 0 0 3px var(--ink)}
-.dc.er{width:auto;height:auto;border-radius:99px;padding:.2cqi .9cqi;font:700 1.3cqi var(--f-body);background:#fff;border:2px solid var(--line);box-shadow:none}
-.dc.er.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dgl{font:800 1.2cqi var(--f-body);color:var(--ink-2);margin-right:.2cqi}
+.dctl{display:grid;grid-template-columns:2fr 1fr;gap:.5cqi}.dctl .b{font-size:1.7cqi;padding:.7cqi .8cqi}
 .dhint{display:flex;gap:.5cqi;flex-wrap:wrap}.dhint .b{font-size:1.4cqi}
-.dans{min-height:7cqi;background:var(--ink);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6cqi;text-align:center}
-.dans b{font:700 2.8cqi/1.15 var(--f-head);color:#FFD66B}.dans i{font-size:1.5cqi}.dq{font-size:1.6cqi;opacity:.8}
-.dmks{display:flex;flex-direction:column;gap:.4cqi}.dmks .mk2{font-size:1.45cqi;padding:.45cqi 1cqi}
-.dgrp{align-items:center}.dgl{font:800 1.2cqi var(--f-body);color:var(--ink-2);margin-left:.2cqi}
+.dans{min-height:7.5cqi;background:var(--ink);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqi;padding:.6cqi;text-align:center}
+.dans b{font:700 2.8cqi/1.15 var(--f-head);color:#FFD66B}.dans i{font-size:1.5cqi}.dq{font-size:1.8cqi;opacity:.8;letter-spacing:.3em}
 .dans .lts{gap:.3cqi}.dans .lts .lt{width:1.5cqi;height:2.6cqi;font-size:2cqi;border-bottom-width:.3cqi}.dans .lts .sp2{width:1cqi}.dans .lts .pn{font-size:2cqi}
-.dgrp{flex-direction:column;align-items:stretch;gap:.4cqi}.drow{display:flex;gap:.4cqi;align-items:center}.dgl{min-width:3.4cqi}
-.drow .gp{white-space:nowrap;font-size:1.25cqi;padding:.2cqi .6cqi}
+.dpts{font:700 1.6cqi var(--f-body)}.dpts b{font:800 2.4cqi var(--f-mono);color:var(--green)}.dpts span{font-size:1.15cqi;color:var(--ink-2);font-weight:600;display:block}
+.dside .dok{font-size:1.7cqi;padding:.7cqi 1cqi;background:var(--green);border-color:var(--green);color:#fff}
+.dside .dok:disabled{background:var(--line);border-color:var(--line);color:var(--ink-2)}
+#gDraw .cnav .b{font-size:1.5cqi;padding:.5cqi 1cqi}
+#gDraw .dpic.pic{background:none;border:0;width:auto;height:auto;padding:0;border-radius:0;box-shadow:none}

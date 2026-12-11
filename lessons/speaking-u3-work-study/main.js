@@ -431,6 +431,63 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('editi
 ENTER.sMake=()=>mkPaint();
 mkNew();
 
+
+/* ================= Phần 3 · draw and guess: one student draws the word, the class guesses =================
+   Points: the guessing group +2, the drawer's group +1 (only when someone guesses it). */
+const DSET={W:V.W,C:V.C,M:V.MAJ};
+const DS={set:'W',it:null,peek:false,lv:0,shown:false,m:{},gi:0,dgi:1,added:false,col:'#16213A',used:new Set()};
+const dcv=$('#gDraw .dcv');let dctx=null,drawing=false,last=null;
+function dSize(){if(!dcv)return;const r=dcv.getBoundingClientRect();if(!r.width)return;if(dcv.width===Math.round(r.width)&&dcv.height===Math.round(r.height))return;
+  let img=null;if(dcv.width&&dcv.height){img=document.createElement('canvas');img.width=dcv.width;img.height=dcv.height;img.getContext('2d').drawImage(dcv,0,0)}
+  dcv.width=Math.round(r.width);dcv.height=Math.round(r.height);if(img)dctx.drawImage(img,0,0,dcv.width,dcv.height);dctx.lineCap=dctx.lineJoin='round'}
+if(dcv){dctx=dcv.getContext('2d');
+  const pt=e=>{const r=dcv.getBoundingClientRect();return [(e.clientX-r.left)*dcv.width/r.width,(e.clientY-r.top)*dcv.height/r.height]};
+  const line=(a,b)=>{const er=DS.col==='er';dctx.globalCompositeOperation=er?'destination-out':'source-over';dctx.strokeStyle=er?'#000':DS.col;
+    dctx.lineWidth=(er?40:7)*dcv.width/900;dctx.lineCap=dctx.lineJoin='round';dctx.beginPath();dctx.moveTo(a[0],a[1]);dctx.lineTo(b[0],b[1]);dctx.stroke()};
+  dcv.addEventListener('pointerdown',e=>{dSize();drawing=true;last=pt(e);line(last,[last[0]+.1,last[1]+.1]);try{dcv.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  dcv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);line(last,p);last=p});
+  ['pointerup','pointercancel'].forEach(t=>dcv.addEventListener(t,()=>{drawing=false}))}
+function dClear(){if(dctx)dctx.clearRect(0,0,dcv.width,dcv.height)}
+function dNew(){const L=DSET[DS.set];let pool=L.filter(x=>!DS.used.has(x[0]));if(!pool.length){DS.used.clear();pool=L}
+  DS.it=pool[Math.floor(Math.random()*pool.length)];DS.used.add(DS.it[0]);Object.assign(DS,{peek:false,lv:0,shown:false,m:{},added:false});dClear();dPaint();
+  const r=$('#gDraw [data-t="reset"]');if(r)r.click()}
+function dTotal(){return (DS.m.g?2:0)+(DS.m.d?1:0)}
+function dPaint(){const s=$('#gDraw');if(!s)return;const it=DS.it,w=it?it[0]:'';
+  $$('.ds',s).forEach(x=>x.classList.toggle('on',x.dataset.ds===DS.set));
+  $$('.dc',s).forEach(x=>x.classList.toggle('on',x.dataset.dc===DS.col));
+  const sec=$('.dsec',s);sec.classList.toggle('on',DS.peek&&!DS.shown);sec.innerHTML=it?`<b>${esc(w)}</b><i>${esc(it[3])}</i><span>Nhớ từ rồi bấm vào đây để ẩn</span>`:'';
+  $('[data-act="d-peek"]',s).textContent=DS.peek?'Ẩn từ':'Xem từ (chỉ người vẽ)';
+  const a=$('.dans',s);
+  if(!it)a.innerHTML='<span class="dq">Bấm “Bốc từ” để bắt đầu</span>';
+  else if(DS.shown)a.innerHTML=`<b>${esc(w)}</b><i>${esc(it[3])}</i>`;
+  else if(!DS.lv)a.innerHTML='<span class="dq">? ? ?</span>';
+  else a.innerHTML=`<div class="lts">${w.split('').map((c,i)=>c===' '?'<span class="sp2"></span>':(/[a-z]/i.test(c)?`<span class="lt${i===0&&DS.lv>=2?' on':''}">${i===0&&DS.lv>=2?esc(c.toUpperCase()):''}</span>`:`<span class="pn">${esc(c)}</span>`)).join('')}</div>`;
+  $$('[data-dm]',s).forEach(x=>x.classList.toggle('on',!!DS.m[x.dataset.dm]));
+  $('.dgrp',s).innerHTML='<div class="drow"><span class="dgl">Đoán</span>'+groups().map((n,k)=>`<span class="gp${k===DS.gi?' on':''}" data-dg="${k}">${esc(n)}</span>`).join('')
+    +'</div><div class="drow"><span class="dgl">Vẽ</span>'+groups().map((n,k)=>`<span class="gp${k===DS.dgi?' on':''}" data-dd="${k}">${esc(n)}</span>`).join('')+'</div>';
+  const add=$('[data-act="d-add"]',s);add.disabled=DS.added;add.textContent=DS.added?'Đã cộng ✓':'Cộng vào bảng điểm'}
+function dAdd(n,gi){if(!n)return;const x=document.createElement('button');x.dataset.sc=n;x.dataset.gi=gi;x.hidden=true;document.body.appendChild(x);x.click();x.parentNode.removeChild(x)}
+ENTER.gDraw=()=>{requestAnimationFrame(()=>{dSize();dPaint()})};
+window.addEventListener('resize',()=>{if(slides[cur]&&slides[cur].id==='gDraw')dSize()});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>{if(slides[cur]&&slides[cur].id==='gDraw')dSize()},200));
+document.addEventListener('click',e=>{if(document.body.classList.contains('editing'))return;const s=e.target.closest('#gDraw');if(!s)return;
+  const ds=e.target.closest('[data-ds]');if(ds){DS.set=ds.dataset.ds;DS.used.clear();dNew();SFX.zip();return}
+  const dc=e.target.closest('[data-dc]');if(dc){DS.col=dc.dataset.dc;SFX.tick();dPaint();return}
+  const dm=e.target.closest('[data-dm]');if(dm){const k=dm.dataset.dm;DS.m[k]=!DS.m[k];DS.m[k]?SFX.ding():SFX.minus();dPaint();return}
+  const dg=e.target.closest('[data-dg]');if(dg){DS.gi=+dg.dataset.dg;SFX.tick();dPaint();return}
+  const dd=e.target.closest('[data-dd]');if(dd){DS.dgi=+dd.dataset.dd;SFX.tick();dPaint();return}
+  if(e.target.closest('.dsec')){DS.peek=false;SFX.whoosh(false);dPaint();return}
+  const b=e.target.closest('[data-act]');if(!b||!/^d-/.test(b.dataset.act))return;
+  switch(b.dataset.act){
+   case 'd-new':dNew();SFX.whoosh();break;
+   case 'd-peek':if(!DS.it)dNew();DS.peek=!DS.peek;SFX.pop(2);dPaint();break;
+   case 'd-clear':dClear();SFX.whoosh(false);break;
+   case 'd-len':DS.lv=Math.max(DS.lv,1);SFX.pop(3);dPaint();break;
+   case 'd-first':DS.lv=2;SFX.pop(3);dPaint();break;
+   case 'd-ans':if(!DS.it)break;DS.shown=true;DS.peek=false;SFX.chime();speak(DS.it[0]);dPaint();break;
+   case 'd-add':{if(DS.added)break;dAdd(DS.m.g?2:0,DS.gi);dAdd(DS.m.d?1:0,DS.dgi);DS.added=true;dPaint();break}}});
+dPaint();
+
 /* ================= Phần 5 · the book's practice questions, answered with EPACT ================= */
 const PR=[ /* [topic, question, techniques, ideas, model: [[EPACT phrase]] {{Unit 3 word}}] */
  ['Study','Do you like your school?','TA',['Be drowning in assignments and exams','Have a blast','Cement our friendship'],
@@ -522,7 +579,7 @@ $$('.fc .bk').forEach(b=>{if(!b.firstElementChild||b.children.length>1||b.firstE
 const EDSEL='h1,h2,h3,p,li,td,th,.lab,.fc .f b,.fc .f span,.fc .bk>span,.pl>span,.key,.epc .en,.epc .vn,.pack .lvl';
 const BYK={};let PUB={},PEND={};
 slides.forEach(s=>{if(s.id==='sScore')return;
-  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match,.gwrap,.pic,.ch,.tf,.pr,.allg,.mg,.prq')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
+  const cand=$$(EDSEL,s).filter(e=>!e.closest('button,svg,.timer,.chips,.wpara,.zbox,.qwrap,.say,.match,.gwrap,.pic,.ch,.tf,.pr,.allg,.mg,.prq,.dw')&&!(e.parentElement&&e.parentElement.closest(EDSEL)&&s.contains(e.parentElement.closest(EDSEL))));
   cand.forEach((e,i)=>{const k=s.id+':'+i;e.dataset.ek=k;e._orig=e.innerHTML;BYK[k]=e});
   $$('.wbox',s).forEach((w,i)=>{const k=s.id+':w'+i;w.dataset.ek=k;w._orig='';w.contentEditable='true';w.spellcheck=false;BYK[k]=w})});
 function clean(html){const t=document.createElement('template');t.innerHTML=String(html);

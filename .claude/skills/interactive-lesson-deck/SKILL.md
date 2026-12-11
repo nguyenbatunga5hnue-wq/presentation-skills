@@ -1,6 +1,6 @@
 ---
 name: interactive-lesson-deck
-description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), IELTS Writing Task 2 foundational-knowledge topic decks (house-metaphor intro, Super Ideas, brainstorm to paragraph), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
+description: Turn a lesson plan (giáo án), a textbook unit or a teacher's outline into an interactive, teacher-controlled HTML slide deck in the user's house style — build-step animations, sound effects, a group scoreboard reachable from any slide, countdown timers for group work, clickable reveal of answers, flip cards, real-map and 3D point-of-view scenes, a draggable figure with a "describe the route" checker, textbook exercise slides with their own audio, subtitles and A/B/C answer picking, IELTS Writing Task 1 chart lessons (charts redrawn as SVG that zoom in and out on each analysis step, one block of theory per step, sentence-by-sentence guided writing with a box for the class's own sentence before the suggested one), vocabulary and speaking lessons (a timed vocab check of the previous unit in Beginner / Intermediate / Advanced packs with random words, illustrated animated word cards with audio, picture guessing games, word–meaning matching, a speaking challenge with must-use words and a discourse-marker bonus, no gap-fills), IELTS Reading Matching Headings lessons (a 6-step method: read headings, mark keywords, group headings into families, read the paragraph, summarise its main idea, choose the heading; a per-paragraph solver that keeps the heading groups on screen so the class picks the group first, with key-sentence highlighting, trap marking and why-not notes), IELTS Writing Task 2 foundational-knowledge topic decks ("làm chuyên đề N kiến thức nền": read tổng quan.md and 30 SI.md, house-metaphor intro, Super Ideas, brainstorm to paragraph), animated SVG motion graphics instead of emoji icons, a teacher edit mode that saves into the artifact, a companion student worksheet, and a single-file offline export. Use when the user asks for slides, a deck, a presentation or "bài thuyết trình / slides dạy học" for a lesson, says "làm slides theo phong cách của tôi", shares a lesson plan link or textbook PDF and wants it taught on screen, or asks to export such a deck as one HTML file. For reviewing a full IELTS Listening test with its audio, use ielts-listening-review instead.
 ---
 
 # Interactive lesson deck (teacher's house style)
@@ -284,6 +284,36 @@ For a Writing Task 2 topic deck ("kiến thức nền", one chuyên đề per tr
 `lessons/wt2-foundational-knowledge/`, built for chuyên đề 1 (Chính phủ & ngân sách) and
 approved after six rounds of feedback. When the teacher gives their own deck, edit their
 slides in place; the parts below plug in.
+**Workflow for a new chuyên đề** ("làm chuyên đề N kiến thức nền", "foundational knowledge
+trục N"). The teacher's sources live in the project files:
+1. **Read `tổng quan.md` first.** Find the trục: its row in "Bản đồ 6 trục" gives the core
+   question, the khung tư duy and the topic groups. Also read "Cách dạy một chuyên đề", which
+   gives the 4 steps per knowledge block (hỏi trước → giảng và chốt → luyện từ → ra ý), and the
+   prompt types. Classify a prompt by the issue it debates, not by its keywords.
+2. **Read `30 SI.md` and keep only this trục's group** ("Nhóm N"). For each idea take its
+   number, English and Vietnamese names, hiểu đơn giản, ví dụ, dùng cho, the mechanism
+   (A → B → C), the câu dùng trong bài and its opposite pair ("Các cặp nguyên lý đối nhau").
+   Number and name the ideas exactly as the file does. If `tổng quan.md` lists a different
+   set for the trục, follow `30 SI.md` and tell the teacher.
+3. **Read the chuyên đề file** (`chuyên đề 1.md`, `Công nghệ CĐ 2.md`, …):
+   - 1 Khung tư duy gives the 3 brainstorm questions;
+   - each 2.x knowledge block becomes the knowledge slides, with its câu hỏi mở đầu, giảng,
+     từ vựng trọng tâm (the vocab bank) and ý dùng trong bài;
+   - 2.x Phiên họp gives the city council;
+   - Tự chốt Super Ideas, Áp dụng mẫu and Đề luyện tập give the practice prompts and the
+     worked example.
+4. **Build in the deck order below**, reusing `lessons/wt2-foundational-knowledge/`:
+   - house intro (same metaphor; only the axis label changes);
+   - "Hôm nay: Trục N" with the trục's question, its knowledge blocks and its 3 questions;
+   - knowledge slides with no repeated topic, then the council;
+   - the trục's Super Ideas recap, with details from `30 SI.md`;
+   - practice: read the prompt (tầng 1) → brainstorm house (tầng 2, 3 questions) → sort
+     ideas onto the Super Ideas (tầng 3) → argument chain → sentence-by-sentence writing →
+     model last.
+   The vocab bank is the chuyên đề's từ vựng trọng tâm. Offer the note sheet as a Claude Doc:
+   Vietnamese meaning with the English left blank, plus a blank Super Ideas table (name ·
+   mechanism · example).
+
 
 **The house metaphor (the teacher's final mapping, use these words):**
 - kiến thức nền = gạch (bricks);

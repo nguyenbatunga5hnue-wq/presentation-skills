@@ -176,5 +176,26 @@ const SUM=[
   ['Nghe hết câu rồi mới gạch','“pay extra” → “probably worth it”'],
   ['Không chắc: chọn phương án còn lại, không bỏ trống','Bài nghe chỉ phát MỘT lần']]]
 ];
-window.LESSON={TR,R14,SUM};
+
+/* Track 15 (Fiona & Jack): same relay, custom clips in relay15.mp3, turn 3 = the original recording */
+const C15=[[0,5.11],[6.16,13.43],[14.48,20.87],[21.92,27.27],[28.32,34.55],[35.6,40.79],[41.84,46.07],[47.12,54.95],[56.0,61.19],[62.24,67.99],[69.04,75.11],[76.16,79.91]];
+const T15=[
+ [[2,'J','We weren’t trying to check whether '+T('earlier studies')+' of robins were right. '+K('That was never our plan')+'.','Không hề định kiểm tra nghiên cứu trước.'],
+  [0,'F','Looking for '+T('long-term changes in migration patterns')+' was the '+K('wider project’s goal')+'. It wasn’t what Jack and I set out to do.','Đó là mục tiêu của cả dự án dài hạn, không phải của Fiona và Jack.']],
+ [[2,'F','Their behaviour '+K('wasn’t regular at all')+'. They flew one way one day and the opposite way the next.','Hành vi thất thường, không đều đặn.'],
+  [0,'J','The '+T('size of the change')+' '+K('wasn’t what amazed us')+'. Lots of things can make birds stop migrating.','Mức độ thay đổi không phải điều gây ngạc nhiên.']],
+ [[1,'J','The idea that the birds were reacting to something they could '+T('hear')+' '+K('came from me')+', and that was much later on.','Ý “nghe thấy” là của Jack, đến sau.'],
+  [2,'F',T('Air pollution')+' was only my '+K('second guess')+', after my first idea didn’t work out.','Không khí ô nhiễm là giả thuyết thứ hai.']],
+ [[2,'F','I '+K('didn’t refuse')+' to try it. We set up the test straight away.','Fiona không từ chối, vẫn làm thí nghiệm.'],
+  [0,'F','At that point I certainly '+K('hadn’t realised')+' the birds were '+T('sensitive to radio waves')+'. That only became clear after the experiment.','Lúc đầu chưa nhận ra; chỉ biết sau thí nghiệm.']],
+ [[2,'J','I '+K('didn’t doubt')+' the result for a second. The birds were clearly flying the right way again.','Jack không nghi ngờ kết quả.'],
+  [1,'J','It was '+K('Fiona')+' who felt we’d found something '+T('really important')+'. I didn’t think about that at the time.','“Phát hiện quan trọng” là cảm nghĩ của Fiona.']],
+ [[0,'F','We tested '+T('mobile phone signals and power lines')+' too, and they had '+K('no effect')+' on the birds at all.','Các dạng tín hiệu khác không ảnh hưởng.'],
+  [1,'J','There’s '+K('no reason to think')+' that '+T('every bird')+' will be affected in the end.','Không cho rằng mọi loài chim rồi sẽ bị ảnh hưởng.']]];
+const R15={file:'relay15.mp3',orig:'track15.mp3',names:{F:'Fiona',J:'Jack',T:'Tutor'},qs:TR.t15.qs.map((q,i)=>{const a=q.ment.find(m=>m[0]===q.ans);
+  return {stem:q.stem.replace(/[\[\]]/g,''),opts:q.opts,ans:q.ans,
+   t:T15[i].map(([out,sp,h,why],k)=>({c:C15[i*2+k],out,scr:[[sp,h]],why})),
+   o:q.clip,scr:q.lines.map(([t,sp,h])=>[sp,h]),ex:a[2]+' → '+a[3],gv:q.gv}})};
+R14.names={L:'Lisa',G:'Graeme'};
+window.LESSON={TR,R14,R15,SUM};
 })();

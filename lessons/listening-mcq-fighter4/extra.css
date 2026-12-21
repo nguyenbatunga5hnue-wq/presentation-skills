@@ -210,7 +210,7 @@
 .yturn .scr{grid-column:1/-1;font:500 1.35cqi/1.45 var(--f-body);display:none}
 .yturn .scr.on{display:block}
 .yturn .scr .sp{display:inline-block;font:800 .95cqi var(--f-body);color:#fff;border-radius:5px;padding:0 .4cqi;margin-right:.4cqi;background:var(--t5)}
-.yturn .scr .sp.L{background:var(--purple)}
+.yturn .scr .sp.L,.yturn .scr .sp.F{background:var(--purple)}.yturn .scr .sp.T{background:var(--ink)}
 .yturn .scr mark.t{background:none;color:var(--red);font-weight:700}
 .yturn .scr mark.k{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:4px}
 .ymsg{min-height:2.4cqi;font:700 1.5cqi var(--f-body);text-align:center;color:var(--ink-2)}

@@ -1,7 +1,7 @@
 (function(){
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const slides=$$('.slide');let cur=0;
-const {TR,R14,SUM}=window.LESSON;
+const {TR,R14,R15,SUM}=window.LESSON;
 const LET='ABC';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const editing=()=>document.body.classList.contains('editing');
@@ -140,7 +140,7 @@ $('#parade').innerHTML=KINDS.map(k=>`<span>${MASCOT(k,'happy')}</span>`).join(''
 
 /* ================= audio ================= */
 const au=$('#exAudio');let PL=null,RATE=1;const RATES=[1,.9,.8];
-const DUR={'track12.mp3':235.65,'track13.mp3':141.87,'track14.mp3':200.54,'track15.mp3':219.51,'relay14.mp3':113.3};
+const DUR={'relay15.mp3':80.96,'track12.mp3':235.65,'track13.mp3':141.87,'track14.mp3':200.54,'track15.mp3':219.51,'relay14.mp3':113.3};
 function play(file,a,b,ctx){if(au.dataset.f!==file){au.src=file;au.dataset.f=file}
   const go=()=>{au.currentTime=a;au.playbackRate=RATE;au.play().catch(()=>{})};
   if(au.readyState<1){au.addEventListener('loadedmetadata',go,{once:true});au.load()}else go();
@@ -213,11 +213,11 @@ document.addEventListener('click',e=>{const s=e.target.closest('.slide.mcq');if(
   const op=e.target.closest('.qop');if(op){op.classList.toggle('pick');SFX.pop(2)}});
 
 /* ================= Track 14 relay ================= */
-(function(){const s=$('#sT14'),D=R14,n=D.qs.length;
+function relay(s,D){const n=D.qs.length,id=s.id;
   const Y={q:0,team:-1,st:D.qs.map(()=>({turn:0,out:[],fail:0,won:false,showScr:[false,false,false],paid:false}))};s._y=Y;
   $('.ytools',s).innerHTML=`<div class="qtabs">${D.qs.map((q,i)=>`<button class="qtab" data-yi="${i}">${i+1}</button>`).join('')}</div>
     <button class="b" data-y="redo">↺ Làm lại câu</button><button class="b" data-y="gv">Ghi chú GV (N)</button>`;
-  const scr=lines=>lines.map(([sp,h])=>`<div><span class="sp ${sp}">${sp==='L'?'Lisa':'Graeme'}</span>${h}</div>`).join('');
+  const scr=lines=>lines.map(([sp,h])=>`<div><span class="sp ${sp}">${D.names[sp]||sp}</span>${h}</div>`).join('');
   $('.ymain',s).innerHTML=D.qs.map((q,qi)=>`<div class="yq" data-qi="${qi}"><div class="qstem"><span class="qn">${qi+1}</span><span class="st">${q.stem}</span></div><div class="qops">`+
     q.opts.map((o,oi)=>{const t=q.t.find(x=>x.out===oi);return `<div class="yop" data-o="${oi}"><span class="L">${LET[oi]}</span><div class="tx">${o}</div><div class="why2">${t?'✗ '+t.why:''}</div></div>`}).join('')+`</div><div class="ymsg"></div></div>`).join('');
   $('.yside',s).innerHTML=D.qs.map((q,qi)=>`<div class="yq" data-qi="${qi}"><div class="yturns">
@@ -239,17 +239,17 @@ document.addEventListener('click',e=>{const s=e.target.closest('.slide.mcq');if(
     $('.au',s).dataset.f=ti<2?D.file:D.orig}
   function pay(pts){if(Y.team<0){msg('Chọn “Đội đang chơi” ở dưới để cộng điểm.','bad');return false}add(Y.team,pts);return true}
   s.addEventListener('team',e=>{Y.team=e.detail});
-  NEXT.sT14=()=>{if(Y.q<n-1){Y.q++;stopAudio();P();SFX.whoosh();return true}return false};
-  PREV.sT14=()=>{if(Y.q>0){Y.q--;stopAudio();P();SFX.whoosh();return true}return false};
-  CTX.sT14.space=()=>{const st=Y.st[Y.q];if(PL&&PL.ctx&&PL.ctx.slide===s){if(au.paused&&au.currentTime<PL.b-.2)au.play();else if(!au.paused)au.pause();else playTurn(Math.min(st.turn,2))}else playTurn(Math.min(st.turn,2))};
-  CTX.sT14.gv=()=>{gv=!gv;P();SFX.pop(2)};
+  NEXT[id]=()=>{if(Y.q<n-1){Y.q++;stopAudio();P();SFX.whoosh();return true}return false};
+  PREV[id]=()=>{if(Y.q>0){Y.q--;stopAudio();P();SFX.whoosh();return true}return false};
+  CTX[id].space=()=>{const st=Y.st[Y.q];if(PL&&PL.ctx&&PL.ctx.slide===s){if(au.paused&&au.currentTime<PL.b-.2)au.play();else if(!au.paused)au.pause();else playTurn(Math.min(st.turn,2))}else playTurn(Math.min(st.turn,2))};
+  CTX[id].gv=()=>{gv=!gv;P();SFX.pop(2)};
   s.addEventListener('click',e=>{if(editing())return;const st=Y.st[Y.q],q=D.qs[Y.q];
     const tab=e.target.closest('.qtab');if(tab){Y.q=+tab.dataset.yi;stopAudio();P();SFX.whoosh();return}
     const b=e.target.closest('[data-y]');
     if(b){const a=b.dataset.y,ti=+b.dataset.ti;
-      if(a==='play')CTX.sT14.space();
+      if(a==='play')CTX[id].space();
       else if(a==='rate')cycleRate();
-      else if(a==='gv')CTX.sT14.gv();
+      else if(a==='gv')CTX[id].gv();
       else if(a==='turn'){playTurn(ti)}
       else if(a==='scr'){st.showScr[ti]=!st.showScr[ti];P();SFX.pop(2)}
       else if(a==='pay'){if(!st.won){st.won=true;st.turn=3;st.showScr=[false,false,true];SFX.chime()}if(!st.paid&&pay(1)){st.paid=true;msg('Giải thích chuẩn! +1','good')}P()}
@@ -265,7 +265,8 @@ document.addEventListener('click',e=>{const s=e.target.closest('.slide.mcq');if(
     st.out.push(oi);st.showScr[st.turn]=true;SFX.thud();setTimeout(SFX.ding,180);
     let t='Chuẩn! Loại '+L+'.';if(st.fail===0){if(pay(1))t+=' +1'}else t+=' (đã sai '+st.fail+' lần, không cộng điểm)';
     st.fail=0;st.turn++;msg(t+(st.turn===2?' Còn 1 phương án: Bạn số 3 chốt và giải thích!':''),'good');P()});
-  P()})();
+  P()}
+relay($('#sT14'),R14);relay($('#sR15'),R15);
 
 /* ================= summary ================= */
 $('#sumg').innerHTML=SUM.map(([h,sub,items],ci)=>`<div class="scol k${ci+1}"><div class="sh">${h}<small>${sub}</small></div>${items.map(([b,sp])=>`<div class="sit"><b>${b}</b><span>${sp}</span></div>`).join('')}</div>`).join('');

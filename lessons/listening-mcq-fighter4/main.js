@@ -33,61 +33,113 @@ document.addEventListener('keydown',e=>{if(typing(e))return;
 document.getElementById('mini')&&document.getElementById('mini').remove();
 const KINDS=Object.keys(MASCOTS),GOAL=20,RK='mcqf4:race';
 const LC=['#3E6FD8','#E9925A','#18794E','#8E6CC8','#D46A6A','#2B8A9E'];
-let RS={teams:[['Đội 1','bunny'],['Đội 2','panda'],['Đội 3','fox'],['Đội 4','penguin']].map(([name,kind])=>({name,kind,score:0}))};
-try{const v=JSON.parse(localStorage.getItem(RK));if(v&&v.teams&&v.teams.length)RS=v}catch(e){}
+let RS={teams:[['Đội 1','bunny'],['Đội 2','bear'],['Đội 3','dog'],['Đội 4','elephant']].map(([name,kind])=>({name,kind,score:0}))};
+try{const v=JSON.parse(localStorage.getItem(RK));if(v&&v.teams&&v.teams.length){RS=v;const used=[];RS.teams.forEach(t=>{if(!MASCOTS[t.kind]||used.includes(t.kind))t.kind=KINDS.find(k=>!used.includes(k))||'bunny';used.push(t.kind)})}}catch(e){}
 const rsave=()=>{try{localStorage.setItem(RK,JSON.stringify(RS))}catch(e){}};
 const MOOD={};
-function baseMood(i){const t=RS.teams[i],sc=RS.teams.map(x=>x.score),max=Math.max(...sc),min=Math.min(...sc);
+/* the mood a mascot shows when nothing has just happened: depends on rank, gap and height */
+function baseMood(i){const t=RS.teams[i],sc=RS.teams.map(x=>x.score),max=Math.max(...sc),min=Math.min(...sc),n=sc.length;
   if(t.score>=GOAL)return 'proud';
-  if(max>0&&t.score===max&&sc.filter(v=>v===max).length===1)return 'proud';
-  if(RS.teams.length>1&&t.score===min&&max-min>=4)return max-min>=7?'cry':'sad';
+  if(max===0)return 'idle';
+  const second=[...sc].sort((a,b)=>b-a)[1]??0;
+  if(t.score===max&&sc.filter(v=>v===max).length===1)return t.score-second<=1?'nervous':'proud';
+  if(t.score===max)return 'determined';
+  if(n>1&&t.score===min&&max-min>=4)return max-min>=7?'cry':'sad';
+  if(max-t.score<=2)return 'determined';
+  if(t.score>=14)return 'tired';
   return 'idle'}
 const moodOf=i=>{const m=MOOD[i];return m&&m.until>Date.now()?m.m:baseMood(i)};
 function setMood(i,m,ms){MOOD[i]={m,until:Date.now()+ms};paintMoods();setTimeout(paintMoods,ms+30)}
-const GOOD=['Yay!','Tuyệt vời!','Lên nào!','Nhanh chưa!','Chạy thôi!','Quá đỉnh!'],SHOCK=['Ơ kìa!','Bị vượt rồi!','Đợi tớ với!','Hả?!'],BAD=['Huhu…','Ối, lùi rồi!','Buồn quá…'];
+const GOOD=['Yay!','Tuyệt vời!','Lên nào!','Nhanh chưa!','Leo tiếp thôi!','Quá đỉnh!'],SHOCK=['Ơ kìa!','Bị vượt rồi!','Đợi tớ với!','Hả?!'],BAD=['Huhu…','Ối, trượt rồi!','Tuột dốc mất…'],PASS=['Vượt nè!','Xin phép nha!','Tạm biệt!'];
+const SAY={idle:['Leo thôi!','Hì hì','Tiếp nào!','Sẵn sàng!'],proud:['Tớ dẫn đầu nè!','Đỉnh núi kia rồi!','Theo kịp không?'],
+  determined:['Cố lên nào!','Không bỏ cuộc!','Quyết lên đỉnh!','Sắp đuổi kịp rồi!'],nervous:['Ơ… sắp bị đuổi kịp!','Phải leo nhanh hơn!','Đừng vượt tớ nha!'],
+  tired:['Hộc… hộc…','Mỏi chân quá…','Gần tới đỉnh rồi…'],sad:['Chờ tớ với…','Tụt lại rồi…','Buồn ghê…'],cry:['Huhu… xa quá…','Ai kéo tớ với…']};
 const race=$('#race');
-function buildRace(){
-  race.innerHTML=RS.teams.map((t,i)=>`<div class="r-lane" data-i="${i}" style="--lc:${LC[i%6]}">
-   <div class="r-ctl"><input class="r-nm" maxlength="22" value="${esc(t.name)}" data-i="${i}" aria-label="Tên đội ${i+1}">
-    <div class="r-row"><span class="r-sc">${t.score}<small>/${GOAL}</small></span><button data-rs="-1" data-i="${i}" aria-label="Trừ 1">−1</button><button class="up" data-rs="1" data-i="${i}" aria-label="Cộng 1">+1</button><button class="up" data-rs="2" data-i="${i}" aria-label="Cộng 2">+2</button></div></div>
-   <div class="r-track"><div class="r-path" style="position:absolute;inset:0 2.4cqi 0 3.2cqi">
-     <div class="lanefill"></div>${[0,5,10,15,20].map(v=>`<span class="tk" style="left:${v/GOAL*100}%">${v}</span>`).join('')}
-     <div class="r-run" data-i="${i}" title="Bấm để đổi linh vật"><div class="r-bub"></div><span class="mw"></span></div></div></div></div>`).join('');
-  paintRace(true)}
-function paintRace(instant){RS.teams.forEach((t,i)=>{const L=$(`.r-lane[data-i="${i}"]`,race);if(!L)return;const run=$('.r-run',L),f=$('.lanefill',L);
-  if(instant){run.style.transition='none';f.style.transition='none'}
-  run.style.setProperty('--p',t.score/GOAL);run.style.left=(t.score/GOAL*100)+'%';f.style.width=(t.score/GOAL*100)+'%';
-  $('.r-sc',L).innerHTML=`${t.score}<small>/${GOAL}</small>`;
-  if(instant){run.getBoundingClientRect();run.style.transition='';f.style.transition=''}});
+/* mountain geometry (viewBox 1000×560): score s sits at height Y(s) on every trail */
+const VW=1000,VH=650,Y0=620,Y1=150,PY=95,Y=s=>Y0-(Y0-Y1)*s/GOAL;
+let TR8=[];
+function trail(i,n){const sx=n<2?500:110+i*780/(n-1),ex=500+(i-(n-1)/2)*30,K=8,pts=[];
+  for(let k=0;k<=K;k++){const t=k/K,amp=(k%2?1:-1)*(k&&k<K?46*(1-t*.65):0);pts.push([sx+(ex-sx)*t+amp,Y0-(Y0-Y1)*t])}
+  let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let k=0;k<K;k++){const p0=pts[Math.max(0,k-1)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(K,k+2)];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
+  return d}
+function sample(path){const L=path.getTotalLength(),N=360,a=[];for(let k=0;k<=N;k++){const p=path.getPointAtLength(L*k/N);a.push([p.x,p.y,L*k/N])}return{a,L}}
+/* point on trail i at score s (fractional): first sample at or above that height */
+function at(i,s){const T=TR8[i];if(!T)return[0,0,0,1];const y=Y(s),a=T.a;let k=0;while(k<a.length-1&&a[k][1]>y)k++;
+  const p=a[k],q=a[Math.min(a.length-1,k+1)],r=a[Math.max(0,k-1)];return[p[0],p[1],p[2],(q[0]-r[0])>=0?1:-1]}
+function scenery(){const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="0" width="6" height="12" fill="#7A5230"/><path d="M0 -38 L16 -8 L-16 -8Z M0 -26 L19 4 L-19 4Z" fill="#3F8F5A"/></g>`;
+  let t='';[[40,610,1],[70,630,1.2],[960,612,1.1],[930,635,.9],[210,638,.8],[800,640,.85],[355,642,.7],[640,643,.75]].forEach(([x,y,s])=>t+=tree(x,y,s));
+  const lv=[5,10,15].map(s=>{const y=Y(s),hw=(y-PY)*540/(VH-PY);return `<g class="lvl"><line x1="${500-hw+8}" y1="${y}" x2="${500+hw-8}" y2="${y}"/><rect x="${500+hw-2}" y="${y-13}" width="38" height="26" rx="8"/><text x="${500+hw+17}" y="${y+6}">${s}</text></g>`}).join('');
+  return `<defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0FA"/><stop offset="1" stop-color="#EAF6FF"/></linearGradient>
+   <linearGradient id="mRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FC98A"/><stop offset=".55" stop-color="#7DB36E"/><stop offset="1" stop-color="#5E9A57"/></linearGradient></defs>
+  <rect width="${VW}" height="${VH}" fill="url(#mSky)"/>
+  <circle cx="880" cy="80" r="42" fill="#FFE27A" class="sun"/><circle cx="880" cy="80" r="56" fill="#FFE27A" opacity=".25" class="sun"/>
+  <g class="cloud c1"><ellipse cx="160" cy="90" rx="58" ry="20" fill="#fff"/><ellipse cx="190" cy="76" rx="34" ry="20" fill="#fff"/></g>
+  <g class="cloud c2"><ellipse cx="760" cy="170" rx="50" ry="16" fill="#fff" opacity=".9"/><ellipse cx="785" cy="158" rx="28" ry="16" fill="#fff" opacity=".9"/></g>
+  <path d="M-20 ${VH} L170 250 L300 ${VH}Z" fill="#B7CFE3"/><path d="M700 ${VH} L860 230 L1030 ${VH}Z" fill="#B7CFE3"/><path d="M165 258 L170 250 L182 270 L172 266Z" fill="#fff"/>
+  <path d="M-40 ${VH} L500 ${PY} L1040 ${VH}Z" fill="url(#mRock)"/>
+  <path transform="translate(0 ${PY-40})" d="M500 40 L424 113 L452 104 L470 122 L500 100 L528 122 L548 104 L576 113Z" fill="#fff"/>
+  <path d="M500 ${PY} L1040 ${VH} L640 ${VH} Q590 420 520 280Z" fill="#000" opacity=".06"/>
+  ${lv}${t}
+  <g class="flag" transform="translate(500 ${PY+4})"><line x1="0" y1="0" x2="0" y2="-62" stroke="#5B4636" stroke-width="4"/><path class="fl" d="M2 -62 L46 -50 L2 -38Z" fill="#E2465A"/><rect x="50" y="-62" width="96" height="28" rx="8" fill="#fff" opacity=".92"/><text x="98" y="-42" text-anchor="middle">20 · ĐỈNH</text></g>`}
+function buildRace(){const n=RS.teams.length;
+  race.innerHTML=`<div class="m-teams">${RS.teams.map((t,i)=>`<div class="m-card" data-i="${i}" style="--lc:${LC[i%6]}">
+    <span class="m-face" data-pick="${i}" title="Đổi linh vật"></span>
+    <div class="m-info"><input class="r-nm" maxlength="22" value="${esc(t.name)}" data-i="${i}" aria-label="Tên đội ${i+1}">
+     <div class="r-row"><span class="r-sc">${t.score}<small>/${GOAL}</small></span><button data-rs="-1" data-i="${i}" aria-label="Trừ 1">−1</button><button class="up" data-rs="1" data-i="${i}" aria-label="Cộng 1">+1</button><button class="up" data-rs="2" data-i="${i}" aria-label="Cộng 2">+2</button></div></div></div>`).join('')}</div>
+   <div class="m-stage"><svg class="m-svg" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">${scenery()}
+     ${RS.teams.map((t,i)=>`<path class="m-tr" d="${trail(i,n)}" style="--lc:${LC[i%6]}"/><path class="m-done" data-i="${i}" d="${trail(i,n)}" style="--lc:${LC[i%6]}"/>`).join('')}</svg>
+    <div class="m-layer">${RS.teams.map((t,i)=>`<div class="r-run" data-i="${i}" data-pick="${i}" style="--lc:${LC[i%6]}" title="Bấm để đổi linh vật"><div class="r-bub"></div><span class="mw"></span><span class="r-tag">${esc(t.name)}</span></div>`).join('')}</div></div>`;
+  TR8=$$('.m-done',race).map(p=>sample(p));
+  RS.teams.forEach((t,i)=>{DISP[i]=t.score;place(i)});paintRace()}
+const DISP=[];
+function place(i){const r=$(`.r-run[data-i="${i}"]`,race),p=$(`.m-done[data-i="${i}"]`,race);if(!r||!TR8[i])return;
+  const [x,y,len,dir]=at(i,DISP[i]);r.style.left=(x/VW*100)+'%';r.style.top=(y/VH*100)+'%';r.style.zIndex=10+Math.round(DISP[i]);
+  if(r._dir!==dir){r._dir=dir;r.classList.toggle('flip',dir<0)}
+  p.style.strokeDasharray=`${len} ${TR8[i].L+10}`}
+function glide(i,from,to,ms){const t0=performance.now();cancelAnimationFrame(glide['f'+i]);
+  const f=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;DISP[i]=from+(to-from)*e;place(i);if(k<1)glide['f'+i]=requestAnimationFrame(f)};
+  glide['f'+i]=requestAnimationFrame(f)}
+function paintRace(){RS.teams.forEach((t,i)=>{const c=$(`.m-card[data-i="${i}"] .r-sc`,race);if(c)c.innerHTML=`${t.score}<small>/${GOAL}</small>`;
+  const rank=[...RS.teams].filter(o=>o.score>t.score).length+1,card=$(`.m-card[data-i="${i}"]`,race);if(card)card.dataset.rank=t.score?rank:''});
   paintMoods()}
 function paintMoods(){RS.teams.forEach((t,i)=>{const m=moodOf(i),key=t.kind+m;
-  const w=$(`.r-lane[data-i="${i}"] .mw`,race);if(w&&w.dataset.k!==key){w.innerHTML=MASCOT(t.kind,m);w.dataset.k=key}});
+  [$(`.r-run[data-i="${i}"] .mw`,race),$(`.m-card[data-i="${i}"] .m-face`,race)].forEach(w=>{if(w&&w.dataset.k!==key){w.innerHTML=MASCOT(t.kind,m);w.dataset.k=key}})});
   paintMini();paintChips()}
-function bubble(i,txt,cls){const b=$(`.r-lane[data-i="${i}"] .r-bub`,race);if(!b)return;b.textContent=txt;b.className='r-bub on '+cls;clearTimeout(b._t);b._t=setTimeout(()=>b.className='r-bub',2300)}
-function floatTxt(i,txt,neg){const r=$(`.r-lane[data-i="${i}"] .r-run`,race);if(!r)return;const d=document.createElement('span');d.className='r-plus'+(neg?' neg':'');d.textContent=txt;r.appendChild(d);setTimeout(()=>d.remove(),1300)}
-function dust(i,n,dur){const r=$(`.r-lane[data-i="${i}"] .r-run`,race);if(!r)return;for(let k=0;k<n;k++)setTimeout(()=>{const p=document.createElement('span');p.className='r-dust';p.style.left=r.style.left;r.parentElement.appendChild(p);setTimeout(()=>p.remove(),650)},k*dur/n)}
-function win(i){const box=document.createElement('div');box.className='r-win';box.innerHTML=`<div>${esc(RS.teams[i].name)} về đích!</div>`;race.appendChild(box);
+function bubble(i,txt,cls){const b=$(`.r-run[data-i="${i}"] .r-bub`,race);if(!b)return;b.textContent=txt;b.className='r-bub on '+cls;clearTimeout(b._t);b._t=setTimeout(()=>b.className='r-bub',2400)}
+function floatTxt(i,txt,neg){const r=$(`.r-run[data-i="${i}"]`,race);if(!r)return;const d=document.createElement('span');d.className='r-plus'+(neg?' neg':'');d.textContent=txt;r.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function dust(i,n,dur){const r=$(`.r-run[data-i="${i}"]`,race);if(!r)return;for(let k=0;k<n;k++)setTimeout(()=>{const p=document.createElement('span');p.className='r-dust';p.style.left=r.style.left;p.style.top=r.style.top;r.parentElement.appendChild(p);setTimeout(()=>p.remove(),650)},k*dur/n)}
+function win(i){const box=document.createElement('div');box.className='r-win';box.innerHTML=`<div>${esc(RS.teams[i].name)} lên tới đỉnh!</div>`;race.appendChild(box);
   const cols=['#F7C531','#E2465A','#3E6FD8','#18794E','#8E6CC8','#E9925A'];
   for(let k=0;k<46;k++){const c=document.createElement('span');c.className='r-conf';c.style.left=Math.random()*100+'%';c.style.background=cols[k%6];c.style.animationDelay=(Math.random()*.8)+'s';race.appendChild(c);setTimeout(()=>c.remove(),3400)}
-  SFX.chime();setTimeout(SFX.cheer,300);setTimeout(SFX.cheer,700);setTimeout(()=>box.remove(),3800)}
+  race.classList.add('won');SFX.chime();setTimeout(SFX.cheer,300);setTimeout(SFX.cheer,700);setTimeout(()=>{box.remove();race.classList.remove('won')},3800)}
 function onRace(){return slides[cur]&&slides[cur].id==='sScore'}
 function add(i,d){const t=RS.teams[i];if(!t)return;const old=t.score,nw=Math.max(0,Math.min(GOAL,old+d));
-  if(nw===old){if(d>0){setMood(i,'proud',2000);bubble(i,'Đã về đích!','good');SFX.ding()}return}
+  if(nw===old){if(d>0){setMood(i,'proud',2000);bubble(i,'Đã lên đỉnh!','good');SFX.ding()}return}
   const before=RS.teams.map(x=>x.score);t.score=nw;rsave();
-  const steps=Math.abs(nw-old),dur=Math.min(2.6,.34*steps+.3);
-  const L=$(`.r-lane[data-i="${i}"]`,race),run=L&&$('.r-run',L);
-  if(run){run.style.setProperty('--dur',dur+'s');$('.lanefill',L).style.setProperty('--dur',dur+'s');run.classList.add('running');run.classList.toggle('back',d<0)}
-  MOOD[i]={m:d>0?'happy':'cry',until:Date.now()+dur*1000+2600};
-  paintRace();dust(i,steps*2,dur*1000);
+  const steps=Math.abs(nw-old),dur=Math.min(2.8,.4*steps+.35);
+  const run=$(`.r-run[data-i="${i}"]`,race);
+  if(run){run.classList.add('running');run.classList.toggle('back',d<0)}
+  MOOD[i]={m:d>0?'determined':'shock',until:Date.now()+dur*1000};
+  glide(i,DISP[i]??old,nw,dur*1000);paintRace();dust(i,steps*2,dur*1000);
   for(let k=0;k<steps*2;k++)setTimeout(()=>SFX.tick(),k*dur*1000/(steps*2));
   toast(i,d);
+  /* rivals react while the climber moves */
+  if(d>0)RS.teams.forEach((o,j)=>{if(j!==i&&before[j]>=old&&o.score<nw){setTimeout(()=>{setMood(j,'shock',3000);bubble(j,pick(SHOCK),'shock');SFX.buzz()},dur*700)}});
   setTimeout(()=>{if(run){run.classList.remove('running','back')}
-    if(d>0){bubble(i,pick(GOOD),'good');floatTxt(i,'+'+(nw-old));SFX.cheer();
-      RS.teams.forEach((o,j)=>{if(j!==i&&before[j]>=old&&o.score<nw){setMood(j,'shock',2800);setTimeout(()=>{bubble(j,pick(SHOCK),'shock');SFX.buzz()},350)}});
+    if(d>0){const passed=RS.teams.some((o,j)=>j!==i&&before[j]>=old&&o.score<nw);
+      setMood(i,'happy',2600);bubble(i,pick(passed?PASS:GOOD),'good');floatTxt(i,'+'+(nw-old));SFX.cheer();
       if(nw>=GOAL)win(i)}
-    else{bubble(i,pick(BAD),'bad');floatTxt(i,'−'+(old-nw),true);SFX.minus()}
-    paintMoods();setTimeout(paintMoods,2700)},dur*1000);
+    else{setMood(i,'cry',2600);bubble(i,pick(BAD),'bad');floatTxt(i,'−'+(old-nw),true);SFX.minus()}
+    paintRace()},dur*1000);
   paintMini(i)}
+/* mascots keep talking while the race is on screen */
+let lastAmb=0;
+setInterval(()=>{if(!onRace()||document.hidden||Date.now()-lastAmb<5200)return;const n=RS.teams.length;if(!n)return;
+  const busy=Object.values(MOOD).some(m=>m.until>Date.now());if(busy)return;
+  const i=Math.floor(Math.random()*n),m=moodOf(i);bubble(i,pick(SAY[m]||SAY.idle),m==='cry'||m==='sad'?'bad':m==='nervous'?'shock':'good');lastAmb=Date.now()},1800);
 window.RACE={add,teams:()=>RS.teams};
 /* toast when points arrive while the race is not on screen */
 const toastBox=document.createElement('div');toastBox.id='rtoast';document.body.appendChild(toastBox);
@@ -106,9 +158,9 @@ function paintChips(){$$('.tchips').forEach(box=>{const pts=+(box.dataset.pts||1
 const rPick=$('#rPick');let pickFor=-1;
 rPick.innerHTML=KINDS.map(k=>`<button data-k="${k}">${MASCOT(k,'happy')}<span>${MASCOTS[k].vn}</span></button>`).join('');
 document.addEventListener('click',e=>{
-  if(e.target.closest('#rPick')){const b=e.target.closest('[data-k]');if(b&&pickFor>=0){RS.teams[pickFor].kind=b.dataset.k;rsave();paintMoods();setMood(pickFor,'happy',1500);SFX.pop(3)}rPick.hidden=true;return}
-  const run=e.target.closest('.r-run');
-  if(run&&!editing()){pickFor=+run.dataset.i;const sr=$('#sScore').getBoundingClientRect(),rr=run.getBoundingClientRect();
+  if(e.target.closest('#rPick')){const b=e.target.closest('[data-k]');if(b&&pickFor>=0){RS.teams[pickFor].kind=b.dataset.k;rsave();$$('.mw,.m-face',race).forEach(w=>w.dataset.k='');paintMoods();setMood(pickFor,'happy',1500);SFX.pop(3)}rPick.hidden=true;return}
+  const run=e.target.closest('[data-pick]');
+  if(run&&!editing()){pickFor=+run.dataset.pick;const sr=$('#sScore').getBoundingClientRect(),rr=run.getBoundingClientRect();
     rPick.style.left=Math.min(sr.width-rPick.offsetWidth-20,Math.max(10,rr.left-sr.left))+'px';rPick.hidden=false;
     rPick.style.top=Math.max(10,Math.min(sr.height-rPick.offsetHeight-10,rr.top-sr.top-rPick.offsetHeight-6))+'px';
     $$('button',rPick).forEach(b=>b.classList.toggle('on',b.dataset.k===RS.teams[pickFor].kind));SFX.pop(2);return}
@@ -118,9 +170,9 @@ document.addEventListener('click',e=>{
     if(box.dataset.mode==='sel'){box.dataset.sel=i;box._h='';paintChips();SFX.pop(2);box.dispatchEvent(new CustomEvent('team',{detail:i,bubbles:true}));return}
     add(i,+(box.dataset.pts||1));c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),500);return}
   const a=e.target.closest('[data-ra]');if(!a)return;const act=a.dataset.ra;
-  if(act==='add'&&RS.teams.length<6){const used=RS.teams.map(t=>t.kind);RS.teams.push({name:'Đội '+(RS.teams.length+1),kind:KINDS.find(k=>!used.includes(k))||'cat',score:0});SFX.pop(2)}
+  if(act==='add'&&RS.teams.length<6){const used=RS.teams.map(t=>t.kind);RS.teams.push({name:'Đội '+(RS.teams.length+1),kind:KINDS.find(k=>!used.includes(k))||'bunny',score:0});SFX.pop(2)}
   else if(act==='del'&&RS.teams.length>2){RS.teams.pop();SFX.minus()}
-  else if(act==='reset'){if(a.dataset.sure){RS.teams.forEach(t=>t.score=0);delete a.dataset.sure;a.textContent='Về vạch xuất phát';SFX.whoosh(false)}else{a.dataset.sure='1';a.textContent='Bấm lần nữa để về 0';return}}
+  else if(act==='reset'){if(a.dataset.sure){RS.teams.forEach(t=>t.score=0);delete a.dataset.sure;a.textContent='Về chân núi';SFX.whoosh(false)}else{a.dataset.sure='1';a.textContent='Bấm lần nữa để về 0';return}}
   rsave();buildRace()});
 document.addEventListener('input',e=>{const n=e.target.closest('.r-nm');if(!n)return;const i=+n.dataset.i;RS.teams[i].name=n.value.trim().slice(0,22)||('Đội '+(i+1));rsave();paintMini();paintChips()});
 document.addEventListener('keydown',e=>{if(e.target.closest('.r-nm')&&e.key==='Enter'){e.preventDefault();e.target.blur()}},true);
@@ -134,7 +186,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#scBack')){e.stopImmediatePropagation();if(ret!=null){show(ret);SFX.whoosh(false)}ret=null;paintBack()}},true);
 document.addEventListener('keydown',e=>{if(typing(e))return;if((e.key==='b'||e.key==='B')&&!e.ctrlKey&&!e.metaKey){e.stopImmediatePropagation();e.preventDefault();goRace()}},true);
 window.addEventListener('deck:show',()=>{if(cur!==window.DECK.indexOf('sScore'))ret=null;paintBack();rPick.hidden=true});
-$('#bar [data-act="sc-goto"]').textContent='Đường đua (B)';
+$('#bar [data-act="sc-goto"]').textContent='Leo núi (B)';
 buildRace();
 $('#parade').innerHTML=KINDS.map(k=>`<span>${MASCOT(k,'happy')}</span>`).join('');
 

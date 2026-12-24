@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Speaking Tarot</title>
-<meta name="claude:search" content="A classroom gacha game for English speaking tests, in Vietnamese. A student picks one face-down tarot card from a fan, flips it, and gets a boon, a trial or a twist: stricter or kinder examiner, topic change, off-script question, a skipped question, a small Christmas gift and more. Illustrated animated cards on a plum velvet stage, colour coded green, yellow and red, with two draws a turn, a discard place, an editable deck with a library of 79 animated tarot pictures, adjustable odds, timers, saved cards and a log.">
+<title>Tarot with Mr. Tino</title>
+<meta name="claude:search" content="A classroom gacha game for English speaking tests, in Vietnamese. A student picks one face-down tarot card from a fan, flips it, and gets a boon, a trial or a twist: stricter or kinder examiner, topic change, off-script question, a skipped question, a small Christmas gift and more. Illustrated animated cards on a plum velvet stage, colour coded green, yellow and red, with two draws a turn, a discard place, all drawn cards shown together with their own timers and prompts, an editable deck with a library of 79 animated tarot pictures, adjustable odds, timers, saved cards and a log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Grenze+Gotisch:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--vel:#382240;--deep:#211228;--boon:#2b9a57;--twist:#f6bd3b;--trial:#e2283f;--ink:#221226;--bone:#fbf1e0;--sun:#f6bd3b;--teal:#1b8583;--red:#c3263f;
@@ -99,7 +99,7 @@ main{position:relative;overflow:hidden;min-height:430px}
 .info p{margin:0;font-size:clamp(17px,2.7vh,22px);line-height:1.45}
 .tool{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--bone);color:var(--ink);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .tool strong{flex:1 1 200px;font-size:clamp(18px,3vh,24px);line-height:1.3;overflow-wrap:anywhere}
-.tool .clock{font:700 56px/1 var(--goth);flex:1;font-variant-numeric:tabular-nums}
+.tool .clock{font:700 60px/1 var(--goth);flex:1 1 90px;font-variant-numeric:tabular-nums;white-space:nowrap}.tool .clock.end{font-size:38px;color:#b3152c}.tool .pair{flex-wrap:wrap}.tool .pair button{font-size:16px;padding:8px 14px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 
 footer{position:relative;z-index:3;background:var(--deep);padding:10px 24px;display:flex;align-items:center;gap:14px;min-height:78px;justify-content:space-between;flex-wrap:wrap}
@@ -114,10 +114,14 @@ footer h3{flex:none;font-size:24px}footer p{margin:0}
 .pile svg{width:100%;height:100%;border-radius:3px;display:block}
 .boon.chip{background:var(--boon)}.twist.chip{background:var(--twist)}.trial.chip{background:var(--trial)}
 .gone::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top right,#211228b0 46%,#fff 46% 54%,#211228b0 54%)}
-.turnup{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:62px 16px 12px;overflow:auto;--w:min(24vh,200px,38vw)}
-.turnup h2{font-size:clamp(28px,5vh,44px)}.turnup .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 28px}
-.turnup .cards>button{background:none;padding:0;width:calc(var(--w) + 50px);display:grid;justify-items:center;gap:8px;font-weight:400;font-size:15px;line-height:1.35;align-content:start}
-.turnup .cards .card{border-radius:.9em}.turnup .acts{margin:0;justify-content:center}
+.turnup{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:50px 24px 12px;overflow:auto;--w:min(25vh,190px)}
+.turnup>h2{font-size:clamp(26px,4.6vh,40px)}.turnup .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;width:min(1180px,100%)}
+.turnup .cards:has(>:only-child){width:min(620px,100%)}
+.turnup article{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--vel);border:5px solid var(--k);border-radius:16px;padding:14px}
+.turnup .boon{--k:var(--boon)}.turnup .twist{--k:var(--twist)}.turnup .trial{--k:var(--trial)}
+.turnup article>button{background:none;padding:0;border-radius:10px}.turnup article h3{font-size:clamp(25px,4.2vh,34px)}.turnup article p{margin:6px 0 0;font-size:clamp(16px,2.4vh,19px);line-height:1.4}
+.turnup .void{opacity:.55}.turnup .tool{margin-top:12px;padding:10px 12px}.turnup .tool strong{font-size:clamp(17px,2.6vh,21px)}
+.turnup .acts{margin:0;justify-content:center}
 .ed{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}#prev{--w:230px}
 #eerr{color:#b3152c;font-weight:800}#eerr:empty,#enote:empty{display:none}
 dialog label.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--ink)}
@@ -160,6 +164,7 @@ dialog input:not([type=checkbox]),dialog textarea,dialog select{display:block;wi
  #scene{height:100%}
  #stage{position:relative;inset:auto}
  .ed{grid-template-columns:minmax(0,1fr);justify-items:center}.ed>.db{width:100%}#prev{--w:170px}.dh{flex-wrap:wrap}.dh h2{font-size:28px;flex:1 0 100%}
+ .turnup{padding-inline:12px;--w:104px}.turnup article{align-items:start;gap:12px;padding:10px}
  .rev{flex-direction:column;padding:28px 16px;height:auto;min-height:100%;overflow:clip;--w:min(230px,60vw)}
  .fan{top:46%}footer{padding:10px 16px}footer section{width:100%}
 }
@@ -169,7 +174,7 @@ dialog input:not([type=checkbox]),dialog textarea,dialog select{display:block;wi
 </head>
 <body>
 <header>
- <h1>Speaking Tarot</h1>
+ <h1>Tarot with Mr. Tino</h1>
  <select id="who" aria-label="Học sinh đang thi"></select>
  <button id="rnd">Gọi ngẫu nhiên</button>
  <button data-open="dStu">Danh sách lớp</button>
@@ -443,7 +448,7 @@ const KEY='speaking-tarot-1';
 const DEF=()=>({stu:[],cur:'',log:[],off:[],mix:{...MOOD[1][1]},rar:{},per:2,turn:[],bonus:0,gifts:5,topics:'',own:[],ed:{},del:[],mute:false});
 let S=DEF();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
-let view=null,tick=0,seq=0;
+let view=null,seq=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ed: the teacher's changes to a ready-made card. del: removed cards, kept so they can be restored */
 const every=()=>[...S.own,...BASE.map(c=>S.ed[c.id]?{...c,...S.ed[c.id]}:c)].map(c=>{const i=PIC[c.img]?c.img:PIC[c.id]?c.id:'fool';return {...c,img:i,n:PIC[i].n,no:PIC[i].no}});
@@ -484,14 +489,41 @@ function top(){
  $('bag').innerHTML=`<section><h3>Túi bài${S.cur?' của '+h(S.cur):''}</h3>`+(b.length?`<div class="bag still">${b.map(e=>{const c=byId(e.c);return `<button data-use="${e.id}">${svg(c.img)}<span><b>${h(c.v)}</b><br>Bấm để dùng</span></button>`}).join('')}</div>`:'<p>Lá may mắn nào cất lại được sẽ nằm ở đây.</p>')+`</section><section><h3>Chỗ bỏ bài</h3><div class="pile still">${S.turn.map((x,i)=>{const c=byId(x.c);return c?`<button class="chip ${c.k}${x.st?' gone':''}" data-pile="${i}" aria-label="${h(c.v)}, ${KIND[c.k]}${x.st?', đã hủy':''}" title="${h(c.v)}">${svg(c.img)}</button>`:''}).join('')}${Array.from({length:Math.max(0,left())},(_,i)=>`<i>${S.per+S.bonus-left()+i+1}</i>`).join('')}</div></section>`;
 }
 /* all the cards of this student's turn, side by side */
+/* what a card gives the class to work with: a prompt, a timer, a button. Used by the single view and by the whole-turn view,
+   and kept on the draw's log entry (e.q) or in T, so switching views never loses it */
+function tools(c,e){
+ if(c.pool&&c.pool.length&&!e.q){e.q=any(c.pool);save()}
+ return (c.pool&&c.pool.length?`<div class="tool"><strong lang="en" data-qt="${e.id}">${h(e.q)}</strong><button data-q="${e.id}">Đổi câu khác</button></div>`:'')+
+ (c.s?`<div class="tool"><span class="clock" role="timer" data-clock="${e.id}"></span><div class="pair"><button class="go" data-time="${e.id}"></button><button data-zero="${e.id}">Đặt lại</button></div></div>`:'')+
+ (c.id==='eightCups'&&!e.done?S.turn.map((x,i)=>!x.st&&byId(x.c)?.k==='trial'?`<div class="tool"><strong>${h(byId(x.c).v)}</strong><button data-cancel="${i}" data-by="${e.id}">Hủy lá này</button></div>`:'').join(''):'');
+}
+const T={}; /* entry id -> {left: ms, end: time it runs out, or 0 when paused, sec: last second shown} */
+const entry=id=>S.log.find(e=>e.id===id);
+const clock=id=>T[id]=T[id]||{left:byId(entry(id).c).s*1000,end:0};
+function paint(id){
+ const t=clock(id),ms=t.end?Math.max(0,t.end-Date.now()):t.left,n=Math.ceil(ms/1000);t.sec=n;
+ document.querySelectorAll(`[data-clock="${id}"]`).forEach(x=>{x.textContent=n||'Hết giờ';x.classList.toggle('end',!n)});
+ document.querySelectorAll(`[data-time="${id}"]`).forEach(x=>x.textContent=t.end?'Tạm dừng':!n?'Bấm lại':t.left<byId(entry(id).c).s*1000?'Tiếp tục':'Bấm giờ');
+}
+const paintAll=()=>document.querySelectorAll('[data-clock]').forEach(x=>paint(x.dataset.clock));
+function startStop(id){
+ const t=clock(id);
+ if(t.end){t.left=Math.max(0,t.end-Date.now());t.end=0}else{if(!t.left)t.left=byId(entry(id).c).s*1000;t.end=Date.now()+t.left}
+ SFX.tick();paint(id);
+}
+setInterval(()=>{for(const id in T){const t=T[id];if(!t.end)continue;if(!entry(id)){delete T[id];continue}
+ const n=Math.max(0,Math.ceil((t.end-Date.now())/1000));if(n===t.sec)continue;
+ if(!n){t.end=0;t.left=0;SFX.bell()}else if(n<6)SFX.tick();paint(id)}},100);
 function turnup(){
- clearInterval(tick);view=null;seq++;
+ view=null;seq++;
  const t=S.turn.filter(x=>x.st!=='redo'&&byId(x.c)),n=left(),more=n>0&&table()>0;
- $('stage').innerHTML=`<div class="turnup"><h2>${h(name())} đã rút ${t.length} lá</h2><div class="cards still">${t.map(x=>{const c=byId(x.c);return `<button data-pile="${S.turn.indexOf(x)}">${face(c)}<span>${x.st?'<b>Đã hủy.</b> ':''}${h(c.t)}</span></button>`}).join('')}</div><div class="acts">${more?`<button class="go" data-do="again">Rút tiếp (còn ${n} lá)</button>`:''}<button class="${more?'':'go'}" data-do="next">${S.stu.length>1?'Mời bạn tiếp theo':'Bắt đầu lượt mới'}</button></div></div>`;
+ $('stage').innerHTML=`<div class="turnup"><h2>${h(name())} đã rút ${t.length} lá</h2><div class="cards">${t.map(x=>{const c=byId(x.c),e=entry(x.id),i=S.turn.indexOf(x),bag=e&&e.kept&&!e.used;
+  return `<article class="${c.k}${x.st?' void':''}"><button class="still" data-pile="${i}" aria-label="Phóng to lá ${h(c.v)}">${face(c)}</button><div><h3>${h(c.v)}</h3><p>${x.st?'<b>Đã hủy.</b> ':bag?'<b>Đang ở trong túi.</b> ':''}${h(c.t)}</p>${x.st||bag||!e?'':tools(c,e)+(c.id==='world'&&!e.done?`<div class="acts" style="justify-content:start;margin-top:12px"><button data-pile="${i}">Mở lá này để chọn</button></div>`:'')}</div></article>`}).join('')}</div><div class="acts">${more?`<button class="go" data-do="again">Rút tiếp (còn ${n} lá)</button>`:''}<button class="${more?'':'go'}" data-do="next">${S.stu.length>1?'Mời bạn tiếp theo':'Bắt đầu lượt mới'}</button></div></div>`;
+ paintAll();
 }
 function fan(){
  if(S.turn.length&&(left()<1||!table()))return turnup();
- clearInterval(tick);view=null;seq++;
+ view=null;seq++;
  if(!live().length){$('stage').innerHTML='<div class="say"><h2>Bộ bài đang trống</h2><p>Mở Bộ bài và bật ít nhất một lá.</p></div>';return}
  $('stage').innerHTML=`<div class="say"><h2>${h(name())}, ${S.per+S.bonus>1?`chọn lá thứ ${S.per+S.bonus-left()+1}`:'chọn một lá bài'}</h2><p>${S.turn.length?`Trên bàn còn ${table()} lá. Bạn được rút thêm ${left()} lá.`:S.per>1?`Trên bàn có ${table()} lá. Mỗi lượt được rút ${S.per} lá.`:'Vận may nào đang chờ trong bài nói của bạn?'}</p></div><div class="fan">${Array.from({length:table()},(_,i,n=table())=>`<button style="--i:${i+(9-n)/2}" data-card="${i}" aria-label="Lá bài úp số ${i+1}">${BACK}</button>`).join('')}</div>`;
 }
@@ -502,11 +534,10 @@ function pick(b){
 }
 function record(c){const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),who:S.cur,c:c.id,n:c.v,at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
  S.log.push(e);S.turn.push({c:c.id,id:e.id,st:''});if(c.id==='wheel')S.bonus+=2;if(c.id==='gift')S.gifts=Math.max(0,S.gifts-1);save();return e}
-const pools=c=>c.pool;
 /* reveal a card: a draw turns over at once, a card from the bag is already open */
 function reveal(c,opened,entry,from){
- clearInterval(tick);seq++;
- view={c,entry,opened,q:c.pool&&c.pool.length?any(pools(c)):'',from:from||'draw'};
+ seq++;
+ view={c,entry,opened,from:from||'draw'};
  $('stage').innerHTML=`<div class="rev a${rar(c)} ${c.k}${opened?' open':''}"><div class="flip">${rays}<span class="turn">${BACK}${face(c)}</span></div><div class="info"></div></div>`;
  if(opened){info();SFX.boon()}else{$('stage').firstChild.getBoundingClientRect();flip()} /* the forced layout lets the turn animate */
 }
@@ -517,24 +548,23 @@ function flip(){
  swish(0,.2,.3);const k=view.c.k;setTimeout(()=>SFX[k](),260);info();top();
 }
 function info(){
- const {c,entry,from,q}=view;
+ const {c,entry}=view;
  $('stage').querySelector('.info').innerHTML=`<div class="tags"><span class="${c.k}">${KIND[c.k]}</span><span>${RAR[rar(c)]}</span></div><h2>${h(c.v)}</h2><p>${h(c.t)}</p>`+
- (q?`<div class="tool"><strong lang="en" id="q">${h(q)}</strong><button data-do="q">Đổi câu khác</button></div>`:'')+
- (c.s?`<div class="tool"><span class="clock" id="clock" role="timer">${c.s}</span><button class="go" data-do="time">Bấm giờ</button></div>`:'')+
- (c.id==='eightCups'&&!entry.done?S.turn.map((x,i)=>!x.st&&byId(x.c)?.k==='trial'?`<div class="tool"><strong>${h(byId(x.c).v)}</strong><button data-cancel="${i}">Hủy lá này</button></div>`:'').join(''):'')+
+ tools(c,entry)+
  `<div class="acts">${acts()}</div>`;
+ paintAll();
 }
 function acts(){
  const {c,entry,from}=view,n=left(),more=n>0&&table()>0;
  if(from==='bag')return '<button class="go" data-do="back">Dùng xong</button><button data-do="unuse">Cất lại vào túi</button>';
- const last=S.stu.length>1?'Xong, mời bạn tiếp theo':'Xong, bắt đầu lượt mới', t=S.turn.find(x=>x.id===entry.id);
- return (c.id==='world'&&!entry.done?'<button class="go" data-do="world">Mở bộ bài để chọn</button>':more?`<button class="go" data-do="again">Rút lá tiếp theo (còn ${n})</button>`:`<button class="go" data-do="next">${last}</button>`)+
+ const last=S.stu.length>1?'Xong, mời bạn tiếp theo':'Xong, bắt đầu lượt mới', t=S.turn.find(x=>x.id===entry.id), many=S.turn.filter(x=>x.st!=='redo').length;
+ return (c.id==='world'&&!entry.done?'<button class="go" data-do="world">Mở bộ bài để chọn</button>':more?`<button class="go" data-do="again">Rút lá tiếp theo (còn ${n})</button>`:many>1?`<button class="go" data-do="turn">Xem cả ${many} lá</button><button data-do="next">${last}</button>`:`<button class="go" data-do="next">${last}</button>`)+
  (c.keep&&!entry.kept&&!entry.done?'<button data-do="keep">Cất vào túi</button>':'')+
- (S.turn.filter(x=>x.st!=='redo').length>1?'<button data-do="turn">Xem cả lượt</button>':'')+
+ (more&&many>1?'<button data-do="turn">Xem cả lượt</button>':'')+
  (t&&!t.st&&!entry.done?'<button data-do="redo">Bỏ lá này, rút lại</button>':'')+
  (more&&c.id!=='wheel'?'<button data-do="next">Dừng, sang lượt khác</button>':'');
 }
-const newTurn=()=>{S.turn=[];S.bonus=0;save()};
+const newTurn=()=>{for(const i in T)delete T[i];S.turn=[];S.bonus=0;save()};
 function nextStudent(){if(S.stu.length>1){S.cur=S.stu[(S.stu.indexOf(S.cur)+1)%S.stu.length]}newTurn();top();deal()}
 const deal=()=>{fan();SFX.deal()};
 function drop(e,redo){ /* take a draw back: the teacher's redo leaves the card in the discard place, undo forgets it */
@@ -544,9 +574,6 @@ function drop(e,redo){ /* take a draw back: the teacher's redo leaves the card i
  save();
 }
 const DO={
- q(){const p=pools(view.c).filter(x=>x!==view.q);if(p.length)view.q=any(p);$('q').textContent=view.q;SFX.tick()},
- time(b){clearInterval(tick);let n=view.c.s;const end=Date.now()+n*1000,k=$('clock');k.textContent=n;b.textContent='Bấm lại từ đầu';SFX.tick();
-  tick=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));if(l!==n){n=l;k.textContent=l||'Hết giờ';if(!l){clearInterval(tick);SFX.bell()}else if(l<6)SFX.tick()}},100)},
  again(){deal()},
  next(){nextStudent()},
  turn(){turnup()},
@@ -612,9 +639,12 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.card)pick(b);
  else if(d.do)DO[d.do](b);
- else if(d.use){const e=S.log.find(x=>x.id===d.use);e.used=true;save();top();reveal(byId(e.c),true,e,'bag')}
+ else if(d.use){const e=S.log.find(x=>x.id===d.use);e.used=true;delete T[e.id];save();top();reveal(byId(e.c),true,e,'bag')}
  else if(d.pile){const x=S.turn[+d.pile],e=S.log.find(l=>l.id===x.id);if(e)reveal(byId(x.c),true,e);else if(left()<1)turnup()}
- else if(d.cancel){S.turn[+d.cancel].st='cancel';view.entry.done=1;save();SFX.boon();info();top()}
+ else if(d.cancel){const x=S.turn[+d.cancel];x.st='cancel';delete T[x.id];entry(d.by).done=1;save();SFX.boon();view?info():turnup();top()}
+ else if(d.q){const e=entry(d.q),p=byId(e.c).pool.filter(x=>x!==e.q);if(p.length)e.q=any(p);save();document.querySelectorAll(`[data-qt="${e.id}"]`).forEach(x=>x.textContent=e.q);SFX.tick()}
+ else if(d.time)startStop(d.time)
+ else if(d.zero){delete T[d.zero];paint(d.zero);SFX.tick()}
  else if(d.per){S.per=+d.per;save();deckView();top()}
  else if(d.take){const c=byId(d.take);$('dPick').close();view.entry.done=1;S.bonus++;reveal(c,false)}
  else if(d.open){if(d.open==='dStu')$('stu').value=S.stu.join('\n');if(d.open==='dDeck')deckView();if(d.open==='dLog')logView();$(d.open).showModal()}

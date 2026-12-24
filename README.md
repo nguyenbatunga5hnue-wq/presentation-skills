@@ -30,4 +30,4 @@ Cần: Python 3, ffmpeg, poppler-utils (`pdftotext`, `pdfimages`), và để phi
 - `lessons/speaking-u2-leisure/`: Speaking Part 1 Unit 2 (Leisure activities). Ảnh trong sách không nằm trong repo.
 - `ielts-listening-review/examples/cam19_test3.py`: Cambridge 19, Listening Test 3.
 - `lessons/reading-matching-headings/`: Reading Matching Headings (5 bài đọc, phương pháp 6 bước).
-- `lessons/speaking-tarot-gacha/`: mini game rút bài tarot trong giờ speaking test (23 lá, một file HTML, mở trực tiếp bằng trình duyệt).
+- `lessons/speaking-tarot-gacha/`: mini game rút bài tarot trong giờ speaking test (38 lá xanh / vàng / đỏ, mỗi lượt 2 lá, chỉnh được tỉ lệ, một file HTML, mở trực tiếp bằng trình duyệt).

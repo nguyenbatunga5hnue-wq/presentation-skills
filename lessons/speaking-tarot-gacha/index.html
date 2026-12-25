@@ -80,10 +80,16 @@ main{position:relative;overflow:hidden;min-height:430px}
 /* reveal */
 .rev{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,64px);padding:12px 24px;--w:min(38vh,330px,40vw)}
 .flip{position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.62);perspective:1200px;background:none;padding:0;border-radius:18px}
-.turn{display:block;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1);position:relative}
+.turn{display:block;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1);position:relative}
 .turn>.card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .turn>.card.back{transform:rotateY(180deg)}
 .rev:not(.open) .turn{transform:rotateY(180deg)}
+.turn>.card.back{transition:background .4s}
+.rev:not(.open) .flip{animation:shake .5s ease-in-out infinite alternate}
+.rev.hint:not(.open) .flip{animation-duration:.09s;box-shadow:0 0 48px 10px var(--k)}
+.rev.hint .turn>.card.back{background:var(--k)}
+.rev.hint{--aura:var(--k)}
+@keyframes shake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 .rays{position:absolute;left:50%;top:50%;width:calc(var(--w)*8);height:calc(var(--w)*8);margin:calc(var(--w)*-4);pointer-events:none;animation:spin 26s linear infinite}
 .rays path{fill:var(--aura)}
 .a0{--aura:#4d3158}.a1{--aura:#8d6a9b}.a2{--aura:#fbf1e0}
@@ -122,6 +128,15 @@ footer h3{flex:none;font-size:24px}footer p{margin:0}
 .turnup article>button{background:none;padding:0;border-radius:10px}.turnup article h3{font-size:clamp(25px,4.2vh,34px)}.turnup article p{margin:6px 0 0;font-size:clamp(16px,2.4vh,19px);line-height:1.4}
 .turnup .void{opacity:.55}.turnup .tool{margin-top:12px;padding:10px 12px}.turnup .tool strong{font-size:clamp(17px,2.6vh,21px)}
 .turnup .acts{margin:0;justify-content:center}
+.intro{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:40px 24px;text-align:center;overflow:auto;--w:min(24vh,170px)}
+.intro>h2{font-size:clamp(46px,10vh,100px)}.intro>p{margin:0;font-size:clamp(17px,2.6vh,22px);max-width:46ch}
+.intro .go{font-size:20px;padding:10px 34px}
+.trio{display:flex;justify-content:center;padding-top:10px}.trio .card{flex:none;margin:0 -12px;box-shadow:-3px 5px 0 #0004;animation:deal .6s cubic-bezier(.2,.9,.3,1.1) backwards}
+.trio .card:nth-child(1){transform:rotate(-9deg)}.trio .card:nth-child(2){transform:translateY(-12px);z-index:1;animation-delay:.1s}.trio .card:nth-child(3){transform:rotate(9deg);animation-delay:.2s}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;width:min(920px,100%)}
+.lv button{display:grid;gap:10px;align-content:start;text-align:left;padding:18px 20px;border:4px solid transparent;border-radius:16px;background:var(--deep);font-weight:400}
+.lv button:hover{border-color:#fbf1e080}.lv button[aria-pressed=true]{border-color:var(--sun)}
+.lv b{font:700 34px/1 var(--goth)}.lv small{font-size:14px;font-weight:600}
 .ed{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}#prev{--w:230px}
 #eerr{color:#b3152c;font-weight:800}#eerr:empty,#enote:empty{display:none}
 dialog label.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--ink)}
@@ -448,7 +463,7 @@ const KEY='speaking-tarot-1';
 const DEF=()=>({stu:[],cur:'',log:[],off:[],mix:{...MOOD[1][1]},rar:{},per:2,turn:[],bonus:0,gifts:5,topics:'',own:[],ed:{},del:[],mute:false});
 let S=DEF();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
-let view=null,seq=0;
+let view=null,seq=0,phase='intro';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ed: the teacher's changes to a ready-made card. del: removed cards, kept so they can be restored */
 const every=()=>[...S.own,...BASE.map(c=>S.ed[c.id]?{...c,...S.ed[c.id]}:c)].map(c=>{const i=PIC[c.img]?c.img:PIC[c.id]?c.id:'fool';return {...c,img:i,n:PIC[i].n,no:PIC[i].no}});
@@ -475,7 +490,7 @@ const roll=()=>{const p=pool(),o=odds(p);let x=Math.random();return p.find(c=>(x
 let AC;
 const tone=(f,t=0,d=.3,type='sine',v=.16)=>{if(S.mute)return;try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0008,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d+.03)}catch(e){}};
 const swish=(t=0,d=.12,v=.2)=>{if(S.mute)return;try{AC=AC||new AudioContext();AC.resume();const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.frequency.value=2600;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}catch(e){}};
-const SFX={deal:()=>{for(let i=0;i<9;i++)swish(i*.055)},pick:()=>{swish();tone(330,0,.2,'triangle')},boon:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.7,'triangle')),trial:()=>[220,208,147].forEach((f,i)=>tone(f,i*.17,.7,'sawtooth',.08)),twist:()=>[440,622,554,740].forEach((f,i)=>tone(f,i*.1,.35,'triangle')),tick:()=>tone(900,0,.05,'square',.04),bell:()=>[880,1320,880,1320].forEach((f,i)=>tone(f,i*.2,.6))};
+const SFX={deal:()=>{for(let i=0;i<9;i++)swish(i*.055)},pick:()=>{swish();tone(330,0,.2,'triangle')},boon:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.7,'triangle')),trial:()=>[220,208,147].forEach((f,i)=>tone(f,i*.17,.7,'sawtooth',.08)),twist:()=>[440,622,554,740].forEach((f,i)=>tone(f,i*.1,.35,'triangle')),tick:()=>tone(900,0,.05,'square',.04),roll:()=>{for(let i=0;i<16;i++)tone(170+i*14,i*.16-i*i*.0035,.08,'triangle',.07)},bell:()=>[880,1320,880,1320].forEach((f,i)=>tone(f,i*.2,.6))};
 
 /* ---------- render ---------- */
 const face=c=>`<span class="card ${c.k}"><span class="in"><span class="no">${h(c.no||'—')}</span>${svg(c.img)}<span class="nm"><b>${h(c.n)}</b><span>${h(c.v)}</span></span></span></span>`;
@@ -521,7 +536,18 @@ function turnup(){
   return `<article class="${c.k}${x.st?' void':''}"><button class="still" data-pile="${i}" aria-label="Phóng to lá ${h(c.v)}">${face(c)}</button><div><h3>${h(c.v)}</h3><p>${x.st?'<b>Đã hủy.</b> ':bag?'<b>Đang ở trong túi.</b> ':''}${h(c.t)}</p>${x.st||bag||!e?'':tools(c,e)+(c.id==='world'&&!e.done?`<div class="acts" style="justify-content:start;margin-top:12px"><button data-pile="${i}">Mở lá này để chọn</button></div>`:'')}</div></article>`}).join('')}</div><div class="acts">${more?`<button class="go" data-do="again">Rút tiếp (còn ${n} lá)</button>`:''}<button class="${more?'':'go'}" data-do="next">${S.stu.length>1?'Mời bạn tiếp theo':'Bắt đầu lượt mới'}</button></div></div>`;
  paintAll();
 }
+function intro(){
+ view=null;seq++;const cs=['fool','star','sun'].map(byId).filter(Boolean);
+ $('stage').innerHTML=`<div class="intro"><div class="trio">${cs.map(face).join('')}</div><h2>Tarot with Mr. Tino</h2><p>Rút một lá bài trước khi nói. Lá bài sẽ quyết định vận may trong phần thi Speaking của bạn.</p><button class="go" data-phase="level">Bắt đầu</button></div>`;
+}
+const LVD=['Nhiều lá tốt, ít thử thách. Hợp để khởi động.','Cân bằng, đúng chất phòng thi.','Lá đỏ xuất hiện dày đặc. Chỉ dành cho người gan dạ.'];
+function level(){
+ view=null;seq++;const p=pct(),same=MOOD.findIndex(x=>KS.every(k=>x[1][k]===p[k]));
+ const o=MOOD.map((x,i)=>[i,x[0],x[1],LVD[i]]);if(same<0)o.push(['keep','Giữ tỉ lệ đã chỉnh',p,'Dùng tỉ lệ thầy cô đã chỉnh trong Bộ bài.']);
+ $('stage').innerHTML=`<div class="intro"><h2 style="font-size:clamp(38px,7vh,64px)">Chọn độ khó</h2><p>Có thể đổi lại bất cứ lúc nào trong Bộ bài.</p><div class="lv">${o.map(([i,n,mx,t])=>`<button data-lv="${i}" aria-pressed="${i===same||i==='keep'}"><b>${n}</b><span class="bar" aria-hidden="true">${KS.map(k=>`<i style="background:var(--${k});flex-grow:${mx[k]}"></i>`).join('')}</span><span>${t}</span><small>${KS.map(k=>KIND[k]+' '+mx[k]+'%').join(' · ')}</small></button>`).join('')}</div></div>`;
+}
 function fan(){
+ if(phase)return phase==='intro'?intro():level();
  if(S.turn.length&&(left()<1||!table()))return turnup();
  view=null;seq++;
  if(!live().length){$('stage').innerHTML='<div class="say"><h2>Bộ bài đang trống</h2><p>Mở Bộ bài và bật ít nhất một lá.</p></div>';return}
@@ -539,7 +565,9 @@ function reveal(c,opened,entry,from){
  seq++;
  view={c,entry,opened,from:from||'draw'};
  $('stage').innerHTML=`<div class="rev a${rar(c)} ${c.k}${opened?' open':''}"><div class="flip">${rays}<span class="turn">${BACK}${face(c)}</span></div><div class="info"></div></div>`;
- if(opened){info();SFX.boon()}else{$('stage').firstChild.getBoundingClientRect();flip()} /* the forced layout lets the turn animate */
+ if(opened){info();SFX.boon()}else{const r=$('stage').firstChild,my=seq;r.getBoundingClientRect();SFX.roll();
+  setTimeout(()=>{if(my===seq){r.classList.add('hint');swish(0,.25,.25)}},1100);
+  setTimeout(()=>{if(my===seq)flip()},2500)} /* the forced layout lets the turn animate */
 }
 function flip(){
  if(!view||view.opened)return;
@@ -638,6 +666,8 @@ function logView(){$('log').innerHTML=S.log.length?[...S.log].reverse().map(e=>`
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.card)pick(b);
+ else if(d.phase){phase='level';fan();SFX.pick()}
+ else if(d.lv){if(d.lv!=='keep')S.mix={...MOOD[+d.lv][1]};save();phase=null;top();deal()}
  else if(d.do)DO[d.do](b);
  else if(d.use){const e=S.log.find(x=>x.id===d.use);e.used=true;delete T[e.id];save();top();reveal(byId(e.c),true,e,'bag')}
  else if(d.pile){const x=S.turn[+d.pile],e=S.log.find(l=>l.id===x.id);if(e)reveal(byId(x.c),true,e);else if(left()<1)turnup()}
@@ -682,7 +712,7 @@ ${[0,46,92].map(x=>fold(x,46,'c1')).join('')}${[1062,1108,1154].map(x=>fold(x,46
 <path class="n" d="M0 6Q150 70 300 14T600 14T900 14T1200 6"/>
 ${Array.from({length:25},(_,i)=>{const x=i*50,f=(x%300)/300,y=14+Math.sin(f*Math.PI)*(x<300||(x>=600&&x<900)?28:-14)+6;return m('twk',`<circle class="${'yrpb'[i%4]}" cx="${x}" cy="${Math.max(10,y).toFixed(0)}" r="8"/>`,(i%5)*.35).replace('m-twk','m-lamp')}).join('')}</g>`;
 
-function start(d){if(d&&d.S)S={...DEF(),...d.S};upgrade();top();fan()}
+function start(d){if(d&&d.S)S={...DEF(),...d.S};phase='intro';upgrade();top();fan()}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);

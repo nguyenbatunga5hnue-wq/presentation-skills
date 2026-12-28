@@ -1,0 +1,86 @@
+/* Shared by every screen: helpers, sound, state and saving, ranks, timer, navigation. V = screens, O = pop-ups, D = teacher actions; each screen file adds its own.
+   These are plain scripts, so top-level names are shared between files. */
+const $ = (s, r = document) => r.querySelector(s), W = window.WORLD, P = window.PACKS, A = window.ART, R = window.RULES;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* [text]{n} is lit from step n on, ~text~{n} is struck out from step n on */
+const fmt = (s, n = 99) => esc(s).replace(/~([^~]+)~(?:\{(\d)\})?/g, (_, t, k) => `<s class="${!k || n >= k ? 'on' : ''}">${t}</s>`).replace(/\[([^\]]+)\](?:\{(\d)\})?/g, (_, t, k) => `<mark class="${!k || n >= k ? 'on' : ''}">${t}</mark>`);
+/* tight lists show the given name, which comes last in Vietnamese */
+const short = n => n.length > 9 ? n.trim().split(/\s+/).slice(-2).join(' ') : n;
+const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-a="${esc(act)}" ${extra}>${label}</button>`;
+const boss = id => W.bosses.find(b => b.id === id) || W.lords.find(b => b.id === id), scene = id => A.scene(W.zones.find(z => z.id === boss(id).zone).scene), packOf = id => P[boss(id).pack], ALPHA = 'ABCDEF';
+/* ---------- sound, synthesised ---------- */
+const SFX = (() => {
+  let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+  const tone = (f, d, { type = 'sine', v = .16, at = 0, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); };
+  const noise = (d, { v = .15, at = 0, f = 1200, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.setValueAtTime(f, t); if (to) q.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(q).connect(g).connect(c.destination); s.start(t); };
+  return {
+    tap: () => tone(420, .1, { to: 640, v: .1 }), ding: () => { tone(1318, .5, { v: .12 }); tone(1976, .4, { v: .07, at: .03 }); },
+    no: () => tone(190, .3, { type: 'sawtooth', to: 110, v: .09 }), spin: () => tone(700, .05, { type: 'square', v: .04 }),
+    hit: () => { noise(.45, { f: 500, to: 2600, v: .1 }); tone(150, .35, { to: 50, v: .4, at: .5 }); noise(.2, { f: 300, v: .3, at: .5 }); },
+    roar: () => { tone(120, .8, { type: 'sawtooth', to: 55, v: .22 }); noise(.7, { f: 260, v: .25 }); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, { v: .14, at: .9 + i * .13 })), lose: () => [330, 277, 220].forEach((f, i) => tone(f, .5, { v: .14, at: i * .22 })),
+    bell: () => [0, .35, .7].forEach(a => tone(880, .5, { at: a, v: .2 })), loot: () => [660, 880, 1320].forEach((f, i) => tone(f, .4, { v: .12, at: .4 + i * .09 }))
+  };
+})();
+/* ---------- state and saving ---------- */
+const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
+const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
+let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, foe = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
+const KEY = 'ielts-reading-adventure:v1';
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = x; } catch (e) { }
+let writing = false, dirty = false;
+async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; try { await db.doc('saves/main').set({ json: JSON.stringify(S), ts: S.ts }); } catch (e) { db = null; toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); } writing = false; if (dirty) { dirty = false; push(); } }
+function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
+(async () => {
+  if (!window.claude || !claude.use) return;
+  try {
+    const d = await claude.use('db'); if (!d) return; const snap = await d.doc('saves/main').get();
+    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
+    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = JSON.parse(x.json); if (y.v === 1) { S = y; hist = []; draw(); } } }
+    db = d; if (S.ts) push();
+  } catch (e) { }
+})();
+const V = {}; const O = {}; const D = {};
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+/* every lock opens by hand: the first press explains, the second opens */
+function twice(key, msg) { if (armed === key) { armed = null; return true; } armed = key; toast(msg + ' Bấm lần nữa để mở bằng tay.'); return false; }
+const go = (view, arg = null) => { S.view = view; S.arg = arg; ov = null; pick = null; armed = null; $('#toast').classList.remove('on'); save(); draw(); };
+const st = id => S.cls.st.find(x => x.id === id), run = id => S.run[id] = S.run[id] || { tent: false, mon: [], chest: false };
+const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
+const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
+/* every student has a hero of their own; the look follows the rank */
+const heroOf = s => { const i = Math.max(0, S.cls.st.indexOf(s)); return s.hero || { sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 }; };
+const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), guide = (w, rank = 'C', cls) => A.hero({ sp: 0, c: 0 }, w, rank, cls);
+const isOpen = id => id === 'sau' || S.open[id] || (id === 'kynhong' && S.beaten.sau);
+/* ---------- timer: rings at zero, then waits ---------- */
+let wasFrozen = false;
+const T = { left: 60, full: 60, run: false, last: 0, off: false };
+const setT = s => { T.left = s; T.full = s; T.run = false; T.off = false; frozen = false; paintT(); };
+function paintT() {
+  document.querySelectorAll('.clock').forEach(e => { const s = Math.max(0, Math.ceil(T.left)); e.textContent = T.off ? '–:––' : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; e.classList.toggle('zero', !T.off && s === 0); });
+  document.querySelectorAll('.dial').forEach(e => e.style.setProperty('--p', T.off ? 0 : Math.min(1, T.left / (T.full || 60)))); if (frozen !== wasFrozen) { wasFrozen = frozen; ANIM.freeze($('#view'), frozen); }
+  document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen);
+}
+setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);
+function draw() {
+  if ((S.view === 'battle' || S.view === 'result') && !S.battle) S.view = 'map';
+  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'foes') foe = foe || { n: 0 }; if (S.view === 'prep' && !prep) openPrep();
+  if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
+  $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
+  const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
+  if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ'); }
+  fx = null; ANIM.mount($('#view')); paintT();
+}
+const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'foes') { const k = packOf(id).monsters.findIndex((m, i) => !run(id).mon[i]); foe = { n: Math.max(0, k) }; } if (view === 'prep') prep = null; go(view, id); };
+
+/* teacher actions */
+Object.assign(D, {
+  go: (v, id) => enter(v, id || null),
+  later: () => toast('Phần này sẽ có ở vòng sau, chưa có trong bản chơi thử.'),
+  mute() { S.mute = !S.mute; save(); draw(); },
+  full() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen().catch(() => toast('Trình duyệt không cho phóng to ở đây. Bấm F11.')); } catch (x) { toast('Trình duyệt không cho phóng to ở đây. Bấm F11.'); } },
+  pp() { T.off = false; T.run = !T.run; if (T.run && T.left <= 0) { T.run = false; return toast('Hết giờ. Bấm +30 giây hoặc +1 phút để thêm.'); } T.last = performance.now(); frozen = !T.run && S.view === 'battle'; paintT(); },
+  add(s) { T.off = false; T.left += +s; T.full = Math.max(T.full, T.left); T.last = performance.now(); paintT(); },
+  toff() { T.run = false; T.off = true; frozen = false; paintT(); },
+  close() { clearInterval(spinT); ov = null; draw(); }
+});

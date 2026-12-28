@@ -1,0 +1,35 @@
+/* Bosses, weapons, heroes and ranks; hero picker. */
+const picker = (h, act) => `<div class="pick8">${A.SPECIES.map((_, i) => `<button class="${h.sp === i ? 'on' : ''}" data-a="${act}:sp:${i}" aria-label="${A.speciesName[i]}">${A.hero({ sp: i, c: h.c }, 62, 'C')}<span>${A.speciesName[i]}</span></button>`).join('')}</div><div class="pick6">${A.cloak.map((c, i) => `<button class="${h.c === i ? 'on' : ''}" data-a="${act}:c:${i}" style="--c:${c}" aria-label="Áo ${A.cloakName[i]}"><i></i>${A.cloakName[i]}</button>`).join('')}</div>`;
+
+/* screens */
+Object.assign(V, {
+  codex(tab) {
+    const all = [...W.bosses, ...W.lords], tabs = [['boss', 'Boss'], ['weapon', 'Vũ khí'], ['hero', 'Anh hùng và rank']]; let body;
+    if (tab === 'boss') {
+      const b = boss(look.boss), w = W.weapons[b.w];
+      body = `<div class="cgrid">${all.map(x => `<button class="card ${x.id === b.id ? 'on' : ''} ${W.lords.includes(x) ? 'big' : ''}" data-a="cx:boss:${x.id}">${A.thumb(x.id)}<b>${x.name}</b></button>`).join('')}</div>
+      <div class="cshow"><div class="ped" style="background-image:url(img/s-${W.zones.find(z => z.id === b.zone).scene}.webp)">${A.boss(b.id, 330)}</div><div class="row moves">${[['idle', 'Đứng thở'], ['hit', 'Trúng đòn'], ['attack', 'Tấn công'], ['defeat', 'Gục ngã']].map(m => btn('move:' + m[0], m[1])).join('')}</div><div class="panel info"><h3>${b.name}</h3><p>${b.type}</p>${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : '<p>Biến hình theo từng dạng câu hỏi, nên lớp phải đổi vũ khí liên tục.</p>'}${b.pack ? '' : '<p class="soon">Trận này chưa có trong bản chơi thử.</p>'}</div></div>`;
+    } else if (tab === 'weapon') {
+      const w = W.weapons[look.weapon];
+      const row = f => Object.entries(W.weapons).filter(x => !!x[1].predator === f).map(([k, x]) => `<button class="card ${k === look.weapon ? 'on' : ''}" data-a="cx:weapon:${k}">${A.weapon(k)}<b>${x.name}</b></button>`).join('');
+      body = `<div class="cgrid wg"><h3>7 vũ khí cơ bản, nhận ở sảnh</h3>${row(false)}<h3>10 vũ khí thiên địch, nhận trong rương</h3>${row(true)}</div><div class="cshow"><div class="wbig">${A.weapon(look.weapon)}</div><div class="panel info"><h3>${w.name}</h3><p>${w.skill}</p>${w.shield ? '<p>Đỡ đòn phản công của mọi boss.</p>' : `<div class="vs">${w.good.map(g => `<span>${A.thumb(g)}${boss(g).name}</span>`).join('')}</div>`}</div></div>`;
+    } else {
+      body = `<div class="ladder">${A.RANKS.map((k, i) => `<div class="step"><div>${A.hero(look.hero, 132, k)}</div><span class="rank">${k}</span><p>${W.outfits[i]}</p></div>`).join('')}</div><div class="panel looks">${picker(look.hero, 'cxh')}</div>`;
+    }
+    return `${A.scene('hall')}<div class="top"><h2>Bộ sưu tập</h2>${tabs.map(t => btn('go:codex:' + t[0], t[1], t[0] === tab ? 'go' : '')).join('')}${btn('go:map', 'Về bản đồ')}</div><div class="codex c-${tab}">${body}</div>`;
+  }
+});
+
+/* pop-ups */
+Object.assign(O, {
+  look() { const s = st(ov.id); return `<h2>Nhân vật của ${esc(s.name)}</h2><div class="lookrow">${heroImg(s, 210)}<div>${picker(heroOf(s), 'hero:' + s.id)}</div></div><div class="row">${btn('close', 'Xong', 'go')}</div>`; }
+});
+
+/* teacher actions */
+Object.assign(D, {
+  cx(k, v) { look[k] = v; draw(); },
+  cxh(k, v) { look.hero = { ...look.hero, [k]: +v }; draw(); },
+  move(m) { const e = $('.ped .pup'); if (m === 'idle') return draw(); if (e.dataset.fell) { e.outerHTML = A.boss(look.boss, 330); ANIM.mount($('.ped')); } const n = $('.ped .pup'); ANIM.play(n, m); if (m === 'defeat') n.dataset.fell = 1; m === 'attack' ? SFX.roar() : SFX.hit(); },
+  look(id) { ov = { t: 'look', id }; draw(); },
+  hero(id, k, v) { const s = st(id); s.hero = { ...heroOf(s), [k]: +v }; save(); draw(); }
+});

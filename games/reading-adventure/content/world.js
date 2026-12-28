@@ -117,7 +117,12 @@ window.WORLD = {
     heal: { name: 'Hồi máu', t: 'Hồi 1 tim' },
     guard: { name: 'Khiên thần', t: 'Chặn đòn phản công kế tiếp' },
     stun: { name: 'Choáng', t: 'Boss mất lượt phản công kế tiếp' },
-    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' }
+    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' },
+    combo: { name: 'Liên hoàn', t: 'Câu sau gây sát thương gấp rưỡi' },
+    mirror: { name: 'Gương phản đòn', t: 'Dội đòn kế tiếp ngược về boss' },
+    treasure: { name: 'Rương báu', t: 'Thêm ngay 20 sát thương' },
+    hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý' },
+    time: { name: 'Đồng hồ cát', t: 'Câu sau thêm 30 giây' }
   },
   outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Áo choàng xanh, mũ lông vũ, cung', 'Mũ sừng và gậy đèn lồng', 'Giáp sắt, vương miện bạc, kiếm và khiên', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
   /* each animal's own attack, in the order of ART.SPECIES. fx: effect sheet until art/skill/ has a picture; fly: the effect travels from the hero to the boss; how it moves is in anim.js */

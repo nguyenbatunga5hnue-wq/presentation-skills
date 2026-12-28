@@ -18,7 +18,7 @@ const starOn = (b, k) => { const r = b.rec[b.i]; return !!(b.mode === 'solo' ? r
 function foeView(b, p, h, f, size, w) {
   const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w);
   return `<div class="arena" style="--size:${size}px"><div class="bossbox">${A.boss(b.boss, size, state, { rage: h.hp > 0 && h.hp <= h.max * .35 })}</div>
-    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : ''}${f.by ? `${A.vfx(f.by === 'stun' ? 'stun' : 'shield', (f.by === 'stun' ? 'head ' : '') + 'now')}<div class="ward">${A.pic('bonus/' + f.by)}<b>${f.by === 'stun' ? 'Boss bị choáng' : 'Khiên chặn đòn'}</b></div>` : ''}
+    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : ''}${f.by ? `${A.vfx(f.by === 'stun' ? 'stun' : 'shield', (f.by === 'stun' ? 'head ' : '') + 'now')}<div class="ward">${A.pic('bonus/' + f.by)}<b>${WARD[f.by]}</b></div>` : ''}${f.back ? dmgTag({ dmg: f.back }, 'Phản đòn') : ''}
     ${f.hit ? dmgTag({ dmg: f.dmg, crit: 1 }, 'Đòn kết liễu') : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield ? '<div class="claws"></div>' : ''}</div>`;
 }
 const dmgTag = (y, note) => `<div class="dmg ${y.crit || y.star ? 'crit' : ''}">${A.img('u-splat')}<span>${note ? `<small>${note}</small>` : ''}${y.dmg}</span></div>`;
@@ -35,7 +35,7 @@ const pupOf = i => $(`.fighter[data-f="${i}"] .pup`), foeEl = k => $(S.battle.mo
 function wayTo(pup, foe) { const a = pup.getBoundingClientRect(), b = foe.querySelector('.bossbox .pup').getBoundingClientRect(), right = !!pup.closest('.squad.r'), x = right ? b.right - b.width * .22 : b.left + b.width * .22; return { x: Math.abs(x - a.left - a.width / 2) / a.width, y: (b.bottom - b.height * .06 - a.bottom) / a.height }; }
 const setHp = (el, from, to, max) => { if (!el) return; el.querySelectorAll('.tr i,.tr u').forEach(e => { e.style.setProperty('--a', from / max); e.style.setProperty('--b', to / max); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; e.style.animationDelay = e.tagName === 'I' ? '0s' : '.5s'; }); const t = el.querySelector('b:last-child'); if (t) t.textContent = `${to} / ${max}`; };
 /* one hero's attack reaching the boss: it lands half a second after it is put on the page */
-const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && (y.crit || y.star) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${y.def === 'dodge' ? '<div class="dodged">Né đòn!</div>' : dmgTag(y, y.def === 'shield' ? 'Khiên đỡ một nửa' : y.crit ? 'Chí mạng' : y.star ? 'Ngôi sao' : '')}`}</div>`; };
+const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && (y.crit || y.star) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${y.def === 'dodge' ? '<div class="dodged">Né đòn!</div>' : dmgTag(y, y.def === 'shield' ? 'Khiên đỡ một nửa' : y.crit ? 'Chí mạng' : y.combo ? 'Liên hoàn' : y.star ? 'Ngôi sao' : '')}`}</div>`; };
 function cast(i, k, y, { small, last, fall, mute } = {}) {
   const pup = pupOf(i), foe = foeEl(k); if (!pup || !foe) return; const f = pup.closest('.fighter'), sp = +f.dataset.sp, right = !!pup.closest('.squad.r'), to = wayTo(pup, foe), way = Math.abs(to.x) * pup.offsetWidth;
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
@@ -54,7 +54,7 @@ function runShow(p) {
       const n = x.movers ? x.movers.length : 1, step = Math.min(.24, 2.2 / n), late = (n - 1) * step, land = t + late + ANIM.CAST;
       at(t, () => {
         document.querySelectorAll('.lane').forEach(e => e.classList.toggle('dim', +e.dataset.l !== x.k));
-        if (x.movers) { callOut('all', 'Cả lớp', `${x.right} em cùng tung chiêu`); x.movers.forEach((i, j) => at(j * step, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, mute: n > 10 && j % 3 > 0 && j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
+        if (x.movers) { x.movers.forEach((i, j) => at(j * step, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, mute: n > 10 && j % 3 > 0 && j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
         else { const f = $(`.fighter[data-f="${x.k}"]`); callOut('t' + x.k + (f && f.closest('.squad.r') ? ' right' : ''), b.teams[x.k].name, f ? W.skills[+f.dataset.sp].name : ''); cast(x.k, x.k, x.y, { fall: x.fall }); }
       });
       at(land, () => { setHp($(b.mode === 'versus' ? `.lane[data-l="${x.k}"] .hp` : '.duel>.bar .hp'), x.from, x.to, x.max); const c = $(`.tc[data-t="${x.k}"]`); if (c && !x.movers) { c.classList.remove('soon'); const e = c.querySelector('h3 em'); e.textContent = e.dataset.n; } });
@@ -76,9 +76,9 @@ const plain = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’�
 const answered = r => [].concat(r.ans).some(plain); let turn = 0;
 const ansBox = (k, v, label) => `<input class="ansin" data-ans="${k}" value="${esc(v)}" placeholder="Nhập đáp án" aria-label="${label}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">`;
 const usedHeads = (b, p) => b.rec.map((r, i) => r.done && i !== b.i ? p.questions[i].a : null);
-const headList = (b, p, q, r, show) => Object.entries(p.headings).map(([k, t]) => {
+const headList = (b, p, q, r, show, cut = !show && hinted(b) ? cutOut(b, p, q) : new Set()) => Object.entries(p.headings).map(([k, t]) => {
   const by = [].concat(r.ans).map((a, i) => a === k ? i : -1).filter(i => i >= 0), who = b.mode === 'solo' ? '' : by.map(i => `<i class="flag t${i}" title="${b.teams[i].name}">${i + 1}</i>`).join('');
-  return `<button class="o ${show && k === q.a ? 'ok' : show && by.length ? 'miss' : show || usedHeads(b, p).includes(k) ? 'no' : ''} ${!show && by.length && b.mode === 'solo' ? 'on' : ''}" data-a="head:${k}" ${show ? 'disabled' : ''}><b>${k}</b><span>${esc(t)}</span>${who}</button>`;
+  return `<button class="o ${show && k === q.a ? 'ok' : show && by.length ? 'miss' : show || usedHeads(b, p).includes(k) || cut.has(k) ? 'no' : ''} ${!show && by.length && b.mode === 'solo' ? 'on' : ''}" data-a="head:${k}" ${show ? 'disabled' : ''}><b>${k}</b><span>${esc(t)}</span>${who}</button>`;
 }).join('');
 const teamAns = (b, p, r, d) => `<div class="answers">${b.teams.map((t, k) => d.T[k].out ? `<div class="lost"><b>${t.name} đã thua</b>${btn('revive:' + k, 'Hồi sinh', 'gold')}</div>` : `<div>${p.headings ? btn('turn:' + k, `<span class="flag t${k}">${k + 1}</span>${t.name}<b>${esc(r.ans[k]) || '…'}</b>`, k === turn ? 'on' : '') : `<label><span class="flag t${k}">${k + 1}</span><span class="an">${t.name}</span>${ansBox(k, r.ans[k], 'Đáp án của ' + t.name)}</label>`}${powBtn(b, p, r, k, true)}</div>`).join('')}</div>`;
 
@@ -98,18 +98,23 @@ const powBtn = (b, p, r, k = 0, short) => { const w = W.weapons[p.predator], n =
 let lens = true; /* the teacher can switch between what the power leaves and the whole text */
 const starBtn = (b, k = 0, short) => { const on = starOn(b, k), gone = starGone(b, k); return btn('star:' + k, `${short ? 'Ngôi sao' : 'Ngôi sao hi vọng'}<small>${gone ? 'đã dùng' : on ? 'đang bật' : 'gây x2, nhận x3'}</small>`, 'star ' + (on ? 'on' : ''), gone ? 'disabled' : ''); };
 
+/* the effect sheet that goes with a bonus */
+const BFX = { crit: 'critical', guard: 'shield', mirror: 'shield', combo: 'critical', treasure: 'recharge', hint: 'recharge', time: 'recharge' }, bfx = k => BFX[k] || k;
+const WARD = { guard: 'Khiên chặn đòn', stun: 'Boss bị choáng', mirror: 'Gương phản đòn' };
+/* Mắt thần: the first letter of the word to fill in, or half of the wrong options crossed out. The same ones every time the screen is drawn */
+const hinted = b => R.carried(b).some(x => x.k === 'hint');
+const cutOut = (b, p, q) => { const wrong = Object.keys(p.headings).filter(k => k !== q.a && !usedHeads(b, p).includes(k)); return new Set(wrong.map((k, i) => [(i * 7 + b.i * 3) % 11, k]).sort((x, y) => x[0] - y[0]).slice(0, Math.ceil(wrong.length / 2)).map(x => x[1])); };
 /* bonuses given for this question, shown one after another once the blow has landed */
-const boons = a => a && a.length ? `<div class="boons">${a.map((x, i) => `<div style="--i:${i}">${A.vfx({ crit: 'critical', guard: 'shield' }[x.k] || x.k, 'boon')}${A.pic('bonus/' + x.k)}<b>${W.bonuses[x.k].name}</b><small>${esc(x.name)}</small></div>`).join('')}</div>` : '';
+const boons = a => a && a.length ? `<div class="boons">${a.map((x, i) => `<div style="--i:${i}">${A.vfx(bfx(x.k), 'boon')}${A.pic('bonus/' + x.k)}<b>${W.bonuses[x.k].name}</b><small>${esc(x.name)}</small></div>`).join('')}</div>` : '';
 
-/* one line under the boss saying what has just happened */
-function news({ b, r, d, grp, vs }, f) {
-  const x = d.per[b.i]; if (f.seq) return ''; if (r.skip) return 'Câu này được bỏ qua.';
-  if (b.phase === 'boss' && !grp && d.last) return 'Cơ hội cuối! Nếu chưa tới nửa lớp đúng, cả lớp thua cuộc.'; if (b.phase === 'boss' && !grp && d.out) return 'Lớp đã thua cuộc. Đổi vật quy đổi để hồi sinh, hoặc làm nốt để luyện tập.';
-  if (b.phase === 'boss') return grp ? d.fell ? 'Tất cả các đội đã thua cuộc.' : 'Đội nào tự tin thì bật ngôi sao trước khi mở câu hỏi.' : starOn(b) ? 'Ngôi sao đang bật: cả lớp gây sát thương x2, nhưng nếu sai thì chịu đòn x3.' : '';
-  if (grp) return b.phase === 'late' ? 'Hết giờ, boss ra đòn.' : d.fell ? 'Tất cả các đội đã thua cuộc. Đội nào đổi vật quy đổi thì được hồi sinh.' : (d.pending ? 'Đội trả lời sai sẽ bị phản đòn.' : !d.left && !vs && !b.fin ? d.win ? 'Boss đã kiệt sức!' : 'Boss vẫn đứng vững.' : '');
-  const what = k => ({ hurt: `Boss tấn công, lớp mất ${x.lost} tim.`, healed: `Boss hồi ${x.healed} máu.`, blocked: 'Bonus đã chặn đòn của boss.', shielded: 'Khiên đã đỡ đòn.', wait: 'Lớp đang ở cơ hội cuối, mở đáp án để chấm.' }[k] || '');
-  if (b.phase === 'late') return 'Hết giờ. ' + what(x.late); if (!x) return '';
-  return `${x.right}/${b.present.length} em đúng, mỗi em gây ${x.hit}. ` + (x.counter === 'pending' ? 'Chưa tới nửa lớp đúng, boss phản đòn!' : what(x.counter)) + (d.dead ? ' Lớp đã thua cuộc.' : x.ko ? ' Cả lớp bị hạ gục! Câu sau đứng dậy với 1 tim.' : x.held ? ' Lớp đã trụ lại!' : !d.left && !d.pending && !b.fin ? d.win ? ' Boss đã kiệt sức!' : ` Cả lớp đúng ${Math.floor(d.rate * 100)}%, chưa đủ để hạ boss.` : '');
+/* a few words under the boss, only for what the picture does not show by itself */
+function news({ b, r, d, grp, vs }) {
+  const x = d.per[b.i], all = 'Tất cả các đội đã thua cuộc.', tired = !d.left && !vs && !b.fin && !d.pending ? d.win ? 'Boss đã kiệt sức!' : 'Boss vẫn đứng vững.' : '';
+  if (showing || fx && fx.seq) return ''; if (r.skip) return 'Câu này được bỏ qua.'; if (b.phase === 'late' && grp) return 'Hết giờ!';
+  if (grp) return d.fell ? all : b.phase === 'hit' ? tired : '';
+  if (b.phase === 'boss') return d.last ? 'Cơ hội cuối!' : d.out ? 'Cả lớp đã thua cuộc.' : '';
+  if (b.phase === 'late') return 'Hết giờ!' + (x.healed ? ` Boss hồi ${x.healed} máu.` : ''); if (!x) return '';
+  return d.dead ? 'Cả lớp đã thua cuộc.' : x.ko ? 'Cả lớp bị hạ gục!' : x.held ? 'Cả lớp đã trụ lại!' : tired || (x.healed ? `Boss hồi ${x.healed} máu.` : '');
 }
 
 /* the reading and its question. The text is set as large as fits, see after.battle */
@@ -120,7 +125,8 @@ function sheet(c) {
   const { b, p, q, r, grp } = c, show = b.phase === 'mark', pow = !show && r.power.length > 0, f = fx || {}, miss = show && !grp && answered(r) && !isRight(q, r.ans);
   const gap = show ? `${miss ? `<s class="missed">${esc(r.ans)}</s> ` : ''}<span class="blank">${esc(q.a)}</span>` : grp ? '<span class="blank">&nbsp;</span>' : ansBox('', r.ans, 'Đáp án của lớp');
   const ask = (p.headings ? `<p class="ask1">Chọn heading cho đoạn ${q.sec}</p><div class="hs">${headList(b, p, q, r, show)}</div>` : `<p class="ask1">${esc(q.q).split('______').join(gap)}</p>`) + (grp && !show ? teamAns(b, p, r, c.d) : '');
-  return `<div class="sheet ${show ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>Đoạn ${q.sec}<small>${qname(q)}${p.headings ? '' : ', ' + p.limit}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${pow && lens ? lensed(p, q) : reading(p, q, show)}</div><div class="qs">${ask}</div></div>${show ? c.grp ? teamRoll(c) : roll(c) : ''}</div>`;
+  const tip = !show && !p.headings && hinted(b) ? `<p class="tip">${A.pic('bonus/hint')}Bắt đầu bằng <b>${esc(q.a[0])}</b>, dài ${q.a.length} ký tự</p>` : '';
+  return `<div class="sheet ${show ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>Đoạn ${q.sec}<small>${qname(q)}${p.headings ? '' : ', ' + p.limit}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${pow && lens ? lensed(p, q) : reading(p, q, show)}</div><div class="qs">${ask}${tip}</div></div>${show ? c.grp ? teamRoll(c) : roll(c) : ''}</div>`;
 }
 /* whoever was wrong is struck back without a button, once the right ones have landed their blow. It waits while the teacher is explaining */
 let struck = 0, counterT;
@@ -134,10 +140,10 @@ const clampZ = z => Math.max(0, Math.min(z, 38 - fsBase));
 const relics = (a, c = '') => a.map(k => `<i class="relic1 ${c}" title="${W.bonuses[k].name}">${A.pic('bonus/' + k)}</i>`).join('');
 function teamRoll({ b, r, d }) {
   const bonus = pick === 'bonus';
-  return `<div class="side"><h3>Đội nào đúng?</h3><p class="hintl">${bonus ? 'Bấm đội giải thích thuyết phục.' : answered(r) ? 'Đã chấm theo đáp án vừa nhập. Bấm vào đội để sửa.' : 'Bấm vào đội trả lời sai.'}</p><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t, gone = (d.per[b.i] || [])[k] && d.per[b.i][k].gone; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}${plain(r.ans[k]) ? `<small>${esc(r.ans[k])}</small>` : ''}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${gone ? 'đã thua' : ok ? 'đúng' : 'sai'}</em>`, gone ? 'gone' : ok ? 'good' : 'bad', gone ? 'disabled' : ''); }).join('')}</div></div>`;
+  return `<div class="side"><h3>${bonus ? 'Đội nào giải thích hay?' : 'Đội nào đúng?'}</h3><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t, gone = (d.per[b.i] || [])[k] && d.per[b.i][k].gone; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}${plain(r.ans[k]) ? `<small>${esc(r.ans[k])}</small>` : ''}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${gone ? 'đã thua' : ok ? 'đúng' : 'sai'}</em>`, gone ? 'gone' : ok ? 'good' : 'bad', gone ? 'disabled' : ''); }).join('')}</div></div>`;
 }
 function roll({ b, r }) {
-  const cols = b.present.length > 20 ? 3 : 2, rows = Math.ceil(b.present.length / cols), rh = Math.min(44, Math.floor(400 / rows) - 5), note = pick === 'evid' ? 'Bấm tên em chỉ đúng câu dẫn chứng.' : pick === 'bonus' ? 'Bấm tên em giải thích thuyết phục.' : answered(r) && r.wrong.length === b.present.length ? 'Đáp án của lớp chưa đúng. Bấm tên em nào làm đúng.' : 'Bấm tên những em trả lời sai.';
+  const cols = b.present.length > 20 ? 3 : 2, rows = Math.ceil(b.present.length / cols), rh = Math.min(44, Math.floor(400 / rows) - 5), note = pick === 'evid' ? 'Ai chỉ đúng dẫn chứng?' : pick === 'bonus' ? 'Ai giải thích hay?' : answered(r) && r.wrong.length === b.present.length ? 'Ai trả lời đúng?' : 'Ai trả lời sai?';
   return `<div class="side"><h3>${b.present.length - r.wrong.length}/${b.present.length} em đúng ${relics((r.bonus || []).map(x => x.k))}</h3><p class="hintl">${note}</p><div class="roll ${pick ? 'pick' : ''}" style="--rh:${rh}px;--cols:${cols}">${b.present.map(id => { const s = st(id); return btn('who:' + id, `<span>${esc(s ? short(s.name) : '?')}</span><em>${(r.evid || []).includes(id) ? '+5' : ''}</em>`, r.wrong.includes(id) ? 'bad' : 'good'); }).join('')}</div></div>`;
 }
 /* team cards: star before the question, what happened afterwards, and the way back for a team that is out */
@@ -146,7 +152,7 @@ const cards = ({ b, r, d, vs }, hitOf, f) => `<div class="teams" style="--n:${b.
   const note = x.out ? `<span class="note bad">${row.out ? 'Sai lần nữa, thua cuộc!' : 'Đã thua cuộc'}</span>${b.phase === 'late' || f.seq ? '' : btn('revive:' + k, 'Hồi sinh', 'gold rev')}`
     : b.phase === 'boss' ? (x.last ? '<span class="note bad">Cơ hội cuối: sai là thua cuộc</span>' : '') + starBtn(b, k, true)
     : `<span class="note ${x.ko || row.late === 'wait' ? 'bad' : ''}">${hit && row.dmg ? `<b>+${row.dmg} sát thương.</b> ` : ''}${row.counter === 'pending' ? 'Boss đang nhắm vào đội này!' : row.revived ? 'Đã hồi sinh!' : hit && x.ko ? 'Hạ gục! Câu sau còn 1 tim' : hit && row.held ? 'Đã trụ lại!' : row.late === 'wait' && !hit ? 'Cơ hội cuối, chờ chấm đáp án' : row.note || ''}</span>`;
-  return `<div class="tc t${k} ${x.out ? 'rest' : ''} ${x.last && !hit ? 'edge' : ''} ${soon ? 'soon' : ''} ${starOn(b, k) ? 'starred' : ''}" data-t="${k}"><h3><span class="an ${b.teams.length > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}</span><em data-n="${x.dmg}">${soon ? x.dmg - row.dmg : x.dmg}</em>${relics(x.block)}${hearts(x.hearts, R.TEAM_HEARTS, hitOf(k).lost, hitOf(k).i)}</h3>${note}</div>`;
+  return `<div class="tc t${k} ${x.out ? 'rest' : ''} ${x.last && !hit ? 'edge' : ''} ${soon ? 'soon' : ''} ${starOn(b, k) ? 'starred' : ''}" data-t="${k}"><h3><span class="an ${b.teams.length > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}</span><em data-n="${x.dmg}">${soon ? x.dmg - row.dmg : x.dmg}</em>${relics([...x.block, ...(b.phase === 'boss' ? R.carried(b, b.i, k).map(y => y.k) : [])])}${hearts(x.hearts, R.TEAM_HEARTS, hitOf(k).lost, hitOf(k).i)}</h3>${note}</div>`;
 }).join('')}</div>`;
 
 /* whose hero fights for a team */
@@ -165,7 +171,7 @@ function fight() {
     side = (a, k) => `<div class="squad ${k} ${squad.length < 5 ? 'wide' : ''} ${grp ? '' : 'crowd'}" style="--cols:${Math.min(cols, a.length)}">${a.map(s => fighter(s, squad.indexOf(s), grp ? squad.length > 4 ? 118 : 150 : solo)).join('')}</div>`, first = f.seq && f.seq[0];
   const stage = vs ? `<div class="lanes" style="--n:${n}">${d.T.map((t, k) => { const y = f.seq && f.seq.find(z => z.k === k), h = y ? { ...t, hp: y.from } : t; return `<div class="lane t${k} ${starOn(b, k) ? 'starred' : ''}" data-l="${k}">${hpbar(h, fk(k).was, b.boss, true)}${foeView(b, p, h, fk(k), Math.min(290, 1180 / n - 24), b.w[k])}${up ? '' : `<div class="squad l">${fighter(squad[k], k, 84)}</div>`}</div>`; }).join('')}</div>`
     : `${foeView(b, p, first ? { ...d, hp: first.from } : d, f, up ? 430 : grp ? 380 : 450, [].concat(b.w).find(w => w === p.predator) || [].concat(b.w)[0])}${side(squad.slice(0, half), 'l')}${side(squad.slice(half), 'r')}`;
-  const msg = up ? '' : news(c, f), held = grp ? [] : [...d.block, ...Array(Math.max(0, R.specialsLeft(b) - 1)).fill('recharge')];
+  const msg = up ? '' : news(c), held = grp ? [] : [...d.block, ...Array(Math.max(0, R.specialsLeft(b) - 1)).fill('recharge'), ...(b.phase === 'boss' ? R.carried(b).map(x => x.k) : [])];
   return `${scene(b.boss)}<div class="duel ${b.mode} ${up ? 'up' : ''} ${f.open ? 'opening' : ''} ${!grp && starOn(b) ? 'starred' : ''} ${f.lost && !grp ? 'ouch' : ''}">${stage}
     <div class="bar"><h2>${boss(b.boss).name}</h2>${vs ? `<span class="gap">${msg ? `<p class="news">${msg}</p>` : ''}</span>` : hpbar(first ? { ...d, hp: first.from } : d, f.was, b.boss)}${grp ? '' : hearts(d.hearts, d.maxHearts, f.lost)}${dots(b, p)}</div>${held.length && !up ? `<div class="held"><small>Đang giữ</small>${relics(held)}</div>` : ''}${boons(f.boons)}
     ${tops.length && !up ? `<div class="tops"><b>Dẫn đầu</b>${tops.map(t => `<span>${esc(short((st(t.id) || { name: '?' }).name))}<em>${t.score}</em></span>`).join('')}</div>` : ''}
@@ -196,7 +202,7 @@ function result() {
     : `<div class="lb" style="grid-template-rows:repeat(${Math.ceil(d.totals.length / 2)},auto)">${d.totals.map((x, i) => { const s = st(x.id), ok = x.total && x.right >= Math.ceil(p.needRate * x.total - 1e-9); return `<div><span>${i + 1}</span><b class="${d.mvp.includes(x.id) ? 'm' : ''}">${esc(s ? s.name : '?')}</b><span>${x.score}</span><span class="pill ${ok ? '' : 're'}">${x.right}/${x.total} ${ok ? 'Đã nắm' : 'Cần ôn'}</span></div>`; }).join('')}</div>`;
   const names = d.mvp ? d.mvp.map(i => st(i) ? st(i).name : '?') : [], lead = vs && champs.length ? st(Object.values(b.teams[d.best[0]].ids).flat()[0]) : d.mvp && st(d.mvp[0]);
   return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(heroOf(lead), 170, rankOf(mastered(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}
-    ${!grp && names.length ? `<p>MVP</p><p class="mvp">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` và ${names.length - 3} em` : ''}</p>` : ''}${vs && champs.length > 1 ? `<p class="mvp">${champs.join(', ')}</p>` : ''}${done && !win && rooms.length ? `<p>Nên ôn lại phòng <b>${rooms.map(r => r.name).join('</b> và <b>')}</b></p>` : ''}${grp ? '<p>Trận theo đội để luyện tập, không tính vào bản đồ riêng.</p>' : ''}
+    ${!grp && names.length ? `<p>MVP</p><p class="mvp">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` và ${names.length - 3} em` : ''}</p>` : ''}${vs && champs.length > 1 ? `<p class="mvp">${champs.join(', ')}</p>` : ''}${done && !win && rooms.length ? `<p>Nên ôn lại phòng <b>${rooms.map(r => r.name).join('</b> và <b>')}</b></p>` : ''}
     <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('leave', 'Về bản đồ', 'go') : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
 }
 /* ---------- overlays ---------- */
@@ -217,18 +223,18 @@ Object.assign(O, {
   explain() { const { b, p, q } = cur(), L = layers(b, p, q); return `<h2>${/^\d/.test(q.no) ? 'Câu ' + q.no : 'Câu thêm'}${q.L ? `, đoạn ${q.L}` : ''}</h2>${L.slice(0, ov.n).map((l, i) => `<div class="lay" style="${i < ov.n - 1 ? 'animation:none' : ''}"><b>${l[0]}</b><div>${l[1]}</div></div>`).join('')}<div class="row">${btn('close', 'Quay lại trận')}${ov.n < L.length ? btn('layer', 'Mở ' + L[ov.n][0].toLowerCase(), 'go') : ''}</div>`; },
   revive() {
     const { b, d, grp } = cur(), m = grp ? R.TEAM_HEARTS : R.HEARTS, who = grp ? b.teams[ov.k].name : 'cả lớp', n = [1, Math.ceil(m / 2), m];
-    return `<h2>Hồi sinh ${who}</h2><p>Thu vật quy đổi của ${grp ? 'đội' : 'lớp'}, rồi chọn số tim để trở lại trận.</p><div class="row">${btn('close', 'Để sau')}${n.map((h, i) => btn('revived:' + h, `<span class="hearts">${A.heart(true).repeat(h)}</span><small>${h} tim</small>`, 'hpick ' + (i === 1 ? 'go' : ''))).join('')}</div>`;
+    return `<h2>Hồi sinh ${who}</h2><div class="row">${btn('close', 'Để sau')}${n.map((h, i) => btn('revived:' + h, `<span class="hearts">${A.heart(true).repeat(h)}</span><small>${h} tim</small>`, 'hpick ' + (i === 1 ? 'go' : ''))).join('')}</div>`;
   },
-  spin() { const x = W.bonuses[ov.show]; return `<h2>${esc(ov.name)} được bonus</h2><div class="reel ${ov.end ? 'end' : ''}"><div class="rpic">${ov.end ? A.vfx({ crit: 'critical', guard: 'shield' }[ov.show] || ov.show, 'loop') : ''}${A.pic('bonus/' + ov.show)}</div>${x.name}<small>${ov.end ? x.t : '&nbsp;'}</small></div><div class="row">${ov.end ? btn('close', 'Tiếp tục', 'go') : ''}</div>`; }
+  spin() { const x = W.bonuses[ov.show]; return `<h2>${esc(ov.name)} được bonus</h2><div class="reel ${ov.end ? 'end' : ''}"><div class="rpic">${ov.end ? A.vfx(bfx(ov.show), 'loop') : ''}${A.pic('bonus/' + ov.show)}</div>${x.name}<small>${ov.end ? x.t : '&nbsp;'}</small></div><div class="row">${ov.end ? btn('close', 'Tiếp tục', 'go') : ''}</div>`; }
 });
 
 /* teacher actions */
 /* fx for the boss: its strike or its healing, as the rules worked it out. fall: what is written over a hero that goes down */
 const bossTurn = (was, key) => {
   const { b, d, grp, vs } = cur(), x = d.per[b.i], n = b.present.length, fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'Thua cuộc!' : 'Hạ gục!';
-  if (!grp) return x.healed ? { heal: x.healed, was: was.hp } : { atk: 1, shield: x[key] === 'blocked', by: x.by, lost: x.lost, hits: Array.from({ length: n }, () => x.lost ? { lost: x.lost, i: 0, fall: fall(x, d) } : null) };
-  const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), hits = x.map((y, k) => on.includes(y) && !y.healed ? { lost: y.lost, by: y.by, i: on.indexOf(y), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0);
-  return { hits, ...(!heal ? {} : vs ? { T: x.map((y, k) => y.healed ? { heal: y.healed, was: was.T[k].hp } : {}) } : { heal, was: was.hp }) };
+  if (!grp) return x.healed ? { heal: x.healed, was: was.hp } : { atk: 1, shield: x[key] === 'blocked', by: x.by, back: x.back, ...(x.back ? { was: was.hp } : {}), lost: x.lost, hits: Array.from({ length: n }, () => x.lost ? { lost: x.lost, i: 0, fall: fall(x, d) } : null) };
+  const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), hits = x.map((y, k) => on.includes(y) && !y.healed ? { lost: y.lost, by: y.by, i: on.indexOf(y), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0), back = on.reduce((a, y) => a + y.back, 0);
+  return { hits, ...(!heal && !back ? {} : vs ? { T: x.map((y, k) => y.healed || y.back ? { heal: y.healed, back: y.back, was: was.T[k].hp } : {}) } : { heal, back, was: was.hp }) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
 const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(S.battle.boss, { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (team) h.forEach(x => { if (x.i < 5) { cue(x.i ? 'roar' : counter ? 'counter' : 'roar', .85 + x.i * GAP); cue(W.bossFx[S.battle.boss], .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
@@ -268,8 +274,8 @@ Object.assign(D, {
     /* the boss may dodge or raise a shield: one chance per team, because each strikes on its own. A corrected mark keeps it. */
     if (grp && !r.def) r.def = b.teams.map(() => R.defence(Math.random()));
     const d = R.derive(p, b), x = d.per[b.i], seq = []; let hp = was.hp;
-    if (grp) x.forEach((y, k) => { if (!y.dmg && y.def !== 'dodge') return; const from = vs ? was.T[k].hp : hp, to = vs ? d.T[k].hp : hp = Math.max(d.hp, hp - y.dmg); seq.push({ k, y: { dmg: y.dmg, def: y.def, crit: y.crit, star: y.star }, from, to, max: vs ? d.T[k].max : d.max }); });
-    else if (x.dmg) { const movers = b.present.map((id, i) => r.wrong.includes(id) ? -1 : i).filter(i => i >= 0); seq.push({ k: 0, movers: movers.length ? movers : [0], right: x.right, y: { dmg: x.dmg, crit: x.crit, star: x.star }, from: was.hp, to: d.hp, max: d.max }); }
+    if (grp) x.forEach((y, k) => { if (!y.dmg && y.def !== 'dodge') return; const from = vs ? was.T[k].hp : hp, to = vs ? d.T[k].hp : hp = Math.max(d.hp, hp - y.dmg); seq.push({ k, y: { dmg: y.dmg, def: y.def, crit: y.crit, star: y.star, combo: y.combo }, from, to, max: vs ? d.T[k].max : d.max }); });
+    else if (x.dmg) { const movers = b.present.map((id, i) => r.wrong.includes(id) ? -1 : i).filter(i => i >= 0); const gift = (r.bonus || []).filter(y => y.k === 'treasure').map(y => b.present.indexOf(y.who)); seq.push({ k: 0, movers: movers.length ? movers : gift, y: { dmg: x.dmg, crit: x.crit, star: x.star, combo: x.combo }, from: was.hp, to: d.hp, max: d.max }); }
     if (seq.length && !vs) seq[seq.length - 1].to = d.hp; seq.forEach(z => { z.fall = z.to === 0 && z.from > 0; });
     const names = k => grp ? b.teams[k].name : short((st(k) || { name: '' }).name), boon = (r.bonus || []).map(y => ({ k: y.k, name: names(y.who) }));
     if (!seq.length) { if (boon.length) { fx = { boons: boon }; save(); return draw(); } save(); return endShow(); }
@@ -286,7 +292,7 @@ Object.assign(D, {
   counter() { const { d } = cur(); if (!d.pending) return; const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = 'atk'; frozen = false; fx = bossTurn(d, 'counter'); noise(fx, true); save(); draw(); },
   final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { final: 1, T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); save(); draw(); },
   fix: () => { pick = null; mut((b, r) => { r.done = false; r.shield = null; b.fin = false; b.phase = 'mark'; }); },
-  jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; if (!S.battle.rec[i].done) setT(60); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; if (b.rec[i].done || b.rec[i].skip) return; const x = R.derive(packOf(b.boss), b).per[i], rise = [].concat(x || []).map((y, k) => y.back ? k : -1).filter(k => k >= 0); if (rise.length) { fx = { rise }; SFX.heal(); } }); },
+  jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; if (!S.battle.rec[i].done) setT(60 + 30 * R.carried(S.battle, i).filter(x => x.k === 'time').length); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; if (b.rec[i].done || b.rec[i].skip) return; const x = R.derive(packOf(b.boss), b).per[i], rise = [].concat(x || []).map((y, k) => y.back ? k : -1).filter(k => k >= 0); if (rise.length) { fx = { rise }; SFX.heal(); } }); },
   next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } SFX.tap(); go(ending()); },
   skip: () => { pick = null; mut((b, r) => { r.skip = !r.skip; b.fin = false; if (r.skip) { r.done = false; r.late = false; r.shield = null; if (b.mode === 'solo') r.star = false; else r.star = r.star.map(() => false); } b.phase = 'boss'; }); toast(S.battle.rec[S.battle.i].skip ? 'Câu này không tính. Máu boss đã giảm theo.' : 'Câu này được tính lại.'); },
   undo() { if (!hist.length) return; S.battle = JSON.parse(hist.pop()); pick = null; ov = null; save(); draw(); },
@@ -297,15 +303,15 @@ Object.assign(D, {
     sndStrike([p.predator]); cue('loot', .7); mut((b, r) => r.power.push(+k));
   },
   lens() { lens = !lens; draw(); },
-  pickm(k) { pick = pick === k ? null : k; if (pick === 'bonus' && S.battle.mode === 'solo' && !R.bonusPool(S.battle).length) { pick = null; toast('Trận này đã dùng đủ 3 bonus.'); } draw(); },
+  pickm(k) { pick = pick === k ? null : k; if (pick === 'bonus' && S.battle.mode === 'solo' && !R.bonusPool(S.battle).length) { pick = null; toast(`Trận này đã dùng đủ ${R.BONUS.solo} bonus.`); } draw(); },
   spin(who) {
-    const { b } = cur(), pool = R.bonusPool(b, who); if (!pool.length) return toast('Đội này đã dùng đủ 2 bonus.');
+    const { b } = cur(), pool = R.bonusPool(b, who); if (!pool.length) return toast(`Đội này đã dùng đủ ${R.BONUS.team} bonus.`);
     pick = null; const k = pool[Math.random() * pool.length | 0]; ov = { t: 'spin', show: pool[0], name: b.mode !== 'solo' ? b.teams[who].name : st(who).name }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
-    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue({ crit: 'crit', heal: 'heal', guard: 'shield', stun: 'curse' }[k] || 'loot'); } else { ov.show = Object.keys(W.bonuses)[n % 5]; SFX.spin(); } draw(); }, 90);
+    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue({ crit: 'crit', heal: 'heal', guard: 'shield', mirror: 'shield', stun: 'curse', combo: 'fire', treasure: 'chest' }[k] || 'loot'); } else { ov.show = Object.keys(W.bonuses)[n * 3 % 10]; SFX.spin(); } draw(); }, 90);
   },
   finish() { const to = ending(); to === 'result' && cur().d.over === 'lose' ? SFX.lose() : SFX.win(); go(to); },
   resume: () => go('battle'),
-  rest() { T.run = false; save(); go('title'); toast('Đã lưu. Buổi sau bấm “Đánh tiếp trận đang dở”.'); },
+  rest() { T.run = false; save(); go('title'); toast('Đã lưu.'); },
   commit() {
     const { b, p, d } = cur(); if (b.saved) return; b.saved = true; if (d.over === 'win') S.beaten[b.boss] = true;
     if (b.mode === 'solo') d.totals.forEach(x => { const s = st(x.id); if (!s) return; const old = s.rec[b.boss], ok = x.total > 0 && x.right >= Math.ceil(p.needRate * x.total - 1e-9); if (x.total && !(old && old.ok && !ok)) s.rec[b.boss] = { right: x.right, total: x.total, ok }; s.dmg += x.score; if (d.mvp.includes(x.id)) s.mvp++; });

@@ -79,7 +79,7 @@ const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it,
 [['sau', 'Sâu Gặm Chữ', 'head jaw antenna-left antenna-right eyelids scarf body-front body-middle body-rear tail'], ['kynhong', 'Kỳ Nhông Lửa', 'head jaw fire-crown eyelids body scarf tail tail-flame front-near front-far rear-near rear-far']
 ].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')} of boss/${k}, ${SPLIT}`, { optional: true })));
 
-[['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy']
+[['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy'], ['combo', 'Liên hoàn', 'three crossed blades wrapped in one ribbon of orange fire'], ['mirror', 'Gương phản đòn', 'round silver mirror shield throwing back a beam of light'], ['treasure', 'Rương báu', 'small open treasure chest full of gold coins'], ['hint', 'Mắt thần', 'old parchment scroll with a glowing golden eye'], ['time', 'Đồng hồ cát', 'bone hourglass with glowing sand']
 ].forEach(([k, t, d]) => add('bonus/' + k, t, d));
 
 /* Heroes: rank C is enough to play. A missing rank uses the nearest lower one. */

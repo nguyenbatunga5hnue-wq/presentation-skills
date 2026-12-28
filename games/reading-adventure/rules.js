@@ -9,6 +9,7 @@
 (function (root) {
   const ROLES = { s: { name: 'Hỗ trợ', dmg: 10 }, t: { name: 'Đỡ đòn', dmg: 15 }, f: { name: 'Đấu sĩ', dmg: 20 } };
   const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, DEFEND = .3, HEAL = .25, E = 1e-9;
+  const COMBO = 1.5, GIFT = 20, BACK = 20, BONUS = { solo: 5, team: 3 };
   /* Out of hearts means knocked out for the rest of that question. At the next one the hero gets up with one heart and a last chance:
      wrong again, or no answer, and it is out of the fight until the teacher revives it (r.revive: [{ k: team, h: hearts, after: pressed once this question was over, safe: pressed after time ran out, so that blow is past }]).
      u: { hearts, ko, last, out }. begin() is what happens when a question starts, end() when it is over; both note it in the row. */
@@ -17,6 +18,10 @@
   const end = (u, r, k, row, max, i, ok) => { if (!row.gone && u.hearts <= 0) { u.hearts = 0; if (u.last) { u.out = true; u.outAt = i; u.last = false; row.out = true; } else { u.ko = true; row.ko = true; } } else if (u.last && ok) { u.last = false; row.held = true; } revive(u, r, k, true, row, max); };
   const isGood = (pack, w) => pack.good.includes(w);
   const activeIdx = b => b.rec.map((r, i) => i).filter(i => !b.rec[i].skip);
+
+  /* bonuses that wait for the next question: x1.5 damage, a hint, extra time. "Next" is by number, leaving out skipped questions */
+  const BLOCKS = ['guard', 'stun', 'mirror'], LATER = ['combo', 'hint', 'time'];
+  const carried = (b, i = b.i, k) => { let j = i - 1; while (j >= 0 && b.rec[j].skip) j--; return j < 0 || !b.rec[j].done ? [] : (b.rec[j].bonus || []).filter(x => LATER.includes(x.k) && (k === undefined || x.who === k)); };
 
   /* one boss: HP goes down with damage, up with healing, never above full */
   const foe = (part, count) => {
@@ -33,13 +38,13 @@
     const block = [], u = { hearts: HEARTS, ko: false, last: false, out: false, outAt: -1 }; let hits = 0, tries = 0; const per = [];
     b.rec.forEach((r, i) => {
       if (r.skip) { per[i] = null; return; }
-      const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', by: '', lost: 0, healed: 0, dmg: 0, right: 0, hit: 0, crit: false }; if (r.done || r.late || i === b.i) begin(u, r, 0, out, HEARTS);
-      const strike = () => { if (u.last) { out.lost = u.hearts; u.hearts = 0; return 'hurt'; } if (block.length) { out.by = block.shift(); return 'blocked'; } if (r.move === 'heal') { out.healed = F.heal(k); return 'healed'; } out.lost = Math.min(u.hearts, k); u.hearts -= out.lost; return 'hurt'; };
+      const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', by: '', lost: 0, healed: 0, back: 0, dmg: 0, right: 0, hit: 0, crit: false, combo: carried(b, i).some(x => x.k === 'combo') }; if (r.done || r.late || i === b.i) begin(u, r, 0, out, HEARTS);
+      const strike = () => { if (u.last) { out.lost = u.hearts; u.hearts = 0; return 'hurt'; } if (block.length) { out.by = block.shift(); if (out.by === 'mirror') F.hurt(out.back = Math.round(F.part / 4)); return 'blocked'; } if (r.move === 'heal') { out.healed = F.heal(k); return 'healed'; } out.lost = Math.min(u.hearts, k); u.hearts -= out.lost; return 'hurt'; };
       if (r.late && !out.gone && !out.safe) out.late = u.last ? 'wait' : strike(); if (!r.done) { per[i] = r.late || i === b.i ? out : null; return; }
-      const bonus = r.bonus || []; out.crit = bonus.some(x => x.k === 'crit'); out.hit = (good ? 10 : 10 * OFF) * (out.crit ? 2 : 1) * (r.star ? STAR.deal : 1);
+      const bonus = r.bonus || []; out.crit = bonus.some(x => x.k === 'crit'); out.hit = (good ? 10 : 10 * OFF) * (out.crit ? 2 : 1) * (out.combo ? COMBO : 1) * (r.star ? STAR.deal : 1);
       b.present.forEach(id => { st[id].total++; tries++; if (!r.wrong.includes(id)) { out.right++; hits++; st[id].right++; st[id].dmg += out.hit; } if ((r.evid || []).includes(id)) st[id].evid += 5; });
-      bonus.forEach(x => { if (x.k === 'heal' && !out.gone) u.hearts = Math.min(HEARTS, u.hearts + 1); if (x.k === 'guard' || x.k === 'stun') block.push(x.k); });
-      out.dmg = out.right * out.hit; F.hurt(out.dmg);
+      let gift = 0; bonus.forEach(x => { if (x.k === 'heal' && !out.gone) u.hearts = Math.min(HEARTS, u.hearts + 1); if (BLOCKS.includes(x.k)) block.push(x.k); if (x.k === 'treasure') { gift += GIFT; if (st[x.who]) st[x.who].dmg += GIFT; } });
+      out.dmg = out.right * out.hit + gift; F.hurt(out.dmg);
       const ok = out.right * 2 >= n; if (!ok && !out.gone && (!r.late || u.last || out.safe)) out.counter = r.shield === 'ok' ? 'shielded' : r.shield === 'fail' || block.length && !u.last ? strike() : 'pending';
       end(u, r, 0, out, HEARTS, i, ok); per[i] = out;
     });
@@ -54,11 +59,11 @@
     const T = b.teams.map(() => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS, ko: false, last: false, out: false, outAt: -1, missed: 0, block: [], right: 0, foe: one || foe(PART, act.length) })), per = [];
     b.rec.forEach((r, i) => {
       if (r.skip) { per[i] = null; return; }
-      const row = per[i] = T.map((t, k) => ({ dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, crit: false }));
+      const row = per[i] = T.map((t, k) => ({ dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, back: 0, crit: false, combo: carried(b, i, k).some(x => x.k === 'combo') }));
       if (r.done || r.late || i === b.i) T.forEach((t, k) => { begin(t, r, k, row[k], TEAM_HEARTS); if (row[k].gone) t.missed++; });
       const strike = (t, out) => {
         if (t.last) { out.lost = t.hearts; t.hearts = 0; out.note = 'Hết cơ hội cuối'; return 'hurt'; }
-        if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; return 'blocked'; } const m = out.star ? STAR.take : 1;
+        if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); out.note = `Gương trả lại ${BACK} sát thương`; } return 'blocked'; } const m = out.star ? STAR.take : 1;
         if (r.move === 'heal') { out.healed = t.foe.heal(m); t.healed += out.healed; out.note = `Boss hồi ${out.healed} máu`; return 'healed'; }
         out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${out.lost} tim`; return 'hurt';
       };
@@ -69,9 +74,10 @@
         if (out.gone) { out.note = 'Đã thua cuộc'; revive(t, r, k, true, out, TEAM_HEARTS); return; }
         const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; out.crit = mine.some(x => x.k === 'crit');
         out.def = base ? (r.def || [])[k] || '' : ''; out.note = { dodge: 'Boss né đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
-        out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.star ? STAR.deal : 1) * ({ dodge: 0, shield: .5 }[out.def] ?? 1)); t.dmg += out.dmg; t.foe.hurt(out.dmg);
+        out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.combo ? COMBO : 1) * (out.star ? STAR.deal : 1) * ({ dodge: 0, shield: .5 }[out.def] ?? 1));
+        const gift = GIFT * mine.filter(x => x.k === 'treasure').length; if (gift) { out.dmg += gift; if (out.def === 'dodge') out.def = ''; out.note = 'Rương báu +' + gift; } t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.s && t.hearts < TEAM_HEARTS) t.hearts++;
-        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (x.k === 'guard' || x.k === 'stun') t.block.push(x.k); });
+        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (BLOCKS.includes(x.k)) t.block.push(x.k); });
         if (!res.t && (!r.late || t.last || out.safe)) out.counter = r.shield === 'fail' || t.block.length && !t.last ? strike(t, out) : 'pending';
         end(t, r, k, out, TEAM_HEARTS, i, !!res.t);
       });
@@ -90,11 +96,12 @@
 
   const derive = (pack, b) => b.mode === 'solo' ? solo(pack, b) : team(pack, b);
 
-  /* What may still be drawn: solo 3 per fight, team 2 per team, one critical hit each. */
+  /* What may still be drawn: solo 5 per fight, team 3 per team, one critical hit each. Bonuses for the next question are left out when there is none to come. */
   function bonusPool(b, who) {
-    const grp = b.mode !== 'solo', all = b.rec.flatMap(r => r.bonus || []), mine = grp ? all.filter(x => x.who === who) : all;
-    if (mine.length >= (grp ? 2 : 3)) return [];
-    return ['crit', 'heal', 'guard', 'stun', 'recharge'].filter(k => k !== 'crit' || !mine.some(x => x.k === 'crit'));
+    const grp = b.mode !== 'solo', all = b.rec.flatMap(r => r.bonus || []), mine = grp ? all.filter(x => x.who === who) : all, i = b.i || 0;
+    if (mine.length >= (grp ? BONUS.team : BONUS.solo)) return [];
+    const next = b.rec.find((r, j) => j > i && !r.skip), here = b.rec[i].bonus || [];
+    return ['crit', 'heal', 'guard', 'stun', 'recharge', 'mirror', 'treasure', ...(next && !next.done ? LATER : [])].filter(k => k === 'crit' ? !mine.some(x => x.k === 'crit') : !LATER.includes(k) || !here.some(x => x.k === k && (!grp || k !== 'combo' || x.who === who)));
   }
   /* The weapon's power: once per fight for the class, or for each team (k); every recharge bonus gives one more. r.power lists who used it on a question. */
   const specialsLeft = (b, k = 0) => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge' && (b.mode === 'solo' || x.who === k)).length - b.rec.flatMap(r => r.power || []).filter(x => x === k).length;
@@ -117,6 +124,6 @@
     if ([].concat(b.w).some(w => !isGood(pack, w))) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + 1; }
     return Object.entries(score).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  const api = { ROLES, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, bonusPool, specialsLeft, starAt, nextMove, defence, review };
+  const api = { ROLES, HEARTS, TEAM_HEARTS, PART, STAR, BONUS, isGood, derive, carried, bonusPool, specialsLeft, starAt, nextMove, defence, review };
   if (typeof module !== 'undefined') module.exports = api; root.RULES = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -30,6 +30,10 @@ Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<
 
 Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: only the words in the pack's `focus` stay on the sheet.
 
+Ten bonuses, at most 5 per fight for the class and 3 for a team (`BONUS` in rules.js). `combo`, `hint` and `time` work on the next question that is not skipped (`carried`) and are not drawn when there is none; `mirror` stops a blow like `guard` and `stun` and sends damage back; `treasure` adds 20 damage at once.
+
+"Nhập danh sách học sinh" (opening screen, hall, class list, preparation of an individual fight) shows one box per student. A changed name keeps that student's progress; a list pasted into the first box replaces the class, and students are recognised by name.
+
 In solo everyone present stands on the field with their name (`CROWD` in `screens/battle.js` sets the rows); with teams, each team's captain stands under the team's name. A finished team fight goes to `cheer`, which celebrates the team with the most damage, before the result.
 
 After the marking the right answers land first, then the boss strikes back by itself at the teams that were wrong. It waits while an explanation is open. The timer and the next question always stay with the teacher.

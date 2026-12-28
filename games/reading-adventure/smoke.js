@@ -1,5 +1,5 @@
 /* Plays through every screen in a real browser and fails on any page error.
-   Usage: node smoke.js [folder for pictures, or -] [part]. Parts can run side by side: screens, sau-solo, kynhong-solo, kynhong-team, kynhong-versus; without one, everything runs. Needs content/packs.js, art/map/painting.webp and img/fog-*.webp from the project files. */
+   Usage: node smoke.js [folder for pictures, or -] [part]. Parts can run side by side: screens, and sau or kynhong with -solo, -team or -versus; without one, everything runs. Needs content/packs.js, art/map/painting.webp and img/fog-*.webp from the project files. */
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], part = process.argv[3];
 (async () => {
   const br = await chromium.launch(), page = await br.newPage({ viewport: { width: 1280, height: 720 } }), bad = [];
@@ -21,14 +21,19 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   }
   /* every boss with a reading, in every mode it offers: a full fight with right, wrong, late, starred and skipped questions */
   for (const b of await page.evaluate(() => W.bosses.filter(b => b.pack).map(b => b.id))) {
-    if (part && part !== 'screens' && !part.startsWith(b)) continue; if (!part || part === 'screens') await see('road-' + b, 'go:crusade:' + b); await act('go:crusade:' + b); await see('tent-' + b, 'door:tent'); await see('foes-' + b, 'tdone'); await page.evaluate(b => { run(b).mon = [1, 1, 1, 1]; run(b).chest = true; W.rooms.forEach(r => S.weps[r.w] = true); S.weps[packOf(b).predator] = true; }, b);
-    await see('chest-' + b, 'go:chest:' + b);
-    for (const m of await page.evaluate(b => packOf(b).roles ? ['solo', 'team', 'versus'] : ['solo'], b)) {
-      const n = `${b}-${m}-`; if (part && part !== b + '-' + m) continue; await see(n + '0prep', 'go:prep:' + b, 'mode:' + m); await see(n + '1arm', 'arm:' + b);
-      await page.evaluate(() => { const w = packOf(S.arg).predator; for (const _ of prep.w) D.take(w); }); await see(n + '2start', 'start:' + b); await see(n + '3star', 'star:0'); await see(n + '4ask', 'open');
+    if (part && part !== 'screens' && !part.startsWith(b)) continue;
+    /* the weapon: no way in without it, a failed try brings other questions, three right unlock it */
+    const answer = right => page.evaluate(right => { const id = S.arg, z = questOf(id); z.list.forEach((q, i) => { const a = packOf(id).quests[q].a; D.side(i < right ? a : a ? 0 : 1); D.nextside(); }); return hasWeapon(id); }, right);
+    await act('go:prep:' + b); await see('unlock-' + b); if (await page.evaluate(() => S.view) !== 'unlock') bad.push(b + ': the fight opens without the weapon');
+    await see('tent-' + b, 'go:tent:' + b); await see('side-' + b, 'go:unlock:' + b, 'quest'); await see('side2-' + b, 'side:0'); await act('unside');
+    const first = await page.evaluate(id => questOf(id).list.join(), b); if (await answer(2)) bad.push(b + ': two right should not unlock'); await see('failed-' + b); await act('quest:again');
+    if (await page.evaluate(id => questOf(id).list.join(), b) === first) bad.push(b + ': the retry brought the same questions'); if (!await answer(3)) bad.push(b + ': three right should unlock'); await see('gift-' + b);
+    for (const m of await Promise.resolve(['solo', 'team', 'versus'])) {
+      const n = `${b}-${m}-`; if (part && part !== b + '-' + m) continue; await see(n + '0prep', 'go:prep:' + b, 'mode:' + m);
+      await see(n + '2start', 'start:' + b); await see(n + '3star', 'star:0'); await see(n + '4ask', 'open'); await see(n + '4zoom', 'zoom:3', 'zoom:3'); if (!await page.evaluate(() => { const q = $('.qs').getBoundingClientRect(), p = $('.sheet .paper').getBoundingClientRect(); return q.bottom <= p.bottom + 1; })) bad.push(n + ': the question leaves the sheet when the reading is enlarged'); await act('zoom:-6');
       await page.evaluate(() => { Math.random = () => .9; T.left = 0; paintT(); }); await see(n + '5zero'); await see(n + '6late', 'late'); await see(n + '7mark', 'open', 'reveal');
-      const wrong = k => page.evaluate(k => { const { b } = cur(); if (b.mode === 'solo') b.present.slice(0, k).forEach(D.who); else b.teams.forEach((_, i) => i * 6 < k && (D.role(i, 't'), D.role(i, 'f'))); }, k);
-      await see(n + '8hit', 'strike'); await see(n + '9next', 'next', 'open', 'reveal'); await wrong(15); await see(n + 'a-wrong'); await see(n + 'b-pending', 'strike');
+      const wrong = k => page.evaluate(k => { const { b } = cur(); if (b.mode === 'solo') b.present.slice(0, k).forEach(D.who); else b.teams.forEach((_, i) => i * 6 < k && D.role(i)); }, k);
+      await see(n + '8hit', 'strike'); await see(n + '9next', 'next', 'open', 'reveal'); await wrong(15); await see(n + 'a-wrong'); await page.evaluate(() => ['heal', 'guard'].forEach(k => S.battle.rec[S.battle.i].bonus.push({ k, who: S.battle.mode === 'solo' ? S.battle.present[0] : 3 }))); await act('pickm:bonus'); await act('pickm:bonus'); await see(n + 'b-pending', 'strike');
       await page.evaluate(() => { Math.random = () => .1; }); await see(n + 'c-heal', 'counter'); await see(n + 'd-explain', 'explain'); await act('close');
       await act('next'); await act('skip'); await act('skip');
       for (let i = 0; i < 3; i++) { await act('open'); await act('reveal'); if (m === 'solo' && i < 2) await wrong(7); await act('strike'); if (i < 2) await act('next'); }

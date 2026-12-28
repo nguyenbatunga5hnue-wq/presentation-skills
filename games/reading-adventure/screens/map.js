@@ -106,7 +106,7 @@ Object.assign(D, {
     if (i >= 0 && j > i && W.bosses.slice(i + 1, j + 1).every(x => W.route[x.id])) W.bosses.slice(i + 1, j + 1).forEach(x => pts.push(...W.route[x.id], [x.x, x.y]));
     else pts = [[((from || { x: ISLE.home[0] }).x + b.x) / 2, Math.min((from || { y: ISLE.home[1] }).y, b.y) - 70], [b.x, b.y]];
     S.at = id; walking = true; paintCam();
-    const end = () => { walking = false; cam = {}; if (S.view === 'map') go('crusade', id); };
+    const end = () => { walking = false; cam = {}; if (S.view === 'map') enter('prep', id); };
     pts = [[parseFloat(tk.style.left) / MK, parseFloat(tk.style.top) / MK], ...pts.slice(0, -1), [b.x - 52, b.y]];
     const len = pts.map((p, k) => k ? Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0), all = len.reduce((x, y) => x + y, 0) || 1; let run = 0;
     tk.animate(pts.map((p, k) => ({ left: mpx(p[0]), top: mpx(p[1]), offset: Math.min(1, (run += len[k]) / all) })), { duration: Math.min(1900, 700 + all * 1.6), easing: 'ease-in-out', fill: 'forwards' });

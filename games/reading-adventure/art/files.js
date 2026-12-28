@@ -175,6 +175,21 @@ window.ART_FILES = {
 1536,
 768
 ],
+"vfx/heal": [
+"vfx/heal.webp",
+1536,
+768
+],
+"vfx/stun": [
+"vfx/stun.webp",
+1536,
+768
+],
+"vfx/recharge": [
+"vfx/recharge.webp",
+1536,
+768
+],
 "enemy/1": [
 "enemy/1.webp",
 768,
@@ -279,6 +294,141 @@ window.ART_FILES = {
 "weapon/cavoi.webp",
 768,
 768
+],
+"part/sau-head": [
+"part/sau-head.webp",
+443,
+417
+],
+"part/sau-jaw": [
+"part/sau-jaw.webp",
+322,
+278
+],
+"part/sau-antenna-left": [
+"part/sau-antenna-left.webp",
+163,
+183
+],
+"part/sau-antenna-right": [
+"part/sau-antenna-right.webp",
+183,
+227
+],
+"part/sau-eyelids": [
+"part/sau-eyelids.webp",
+334,
+137
+],
+"part/sau-scarf": [
+"part/sau-scarf.webp",
+324,
+260
+],
+"part/sau-body-front": [
+"part/sau-body-front.webp",
+362,
+344
+],
+"part/sau-body-middle": [
+"part/sau-body-middle.webp",
+308,
+322
+],
+"part/sau-body-rear": [
+"part/sau-body-rear.webp",
+294,
+296
+],
+"part/sau-tail": [
+"part/sau-tail.webp",
+158,
+158
+],
+"part/kynhong-head": [
+"part/kynhong-head.webp",
+403,
+223
+],
+"part/kynhong-jaw": [
+"part/kynhong-jaw.webp",
+296,
+186
+],
+"part/kynhong-fire-crown": [
+"part/kynhong-fire-crown.webp",
+373,
+292
+],
+"part/kynhong-eyelids": [
+"part/kynhong-eyelids.webp",
+309,
+117
+],
+"part/kynhong-body": [
+"part/kynhong-body.webp",
+486,
+305
+],
+"part/kynhong-scarf": [
+"part/kynhong-scarf.webp",
+363,
+282
+],
+"part/kynhong-tail": [
+"part/kynhong-tail.webp",
+323,
+375
+],
+"part/kynhong-tail-flame": [
+"part/kynhong-tail-flame.webp",
+292,
+269
+],
+"part/kynhong-front-near": [
+"part/kynhong-front-near.webp",
+248,
+292
+],
+"part/kynhong-front-far": [
+"part/kynhong-front-far.webp",
+198,
+268
+],
+"part/kynhong-rear-near": [
+"part/kynhong-rear-near.webp",
+191,
+294
+],
+"part/kynhong-rear-far": [
+"part/kynhong-rear-far.webp",
+209,
+264
+],
+"bonus/crit": [
+"bonus/crit.webp",
+412,
+501
+],
+"bonus/heal": [
+"bonus/heal.webp",
+399,
+469
+],
+"bonus/guard": [
+"bonus/guard.webp",
+458,
+456
+],
+"bonus/stun": [
+"bonus/stun.webp",
+496,
+432
+],
+"bonus/recharge": [
+"bonus/recharge.webp",
+491,
+485
 ],
 "hero/meo-c": [
 "hero/meo-c.webp",

@@ -4,20 +4,20 @@ function makeTeams(mix) {
   const list = S.cls.st.filter(s => !prep.out.includes(s.id)).map(s => [s, strength(s) + (mix ? Math.random() * .2 : 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   const n = Math.max(1, Math.min(5, Math.round(list.length / 5))), g = Array.from({ length: n }, () => []);
   list.forEach((s, i) => { const k = i % (2 * n); g[k < n ? k : 2 * n - 1 - k].push(s.id); });
-  prep.w = null; prep.teams = g.map((m, i) => ({ name: 'Đội ' + (i + 1), ids: { f: m.slice(0, 1), t: m.slice(1, 3), s: m.slice(3) } }));
+  prep.teams = g.map((m, i) => ({ name: 'Đội ' + (i + 1), ids: { f: m.slice(0, 1), t: m.slice(1, 3), s: m.slice(3) } }));
 }
-function openPrep() { prep = { mode: packOf(S.arg).roles ? 'team' : 'solo', out: [], teams: [], sel: null, w: null, at: 0 }; makeTeams(); setT(packOf(S.arg).prepMin * 60); }
+function openPrep() { prep = { mode: packOf(S.arg).roles ? 'team' : 'solo', out: [], teams: [], sel: null }; makeTeams(); setT(packOf(S.arg).prepMin * 60); }
 
 /* screens */
 Object.assign(V, {
   prep(id) {
     const p = packOf(id), n = S.cls.st.length - prep.out.length, teams = prep.teams;
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
-    return `${scene(id)}${bar('Chuẩn bị đánh ' + boss(id).name, { back: 'go:crusade:' + id })}
-    <div class="prep"><div class="panel"><p>Phát phiếu: <b>${esc(p.paper)}</b></p>${mode('solo', 'Cá nhân', 'Cả lớp đánh chung, mỗi em tự trả lời. Tính vào bản đồ riêng.')}${p.roles ? mode('team', 'Đồng đội', 'Mỗi đội có ba vai, cùng hạ một boss. Để luyện tập.') + mode('versus', 'Thi đấu', 'Mỗi đội một con boss riêng, đội gây nhiều sát thương nhất thắng.') : ''}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
-    <div class="panel">${prep.mode !== 'solo' ? `<p>Bấm hai tên để đổi chỗ.</p><div class="tnames" style="--n:${teams.length}">${teams.map((t, k) => `<div><h3>${t.name}</h3>${['s', 't', 'f'].flatMap(x => t.ids[x].map(i => btn(`swap:${i}`, `${esc(short(st(i).name))}<small>${R.ROLES[x].name}</small>`, prep.sel === i ? 'on' : ''))).join('')}</div>`).join('')}</div>`
+    return `${scene(id)}${bar('Chuẩn bị đánh ' + boss(id).name, { back: 'go:map', label: 'Về bản đồ' })}
+    <div class="prep"><div class="panel"><p>Phát phiếu: <b>${esc(p.paper)}</b></p>${mode('solo', 'Cá nhân', 'Cả lớp đánh chung, mỗi em tự trả lời. Tính vào bản đồ riêng.')}${mode('team', 'Đồng đội', 'Các đội cùng hạ một boss. Để luyện tập.') + mode('versus', 'Thi đấu', 'Mỗi đội một con boss riêng, đội gây nhiều sát thương nhất thắng.')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
+    <div class="panel">${prep.mode !== 'solo' ? `<p>Bấm hai tên để đổi chỗ.</p><div class="tnames" style="--n:${teams.length}">${teams.map((t, k) => `<div><h3>${t.name}</h3>${['s', 't', 'f'].flatMap(x => t.ids[x].map(i => btn(`swap:${i}`, `${esc(short(st(i).name))}`, prep.sel === i ? 'on' : ''))).join('')}</div>`).join('')}</div>`
         : `<p>Bấm tên em vắng. Có mặt <b>${n}</b> em, boss có <b>${n * p.questions.length * 10}</b> máu.</p><div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), prep.out.includes(s.id) ? 'off' : '')).join('')}</div>`}</div></div>
-    <div class="foot">${prep.mode !== 'solo' ? btn('shuffle', 'Chia lại đội') : ''}${btn('arm:' + id, 'Chọn vũ khí', 'go')}</div>`;
+    <div class="foot">${prep.mode !== 'solo' ? btn('shuffle', 'Chia lại đội') : ''}${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },
   roster() {
     return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('table', 'Bảng tổng') + btn('edit', 'Sửa danh sách') })}<div class="roster">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:map:${s.id}">${heroImg(s, 62)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}, ${m} boss, ${s.mvp} MVP</small></button>`; }).join('')}</div>`;

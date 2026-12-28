@@ -13,7 +13,9 @@ const G = {
   hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 1024, h: 1536, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
-  prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true }
+  prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true },
+  part: { name: 'Bộ phận boss', where: 'Boss cử động từng phần, xem rig.js', w: 512, h: 512, alpha: true },
+  bonus: { name: 'Bonus', where: 'Trận đấu, khi tặng và khi dùng bonus', w: 512, h: 512, alpha: true }
 };
 const list = {};
 const add = (id, title, desc, more = {}) => { const g = id.split('/')[0]; list[id] = { id, group: g, title, desc, w: G[g].w, h: G[g].h, alpha: G[g].alpha, optional: false, ...more }; };
@@ -57,11 +59,11 @@ const boss = (k, t, d, x = '') => {
 ].forEach(([k, t, d]) => boss(k, t, d, 'imposing, larger than normal bosses, '));
 
 /* Effect sheets: 8 frames, 4 across and 2 down, read left to right. Which one plays is set by `fx` in content/world.js. */
-[['slash', 'Chém'], ['impact', 'Va chạm'], ['critical', 'Chí mạng'], ['curse', 'Lời nguyền'], ['shield', 'Khiên đỡ'], ['feral-claw', 'Vuốt thú'], ['mongoose-claw', 'Móng cầy'], ['metal', 'Kim loại'], ['fire', 'Lửa'], ['water', 'Nước'], ['earth', 'Đất đá'], ['wood', 'Gai rừng']
+[['slash', 'Chém'], ['impact', 'Va chạm'], ['critical', 'Chí mạng'], ['curse', 'Lời nguyền'], ['shield', 'Khiên đỡ'], ['feral-claw', 'Vuốt thú'], ['mongoose-claw', 'Móng cầy'], ['metal', 'Kim loại'], ['fire', 'Lửa'], ['water', 'Nước'], ['earth', 'Đất đá'], ['wood', 'Gai rừng'], ['heal', 'Hồi máu'], ['stun', 'Choáng'], ['recharge', 'Nạp chiêu']
 ].forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
 
 [['1', 'Dơi nhỏ', 'small bat with one big eye'], ['2', 'Quái nhầy', 'small green slime with a worried face'], ['3', 'Nhện con', 'small black spider with one red eye'], ['4', 'Nấm độc', 'small red-capped mushroom creature']
-].forEach(([k, t, d]) => add('enemy/' + k, t, d));
+].forEach(([k, t, d]) => add('enemy/' + k, t, d, { optional: true }));
 
 [['dao', 'Dao Từ Loại', 'short engraved steel dagger'], ['keo', 'Kéo Mệnh Đề', 'large iron scissors with red handles'], ['kinh', 'Kính lúp', 'brass magnifying glass with a glowing lens'], ['duoc', 'Đuốc Scanning', 'wooden torch with a bright narrow flame'], ['guong', 'Gương chiếu yêu', 'ornate demon-revealing hand mirror'], ['song', 'Sóng Skimming', 'magic horn or staff releasing a curling teal wave'], ['khien', 'Khiên Dẫn Chứng', 'red and gold shield with an open book crest'],
  ['chimsau', 'Mỏ Chim Sâu', 'weapon shaped like a tailorbird beak, thin precise tweezers'], ['kim', 'Kim thêu', 'long silver embroidery needle with glowing thread'], ['daibang', 'Mắt Đại Bàng', 'golden amulet with an eagle eye'], ['vuot', 'Vuốt hung tàn', 'clawed gauntlet with savage talons'], ['nanhran', 'Nanh Rắn', 'pair of curved snake-fang daggers with green venom'], ['muicho', 'Mũi Chó Săn', 'bronze hound-head tracking relic'], ['mangut', 'Móng Cầy Mangut', 'mongoose claw blades on a leather grip'], ['dieuhau', 'Mắt diều hâu', 'hawk-eye spyglass with feathers'], ['caheo', 'Sóng Âm Cá Heo', 'dolphin-shaped sonar conch with sound rings'], ['cavoi', 'Hàm Cá voi', 'great club made from an orca jawbone']
@@ -69,6 +71,14 @@ const boss = (k, t, d, x = '') => {
 
 [['chimsau', 'Chim sâu', 'tailorbird'], ['kim', 'Ong bắp cày săn nhện', 'spider-hunting wasp'], ['daibang', 'Đại bàng', 'eagle'], ['vuot', 'Mèo rừng', 'wildcat'], ['nanhran', 'Rắn', 'snake striking'], ['muicho', 'Chó săn', 'hunting hound'], ['mangut', 'Cầy mangut', 'mongoose'], ['dieuhau', 'Diều hâu', 'hawk'], ['caheo', 'Cá heo', 'dolphin'], ['cavoi', 'Cá voi sát thủ', 'orca with open jaws']
 ].forEach(([k, t, d]) => add('predator/' + k, t, `${d} attacking from right to left, full body`, { optional: true }));
+
+/* Bosses in separate parts. rig.js says where each part sits and how it moves; the names here and there must match. */
+const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it, rounded ends at the joints';
+[['sau', 'Sâu Gặm Chữ', 'head jaw antenna-left antenna-right eyelids scarf body-front body-middle body-rear tail'], ['kynhong', 'Kỳ Nhông Lửa', 'head jaw fire-crown eyelids body scarf tail tail-flame front-near front-far rear-near rear-far']
+].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')} of boss/${k}, ${SPLIT}`, { optional: true })));
+
+[['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy']
+].forEach(([k, t, d]) => add('bonus/' + k, t, d));
 
 /* Heroes: rank C is enough to play. A missing rank uses the nearest lower one. */
 const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'scarf and red headband'], ['b', 'B', 'leather shoulder armour, feathered cap'], ['b1', 'B+', 'horned helmet, lantern staff'], ['a', 'A', 'golden shoulder armour, steel crown, sword'], ['a1', 'A+', 'crystal antlers, magic staff'], ['s', 'S', 'wings, halo and golden crown']];

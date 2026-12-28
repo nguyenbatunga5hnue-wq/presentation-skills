@@ -41,7 +41,7 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 /* ---------- state and saving ---------- */
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
-let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, foe = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
+let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = x; } catch (e) { }
 let writing = false, dirty = false;
@@ -61,7 +61,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 /* every lock opens by hand: the first press explains, the second opens */
 function twice(key, msg) { if (armed === key) { armed = null; return true; } armed = key; toast(msg + ' Bấm lần nữa để mở bằng tay.'); return false; }
 const go = (view, arg = null) => { S.view = view; S.arg = arg; ov = null; pick = null; armed = null; $('#toast').classList.remove('on'); save(); draw(); };
-const st = id => S.cls.st.find(x => x.id === id), run = id => S.run[id] = S.run[id] || { tent: false, mon: [], chest: false };
+const st = id => S.cls.st.find(x => x.id === id), run = id => S.run[id] = S.run[id] || {};
+/* the weapon that suits a boss; side questions unlock it, and the fight waits for it */
+const weaponOf = id => packOf(id).predator, hasWeapon = id => !!S.weps[weaponOf(id)];
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
@@ -93,8 +95,8 @@ setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (
 const after = {}; let shown = '';
 function draw() {
   if (S.battle && S.battle.v !== 2) { S.battle = null; hist = []; } /* fights saved under the older rules */
-  if ((S.view === 'battle' || S.view === 'result') && !S.battle) S.view = 'map';
-  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'foes') foe = foe || { n: 0 }; if ((S.view === 'prep' || S.view === 'arm') && !prep) openPrep(); if (S.view === 'arm' && !prep.w) prep.w = prep.mode === 'solo' ? [null] : prep.teams.map(() => null);
+  if ((S.view === 'battle' || S.view === 'result') && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
+  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
@@ -102,7 +104,7 @@ function draw() {
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
-const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'foes') { const k = packOf(id).monsters.findIndex((m, i) => !run(id).mon[i]); foe = { n: Math.max(0, k) }; } if (view === 'prep') prep = null; go(view, id); };
+const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; go(view, id); };
 
 /* teacher actions */
 Object.assign(D, {

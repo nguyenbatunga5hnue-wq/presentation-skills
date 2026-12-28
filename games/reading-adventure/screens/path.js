@@ -1,37 +1,48 @@
-/* The road to a boss: tent, small monsters, chest. */
+/* Before a boss: a few side questions unlock the weapon that suits it. Four at a time, three right to pass;
+   a failed try starts over with other questions. The lesson (tent) can be opened from here at any point.
+   S.run[id].quest = { list: question numbers, n: where the class is, ans: what it chose, tries } */
+const NEED = 3, ASK = 4;
 function quiz(q, o, art, dead) {
   const done = o.pick === q.a || dead;
   return `<div class="quiz"><div class="foe ${done ? 'dead' : ''}">${art}</div><div class="q">${q.src ? `<div class="eg">${esc(q.src)}</div>` : ''}<p>${esc(q.q)}</p><div class="opts">${q.o.map((x, i) => btn('ans:' + i, `${ALPHA[i]}. ${esc(x)}`, done && i === q.a ? 'ok' : (o.bad || []).includes(i) ? 'no' : '')).join('')}</div>${done ? `<p class="why">${esc(q.why)}</p>` : ''}</div></div>`;
 }
+const newQuest = (id, tries) => {
+  const all = packOf(id).quests.map((q, i) => i), sets = Math.max(1, Math.floor(all.length / ASK)), k = tries % sets, list = all.slice(k * ASK, k * ASK + ASK);
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[list[i], list[j]] = [list[j], list[i]]; }
+  return run(id).quest = { list, n: 0, ans: [], tries };
+};
+const questOf = id => run(id).quest, rightIn = (id, z) => z.ans.filter((a, i) => a === packOf(id).quests[z.list[i]].a).length;
 
 /* screens */
 Object.assign(V, {
-  crusade(id) {
-    const b = boss(id), p = packOf(id), r = run(id), kills = r.mon.filter(Boolean).length, w = W.weapons[p.predator];
-    const d = [['tent', A.tent(), 'Lều học', p.tent.steps.length + ' bước làm bài', r.tent], ['foes', A.pic('enemy/2', 'imp'), 'Quái nhỏ', `Hạ ${kills}/4 con, được ${kills * 25} XP`, kills >= 3], ['chest', A.chest(r.chest), 'Rương', r.chest ? w.name : 'Thiên địch của boss', r.chest], ['prep', A.weapon('khien'), 'Chuẩn bị', 'Phát phiếu, chọn chế độ', false], ['fight', A.thumb(id), b.name, b.type, S.beaten[id]]];
-    const live = d.findIndex(x => !x[4]);
-    return `${scene(id)}${bar('Đường tới ' + b.name, { back: 'go:map', label: 'Về bản đồ' })}<div class="rooms" style="--n:5">${d.map((x, i) => `<button class="door ${x[4] ? 'done' : ''} ${i === live ? 'live' : ''}" data-a="door:${x[0]}">${x[1]}<b>${x[2]}</b><span>${x[3]}</span>${x[0] === 'prep' && kills < 3 ? A.lock : ''}</button>`).join('')}</div>`;
+  unlock(id) {
+    const b = boss(id), p = packOf(id), w = W.weapons[p.predator], z = questOf(id), top = (extra = '') => bar('Mở khoá vũ khí', { back: 'go:map', label: 'Về bản đồ', extra }), learn = btn('go:tent:' + id, 'Xem lại cách làm');
+    const locked = `<div class="relic"><div class="lockw">${A.weapon(p.predator)}${A.lock}</div>`, over = z && z.n >= z.list.length;
+    if (hasWeapon(id)) return `${scene(id)}<div class="loot got"><h2>${w.name}</h2><div class="prize">${A.weapon(p.predator)}</div><p>${w.skill}</p><div class="row">${btn('quest:again', 'Làm lại câu hỏi phụ')}${btn('go:prep:' + id, 'Trang bị, đi gặp boss', 'go')}</div></div>${top()}`;
+    if (!z) return `${scene(id)}${top()}<div class="quiz">${locked}</div><div class="q"><p class="hintq">${p.predatorHint}</p><p>${b.name} sợ <b>${w.name}</b>. Trả lời đúng ${NEED} trong ${ASK} câu hỏi phụ để mở khoá vũ khí này, rồi mới vào đánh boss.</p></div></div><div class="foot">${learn}${btn('byhand', 'Mở bằng tay')}${btn('quest', 'Bắt đầu', 'go')}</div>`;
+    const got = rightIn(id, z), pips = `<div class="pips">${z.list.map((q, i) => `<i class="${i < z.ans.length ? z.ans[i] === p.quests[q].a ? 'y' : 'n' : i === z.n ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (over) return `${scene(id)}${top()}<div class="quiz">${locked}${pips}</div><div class="q"><p class="hintq">Đúng ${got}/${z.list.length} câu</p><p>Cần đúng ${NEED} câu để mở khoá ${w.name}. Lớp ôn lại cách làm rồi thử bộ câu hỏi khác.</p></div></div><div class="foot">${learn}${btn('byhand', 'Mở bằng tay')}${btn('quest:again', 'Làm lại', 'go')}</div>`;
+    const q = p.quests[z.list[z.n]], a = z.ans[z.n], done = a !== undefined;
+    return `${scene(id)}${top()}<div class="quiz">${locked}${pips}<p>Câu ${z.n + 1} trong ${z.list.length}</p></div><div class="q"><div class="eg">${esc(q.src)}</div><p>${esc(q.q)}</p><div class="opts">${q.o.map((x, i) => btn('side:' + i, `${ALPHA[i]}. ${esc(x)}`, done ? i === q.a ? 'ok' : i === a ? 'no' : '' : '', done ? 'disabled' : '')).join('')}</div>${done ? `<p class="why">${esc(q.why)}</p>` : ''}</div></div><div class="foot">${done ? btn('unside', 'Bấm nhầm, chọn lại') : learn}${btn('nextside', z.n === z.list.length - 1 ? 'Xem kết quả' : 'Câu tiếp', 'go', done ? '' : 'disabled')}</div>`;
   },
   tent(id) {
     const p = packOf(id), n = room.n, s = p.tent.steps;
-    return `${A.scene('hall')}${bar(boss(id).type, { back: 'go:crusade:' + id, label: 'Rời lều' })}<div class="teach"><div class="steps">${s.map((t, i) => btn('tstep:' + i, `${i + 1}. ${t.h}`, i === n ? 'on' : i < n ? 'past' : '')).join('')}</div><div class="panel lesson"><p>${s[n].t}</p><div class="eg">${fmt(p.tent.eg, n + 1)}</div><div class="eg">${fmt(p.tent.src, n + 1)}</div></div></div><div class="foot">${btn('tstep:' + (n - 1), 'Quay lại', '', n ? '' : 'disabled')}${btn(n === s.length - 1 ? 'tdone' : 'tstep:' + (n + 1), n === s.length - 1 ? 'Xong, ra gặp quái' : 'Bước tiếp', 'go')}</div>`;
-  },
-  foes(id) {
-    const p = packOf(id), r = run(id), i = foe.n;
-    return `${scene(id)}${bar('Quái nhỏ', { back: 'go:crusade:' + id, label: 'Rời phòng', extra: `<div class="dots">${p.monsters.map((m, k) => btn('foe:' + k, k + 1, (k === i ? 'on ' : '') + (r.mon[k] ? 'd' : ''))).join('')}</div>` })}${quiz(p.monsters[i], foe, A.imp(i, r.mon[i]), r.mon[i])}<div class="foot">${btn('foe:' + (i - 1), 'Con trước', '', i ? '' : 'disabled')}${i < p.monsters.length - 1 ? btn('foe:' + (i + 1), 'Con tiếp', 'go') : btn('door:chest', 'Tới rương', 'go')}</div>`;
-  },
-  chest(id) {
-    const p = packOf(id), w = W.weapons[p.predator], r = run(id);
-    return `${A.scene('hall')}<div class="loot">${r.chest ? `<h2>${w.name}</h2><div class="prize">${A.weapon(p.predator)}</div><p>${w.skill}</p><p>Có một chiêu đặc biệt, dùng một lần mỗi trận.</p>${btn('go:prep:' + id, 'Tới phòng chuẩn bị', 'go')}` : `<h2>${p.predatorHint}</h2><button class="ghost" data-a="openchest">${A.chest(false)}</button><p>Lớp đoán xong thì bấm vào rương.</p>`}</div>${bar('Rương vũ khí', { back: 'go:crusade:' + id, label: 'Rời phòng' })}`;
+    return `${A.scene('hall')}${bar(boss(id).type, { back: 'go:unlock:' + id, label: 'Về câu hỏi' })}<div class="teach"><div class="steps">${s.map((t, i) => btn('tstep:' + i, `${i + 1}. ${t.h}`, i === n ? 'on' : i < n ? 'past' : '')).join('')}</div><div class="panel lesson"><p>${s[n].t}</p><div class="eg">${fmt(p.tent.eg, n + 1)}</div><div class="eg">${fmt(p.tent.src, n + 1)}</div></div></div><div class="foot">${btn('tstep:' + (n - 1), 'Quay lại', '', n ? '' : 'disabled')}${n === s.length - 1 ? btn('go:unlock:' + id, 'Vào câu hỏi phụ', 'go') : btn('tstep:' + (n + 1), 'Bước tiếp', 'go')}</div>`;
   }
 });
 
 /* teacher actions */
 Object.assign(D, {
   tstep(n) { room = { n: Math.max(0, +n) }; draw(); },
-  tdone() { run(S.arg).tent = true; enter('foes', S.arg); },
-  foe(n) { foe = { n: +n }; draw(); },
-  ans(i) { i = +i; let q, o; if (S.view === 'room') { const r = W.rooms.find(x => x.id === S.arg); q = r.quiz[room.n - r.teach.length]; o = room; } else { q = packOf(S.arg).monsters[foe.n]; o = foe; } if (o.pick === q.a) return; if (i === q.a) { o.pick = i; SFX.ding(); if (S.view === 'foes') { run(S.arg).mon[foe.n] = true; save(); } } else { o.bad = [...(o.bad || []), i]; SFX.no(); } draw(); },
-  door(k) { const id = S.arg, r = run(id), kills = r.mon.filter(Boolean).length; if (k === 'fight') k = 'prep'; if (k === 'prep' && kills < 3 && !twice('prep' + id, 'Cửa boss mở khi hạ ít nhất 3 quái nhỏ.')) return; enter(k, id); },
-  openchest() { const c = $('.chest'); if (c.classList.contains('open')) return; c.classList.add('open'); c.outerHTML = A.chest(true); $('.chest').classList.add('open'); SFX.chest(); const id = S.arg; setTimeout(() => { SFX.loot(); run(id).chest = true; S.weps[packOf(id).predator] = true; save(); if (S.view === 'chest') draw(); }, 750); }
+  /* a question in a training room of the hall */
+  ans(i) { i = +i; const r = W.rooms.find(x => x.id === S.arg), q = r.quiz[room.n - r.teach.length], o = room; if (o.pick === q.a) return; if (i === q.a) { o.pick = i; SFX.ding(); } else { o.bad = [...(o.bad || []), i]; SFX.no(); } draw(); },
+  quest(again) { const id = S.arg, z = questOf(id); if (again) S.weps[weaponOf(id)] = false; newQuest(id, z ? z.tries + 1 : 0); save(); draw(); },
+  side(i) { const id = S.arg, z = questOf(id), q = packOf(id).quests[z.list[z.n]]; if (z.ans[z.n] !== undefined) return; z.ans[z.n] = +i; +i === q.a ? SFX.ding() : SFX.no(); save(); draw(); },
+  unside() { const z = questOf(S.arg); z.ans.length = z.n; save(); draw(); },
+  nextside() {
+    const id = S.arg, z = questOf(id); if (z.ans[z.n] === undefined) return; z.n++;
+    if (z.n >= z.list.length) { if (rightIn(id, z) >= NEED) { S.weps[weaponOf(id)] = true; SFX.chest(); SFX.loot(); } else SFX.no(); }
+    save(); draw();
+  },
+  byhand() { if (!twice('hand' + S.arg, 'Vũ khí này mở khi lớp làm đủ câu hỏi phụ.')) return; S.weps[weaponOf(S.arg)] = true; save(); SFX.chest(); draw(); }
 });

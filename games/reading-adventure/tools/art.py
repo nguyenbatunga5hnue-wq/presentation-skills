@@ -31,7 +31,7 @@ for k, a in A.items():
         if not os.path.exists(p): continue
         im = Image.open(p)
         if a['alpha'] and (im.mode not in ('RGBA', 'LA', 'P') or im.convert('RGBA').getextrema()[3][0] > 0): bad.append(f'{k}: the background is not transparent')
-        if not sub and im.width < a['w'] / 2: bad.append(f'{k}: {im.width} x {im.height} is small, wanted {a["w"]} x {a["h"]}')
+        if not sub and a['group'] != 'part' and im.width < a['w'] / 2: bad.append(f'{k}: {im.width} x {im.height} is small, wanted {a["w"]} x {a["h"]}')
         if os.path.getsize(p) > 3e6: bad.append(f'{k}: over 3 MB, run it through this tool')
         files[k] = [sub + k + ext, im.width, im.height] + ([1] if sub else []); break
 os.makedirs(art, exist_ok=True)

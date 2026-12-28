@@ -24,33 +24,33 @@
   function solo(pack, b) {
     const act = activeIdx(b), n = b.present.length, F = foe(n * 10, act.length), good = isGood(pack, b.w), st = {};
     b.present.forEach(id => st[id] = { dmg: 0, right: 0, total: 0, evid: 0 });
-    let hearts = HEARTS, block = 0, dead = false, hits = 0, tries = 0; const per = [];
+    const block = []; let hearts = HEARTS, dead = false, hits = 0, tries = 0; const per = [];
     b.rec.forEach((r, i) => {
       if (r.skip) { per[i] = null; return; }
-      const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', lost: 0, healed: 0, dmg: 0, right: 0, hit: 0, crit: false };
-      const strike = () => { if (block > 0) { block--; return 'blocked'; } if (r.move === 'heal') { out.healed = F.heal(k); return 'healed'; } out.lost = Math.min(hearts, k); hearts -= out.lost; if (!hearts) dead = true; return 'hurt'; };
+      const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', by: '', lost: 0, healed: 0, dmg: 0, right: 0, hit: 0, crit: false };
+      const strike = () => { if (block.length) { out.by = block.shift(); return 'blocked'; } if (r.move === 'heal') { out.healed = F.heal(k); return 'healed'; } out.lost = Math.min(hearts, k); hearts -= out.lost; if (!hearts) dead = true; return 'hurt'; };
       if (r.late) out.late = strike(); if (!r.done) { per[i] = r.late ? out : null; return; }
       const bonus = r.bonus || []; out.crit = bonus.some(x => x.k === 'crit'); out.hit = (good ? 10 : 10 * OFF) * (out.crit ? 2 : 1) * (r.star ? STAR.deal : 1);
       b.present.forEach(id => { st[id].total++; tries++; if (!r.wrong.includes(id)) { out.right++; hits++; st[id].right++; st[id].dmg += out.hit; } if ((r.evid || []).includes(id)) st[id].evid += 5; });
-      bonus.forEach(x => { if (x.k === 'heal') hearts = Math.min(HEARTS, hearts + 1); if (x.k === 'guard' || x.k === 'stun') block++; });
+      bonus.forEach(x => { if (x.k === 'heal') hearts = Math.min(HEARTS, hearts + 1); if (x.k === 'guard' || x.k === 'stun') block.push(x.k); });
       out.dmg = out.right * out.hit; F.hurt(out.dmg);
-      if (!r.late && out.right * 2 < n) out.counter = r.shield === 'ok' ? 'shielded' : r.shield === 'fail' ? strike() : block > 0 ? strike() : 'pending';
+      if (!r.late && out.right * 2 < n) out.counter = r.shield === 'ok' ? 'shielded' : r.shield === 'fail' ? strike() : block.length ? strike() : 'pending';
       per[i] = out;
     });
     const left = act.filter(i => !b.rec[i].done).length, pending = per.some(p => p && p.counter === 'pending'), rate = tries ? hits / tries : 0, e = F.end(left, rate, b.fin), win = e.win && !dead;
     const totals = b.present.map(id => ({ id, ...st[id], score: st[id].dmg + st[id].evid })).sort((x, y) => y.score - x.score), best = totals.length ? totals[0].score : 0;
-    return { max: F.max, part: F.part, hp: e.hp, hearts, maxHearts: HEARTS, dead, rate, per, st, totals, mvp: best ? totals.filter(t => t.score === best).map(t => t.id) : [], win, left, pending, over: dead ? 'lose' : left || pending || !act.length ? null : win ? 'win' : 'lose' };
+    return { max: F.max, part: F.part, hp: e.hp, hearts, maxHearts: HEARTS, block, dead, rate, per, st, totals, mvp: best ? totals.filter(t => t.score === best).map(t => t.id) : [], win, left, pending, over: dead ? 'lose' : left || pending || !act.length ? null : win ? 'win' : 'lose' };
   }
 
   /* 'team': all teams against one boss. 'versus': one boss per team, most damage wins, then hearts. */
   function team(pack, b) {
     const act = activeIdx(b), n = b.teams.length, vs = b.mode === 'versus', one = vs ? null : foe(PART * n, act.length);
-    const T = b.teams.map(() => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS, rest: false, block: 0, right: 0, foe: one || foe(PART, act.length) })), per = [];
+    const T = b.teams.map(() => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS, rest: false, block: [], right: 0, foe: one || foe(PART, act.length) })), per = [];
     b.rec.forEach((r, i) => {
       if (r.skip) { per[i] = null; return; }
-      const row = per[i] = T.map((t, k) => ({ resting: t.rest, dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', late: '', lost: 0, healed: 0, crit: false }));
+      const row = per[i] = T.map((t, k) => ({ resting: t.rest, dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, crit: false }));
       const strike = (t, out) => {
-        if (t.block > 0) { t.block--; out.note = 'Đã chặn đòn của boss'; return 'blocked'; } const m = out.star ? STAR.take : 1;
+        if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; return 'blocked'; } const m = out.star ? STAR.take : 1;
         if (r.move === 'heal') { out.healed = t.foe.heal(m); t.healed += out.healed; out.note = `Boss hồi ${out.healed} máu`; return 'healed'; }
         out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${out.lost} tim`; return 'hurt';
       };
@@ -62,8 +62,8 @@
         const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; out.crit = mine.some(x => x.k === 'crit');
         out.dmg = base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.star ? STAR.deal : 1); t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.s && t.hearts < TEAM_HEARTS) t.hearts++;
-        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (x.k === 'guard' || x.k === 'stun') t.block++; });
-        if (!res.t && !r.late) out.counter = r.shield === 'fail' || t.block > 0 ? strike(t, out) : 'pending';
+        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (x.k === 'guard' || x.k === 'stun') t.block.push(x.k); });
+        if (!res.t && !r.late) out.counter = r.shield === 'fail' || t.block.length ? strike(t, out) : 'pending';
         if (t.hearts <= 0) { t.hearts = 0; t.rest = true; }
       });
     });

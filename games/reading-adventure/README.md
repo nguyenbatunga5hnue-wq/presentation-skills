@@ -14,11 +14,13 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html` |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
 
-To change a reading, edit its pack: `questions` (question, answer, evidence, paraphrase pairs, traps), `monsters`, `tent` steps, `good` weapons, and `roles` for team mode. To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
+To change a reading, edit its pack: `passage` (text per section), `questions` (question, answer, `sec` = section, `hl` = the exact words to light up, paraphrase pairs, traps), `quests` (the side questions that unlock the weapon, in sets of four) and `tent` steps (the optional lesson). To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 
 ## The boss fight
+
+Before a boss, `screens/path.js` asks four side questions; three right unlock the weapon, otherwise the class tries another set. The teacher can also open it by hand. An unlocked weapon is equipped by itself.
 
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. The teacher sets off every step, including the boss's own attacks: at 0:00 the game only rings and offers a button.
 
@@ -32,6 +34,7 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `python3 tools/art.py FOLDER` brings PNG or WebP files in from a folder, checks name, size and transparency, saves WebP into `art/` and rewrites `art/files.js`. Without a folder it only checks and rewrites.
 - `art/draft/` holds stand-ins cut from concept sheets. They are shown until the finished file is in `art/`, and never counted as done.
 - `anim.js` moves each single picture in thin strips (breathing, bending, flapping); every boss has a line in `LIFE`, moves are in `ACT`. `boss/<id>-hit`, `-attack` and `-defeat` pictures are swapped in during those moves when they exist: same canvas, same ground line.
+- `rig.js` moves a boss part by part: `RIGS` lists the parts, their joints and place on a 1024 grid, and the pictures are `art/part/<id>-*`. `sau` and `kynhong` have one; the other bosses still use the strips.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
 - The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
 - `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.

@@ -1,5 +1,6 @@
-/* Brings a single painted picture to life. Nothing is drawn here except effects (sparks, dust, glow, shadow).
-   Each frame the picture is redrawn in thin strips that are shifted and stretched, so the body breathes, bends,
+/* Brings a painted boss to life. One with separate parts is posed joint by joint (rig.js); the others are a single picture.
+   Nothing is drawn here except effects (sparks, dust, glow, shadow).
+   A single picture is redrawn each frame in thin strips that are shifted and stretched, so the body breathes, bends,
    slithers or flaps; ACT adds whole-body moves. A matching pose picture (boss/sau-hit ...) is swapped in when it exists. */
 {
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, { sin, cos, exp, PI, min, max, abs } = Math;
@@ -58,7 +59,7 @@ const ACT = {
     return { sx: 1 + .13 * wind + spring(v, .16, 4.5), sy: 1 - .2 * wind + .16 * bump(t, .36, .54) - spring(v, .18, 4.5), r: -7 * wind + 5 * fly * (1 - back), y: -.2 * bump(t, .36, .56) + .07 * fly * (1 - back), z: 1 + .38 * fly * (1 - back), bend: -.09 * wind + spring(v, .13, 4), buzz: .008 * wind, pic: t > .3 && t < 1 ? 'attack' : '' };
   } },
   defeat: { len: 3, f(t) {
-    if (t < HIT + .3) return ACT.hit.f(t); const v = t - HIT - .3, sway = ease(v, 0, .3) * (1 - ease(v, .95, 1.3)), fall = ease(v, .85, 1.3), pose = has(this.pose);
+    if (t < HIT + .3) return ACT.hit.f(t); const v = t - HIT - .3, sway = ease(v, 0, .3) * (1 - ease(v, .95, 1.3)), fall = ease(v, .85, 1.3), pose = this.jointed || has(this.pose);
     return { buzz: .022 * sway, white: .55 * max(0, sin(v * 12)) * sway, sy: (1 + .1 * sway) * (1 - (pose ? .1 : .6) * fall) + spring(v - 1.3, .05, 5, 20), sx: (1 - .05 * sway) * (1 + .2 * fall), r: 5 * sin(v * 9) * sway, bend: .05 * sin(v * 6) * sway, dark: .72 * fall, a: 1 - .15 * fall, pic: v > .85 ? 'defeat' : 'hit' };
   } },
   dead: { len: 0, f() { return { ...ACT.defeat.f.call(this, 9) }; } },
@@ -99,12 +100,18 @@ const paintBits = (m, dt) => {
 /* one frame of the body */
 const STEP = 2, mid = document.createElement('canvas');
 const paint = (m, t, dt) => {
-  const L = m.life, R = m.R, act = m.act && ACT[m.act.k]; let a = {}, live = 1;
-  if (act) { const u = t - m.act.t; m.pose = `${key(m.id)}-defeat`; a = act.f.call(m, u); if (!act.len || m.act.k === 'defeat' && u > 1.7) live = 0; m.cues = m.cues.filter(([at, f]) => u < at || (f(), 0)); if (act.len && u > act.len && !['defeat', 'die'].includes(m.act.k)) m.act = null; }
-  else if (L.tic) { const every = 4.6 + (m.seed % 1) * 2, p = ((t + m.seed * 9) % every) / .95; if (p < 1) a = TIC[L.tic](p); }
-  const src = a.pic && has(`${key(m.id)}-${a.pic}`) && sized(`${key(m.id)}-${a.pic}`, R) || sized(key(m.id), R); if (!src) return false;
+  const L = m.life, R = m.R, rig = window.RIG && RIG.get(m.id), act = m.act && ACT[m.act.k], doing = m.act && m.act.k, since = m.act ? t - m.act.t : 0; let a = {}, live = 1;
+  if (act) { const u = t - m.act.t; m.pose = `${key(m.id)}-defeat`; m.jointed = !!rig; a = act.f.call(m, u); if (!act.len || m.act.k === 'defeat' && u > 1.7) live = 0; m.cues = m.cues.filter(([at, f]) => u < at || (f(), 0)); if (act.len && u > act.len && !['defeat', 'die'].includes(m.act.k)) { m.act = null; m.freed = t; } }
+  else if (L.tic && !rig) { const every = 4.6 + (m.seed % 1) * 2, p = ((t + m.seed * 9) % every) / .95; if (p < 1) a = TIC[L.tic](p); }
+  const src = rig || a.pic && has(`${key(m.id)}-${a.pic}`) && sized(`${key(m.id)}-${a.pic}`, R) || sized(key(m.id), R); if (!src) return false;
   const fast = m.rage ? 1.7 : 1, amp = (m.rage ? 1.25 : 1) * live, T = t * fast, W = m.cv.width, H = m.cv.height, x0 = R * SIDE, y0 = R * TOP, foot = y0 + R * FOOT, b = sin(T * L.breath[1]) * L.breath[0] * amp;
   const sx = (a.sx || 1) * (1 - b * .6), sy = (a.sy || 1) * (1 + b), g = m.cv.getContext('2d');
+  if (rig) {
+    /* the joints do the moving; of the whole-body moves only the leap, the turn and a little squash are kept */
+    const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = RIG.channels(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = R / 1024;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const turn = abs(c.face) < .08 ? .08 : c.face;
+    if (!RIG.draw(g, m.id, R, [u * kx * turn, 0, 0, u * ky, W / 2 - 512 * u * kx * turn + c.at * m.room * R, foot - FOOT * R * ky], c)) return false;
+  } else {
   if (mid.width < W || mid.height < H) { mid.width = W; mid.height = H; } const q = mid.getContext('2d'); q.clearRect(0, 0, W, H);
   for (let x = 0; x < R; x += STEP) { const u = x / R, e = abs(u * 2 - 1); let d = (a.wing || 0) * AT.edge(0, e); for (const [s, w, k, at] of L.y || []) d += s * amp * sin(T * w + u * k) * AT[at](0, e); q.drawImage(src, x, 0, STEP, R, x0 + x, y0 + d * R, STEP, R); }
   g.clearRect(0, 0, W, H);
@@ -112,9 +119,10 @@ const paint = (m, t, dt) => {
     const h = (foot - y) / sy / R, ys = foot - h * R; if (ys < 0 || ys + STEP / sy > H) continue; const hh = min(1, max(0, h)); let d = (a.bend || 0) * hh ** 1.6;
     for (const [s, w, k, at] of L.x || []) d += s * amp * sin(T * w - h * k) * AT[at](hh, 0); g.drawImage(mid, 0, ys, W, STEP / sy, W / 2 - W / 2 * sx + d * R, y, W * sx, STEP);
   }
+  }
   const tint = (c, k) => { if (k > .01) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = min(1, k); g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } };
   tint('#fff4dc', a.white || 0); tint('#1a0b14', a.dark || 0); if (m.rage && live) tint('#ff1f2e', .13 + .13 * sin(t * 6));
-  const f = L.float && live ? sin(T * L.float[1]) * L.float[0] - L.float[0] : 0, j = a.buzz || 0, y = (a.y || 0) + f, k = a.z || 1;
+  const f = L.float && live && !rig ? sin(T * L.float[1]) * L.float[0] - L.float[0] : 0, j = a.buzz || 0, y = (a.y || 0) + f, k = a.z || 1;
   m.cv.style.transform = `translate(${((a.x || 0) + rnd(-j, j)) * m.h}px,${(y + rnd(-j, j)) * m.h}px) rotate(${a.r || 0}deg) scale(${k})`; m.cv.style.opacity = a.a === undefined ? 1 : a.a;
   m.el.style.setProperty('--sh', max(.35, 1 + y * 2.2)); 
   if (L.fx && live && !still) { m.due += L.fx[1] * dt * (m.rage ? 1.8 : 1); while (m.due > 1) { m.due--; const fog = L.fx[3] === 'fog'; puff(m, 1, () => ({ x: rnd(-.45, .45), y: rnd(.02, fog ? .4 : .75), vx: rnd(-.08, .08), vy: L.fx[2] * rnd(.6, 1.3), len: rnd(.9, 1.9), r: fog ? rnd(.09, .17) : rnd(.005, .012), c: L.fx[0], k: L.fx[3] || 'dot' })); } }
@@ -140,9 +148,9 @@ const mountOne = el => {
   if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;
   cv.width = R * (1 + SIDE * 2); cv.height = R * (TOP + 1.05); cv.style.cssText = `width:${h * (1 + SIDE * 2)}px;height:${h * (TOP + 1.05)}px;left:${-h * SIDE}px;top:${-h * TOP}px;transform-origin:50% ${(TOP + FOOT) / (TOP + 1.05) * 100}%`;
   sp.width = R * 2.2; sp.height = R * 1.7; sp.style.cssText = `width:${h * 2.2}px;height:${h * 1.7}px;left:${-h * .6}px;top:${h * FOOT - h * 1.7 * .82}px`;
-  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: LIFE[id] || { breath: [.03, 2.4], x: [[.02, 1.6, 1, 'top']], tic: 'hop' }, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
+  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: LIFE[id] || { breath: [.03, 2.4], x: [[.02, 1.6, 1, 'top']], tic: 'hop' }, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
   ['hit', 'attack', 'defeat'].forEach(p => has(`${key(id)}-${p}`) && load(`${key(id)}-${p}`)); if (el.dataset.state !== 'idle') start(m, el.dataset.state);
-  m.drawn = paint(m, clock, 0); if (still) { if (!m.drawn) load(key(id)).addEventListener('load', () => paint(m, 0, 0)); return; } live.add(m); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); }
+  m.drawn = paint(m, clock, 0); if (still) { const again = n => { if (!m.drawn && n) setTimeout(() => { m.drawn = paint(m, 0, 0); again(n - 1); }, 120); }; again(80); return; } live.add(m); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); }
 };
 const mount = root => root.querySelectorAll('.pup').forEach(mountOne);
 const play = (el, what) => { mountOne(el); if (el._m) { start(el._m, what); if (still) paint(el._m, 0, 0); } };

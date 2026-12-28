@@ -113,3 +113,4 @@ textarea,input{width:100%;font:500 19px/1.5 var(--body);background:var(--bone);c
 
 .pill{text-shadow:none}.result .l .mvp{font-size:34px}
 .step{background:rgba(27,12,20,.78);border:3px solid var(--ink);border-radius:14px;padding:10px 6px;height:100%}.cshow{min-height:0}
+.tn{padding-left:36px;line-height:46px;background:var(--fl) 0/30px 46px no-repeat}

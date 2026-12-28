@@ -51,7 +51,18 @@ const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.r
 /* every student has a hero of their own; the look follows the rank */
 const heroOf = s => { const i = Math.max(0, S.cls.st.indexOf(s)); return s.hero || { sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 }; };
 const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), guide = (w, rank = 'C', cls) => A.hero({ sp: 0, c: 0 }, w, rank, cls);
-const isOpen = id => id === 'sau' || S.open[id] || (id === 'kynhong' && S.beaten.sau);
+/* where the class stands. S.open: true = opened by the teacher, false = kept locked by the teacher, unset = follows the order.
+   A type boss opens once every earlier boss that has a reading is beaten; a lord opens once its zone is cleared. */
+const isLord = b => W.lords.includes(b);
+const waitsFor = b => isLord(b) ? (b.id === 'final' ? W.lords.filter(x => x !== b) : W.bosses.filter(x => x.zone === b.zone)).filter(x => !S.beaten[x.id]) : W.bosses.slice(0, W.bosses.indexOf(b)).filter(x => x.pack && !S.beaten[x.id]);
+const isOpen = id => { const b = boss(id); return S.beaten[id] || (S.open[id] ?? !!((b.pack || isLord(b)) && !waitsFor(b).length)); };
+const nextBoss = s => W.bosses.find(b => b.pack && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
+
+/* ---------- frame: the same top bar on every screen outside a battle ---------- */
+const ICON = { map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
+const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const NAV = [['map', 'go:map', 'Bản đồ'], ['hall', 'go:hall', 'Sảnh'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
+const bar = (title, { back, label = 'Quay lại', extra = '', on } = {}) => `<div class="top">${back ? btn(back, icon('back') + label, 'bk') : ''}<h2>${title}</h2>${extra}<nav>${NAV.map(([k, a, t]) => btn(a, icon(k) + `<span>${t}</span>`, k === on ? 'on' : '', `aria-label="${t}" ${k === on ? 'aria-current="page"' : ''}`)).join('')}${btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`)}${btn('full', icon('full'), 'sq', 'aria-label="Toàn màn hình"')}</nav></div>`;
 /* ---------- timer: rings at zero, then waits ---------- */
 let wasFrozen = false;
 const T = { left: 60, full: 60, run: false, last: 0, off: false };
@@ -62,6 +73,8 @@ function paintT() {
   document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen);
 }
 setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);
+/* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
+const after = {}; let shown = '';
 function draw() {
   if ((S.view === 'battle' || S.view === 'result') && !S.battle) S.view = 'map';
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'foes') foe = foe || { n: 0 }; if (S.view === 'prep' && !prep) openPrep();
@@ -69,7 +82,8 @@ function draw() {
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ'); }
-  fx = null; ANIM.mount($('#view')); paintT();
+  fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
+  const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
 const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'foes') { const k = packOf(id).monsters.findIndex((m, i) => !run(id).mon[i]); foe = { n: Math.max(0, k) }; } if (view === 'prep') prep = null; go(view, id); };
 

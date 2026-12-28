@@ -1,1 +1,12 @@
 /* Overall frame: top bar, menu, screen change (stage 1) */
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{left:20px;right:20px;top:12px;gap:10px}.top h2{font-size:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}.top button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap}
+.top nav{display:flex;gap:4px;background:rgba(27,12,20,.86);border:3px solid var(--ink);border-radius:14px;padding:3px}.top nav button:not(.go){border:0;border-image:none;background:none;border-radius:10px;padding:6px 11px;min-height:46px;font-size:16px;text-shadow:none}.top nav .sq{padding:6px 9px}.top nav button.on:not(.go){background:var(--gold);color:var(--ink)}
+.top nav button:hover{background:var(--panel2);filter:none}.top nav button.on:hover{background:var(--gold)}
+#view.enter{animation:open .5s cubic-bezier(.3,.7,.3,1)}@keyframes open{from{clip-path:circle(0 at var(--ox,50%) var(--oy,50%))}to{clip-path:circle(150% at var(--ox,50%) var(--oy,50%))}}
+/* title */
+.panmap{position:absolute;inset:-60px;animation:pan 46s ease-in-out infinite alternate}.panmap .art{width:100%;height:100%;object-fit:cover}@keyframes pan{from{transform:scale(1.25) translate(7%,5%)}to{transform:scale(1.25) translate(-8%,-6%)}}
+.title{background:radial-gradient(80% 70% at 50% 48%,rgba(27,12,20,.72),rgba(27,12,20,.25) 75%);gap:22px}.title h1{font-size:112px}.title p{font-size:22px;text-shadow:0 2px 6px #000}.title .row{justify-content:center}.title .row button{font-size:20px;min-height:58px}.title .quiet{font-size:15px;min-height:38px}
+.tabs{position:absolute;left:30px;top:80px;display:flex;gap:10px;z-index:4}.tabs button{min-height:44px;font-size:17px;padding:6px 18px}.codex{top:134px}.codex .ped{height:280px}.codex .wbig{height:250px}.codex .wbig>*{width:230px;height:230px}
+.scroll{max-height:470px;overflow:auto}.scroll th{position:sticky;top:0;background:var(--panel)}
+.mist{display:none}

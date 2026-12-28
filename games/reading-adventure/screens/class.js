@@ -14,21 +14,21 @@ Object.assign(V, {
     const p = packOf(id), n = S.cls.st.length - prep.out.length, teams = prep.teams;
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     const need = Math.ceil(p.needRate * p.questions.length);
-    return `${scene(id)}<div class="top"><h2>Chuẩn bị đánh ${boss(id).name}</h2>${btn('go:crusade:' + id, 'Quay lại')}</div>
+    return `${scene(id)}${bar('Chuẩn bị đánh ' + boss(id).name, { back: 'go:crusade:' + id })}
     <div class="prep"><div class="panel"><p>Phát phiếu: <b>${esc(p.paper)}</b></p>${mode('solo', 'Cá nhân', 'Cả lớp đánh chung, mỗi em tự trả lời. Tính vào bản đồ riêng.')}${p.roles ? mode('team', 'Đồng đội', 'Mỗi đội có ba vai, cùng hạ một boss. Để luyện tập.') : ''}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
     <div class="panel">${prep.mode === 'team' ? `<p>Bấm hai tên để đổi chỗ.</p><div class="tnames" style="--n:${teams.length}">${teams.map((t, k) => `<div><h3>${t.name}</h3>${['s', 't', 'f'].flatMap(x => t.ids[x].map(i => btn(`swap:${i}`, `${esc(short(st(i).name))}<small>${R.ROLES[x].name}</small>`, prep.sel === i ? 'on' : ''))).join('')}</div>`).join('')}</div>`
         : `<p>Bấm tên em vắng. Có mặt <b>${n}</b> em, boss có <b>${n * need * 10}</b> máu.</p><div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), prep.out.includes(s.id) ? 'off' : '')).join('')}</div>`}</div></div>
     <div class="foot">${prep.mode === 'team' ? btn('shuffle', 'Chia lại đội') : ''}${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },
   roster() {
-    return `${A.scene('hall')}<div class="top"><h2>${esc(S.cls.name)}</h2>${btn('go:codex:hero', 'Xem các rank')}${btn('table', 'Bảng tổng')}${btn('edit', 'Sửa danh sách')}${btn('go:map', 'Về bản đồ')}</div><div class="roster">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:map:${s.id}">${heroImg(s, 62)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}, ${m} boss, ${s.mvp} MVP</small></button>`; }).join('')}</div>`;
+    return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('table', 'Bảng tổng') + btn('edit', 'Sửa danh sách') })}<div class="roster">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:map:${s.id}">${heroImg(s, 62)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}, ${m} boss, ${s.mvp} MVP</small></button>`; }).join('')}</div>`;
   }
 });
 
 /* pop-ups */
 Object.assign(O, {
   edit: () => `<h2>Danh sách lớp</h2><input id="cname" value="${esc(S.cls.name)}" aria-label="Tên lớp" maxlength="40"><textarea id="cnames" rows="11" aria-label="Tên học sinh, mỗi dòng một em">${esc(S.cls.st.map(s => s.name).join('\n'))}</textarea><p>Mỗi dòng một em, tối đa 30 em. Giữ nguyên tên thì giữ nguyên tiến độ.</p><div class="row">${btn('reset', 'Xoá hết tiến độ', 'ghost')}${btn('close', 'Huỷ')}${btn('savecls', 'Lưu', 'go')}</div>`,
-  table: () => { const bs = W.bosses.filter(b => b.pack); return `<h2>Ai đang yếu dạng nào</h2><table class="tb"><tr><th>Học sinh</th>${bs.map(b => `<th>${b.type}</th>`).join('')}<th>Rank</th></tr>${[...S.cls.st].sort((a, b) => mastered(a) - mastered(b)).map(s => `<tr><td>${esc(s.name)}</td>${bs.map(b => { const r = s.rec[b.id]; return `<td><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span></td>`; }).join('')}<td>${rankOf(mastered(s))}</td></tr>`).join('')}</table><div class="row">${btn('close', 'Đóng', 'go')}</div>`; }
+  table: () => { const bs = W.bosses.filter(b => b.pack); return `<h2>Ai đang yếu dạng nào</h2><div class="scroll"><table class="tb"><tr><th>Học sinh</th>${bs.map(b => `<th>${b.type}</th>`).join('')}<th>Rank</th></tr>${[...S.cls.st].sort((a, b) => mastered(a) - mastered(b)).map(s => `<tr><td>${esc(s.name)}</td>${bs.map(b => { const r = s.rec[b.id]; return `<td><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span></td>`; }).join('')}<td>${rankOf(mastered(s))}</td></tr>`).join('')}</table></div><div class="row">${btn('close', 'Đóng', 'go')}</div>`; }
 });
 
 /* teacher actions */

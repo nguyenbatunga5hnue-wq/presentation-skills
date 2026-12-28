@@ -1,1 +1,15 @@
-/* Pictures of bosses, monsters, islands, weapons (stage 5) */
+/* Illustrations and their labelled placeholders */
+.ph{display:grid;place-content:center;justify-items:center;text-align:center;gap:1px;aspect-ratio:var(--ar);container-type:size;overflow:hidden;border:2px dashed rgba(246,234,211,.55);border-radius:8px;background:rgba(20,8,14,.72);color:var(--bone);font:600 12px/1.2 var(--body);text-shadow:none;text-decoration:none}
+.ph>*{max-width:96cqw;overflow-wrap:anywhere}.ph var{font-style:normal;color:var(--gold);font-size:clamp(9px,9cqmin,20px)}.ph b{font:700 clamp(10px,10cqmin,26px)/1.1 var(--body)!important}.ph small{font-size:clamp(9px,6cqmin,16px);color:var(--dim)}
+@container (max-width:135px){.ph small{display:none}}@container (max-width:135px) or (max-height:100px){.ph>small{display:none}}@container (max-width:70px){.ph>b{display:none}}
+.scene.none{background:#2a1822;display:grid;place-content:end center;padding-bottom:8px;text-align:center}.scene.none span{font:700 17px/1.3 var(--body);color:rgba(246,234,211,.4);border:2px dashed rgba(246,234,211,.25);border-radius:12px;padding:2px 18px}.scene.none small{margin-left:10px;font-size:15px;font-weight:500}
+.pup{position:relative;flex:none}.pup .body{position:absolute;inset:0;transform-origin:50% 92%;animation:breathe 2.4s ease-in-out infinite}.pup .pose{position:absolute;inset:0;width:100%;height:100%}.pup .pose:not(.idle){opacity:0}
+.pup[data-pose=hit] .pose.hit,.pup[data-pose=attack] .pose.attack,.pup[data-pose=defeat] .pose.defeat{opacity:1}.pup[data-pose] .pose.idle{opacity:0}
+.reveal .body{filter:drop-shadow(0 0 12px #ffd34d)}
+.hero{position:relative;display:inline-block;flex:none}.hero:before{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:12%;border-radius:50%;border:3px solid var(--team);background:rgba(0,0,0,.35)}.hero .art,.hero .ph{position:absolute;inset:0;width:100%;height:100%;object-position:50% 100%}
+.thumb.ph{aspect-ratio:auto}.card .ph{flex:1;min-height:0;width:100%}.ped{position:relative}.ped .pup{z-index:1}.ped .scene.none span{display:none}.imp.ph,.wbig .ph{max-width:280px}.prize .ph{width:220px;height:220px}.hp .ph b,.hp .ph small{display:none}.quiz .eg{text-shadow:none}.door :is(.tent,.chest){width:120px;height:112px}
+.loot .chest.ph{width:240px}.foe .wicon.ph{height:200px}.dmg{z-index:5}
+/* list of pictures */
+.astabs{position:absolute;left:24px;right:24px;top:76px;display:flex;gap:8px;flex-wrap:wrap}.astabs button{font-size:15px;padding:6px 10px}.asin{position:absolute;left:28px;top:132px;color:var(--dim)}
+.aslist{position:absolute;inset:166px 24px 16px;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;gap:10px}.as{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:center;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:10px}.as.in{background:#28402f}.as b{display:block;font-size:17px}.as code{display:block;font-size:13.5px;color:var(--gold);overflow-wrap:anywhere}.as span{font-size:13.5px;color:var(--dim)}.as>button{grid-column:1/-1;font-size:15px;padding:6px}
+.as .pv{height:76px;display:grid;place-items:center;border:2px dashed rgba(246,234,211,.35);border-radius:8px;font-size:13px;color:var(--dim);text-align:center}.as .pv img{width:100%;height:72px}

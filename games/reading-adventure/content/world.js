@@ -1,25 +1,27 @@
 /* World data: map, weapons, hall rooms. No passage content here.
    To add a boss: set `pack` on its map entry to the key of a file in content/pack-*.js. */
 window.WORLD = {
-  /* x, y: places on img/map.webp (1672 x 941) */
+  /* x, y: places on the 1672 x 941 map grid; tag: short name shown on the map */
   zones: [
     { id: 'rung', name: 'Rừng Rậm', scene: 'forest', fog: [0, 20, 670, 608] },
     { id: 'dao', name: 'Đảo Sương Mù', scene: 'swamp', fog: [498, 169, 518, 712] },
     { id: 'hang', name: 'Hang Đá', scene: 'cave', fog: [904, 221, 471, 593] },
     { id: 'vuc', name: 'Vực Sâu', scene: 'abyss', fog: [1018, 380, 654, 561] },
-    { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'hall', fog: [1219, 0, 453, 504] }
+    { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'cathedral', fog: [1219, 0, 453, 504] }
   ],
+  /* bends of the glowing path on the way to each boss, from the boss before it */
+  route: { nhen: [[235, 352]], cu: [[340, 370]], qua: [[450, 376]], coc: [[560, 372], [595, 398], [622, 425], [640, 450], [662, 468], [700, 490]], cao: [[775, 512], [817, 516], [855, 527]], ran: [[925, 548], [955, 552], [990, 546]], kynhong: [[1062, 543], [1105, 548], [1145, 538]], bachtuoc: [[1383, 768], [1450, 767]] },
   bosses: [
-    { id: 'sau', zone: 'rung', x: 185, y: 336, w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
-    { id: 'nhen', zone: 'rung', x: 293, y: 354, label: 'up', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart' },
-    { id: 'cu', zone: 'rung', x: 397, y: 378, label: 'under', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion' },
-    { id: 'qua', zone: 'rung', x: 510, y: 368, w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions' },
-    { id: 'coc', zone: 'dao', x: 738, y: 500, w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given' },
-    { id: 'cao', zone: 'dao', x: 893, y: 533, w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information' },
-    { id: 'ran', zone: 'hang', x: 1020, y: 537, w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings' },
-    { id: 'kynhong', zone: 'hang', x: 1178, y: 526, w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
-    { id: 'muc', zone: 'vuc', x: 1300, y: 760, w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án' },
-    { id: 'bachtuoc', zone: 'vuc', x: 1518, y: 764, w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án' }
+    { id: 'sau', zone: 'rung', x: 185, y: 336, tag: 'Sentence', w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
+    { id: 'nhen', zone: 'rung', x: 293, y: 354, tag: 'Summary', label: 'up', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart' },
+    { id: 'cu', zone: 'rung', x: 397, y: 378, tag: 'Diagram', label: 'under', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion' },
+    { id: 'qua', zone: 'rung', x: 510, y: 368, tag: 'Short answer', w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions' },
+    { id: 'coc', zone: 'dao', x: 738, y: 500, tag: 'T/F/NG, Y/N/NG', w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given' },
+    { id: 'cao', zone: 'dao', x: 893, y: 533, tag: 'Features, info', w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information' },
+    { id: 'ran', zone: 'hang', x: 1020, y: 537, tag: 'Endings', w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings' },
+    { id: 'kynhong', zone: 'hang', x: 1178, y: 526, tag: 'Headings', w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
+    { id: 'muc', zone: 'vuc', x: 1300, y: 760, tag: 'MCQ 1 đáp án', w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án' },
+    { id: 'bachtuoc', zone: 'vuc', x: 1518, y: 764, tag: 'MCQ nhiều đáp án', w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án' }
   ],
   lords: [
     { id: 'rung', zone: 'rung', x: 466, y: 262, name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },

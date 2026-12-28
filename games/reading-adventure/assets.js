@@ -37,7 +37,7 @@ const boss = (k, t, d, x = '') => {
   add('boss/' + k, t, x + d + ', facing the viewer, standing idle');
   for (const p in POSES) add(`boss/${k}-${p}`, `${t}, ${{ hit: 'trúng đòn', attack: 'tấn công', defeat: 'gục ngã' }[p]}`, `Same character as boss/${k}, ${POSES[p]}. Same size and same ground line.`, { optional: true, pose: p });
 };
-[['sau', 'Sâu Gặm Chữ', 'fat pink bookworm caterpillar with a huge round mouth of teeth, chewing torn scraps of paper with letters'],
+[['sau', 'Sâu Gặm Chữ', 'plum purple and bone striped bookworm with a huge fanged mouth, curled antennae, red scarf and torn books strapped to its back'],
  ['nhen', 'Nhện Thủng Lưới', 'black spider with red eyes standing on a torn web full of holes'],
  ['cu', 'Cú Mất Bản Đồ', 'confused owl in a dark red cloak, holding a map with missing labels'],
  ['qua', 'Quạ Hỏi Cộc', 'grumpy raven with a sharp beak and a question-mark-shaped crest'],
@@ -76,6 +76,6 @@ const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'scarf and red headb
 [['tent', 'Lều học', 'small red canvas tent with a lantern and open books'], ['chest', 'Rương đóng', 'closed wooden treasure chest with iron bands'], ['chest-open', 'Rương mở', 'same chest as prop/chest, open, golden light inside']
 ].forEach(([k, t, d]) => add('prop/' + k, t, d));
 
-window.ASSETS = { groups: G, list, ranks: RANK.map(r => r[0]), style: 'Hand-painted 2D dark-fantasy storybook game art, cute chibi proportions with menacing details, thick uneven dark ink outlines, painterly texture and soft rim light, muted plum, moss and bone palette with blood-red and warm gold accents. Original design. No text, no letters, no watermark.' };
+window.ASSETS = { groups: G, list, ranks: RANK.map(r => r[0]), style: 'Original gothic-organic dark-cute 2D game art, like the attached reference picture: bold clean black ink outlines, angular cut-paper shapes, flat cel shading with light paper grain, occult diamond and single-eye motifs, restrained palette of charcoal, plum purple, blood red, moss green, bone and a little old gold. Menacing but cute. Same line weight and palette as the reference. Original design. No text, no letters, no watermark.' };
 if (typeof module !== 'undefined') module.exports = window.ASSETS;
 }

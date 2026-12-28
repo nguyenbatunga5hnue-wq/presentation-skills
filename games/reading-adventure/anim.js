@@ -89,13 +89,17 @@ const MOVE = {
   ech(t, D) { const u = trip(t, .06, .5, 1.25, 1.75), puffed = trip(t, .42, .68, .7, .8), blow = bump(t, .7, 1.05); return { x: D.x * .36 * u - .05 * puffed + .07 * blow, y: D.y * .3 * u - .24 * abs(sin(PI * 2 * min(1, max(0, (t - .06) / .44)))) - .3 * bump(t, 1.25, 1.75), sx: 1 + .34 * puffed - .08 * blow, sy: 1 + .1 * puffed - .16 * blow, r: -10 * puffed + 16 * blow }; },
   chuot(t, D) { const p = min(1, max(0, (t - .28) / .67)), seg = p * 4, zig = t < 1.02 ? (abs((seg % 2) - 1) - .5) * bump(p, -.05, 1.05) : 0, b = 1 - ease(t, 1.2, 1.6); return { x: D.x * 1.02 * p * b, y: D.y * p * b + .5 * zig * (seg > 0 ? 1 : 0), r: 14 * bump(t, .28, 1), sx: 1 + .26 * bump(t, .28, 1) - .1 * bump(t, .02, .28), sy: 1 - .14 * bump(t, .28, 1), buzz: .006 * bump(t, 0, .28) }; }
 };
+/* when the drawn poses change over: from gathering strength to the strike, and back to standing */
+const SWAP = { meo: [.6, 1.3], tho: [.36, 1.12], gau: [.84, 1.4], huou: [.6, 1.2], cu: [.62, 1.3], cho: [.38, 1.2], ech: [.7, 1.25], chuot: [.28, 1.15] };
+/* a drawn pose already crouches, stretches and leans, so the picture itself is bent less */
+const calm = (a, k, turn = k) => { ['sx', 'sy', 'z'].forEach(q => { if (a[q]) a[q] = 1 + (a[q] - 1) * k; }); a.r = (a.r || 0) * turn; return a; };
 Object.assign(ACT, {
-  cast: { len: 1.9, f(t) { const a = (MOVE[heroOf(this.id)] || MOVE.meo)(t, this.to || { x: 1.2, y: -.15 }); a.pic = t < .06 ? '' : t < .62 ? 'wind' : t < 1.2 ? 'attack' : ''; a.white = .25 * bump(t, .3, .7); return a; } },
+  cast: { len: 1.9, f(t) { const a = (MOVE[heroOf(this.id)] || MOVE.meo)(t, this.to || { x: 1.2, y: -.15 }); const k = heroOf(this.id), [go, end] = SWAP[k] || SWAP.meo; if (has(`${key(this.id)}-attack`)) calm(a, .45, k === 'cho' ? 1 : .4); a.pic = t < .06 ? '' : t < go ? 'wind' : t < end ? 'attack' : ''; a.white = .25 * bump(t, .3, .7); return a; } },
   hurt: { len: 1.1, f(t) { return { x: -.12 * bump(t, 0, .9), r: spring(t, -16, 4, 11), sx: 1 + spring(t, .16), sy: 1 - spring(t, .2), white: .9 * exp(-10 * t), buzz: .012 * exp(-5 * t), pic: t < .7 ? 'hit' : '' }; } },
   /* thrown up, falls on its back and stays down */
-  ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : .09 * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: .34 * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
+  ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: lie ? 0 : .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : .09 * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: (lie ? .1 : .34) * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
   down: { len: 0, f() { return ACT.ko.f.call(this, 9); } },
-  out: { len: 0, f() { return { ...ACT.ko.f.call(this, 9), dark: .72, a: .8 }; } },
+  out: { len: 0, f() { return { ...ACT.ko.f.call(this, 9), dark: .5, a: .9 }; } },
   rise: { len: 1.9, f(t) { const k = ACT.ko.f.call(this, 9), u = 1 - ease(t, .35, .8); return { x: k.x * u, y: k.y * u - .34 * bump(t, .8, 1.3) - .06 * bump(t, 1.35, 1.6), r: k.r * u, dark: k.dark * u, white: .75 * bump(t, .15, 1), sy: 1 + .1 * bump(t, .8, 1.1) - .14 * bump(t, 1.26, 1.45), pic: t < .5 ? 'ko' : t > .8 && t < 1.3 ? 'win' : '' }; } },
   cheer: { len: 2, f(t) { return { y: -.26 * abs(sin(t * PI)), sy: 1 + .06 * sin(t * PI * 2), r: 5 * sin(t * PI * 2), pic: 'win' }; } }
 });

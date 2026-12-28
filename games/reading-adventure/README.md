@@ -47,7 +47,7 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `rig.js` moves a boss part by part: `RIGS` lists the parts, their joints and place on a 1024 grid, and the pictures are `art/part/<id>-*`. `sau` and `kynhong` have one; the other bosses still use the strips.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
 - Heroes: one tight crop per rank, all seven cut from one sheet at one scale. The game sizes them against rank C, so replace a species as a whole set.
-- Heroes move with `anim.js` too. Optional pose pictures `hero/<animal>-c-wind`, `-attack`, `-hit`, `-ko` and `-win` are swapped in during those moves, and `skill/<animal>` replaces the effect sheet of its attack.
+- Heroes move with `anim.js` too. The pose pictures `hero/<animal>-c-wind`, `-attack`, `-hit`, `-ko` and `-win` (rank C only, all at the scale of `hero/<animal>-c`) are swapped in during those moves, and `skill/<animal>` replaces the effect sheet of its attack.
 - `scene/page` is the frame of the reading sheet (stretched between its corners) and `scene/library` the picture behind it; without them the old parchment shows.
 - The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
 - `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.

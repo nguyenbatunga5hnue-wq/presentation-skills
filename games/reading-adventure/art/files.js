@@ -442,7 +442,7 @@ window.ART_FILES = {
 ],
 "hero/meo-c": [
 "hero/meo-c.webp",
-257,
+260,
 333
 ],
 "hero/meo-c1": [
@@ -477,7 +477,7 @@ window.ART_FILES = {
 ],
 "hero/tho-c": [
 "hero/tho-c.webp",
-219,
+215,
 432
 ],
 "hero/tho-c1": [
@@ -512,7 +512,7 @@ window.ART_FILES = {
 ],
 "hero/gau-c": [
 "hero/gau-c.webp",
-260,
+252,
 352
 ],
 "hero/gau-c1": [
@@ -547,7 +547,7 @@ window.ART_FILES = {
 ],
 "hero/huou-c": [
 "hero/huou-c.webp",
-233,
+225,
 405
 ],
 "hero/huou-c1": [
@@ -582,7 +582,7 @@ window.ART_FILES = {
 ],
 "hero/cu-c": [
 "hero/cu-c.webp",
-263,
+241,
 340
 ],
 "hero/cu-c1": [
@@ -617,7 +617,7 @@ window.ART_FILES = {
 ],
 "hero/cho-c": [
 "hero/cho-c.webp",
-269,
+271,
 374
 ],
 "hero/cho-c1": [
@@ -652,7 +652,7 @@ window.ART_FILES = {
 ],
 "hero/ech-c": [
 "hero/ech-c.webp",
-251,
+229,
 341
 ],
 "hero/ech-c1": [
@@ -687,7 +687,7 @@ window.ART_FILES = {
 ],
 "hero/chuot-c": [
 "hero/chuot-c.webp",
-269,
+263,
 346
 ],
 "hero/chuot-c1": [
@@ -719,6 +719,246 @@ window.ART_FILES = {
 "hero/chuot-s.webp",
 670,
 547
+],
+"hero/meo-c-wind": [
+"hero/meo-c-wind.webp",
+330,
+251
+],
+"hero/meo-c-attack": [
+"hero/meo-c-attack.webp",
+428,
+302
+],
+"hero/meo-c-hit": [
+"hero/meo-c-hit.webp",
+300,
+345
+],
+"hero/meo-c-ko": [
+"hero/meo-c-ko.webp",
+439,
+212
+],
+"hero/meo-c-win": [
+"hero/meo-c-win.webp",
+307,
+364
+],
+"skill/meo": [
+"skill/meo.webp",
+768,
+768
+],
+"hero/tho-c-wind": [
+"hero/tho-c-wind.webp",
+317,
+294
+],
+"hero/tho-c-attack": [
+"hero/tho-c-attack.webp",
+331,
+392
+],
+"hero/tho-c-hit": [
+"hero/tho-c-hit.webp",
+346,
+352
+],
+"hero/tho-c-ko": [
+"hero/tho-c-ko.webp",
+435,
+188
+],
+"hero/tho-c-win": [
+"hero/tho-c-win.webp",
+272,
+408
+],
+"skill/tho": [
+"skill/tho.webp",
+768,
+768
+],
+"hero/gau-c-wind": [
+"hero/gau-c-wind.webp",
+314,
+360
+],
+"hero/gau-c-attack": [
+"hero/gau-c-attack.webp",
+367,
+283
+],
+"hero/gau-c-hit": [
+"hero/gau-c-hit.webp",
+344,
+337
+],
+"hero/gau-c-ko": [
+"hero/gau-c-ko.webp",
+450,
+192
+],
+"hero/gau-c-win": [
+"hero/gau-c-win.webp",
+322,
+338
+],
+"skill/gau": [
+"skill/gau.webp",
+768,
+768
+],
+"hero/huou-c-wind": [
+"hero/huou-c-wind.webp",
+318,
+333
+],
+"hero/huou-c-attack": [
+"hero/huou-c-attack.webp",
+405,
+315
+],
+"hero/huou-c-hit": [
+"hero/huou-c-hit.webp",
+309,
+355
+],
+"hero/huou-c-ko": [
+"hero/huou-c-ko.webp",
+436,
+244
+],
+"hero/huou-c-win": [
+"hero/huou-c-win.webp",
+279,
+373
+],
+"skill/huou": [
+"skill/huou.webp",
+768,
+768
+],
+"hero/cu-c-wind": [
+"hero/cu-c-wind.webp",
+341,
+322
+],
+"hero/cu-c-attack": [
+"hero/cu-c-attack.webp",
+451,
+314
+],
+"hero/cu-c-hit": [
+"hero/cu-c-hit.webp",
+337,
+341
+],
+"hero/cu-c-ko": [
+"hero/cu-c-ko.webp",
+452,
+222
+],
+"hero/cu-c-win": [
+"hero/cu-c-win.webp",
+366,
+365
+],
+"skill/cu": [
+"skill/cu.webp",
+768,
+768
+],
+"hero/cho-c-wind": [
+"hero/cho-c-wind.webp",
+345,
+328
+],
+"hero/cho-c-attack": [
+"hero/cho-c-attack.webp",
+355,
+375
+],
+"hero/cho-c-hit": [
+"hero/cho-c-hit.webp",
+317,
+353
+],
+"hero/cho-c-ko": [
+"hero/cho-c-ko.webp",
+409,
+214
+],
+"hero/cho-c-win": [
+"hero/cho-c-win.webp",
+282,
+367
+],
+"skill/cho": [
+"skill/cho.webp",
+768,
+768
+],
+"hero/ech-c-wind": [
+"hero/ech-c-wind.webp",
+288,
+290
+],
+"hero/ech-c-attack": [
+"hero/ech-c-attack.webp",
+350,
+303
+],
+"hero/ech-c-hit": [
+"hero/ech-c-hit.webp",
+321,
+307
+],
+"hero/ech-c-ko": [
+"hero/ech-c-ko.webp",
+395,
+204
+],
+"hero/ech-c-win": [
+"hero/ech-c-win.webp",
+303,
+336
+],
+"skill/ech": [
+"skill/ech.webp",
+768,
+768
+],
+"hero/chuot-c-wind": [
+"hero/chuot-c-wind.webp",
+374,
+277
+],
+"hero/chuot-c-attack": [
+"hero/chuot-c-attack.webp",
+417,
+264
+],
+"hero/chuot-c-hit": [
+"hero/chuot-c-hit.webp",
+317,
+375
+],
+"hero/chuot-c-ko": [
+"hero/chuot-c-ko.webp",
+433,
+256
+],
+"hero/chuot-c-win": [
+"hero/chuot-c-win.webp",
+310,
+355
+],
+"skill/chuot": [
+"skill/chuot.webp",
+768,
+768
 ],
 "scene/hall": [
 "scene/hall.webp",

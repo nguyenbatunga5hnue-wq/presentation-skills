@@ -440,6 +440,31 @@ window.ART_FILES = {
 491,
 485
 ],
+"bonus/combo": [
+"bonus/combo.webp",
+512,
+512
+],
+"bonus/mirror": [
+"bonus/mirror.webp",
+512,
+512
+],
+"bonus/treasure": [
+"bonus/treasure.webp",
+512,
+512
+],
+"bonus/hint": [
+"bonus/hint.webp",
+512,
+512
+],
+"bonus/time": [
+"bonus/time.webp",
+512,
+512
+],
 "hero/meo-c": [
 "hero/meo-c.webp",
 260,

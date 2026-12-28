@@ -6,6 +6,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fmt = (s, n = 99) => esc(s).replace(/~([^~]+)~(?:\{(\d)\})?/g, (_, t, k) => `<s class="${!k || n >= k ? 'on' : ''}">${t}</s>`).replace(/\[([^\]]+)\](?:\{(\d)\})?/g, (_, t, k) => `<mark class="${!k || n >= k ? 'on' : ''}">${t}</mark>`);
 /* tight lists show the given name, which comes last in Vietnamese */
 const short = n => n.length > 9 ? n.trim().split(/\s+/).slice(-2).join(' ') : n;
+/* where names are smallest: the given name alone, or two words when somebody else in the class shares it */
+const given = n => n.trim().split(/\s+/).pop(), brief = n => S.cls.st.filter(s => given(s.name) === given(n)).length > 1 ? short(n) : given(n);
 const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-a="${esc(act)}" ${extra}>${label}</button>`;
 const boss = id => W.bosses.find(b => b.id === id) || W.lords.find(b => b.id === id), scene = id => A.scene(W.zones.find(z => z.id === boss(id).zone).scene), ALPHA = 'ABCDEF';
 /* Every reading: the built-in ones, and the teacher's own (READS, see screens/reading.js). S.use says which of the teacher's readings a class plays at a boss.
@@ -60,8 +62,9 @@ const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf 
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
-let writing = false, dirty = false;
-async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; try { await db.doc('saves/main').set({ json: JSON.stringify(S), ts: S.ts }); } catch (e) { db = null; toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); } writing = false; if (dirty) { dirty = false; push(); } }
+let writing = false, dirty = false, unsaved = false, againT;
+/* a save that fails, for instance when the classroom loses its connection, is tried again every half minute */
+async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; clearTimeout(againT); try { await db.doc('saves/main').set({ json: JSON.stringify(S), ts: S.ts }); unsaved = false; } catch (e) { if (!unsaved) toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); unsaved = true; againT = setTimeout(push, 30000); } writing = false; if (dirty) { dirty = false; push(); } }
 function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
 (async () => {
   if (!window.claude || !claude.use) return;
@@ -132,7 +135,6 @@ const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n
 /* teacher actions */
 Object.assign(D, {
   go: (v, id) => enter(v, id || null),
-  later: () => toast('Phần này sẽ có ở vòng sau, chưa có trong bản chơi thử.'),
   mute() { S.mute = !S.mute; save(); draw(); },
   full() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen().catch(() => toast('Trình duyệt không cho phóng to ở đây. Bấm F11.')); } catch (x) { toast('Trình duyệt không cho phóng to ở đây. Bấm F11.'); } },
   pp() { T.off = false; T.run = !T.run; if (T.run && T.left <= 0) { T.run = false; return toast('Hết giờ. Bấm +30 giây hoặc +1 phút để thêm.'); } T.last = performance.now(); frozen = !T.run && S.view === 'battle'; paintT(); },

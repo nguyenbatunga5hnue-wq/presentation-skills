@@ -4,7 +4,7 @@ const picker = (h, act) => `<div class="pick8">${A.SPECIES.map((_, i) => `<butto
 /* screens */
 Object.assign(V, {
   codex(tab) {
-    const all = [...W.bosses, ...W.lords], tabs = [['boss', 'Boss'], ['weapon', 'Vũ khí'], ['hero', 'Anh hùng và rank']]; let body;
+    const all = [...W.bosses, ...W.lords], tabs = [['boss', 'Boss'], ['weapon', 'Vũ khí'], ['hero', 'Anh hùng và rank']], need = Object.values(ASSETS.list).filter(a => !a.optional), have = need.filter(a => A.ready(a.id)).length; let body;
     if (tab === 'boss') {
       const b = boss(look.boss), w = W.weapons[b.w];
       body = `<div class="cgrid">${all.map(x => `<button class="card ${x.id === b.id ? 'on' : ''} ${W.lords.includes(x) ? 'big' : ''}" data-a="cx:boss:${x.id}">${A.thumb(x.id)}<b>${x.name}</b></button>`).join('')}</div>
@@ -16,7 +16,7 @@ Object.assign(V, {
     } else {
       body = `<div class="ladder">${A.RANKS.map((k, i) => `<div class="step"><div>${A.hero(look.hero, 132, k)}</div><span class="rank">${k}</span><p>${W.outfits[i]}</p></div>`).join('')}</div><div class="panel looks">${picker(look.hero, 'cxh')}</div>`;
     }
-    return `${A.scene('hall')}${bar('Bộ sưu tập', { on: 'codex' })}<div class="tabs">${tabs.map(t => btn('go:codex:' + t[0], t[1], t[0] === tab ? 'go' : '')).join('')}</div><div class="codex c-${tab}">${body}</div>`;
+    return `${A.scene('hall')}${bar('Bộ sưu tập', { on: 'codex' })}<div class="tabs">${tabs.map(t => btn('go:codex:' + t[0], t[1], t[0] === tab ? 'go' : '')).join('')}${have < need.length ? btn('go:assets', `Danh sách ảnh ${have}/${need.length}`, 'ghost') : ''}</div><div class="codex c-${tab}">${body}</div>`;
   }
 });
 

@@ -2,7 +2,7 @@
 
 /* screens */
 Object.assign(V, {
-  hall: () => `${A.scene('hall')}${bar('Sảnh luyện tập', { on: 'hall' })}<div class="rooms" style="--n:7">${W.rooms.map(r => `<button class="door ${S.weps[r.w] ? 'done' : ''}" data-a="room:${r.id}">${A.weapon(r.w)}<b>${r.name}</b><span>${S.weps[r.w] ? 'Đã có ' : 'Nhận '}${W.weapons[r.w].name}</span></button>`).join('')}${W.lockedRooms.map(n => `<button class="door shut" data-a="later">${A.lock}<b>${n}</b><span>Chưa có trong bản chơi thử</span></button>`).join('')}</div><div class="foot">${btn('allweps', 'Mở hết vũ khí')}${btn('edit', NAMES)}</div>`,
+  hall: () => `${A.scene('hall')}${bar('Sảnh luyện tập', { on: 'hall' })}<div class="rooms" style="--n:7">${W.rooms.map(r => `<button class="door ${S.weps[r.w] ? 'done' : ''}" data-a="room:${r.id}">${A.weapon(r.w)}<b>${r.name}</b><span>${S.weps[r.w] ? 'Đã có ' : 'Nhận '}${W.weapons[r.w].name}</span></button>`).join('')}</div><div class="foot">${btn('allweps', 'Mở hết vũ khí')}${btn('edit', NAMES)}</div>`,
   room() {
     const r = W.rooms.find(x => x.id === S.arg), n = room.n, k = r.teach.length;
     if (n >= k + r.quiz.length) return `${A.scene('hall')}<div class="loot"><h2>${W.weapons[r.w].name}</h2><div class="prize">${A.weapon(r.w)}</div><p>${W.weapons[r.w].skill}</p><div class="row">${btn('go:hall', 'Về sảnh', 'go')}</div></div>`;

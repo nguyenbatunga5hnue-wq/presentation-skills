@@ -34,7 +34,7 @@ test('a guard bonus blocks one counterattack', () => {
 const down = [miss(20, { star: true, shield: 'fail' }), miss(20, { shield: 'fail' }), miss(20, { shield: 'fail' })];
 test('class: no hearts left is a knock-out, one more miss loses, the rest can still be played', () => {
   let d = solo([...down, q(todo), q(todo)], { i: 2 }); assert.equal(d.ko, true); assert.equal(d.per[2].ko, true); assert.equal(d.over, null);
-  d = solo([...down, q(todo), q(todo)], { i: 3 }); assert.equal(d.hearts, 1); assert.equal(d.last, true); assert.equal(d.per[3].back, true);
+  d = solo([...down, q(todo), q(todo)], { i: 3 }); assert.equal(d.hearts, 1); assert.equal(d.last, true); assert.equal(d.per[3].risen, true); assert.equal(d.per[3].back, 0); /* back is only what the mirror returns */
   d = solo([...down, q(), q(todo)], { i: 3 }); assert.equal(d.per[3].held, true); assert.equal(d.last, false); assert.equal(d.over, null);
   d = solo([...down, miss(20), q(todo)], { i: 3 }); assert.equal(d.pending, true);
   d = solo([...down, miss(20, { shield: 'fail' }), q(todo)], { i: 3 }); assert.equal(d.over, 'lose'); assert.equal(d.left, 1); assert.equal(solo([...down, miss(20, { shield: 'fail' }), q()], { i: 4 }).per[4].counter, 'none'); });
@@ -44,7 +44,7 @@ test('team: full round 45, star doubles, tank wrong waits for the counter', () =
 const ko = r(0, 0, 0, { star: [true], shield: 'fail' }), bad = o => r(0, 0, 0, { shield: 'fail', ...o }), open = r(1, 1, 1, todo);
 test('team: knocked out, back at the next question with a last chance', () => {
   let d = tm([ko, open, open], { i: 0 }); assert.equal(d.per[0][0].ko, true); assert.equal(d.T[0].ko, true); assert.equal(d.over, null);
-  d = tm([ko, open, open], { i: 1 }); assert.deepEqual([d.T[0].hearts, d.T[0].last, d.per[1][0].back], [1, true, true]);
+  d = tm([ko, open, open], { i: 1 }); assert.deepEqual([d.T[0].hearts, d.T[0].last, d.per[1][0].risen, d.per[1][0].back], [1, true, true, 0]);
   d = tm([ko, r(1, 1, 1), open], { i: 1 }); assert.deepEqual([d.per[1][0].held, d.per[1][0].dmg, d.T[0].out, d.T[0].last], [true, 45, false, false]);
   d = tm([ko, r(0, 0, 0), open], { i: 1 }); assert.equal(d.pending, true); });
 test('team: wrong again is out, no guard helps, and time running out waits for the marking', () => {

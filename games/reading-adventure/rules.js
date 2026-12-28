@@ -14,7 +14,7 @@
      wrong again, or no answer, and it is out of the fight until the teacher revives it (r.revive: [{ k: team, h: hearts, after: pressed once this question was over, safe: pressed after time ran out, so that blow is past }]).
      u: { hearts, ko, last, out }. begin() is what happens when a question starts, end() when it is over; both note it in the row. */
   const revive = (u, r, k, after, row, max) => { if (u.out && (r.revive || []).some(x => (x.k || 0) === k && !!x.after === after)) { const x = r.revive.filter(x => (x.k || 0) === k && !!x.after === after).pop(); Object.assign(u, { out: false, ko: false, last: false, hearts: Math.min(max, x.h) }); row.revived = true; if (!after) row.safe = !!x.safe; } };
-  const begin = (u, r, k, row, max) => { revive(u, r, k, false, row, max); if (u.out) row.gone = true; else if (u.ko) { Object.assign(u, { ko: false, last: true, hearts: 1 }); row.back = true; } row.last = u.last; };
+  const begin = (u, r, k, row, max) => { revive(u, r, k, false, row, max); if (u.out) row.gone = true; else if (u.ko) { Object.assign(u, { ko: false, last: true, hearts: 1 }); row.risen = true; } row.last = u.last; };
   const end = (u, r, k, row, max, i, ok) => { if (!row.gone && u.hearts <= 0) { u.hearts = 0; if (u.last) { u.out = true; u.outAt = i; u.last = false; row.out = true; } else { u.ko = true; row.ko = true; } } else if (u.last && ok) { u.last = false; row.held = true; } revive(u, r, k, true, row, max); };
   const isGood = (pack, w) => pack.good.includes(w);
   const activeIdx = b => b.rec.map((r, i) => i).filter(i => !b.rec[i].skip);

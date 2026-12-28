@@ -11,12 +11,12 @@
     sentence: { boss: 'sau', name: 'Sentence completion', gap: true, power: 'lens', room: 'r1' },
     summary: { boss: 'nhen', name: 'Summary, note, table, flow-chart', gap: true, board: true, power: 'zone', room: 'r4' },
     diagram: { boss: 'cu', name: 'Diagram label', gap: true, board: true, power: 'spots', room: 'r1' },
-    short: { boss: 'qua', name: 'Short answer', gap: true, power: 'want', room: 'r4' },
+    short: { boss: 'qua', name: 'Short answer', gap: true, power: 'want', room: 'r3' },
     tfng: { boss: 'coc', name: 'True/False/Not Given', power: 'pair', room: 'r7' },
     features: { boss: 'cao', name: 'Matching features, information', shared: true, power: 'spots', room: 'r4' },
     endings: { boss: 'ran', name: 'Sentence endings', shared: true, once: true, power: 'cut', room: 'r2' },
     headings: { boss: 'kynhong', name: 'Matching headings', shared: true, once: true, power: 'lens', room: 'r6' },
-    mcq: { boss: 'muc', name: 'Multiple choice, một đáp án', own: true, power: 'cut', room: 'r7' },
+    mcq: { boss: 'muc', name: 'Multiple choice, một đáp án', own: true, power: 'cut', room: 'r5' },
     multi: { boss: 'bachtuoc', name: 'Multiple choice, nhiều đáp án', own: true, many: true, power: 'each', room: 'r7' }
   };
   /* which kinds a boss asks */

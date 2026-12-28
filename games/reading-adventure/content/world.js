@@ -38,7 +38,7 @@ window.WORLD = {
   isles: {
     at: { sau: [105, 545], nhen: [230, 530], cu: [355, 545], qua: [492, 530], coc: [690, 770], cao: [885, 765], ran: [975, 432], kynhong: [1220, 432], muc: [1165, 775], bachtuoc: [1520, 780] },
     lords: { rung: [300, 385], dao: [785, 625], hang: [1100, 335], vuc: [1340, 705], final: [1478, 285] },
-    plaque: { rung: [255, 185], dao: [715, 842], hang: [1050, 494], vuc: [1290, 858] }, hall: [186, 775], home: [186, 868],
+    plaque: { rung: [255, 185], dao: [672, 425], hang: [1050, 494], vuc: [1430, 565] }, hall: [186, 775], home: [186, 868],
     route: { nhen: [[165, 548]], cu: [[290, 552]], qua: [[425, 556]], coc: [[565, 585], [600, 650], [625, 730]], cao: [[785, 795]], ran: [[975, 720], [1010, 620], [985, 520]], kynhong: [[1100, 455]], muc: [[1320, 480], [1290, 570], [1170, 620], [1130, 700]], bachtuoc: [[1250, 812], [1340, 825], [1430, 812]] }
   },
   weapons: {
@@ -82,6 +82,16 @@ window.WORLD = {
         { q: 'Although the hotel is small, its rooms are very comfortable. Đâu là ý chính?', o: ['The hotel is small', 'The rooms are comfortable'], a: 1, why: '“Although…” là mệnh đề phụ, cắt đi.' },
         { q: 'Because it rained all week, the match was cancelled. Đâu là ý chính?', o: ['The match was cancelled', 'It rained all week'], a: 0, why: '“Because…” chỉ nêu lý do.' },
         { q: 'When people sleep badly, they make more mistakes at work. Đâu là ý chính?', o: ['People sleep badly', 'People make more mistakes'], a: 1, why: '“When…” là hoàn cảnh, mệnh đề sau mới là ý chính.' }] },
+    { id: 'r3', w: 'kinh', name: 'Keywords',
+      teach: [
+        { h: 'Từ mang nghĩa', t: 'Gạch danh từ, động từ chính và tính từ. Bỏ qua a, the, is, of.', eg: 'What did the [farmers] [build] near the [river]?' },
+        { h: 'Từ khó đổi', t: 'Tên riêng, số, năm gần như giữ nguyên trong bài. Dùng chúng để tìm chỗ.', eg: 'Why did [Marie Curie] move to [Paris] in [1891]?' },
+        { h: 'Từ sẽ bị đổi', t: 'Động từ và tính từ hay bị thay bằng từ khác. Đoán trước cách nói khác.', eg: 'The museum is [expensive] to [run].   costly, operate' },
+        { h: 'Từ giới hạn', t: 'only, all, most, never, first làm đổi cả nghĩa của câu.', eg: '[Only] a few visitors stay for [more than] an hour.' }],
+      quiz: [
+        { q: 'When did Captain Cook reach New Zealand? Từ khoá nào giúp tìm chỗ nhanh nhất?', o: ['reach', 'Captain Cook', 'when'], a: 1, why: 'Tên riêng giữ nguyên trong bài.' },
+        { q: 'The bridge was built entirely by volunteers. Từ nào làm câu này dễ sai nhất?', o: ['entirely', 'bridge', 'built'], a: 0, why: '“entirely” nghĩa là chỉ có tình nguyện viên, không có ai khác.' },
+        { q: 'What do young bats eat in winter? Bộ từ khoá nào đủ ý?', o: ['what, do, in', 'bats, eat', 'young bats, eat, winter'], a: 2, why: 'Thiếu “young” hoặc “winter” thì dễ tìm nhầm chỗ.' }] },
     { id: 'r4', w: 'duoc', name: 'Scanning',
       teach: [
         { h: 'Chọn mồi', t: 'Chọn từ khó bị thay thế: tên riêng, số, năm, thuật ngữ.', eg: 'The bridge was opened in [1932] by [Jack Lang].' },
@@ -91,6 +101,16 @@ window.WORLD = {
         { q: 'In 1998, Dr Amara Singh found a new species of frog in Laos. Từ nào scan nhanh nhất?', o: ['found', 'new', 'Laos'], a: 2, why: 'Tên riêng viết hoa, khó bị paraphrase.' },
         { q: 'The tower is 84 metres high and attracts many visitors. Từ nào scan nhanh nhất?', o: ['84', 'high', 'many'], a: 0, why: 'Con số nổi bật giữa chữ.' },
         { q: 'Thấy từ khoá rồi thì làm gì tiếp?', o: ['Điền ngay từ đứng cạnh nó', 'Đọc kỹ cả câu chứa nó', 'Tìm từ khoá khác'], a: 1, why: 'Từ khoá chỉ báo vị trí, chưa phải đáp án.' }] },
+    { id: 'r5', w: 'guong', name: 'Paraphrase',
+      teach: [
+        { h: 'Đồng nghĩa', t: 'Thay một từ bằng từ cùng nghĩa.', eg: 'The work was [hard].   The task was [difficult].' },
+        { h: 'Đổi từ loại', t: 'Cùng một gốc từ nhưng động từ thành danh từ, tính từ thành trạng từ.', eg: 'The town [grew] quickly.   the rapid [growth] of the town' },
+        { h: 'Đảo chiều', t: 'Nói ngược lại bằng not, hoặc đổi chủ động thành bị động.', eg: 'The test was [not easy].   The test was [difficult].' },
+        { h: 'Khái quát', t: 'Thay ví dụ cụ thể bằng tên gọi của cả nhóm.', eg: 'They sold [apples and pears].   They sold [fruit].' }],
+      quiz: [
+        { q: 'Bài viết: “The shop shut in 2010.” Câu nào cùng nghĩa?', o: ['The shop closed in 2010.', 'The shop opened in 2010.'], a: 0, why: '“shut” và “closed” đồng nghĩa.' },
+        { q: 'Bài viết: “Cars and buses are banned from the old town.” Câu nào cùng nghĩa?', o: ['Traffic is slow in the old town', 'Vehicles are not allowed in the old town'], a: 1, why: '“cars and buses” gộp thành “vehicles”, “banned” là “not allowed”.' },
+        { q: 'Bài viết: “Few people survived without help.” Câu nào cùng nghĩa?', o: ['Most people needed help to survive', 'Nobody received any help'], a: 0, why: '“Few… without help” nghĩa là phần lớn phải có người giúp.' }] },
     { id: 'r6', w: 'song', name: 'Skimming',
       teach: [
         { h: 'Câu đầu', t: 'Đọc kỹ câu đầu: thường giới thiệu chủ đề của đoạn.', eg: '[Honey has been used as medicine for centuries.]' },
@@ -111,7 +131,6 @@ window.WORLD = {
         { q: 'Bài viết: “Few students cycle to school.” Câu nào có dẫn chứng?', o: ['Not many students go to school by bike', 'Students dislike cycling'], a: 0, why: '“Few” = “not many”. Bài không nói thích hay ghét.' },
         { q: 'Cách giải thích nào thuyết phục?', o: ['Em thấy câu này nghe hợp lý', 'Câu thứ hai của đoạn B nói điều này'], a: 1, why: 'Chỉ được vị trí thì cả lớp kiểm tra được.' }] }
   ],
-  lockedRooms: ['Keywords', 'Paraphrase'],
   bonuses: {
     crit: { name: 'Chí mạng', t: 'Sát thương câu này nhân đôi' },
     heal: { name: 'Hồi máu', t: 'Hồi 1 tim' },

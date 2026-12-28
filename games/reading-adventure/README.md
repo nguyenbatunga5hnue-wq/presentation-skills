@@ -13,7 +13,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |
 | `screens/*.js` | One file per screen, each adding to `V`, `O` and `D` |
 | `start.js` | Clicks, keys, fitting to the screen |
-| `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html` |
+| `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html`. `css/tv.css` comes last: sizes for a TV or projector with a class of 20 to 30 |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
 
 ## Readings
@@ -76,6 +76,10 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
 - `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.
 - Paintings are not in this public repository; the live copies are in the project files. `tools/map-fog.py` made the fog plates in `img/` from the one-piece painting. `img/u-*.webp` are interface textures.
+
+## On the class screen
+
+The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars above and below. The reading takes the largest size that fits (`after.battle` in `screens/battle.js`); when that is under 24px the lines move closer together, and with the answer open it stays at 20px or more and scrolls to the evidence. Tight places show the given name alone, or two words when it is shared (`brief` in `core.js`). A bonus without a picture shows its name.
 
 ## Checks
 

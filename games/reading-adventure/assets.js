@@ -12,6 +12,7 @@ const G = {
   predator: { name: 'Thiên địch lao vào boss', where: 'Trận đấu, khi dùng đúng vũ khí thiên địch', w: 1536, h: 1024, alpha: true },
   hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 1024, h: 1536, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
+  vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
   prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true }
 };
 const list = {};
@@ -22,12 +23,12 @@ const add = (id, title, desc, more = {}) => { const g = id.split('/')[0]; list[i
 add('map/painting', 'Bản đồ một lớp', 'The whole world map in one painting. Used until the sky and all six islands exist.', { alpha: false, optional: true, single: true });
 add('map/sky', 'Trời và trăng máu', 'Background only: dusky plum sky, large red blood moon at the upper right, distant mist. No islands, no characters.', { alpha: false, depth: .3, rect: [0, 0, 1672, 941] });
 add('map/clouds-back', 'Mây xa', 'Rolling dusky clouds and small dark silhouettes of far floating rocks, on transparent background.', { depth: .6, rect: [0, 0, 1672, 941], optional: true });
-[['hall', 'Đảo Sảnh luyện tập', 'Floating island with a small warm-lit stone training hall, red banners, swords set in stone, torches, pine trees', [0, 420, 470, 480], 1024, 1024],
- ['rung', 'Đảo Rừng Rậm', 'Floating island of dark pine forest with a ruined stone arch, red banners, mossy clearing, waterfalls off the cliff edge', [10, 60, 615, 550], 1536, 1376],
- ['dao', 'Đảo Sương Mù', 'Floating swamp island, teal misty water, dead trees, wooden jetties, a small lit hut, waterfall', [530, 180, 455, 650], 1024, 1464],
- ['hang', 'Đảo Hang Đá', 'Floating volcanic rock island, jagged black spires, lava streams and glowing cracks', [930, 250, 410, 545], 1024, 1360],
- ['vuc', 'Đảo Vực Sâu', 'Floating deep-sea island, dark blue rock, purple corals, glowing jellyfish lights, broken stone arch', [1050, 420, 622, 521], 1536, 1288],
- ['final', 'Đảo Đại Sảnh Giám Khảo', 'Floating island with a black gothic cathedral, red glowing round window, ritual circle on the ground', [1250, 0, 422, 440], 1472, 1536]
+[['hall', 'Đảo Sảnh luyện tập', 'Floating island with a small warm-lit stone training hall, red banners, swords set in stone, torches, pine trees', [20, 600, 330, 298], 990, 894],
+ ['rung', 'Đảo Rừng Rậm', 'Floating island of dark pine forest with a ruined stone arch, red banners, mossy clearing, waterfalls off the cliff edge', [15, 85, 575, 540], 1725, 1620],
+ ['dao', 'Đảo Sương Mù', 'Floating swamp island, teal misty water, dead trees, wooden jetties, a small lit hut, waterfall', [545, 455, 470, 385], 1410, 1155],
+ ['hang', 'Đảo Hang Đá', 'Floating volcanic rock island, jagged black spires, lava streams and glowing cracks', [870, 150, 470, 335], 1410, 1005],
+ ['vuc', 'Đảo Vực Sâu', 'Floating deep-sea island, dark blue rock, purple corals, glowing jellyfish lights, broken stone arch', [1060, 500, 560, 394], 1680, 1182],
+ ['final', 'Đảo Đại Sảnh Giám Khảo', 'Floating island with a black gothic cathedral, red glowing round window, ritual circle on the ground', [1290, 75, 375, 255], 1125, 765]
 ].forEach(([k, t, d, rect, w, h]) => add('map/island-' + k, t, d + '. No characters, no path. Leave open ground in the middle for the boss markers.', { depth: 1, rect, w, h, zone: k }));
 add('map/clouds-front', 'Mây gần', 'Large soft foreground clouds along the bottom and lower corners only, on transparent background.', { depth: 1.35, rect: [0, 0, 1672, 941], optional: true });
 
@@ -54,6 +55,10 @@ const boss = (k, t, d, x = '') => {
  ['vuc', 'Chúa Vực', 'abyss lord: towering spiked sea creature with one glowing magenta eye and many tentacles'],
  ['final', 'Giám Khảo Bóng Tối', 'dark examiner: tall hooded shadow with horned crown and red eyes, three glowing exam scrolls floating before it']
 ].forEach(([k, t, d]) => boss(k, t, d, 'imposing, larger than normal bosses, '));
+
+/* Effect sheets: 8 frames, 4 across and 2 down, read left to right. Which one plays is set by `fx` in content/world.js. */
+[['slash', 'Chém'], ['impact', 'Va chạm'], ['critical', 'Chí mạng'], ['curse', 'Lời nguyền'], ['shield', 'Khiên đỡ'], ['feral-claw', 'Vuốt thú'], ['mongoose-claw', 'Móng cầy'], ['metal', 'Kim loại'], ['fire', 'Lửa'], ['water', 'Nước'], ['earth', 'Đất đá'], ['wood', 'Gai rừng']
+].forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
 
 [['1', 'Dơi nhỏ', 'small bat with one big eye'], ['2', 'Quái nhầy', 'small green slime with a worried face'], ['3', 'Nhện con', 'small black spider with one red eye'], ['4', 'Nấm độc', 'small red-capped mushroom creature']
 ].forEach(([k, t, d]) => add('enemy/' + k, t, d));

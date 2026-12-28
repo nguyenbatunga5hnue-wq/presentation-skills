@@ -20,7 +20,9 @@ async function exportCard(s) {
 const MK = 1280 / 1672, mpx = v => (v * MK).toFixed(1) + 'px';
 let cam = {}, sway = [0, 0], walking = false;
 const LAYERS = Object.values(ASSETS.list).filter(a => a.group === 'map' && !a.single);
-const layered = () => LAYERS.every(a => a.optional || A.has(a.id));
+const layered = () => W.map === 'isles' && LAYERS.every(a => a.optional || A.has(a.id));
+const ISLE = layered() ? W.isles : { plaque: { rung: [250, 446], dao: [650, 640], hang: [1010, 690], vuc: [1300, 868] }, hall: [178, 650], home: [195, 775] };
+if (layered()) { W.route = ISLE.route; W.bosses.forEach(b => [b.x, b.y] = ISLE.at[b.id]); W.lords.forEach(b => [b.x, b.y] = ISLE.lords[b.id]); }
 const ALLB = [...W.bosses, ...W.lords], zoneName = z => W.zones.find(x => x.id === z).name;
 const inZone = z => ALLB.filter(b => b.zone === z), doneBy = (b, who) => who ? !!(who.rec[b.id] || {}).ok : !!S.beaten[b.id];
 const zoneOpen = z => inZone(z).some(b => isOpen(b.id));
@@ -70,12 +72,12 @@ Object.assign(V, {
       const s = stateOf(b, who), news = seen && seen[b.id] !== (s === 'done' ? 'd' : s === 'shut' ? undefined : 'o') && s !== 'shut' ? (s === 'done' ? 'won' : 'fresh') : '';
       return `<button class="node ${s} ${isLord(b) ? 'lord' : ''} ${b.label || ''} ${news}" style="left:${mpx(b.x)};top:${mpx(b.y)}" data-a="node:${b.id}" aria-label="${esc(b.type)}, ${b.name}, ${SAY[s]}">${isLord(b) ? '' : A.img('u-ring', 'ring')}${isLord(b) && !lay ? '' : A.thumb(b.id)}${s === 'shut' || news === 'fresh' ? A.lock : ''}${s === 'done' ? '<span class="tick"><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></span>' : ''}${s === 'redo' ? '<span class="chip redo">Cần ôn</span>' : ''}<b>${b.tag || b.name}</b></button>`;
     };
-    const plaque = z => { const l = inZone(z.id), k = l.filter(b => doneBy(b, who)).length, p = { rung: [250, 446], dao: [650, 640], hang: [1010, 690], vuc: [1300, 868] }[z.id]; return p ? `<button class="zone ${zoneOpen(z.id) ? '' : 'shut'}" style="left:${mpx(p[0])};top:${mpx(p[1])}" data-a="zone:${z.id}">${z.name}<em>${k}/${l.length}</em></button>` : ''; };
-    const at = !who && S.at && boss(S.at) || { x: 195, y: 775 }, dx = !who && S.at ? 52 : 0;
+    const plaque = z => { const l = inZone(z.id), k = l.filter(b => doneBy(b, who)).length, p = ISLE.plaque[z.id]; return p ? `<button class="zone ${zoneOpen(z.id) ? '' : 'shut'}" style="left:${mpx(p[0])};top:${mpx(p[1])}" data-a="zone:${z.id}">${z.name}<em>${k}/${l.length}</em></button>` : ''; };
+    const at = !who && S.at && boss(S.at) || { x: ISLE.home[0], y: ISLE.home[1] }, dx = !who && S.at ? 52 : 0;
     const world = `${lay ? LAYERS.filter(a => a.depth === 1).map(layer).join('') : A.pic('map/painting', 'ml', 'inset:0;width:1280px;height:720px')}
       ${lay ? '' : W.zones.filter(z => !zoneOpen(z.id) || seen && !inZone(z.id).some(b => seen[b.id])).map(z => A.img('fog-' + z.id, 'fog ' + (zoneOpen(z.id) ? 'lift' : ''), `style="left:${mpx(z.fog[0])};top:${mpx(z.fog[1])};width:${mpx(z.fog[2])}"`)).join('')}
       <svg class="route" viewBox="0 0 1672 941" aria-hidden="true">${path(who)}</svg>${W.zones.map(plaque).join('')}${W.lords.map(node).join('')}${W.bosses.map(node).join('')}
-      <button class="node hallnode" style="left:${mpx(178)};top:${mpx(650)}" data-a="go:hall"><b>Sảnh luyện tập</b></button><div class="token" style="left:${mpx(at.x - dx)};top:${mpx(at.y)}">${who ? heroImg(who, 74) : guide(64)}</div>`;
+      <button class="node hallnode" style="left:${mpx(ISLE.hall[0])};top:${mpx(ISLE.hall[1])}" data-a="go:hall"><b>Sảnh luyện tập</b></button><div class="token" style="left:${mpx(at.x - dx)};top:${mpx(at.y)}">${who ? heroImg(who, 74) : guide(64)}</div>`;
     const back = LAYERS.filter(a => a.depth < 1), front = LAYERS.filter(a => a.depth > 1);
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map' })}<div id="mcard"></div>
@@ -102,7 +104,7 @@ Object.assign(D, {
   travel(id) {
     const tk = $('.token'); if (walking || !tk || S.arg) return; const b = boss(id), from = boss(S.at || ''), i = W.bosses.indexOf(from), j = W.bosses.indexOf(b); let pts = [];
     if (i >= 0 && j > i && W.bosses.slice(i + 1, j + 1).every(x => W.route[x.id])) W.bosses.slice(i + 1, j + 1).forEach(x => pts.push(...W.route[x.id], [x.x, x.y]));
-    else pts = [[((from || { x: 195 }).x + b.x) / 2, Math.min((from || { y: 775 }).y, b.y) - 70], [b.x, b.y]];
+    else pts = [[((from || { x: ISLE.home[0] }).x + b.x) / 2, Math.min((from || { y: ISLE.home[1] }).y, b.y) - 70], [b.x, b.y]];
     S.at = id; walking = true; paintCam();
     const end = () => { walking = false; cam = {}; if (S.view === 'map') go('crusade', id); };
     pts = [[parseFloat(tk.style.left) / MK, parseFloat(tk.style.top) / MK], ...pts.slice(0, -1), [b.x - 52, b.y]];

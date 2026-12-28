@@ -30,6 +30,17 @@ window.WORLD = {
     { id: 'vuc', zone: 'vuc', x: 1450, y: 650, name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
     { id: 'final', zone: 'final', x: 1494, y: 326, name: 'Giám Khảo Bóng Tối', type: 'Đề đủ 3 bài đọc, 40 câu, 60 phút' }
   ],
+  /* effect sheet (art/vfx) for each weapon, and for each boss when it strikes */
+  fx: { dao: 'slash', keo: 'metal', kinh: 'impact', duoc: 'fire', guong: 'impact', song: 'water', khien: 'shield', chimsau: 'metal', kim: 'metal', daibang: 'impact', vuot: 'feral-claw', nanhran: 'slash', muicho: 'impact', mangut: 'mongoose-claw', dieuhau: 'feral-claw', caheo: 'water', cavoi: 'water' },
+  bossFx: { sau: 'earth', nhen: 'curse', cu: 'feral-claw', qua: 'feral-claw', coc: 'water', cao: 'slash', ran: 'slash', kynhong: 'fire', muc: 'water', bachtuoc: 'water', rung: 'wood', dao: 'curse', hang: 'earth', vuc: 'water', final: 'curse' },
+  /* places for the map made of separate islands; the numbers above are for the one-piece painting. map: 'isles' or 'painting' */
+  map: 'isles',
+  isles: {
+    at: { sau: [105, 545], nhen: [230, 530], cu: [355, 545], qua: [492, 530], coc: [690, 770], cao: [885, 765], ran: [975, 432], kynhong: [1220, 432], muc: [1165, 775], bachtuoc: [1520, 780] },
+    lords: { rung: [300, 385], dao: [785, 625], hang: [1100, 335], vuc: [1340, 705], final: [1478, 285] },
+    plaque: { rung: [255, 185], dao: [715, 842], hang: [1050, 494], vuc: [1290, 858] }, hall: [186, 775], home: [186, 868],
+    route: { nhen: [[165, 548]], cu: [[290, 552]], qua: [[425, 556]], coc: [[565, 585], [600, 650], [625, 730]], cao: [[785, 795]], ran: [[975, 720], [1010, 620], [985, 520]], kynhong: [[1100, 455]], muc: [[1320, 480], [1290, 570], [1170, 620], [1130, 700]], bachtuoc: [[1250, 812], [1340, 825], [1430, 812]] }
+  },
   weapons: {
     dao: { name: 'Dao Từ Loại', skill: 'Đoán loại từ cần điền', good: ['sau', 'nhen', 'cu'] },
     keo: { name: 'Kéo Mệnh Đề', skill: 'Cắt mệnh đề phụ, giữ mệnh đề chính', good: ['ran', 'kynhong'] },

@@ -26,7 +26,8 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `art/draft/` holds stand-ins cut from concept sheets. They are shown until the finished file is in `art/`, and never counted as done.
 - `anim.js` moves each single picture in thin strips (breathing, bending, flapping); every boss has a line in `LIFE`, moves are in `ACT`. `boss/<id>-hit`, `-attack` and `-defeat` pictures are swapped in during those moves when they exist: same canvas, same ground line.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
-- The map is one painting until the sky and all six islands exist; then it is layered, with parallax set by `depth`. Marker places and path bends are in `content/world.js`, on a 1672 x 941 grid.
+- The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
+- `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.
 - Paintings are not in this public repository; the live copies are in the project files. `tools/map-fog.py` made the fog plates in `img/` from the one-piece painting. `img/u-*.webp` are interface textures.
 
 ## Checks

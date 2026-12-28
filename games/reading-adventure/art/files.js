@@ -5,6 +5,41 @@ window.ART_FILES = {
 1672,
 941
 ],
+"map/sky": [
+"map/sky.webp",
+1920,
+1080
+],
+"map/island-hall": [
+"map/island-hall.webp",
+990,
+875
+],
+"map/island-rung": [
+"map/island-rung.webp",
+1164,
+1104
+],
+"map/island-dao": [
+"map/island-dao.webp",
+1206,
+986
+],
+"map/island-hang": [
+"map/island-hang.webp",
+1410,
+1004
+],
+"map/island-vuc": [
+"map/island-vuc.webp",
+1554,
+1068
+],
+"map/island-final": [
+"map/island-final.webp",
+1125,
+755
+],
 "boss/sau": [
 "boss/sau.webp",
 1024,
@@ -80,6 +115,66 @@ window.ART_FILES = {
 1024,
 1024
 ],
+"vfx/slash": [
+"vfx/slash.webp",
+1536,
+768
+],
+"vfx/impact": [
+"vfx/impact.webp",
+1536,
+768
+],
+"vfx/critical": [
+"vfx/critical.webp",
+1536,
+768
+],
+"vfx/curse": [
+"vfx/curse.webp",
+1536,
+768
+],
+"vfx/shield": [
+"vfx/shield.webp",
+1536,
+768
+],
+"vfx/feral-claw": [
+"vfx/feral-claw.webp",
+1536,
+768
+],
+"vfx/mongoose-claw": [
+"vfx/mongoose-claw.webp",
+1536,
+768
+],
+"vfx/metal": [
+"vfx/metal.webp",
+1536,
+768
+],
+"vfx/fire": [
+"vfx/fire.webp",
+1536,
+768
+],
+"vfx/water": [
+"vfx/water.webp",
+1536,
+768
+],
+"vfx/earth": [
+"vfx/earth.webp",
+1536,
+768
+],
+"vfx/wood": [
+"vfx/wood.webp",
+1536,
+768
+],
 "enemy/1": [
 "enemy/1.webp",
 768,
@@ -125,6 +220,11 @@ window.ART_FILES = {
 768,
 768
 ],
+"weapon/song": [
+"weapon/song.webp",
+768,
+768
+],
 "weapon/khien": [
 "weapon/khien.webp",
 768,
@@ -145,8 +245,33 @@ window.ART_FILES = {
 768,
 768
 ],
+"weapon/vuot": [
+"weapon/vuot.webp",
+768,
+768
+],
+"weapon/nanhran": [
+"weapon/nanhran.webp",
+768,
+768
+],
+"weapon/muicho": [
+"weapon/muicho.webp",
+768,
+768
+],
+"weapon/mangut": [
+"weapon/mangut.webp",
+768,
+768
+],
 "weapon/dieuhau": [
 "weapon/dieuhau.webp",
+768,
+768
+],
+"weapon/caheo": [
+"weapon/caheo.webp",
 768,
 768
 ],

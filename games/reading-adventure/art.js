@@ -15,6 +15,7 @@ window.ART = {
   has, ready, url, pic, img, hero, heroId, scene, RANKS, SPECIES, speciesName: ['Mèo', 'Thỏ', 'Gấu', 'Hươu', 'Cú', 'Chó', 'Ếch', 'Chuột'], cloakName: ['Đỏ', 'Xanh ngọc', 'Rêu', 'Tím', 'Cam', 'Lam'], cloak,
   boss: (id, h, state = 'idle', o) => ANIM.html(id, h, state, o), thumb: (id, c = '') => pic('boss/' + id, 'thumb ' + c), weapon: id => pic('weapon/' + id, 'wicon'),
   diver: id => pic('predator/' + id, 'dimg'), imp: (k, dead) => ANIM.html('enemy/' + (k % 4 + 1), 250, dead ? 'die' : 'idle', { cls: 'imp' }), chest: open => pic(open ? 'prop/chest-open' : 'prop/chest', 'chest'), tent: () => pic('prop/tent', 'tent'),
+  vfx: (k, c = '') => has('vfx/' + k) ? `<i class="vfx ${c}" style="background-image:url(${url('vfx/' + k)})"></i>` : '',
   heart: on => img(on ? 'u-heart' : 'u-heart0', 'heart'), lock: img('u-lock', 'lockic')
 };
 }

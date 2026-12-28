@@ -87,7 +87,8 @@
     if (mine.length >= (grp ? 2 : 3)) return [];
     return ['crit', 'heal', 'guard', 'stun', 'recharge'].filter(k => k !== 'crit' || !mine.some(x => x.k === 'crit'));
   }
-  const specialsLeft = b => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge').length - (b.special || 0);
+  /* The weapon's power: once per fight for the class, or for each team (k); every recharge bonus gives one more. r.power lists who used it on a question. */
+  const specialsLeft = (b, k = 0) => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge' && (b.mode === 'solo' || x.who === k)).length - b.rec.flatMap(r => r.power || []).filter(x => x === k).length;
   /* Hope star: once per fight for the class, or once per team. Free to move until the question it is on is answered. */
   const starAt = (b, k) => b.rec.findIndex(r => b.mode === 'solo' ? r.star : (r.star || [])[k]);
   /* The boss answers with a strike or by healing; healing makes no sense while it is still at full HP. */

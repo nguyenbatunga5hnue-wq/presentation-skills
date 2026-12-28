@@ -49,14 +49,14 @@ window.WORLD = {
     guong: { name: 'Gương chiếu yêu', skill: 'Nhận ra paraphrase', good: ['nhen', 'qua', 'coc', 'cao', 'ran', 'muc', 'bachtuoc'] },
     song: { name: 'Sóng Skimming', skill: 'Đọc lướt nắm nội dung cả đoạn', good: ['kynhong'] },
     khien: { name: 'Khiên Dẫn Chứng', skill: 'Chỉ đúng câu dẫn chứng để đỡ đòn', shield: true, good: [] },
-    chimsau: { name: 'Mỏ Chim Sâu', skill: 'Gắp đúng từ cần điền', predator: true, good: ['sau'] },
+    chimsau: { name: 'Mỏ Chim Sâu', skill: 'Gắp đúng từ cần điền', power: 'Xoá chữ thừa, chỉ giữ từ khoá của đoạn đọc', lore: ['Sâu Gặm Chữ đã gặm mất những từ quan trọng nhất trong bài đọc.', 'Chỉ chiếc mỏ của chim sâu mới gắp trúng từng từ còn thiếu.'], predator: true, good: ['sau'] },
     kim: { name: 'Kim thêu', skill: 'Vá từng lỗ hổng bằng cách dò tiêu đề và vùng thông tin', predator: true, good: ['nhen'] },
     daibang: { name: 'Mắt Đại Bàng', skill: 'Nhìn toàn hình rồi sà xuống từng bộ phận', predator: true, good: ['cu'] },
     vuot: { name: 'Vuốt hung tàn', skill: 'Lao thẳng vào mục tiêu theo từ hỏi', predator: true, good: ['qua'] },
     nanhran: { name: 'Nanh Rắn', skill: 'Siết từng ý: khớp, ngược lại, hay không nói tới', predator: true, good: ['coc'] },
     muicho: { name: 'Mũi Chó Săn', skill: 'Đánh hơi một tên hoặc một ý khắp bài', predator: true, good: ['cao'] },
     mangut: { name: 'Móng Cầy Mangut', skill: 'Giữ đầu câu, thử từng đuôi, bỏ đuôi sai ngữ pháp', predator: true, good: ['ran'] },
-    dieuhau: { name: 'Mắt diều hâu', skill: 'Nhìn cả đoạn, rút ra một ý chính', predator: true, good: ['kynhong'] },
+    dieuhau: { name: 'Mắt diều hâu', skill: 'Nhìn cả đoạn, rút ra một ý chính', power: 'Xoá ví dụ và chi tiết, chỉ giữ câu mang ý chính', lore: ['Kỳ Nhông Lửa phun khói che kín ý chính của mọi đoạn văn.', 'Chỉ đôi mắt diều hâu mới nhìn thấu cả đoạn từ trên cao.'], predator: true, good: ['kynhong'] },
     caheo: { name: 'Sóng Âm Cá Heo', skill: 'Dò từng lựa chọn để tách đáp án nhiễu', predator: true, good: ['muc'] },
     cavoi: { name: 'Hàm Cá voi', skill: 'Xét mỗi lựa chọn như một câu đúng sai', predator: true, good: ['bachtuoc'] }
   },
@@ -117,7 +117,7 @@ window.WORLD = {
     heal: { name: 'Hồi máu', t: 'Hồi 1 tim' },
     guard: { name: 'Khiên thần', t: 'Chặn đòn phản công kế tiếp' },
     stun: { name: 'Choáng', t: 'Boss mất lượt phản công kế tiếp' },
-    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu đặc biệt' }
+    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' }
   },
   outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Giáp vai da, mũ gắn lông vũ', 'Mũ sừng và gậy đèn lồng', 'Giáp vai vàng, vương miện thép, kiếm', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
   ranks: [['C', 0], ['C+', 5], ['B', 10], ['B+', 15], ['A', 20], ['A+', 24], ['S', 25]],

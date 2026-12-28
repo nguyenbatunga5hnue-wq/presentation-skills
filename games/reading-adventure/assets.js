@@ -9,9 +9,10 @@ const G = {
   boss: { name: 'Boss', where: 'Điểm trên bản đồ, trận đấu, bộ sưu tập', w: 1024, h: 1024, alpha: true },
   enemy: { name: 'Quái nhỏ', where: 'Đường tới boss, phòng quái nhỏ', w: 1024, h: 1024, alpha: true },
   weapon: { name: 'Vũ khí', where: 'Sảnh luyện tập, trận đấu, bộ sưu tập, phần thưởng', w: 1024, h: 1024, alpha: true },
-  predator: { name: 'Thiên địch lao vào boss', where: 'Trận đấu, khi dùng đúng vũ khí thiên địch', w: 1536, h: 1024, alpha: true },
+  predator: { name: 'Thiên địch lao vào boss', where: 'Trận đấu, và trong phần giới thiệu vũ khí', w: 1024, h: 1024, alpha: true },
   hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 1024, h: 1536, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
+  intro: { name: 'Giới thiệu vũ khí', where: 'Trước câu hỏi phụ, khung 16:8', w: 1600, h: 800, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
   prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true },
   part: { name: 'Bộ phận boss', where: 'Boss cử động từng phần, xem rig.js', w: 512, h: 512, alpha: true },
@@ -87,6 +88,10 @@ const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'scarf and red headb
 
 [['title', 'Màn mở đầu', 'epic view of floating islands under a red moon, open space in the upper middle for the title', true], ['hall', 'Sảnh luyện tập', 'inside a warm candle-lit stone training hall'], ['forest', 'Đấu trường Rừng Rậm', 'dark pine forest clearing with a stone circle'], ['swamp', 'Đấu trường Đảo Sương Mù', 'misty teal swamp with wooden platforms'], ['cave', 'Đấu trường Hang Đá', 'volcanic cave with lava light'], ['abyss', 'Đấu trường Vực Sâu', 'deep-sea cavern with purple corals and glowing jellyfish'], ['cathedral', 'Đấu trường Đại Sảnh', 'black gothic cathedral interior with a red round window']
 ].forEach(([k, t, d, optional]) => add('scene/' + k, t, d + '. No characters. Calm, darker lower third where the game puts its panels.', { optional: !!optional }));
+
+[['chimsau', 'Giới thiệu Mỏ Chim Sâu', 'tailorbird on a branch in a dark pine forest under a blood red moon'], ['dieuhau', 'Giới thiệu Mắt diều hâu', 'hawk gliding high above a crystal cavern with a river of lava']
+].forEach(([k, t, d]) => add('intro/' + k, t, d + '. Subject in the right third, left half calm and dark for text.', { optional: true }));
+add('intro/shrine', 'Đền khai mở vũ khí', 'ruined gothic shrine with an empty altar, broken chains, calm dark space above the altar', { optional: true });
 
 [['tent', 'Lều học', 'small red canvas tent with a lantern and open books'], ['chest', 'Rương đóng', 'closed wooden treasure chest with iron bands'], ['chest-open', 'Rương mở', 'same chest as prop/chest, open, golden light inside']
 ].forEach(([k, t, d]) => add('prop/' + k, t, d));

@@ -14,15 +14,19 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html` |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
 
-To change a reading, edit its pack: `passage` (text per section), `questions` (question, answer, `sec` = section, `hl` = the exact words to light up, paraphrase pairs, traps), `quests` (the side questions that unlock the weapon, in sets of four) and `tent` steps (the optional lesson). To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
+To change a reading, edit its pack: `passage` (text per section), `questions` (question, answer, `sec` = section, `hl` = the exact words to light up, paraphrase pairs, traps), `focus` (what the weapon's power leaves of each section), `quests` (the side questions that unlock the weapon, eight or more) and `tent` steps (the optional lesson). To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 
 ## The boss fight
 
-Before a boss, `screens/path.js` asks four side questions; three right unlock the weapon, otherwise the class tries another set. The teacher can also open it by hand. The weapon is equipped by itself, for one fight: leaving the fight puts it away (`S.arms`), so every fight starts with the side questions.
+Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<weapon>` and `predator/<weapon>` pictures when they exist, `lore` and `power` texts in `world.js`), then four small monsters guard it, one side question each. A wrong answer leaves the monster standing and it returns with another question; when all are down the weapon awakens. The teacher can skip the introduction and open the weapon by hand. The weapon is for one fight: leaving the fight puts it away (`S.arms`).
 
-`screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. The teacher sets off every step, including the boss's own attacks: at 0:00 the game only rings and offers a button.
+Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: only the words in the pack's `focus` stay on the sheet.
+
+After the marking the right answers land first, then the boss strikes back by itself at the teams that were wrong. It waits while an explanation is open. The timer and the next question always stay with the teacher.
+
+`screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. At 0:00 the game only rings and offers a button.
 
 The teacher can enter the answer of the class or of each team, typed or picked from the headings; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. Against teams the boss defends itself in 30% of the blows (`DEFEND` in `rules.js`): half dodged, half shielded.
 

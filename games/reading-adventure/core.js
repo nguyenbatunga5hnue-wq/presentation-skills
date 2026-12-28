@@ -94,9 +94,10 @@ function paintT() {
 }
 setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);
 /* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
-const after = {}; let shown = '';
+const after = {}; let shown = '', introSeen = null;
 function draw() {
   if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
+  if (S.battle) S.battle.rec.forEach(r => r.power = r.power || []);
   if ((S.view === 'battle' || S.view === 'result') && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
@@ -106,7 +107,7 @@ function draw() {
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
-const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; go(view, id); };
+const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = null; go(view, id); };
 
 /* teacher actions */
 Object.assign(D, {

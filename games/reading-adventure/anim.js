@@ -65,7 +65,8 @@ const ACT = {
     return { buzz: .022 * sway, white: .55 * max(0, sin(v * 12)) * sway, sy: (1 + .1 * sway) * (1 - (pose ? .1 : .6) * fall) + spring(v - 1.3, .05, 5, 20), sx: (1 - .05 * sway) * (1 + .2 * fall), r: 5 * sin(v * 9) * sway, bend: .05 * sin(v * 6) * sway, dark: .72 * fall, a: 1 - .15 * fall, pic: v > .85 ? 'defeat' : 'hit' };
   } },
   dead: { len: 0, f() { return { ...ACT.defeat.f.call(this, 9) }; } },
-  die: { len: 1.1, f(t) { const u = ease(t, .25, .9); return { ...(t < .3 ? { sx: 1 + .3 * bump(t, 0, .3), sy: 1 - .3 * bump(t, 0, .3), white: bump(t, 0, .25) } : { sx: 1 + .3 * u, sy: 1 - .85 * u }), dark: .5 * u, a: 1 - u }; } }
+  /* a small monster: struck, knocked up, gone in a puff */
+  die: { len: 1.9, f(t) { if (t < HIT + .32) return ACT.hit.f(t); const v = t - HIT - .32, u = ease(v, .3, .75); return { y: -.3 * bump(v, 0, .6), r: 40 * ease(v, 0, .7), sx: 1 - .55 * u, sy: 1 - .55 * u, white: .6 * u, dark: .3 * ease(v, 0, .3), a: 1 - u }; } }
 };
 const TIC = {
   hop: p => ({ y: -.09 * bump(p, .25, .7), sy: 1 - .12 * bump(p, 0, .28) + .08 * bump(p, .28, .6) - .12 * bump(p, .66, 1), sx: 1 + .09 * bump(p, 0, .28) + .1 * bump(p, .66, 1) }),
@@ -137,7 +138,7 @@ const tick = now => {
   for (const m of live) { if (!m.el.isConnected) { live.delete(m); continue; } if (!paused || !m.drawn) m.drawn = paint(m, clock, paused ? 0 : dt) || m.drawn; }
   if (live.size) requestAnimationFrame(tick); else on = false;
 };
-const jolt = (m, px) => { const a = m.el.closest('.arena,.ped'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
+const jolt = (m, px) => { const a = m.el.closest('.arena,.ped,.hunt'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
 const start = (m, what) => {
   const c = (m.life.fx || ['#ffd98a'])[0]; m.act = { k: what, t: clock }; m.cues = [];
   if (still) { if (what === 'defeat' || what === 'dead') m.act.k = 'dead'; else m.act = null; return; }
@@ -145,7 +146,7 @@ const start = (m, what) => {
   if (what === 'attack') m.cues = [[.52, () => { dust(m, 1.3); jolt(m, 12); }]];
   if (what === 'dodge') m.cues = [[.26, () => dust(m, .9)], [1.15, () => dust(m, .6)]];
   if (what === 'defeat') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 10); }], [1.15, () => burst(m)], [1.5, () => burst(m, 1)], [2.0, () => { dust(m, 1.5); souls(m, c); jolt(m, 14); }]];
-  if (what === 'die') m.cues = [[.05, () => burst(m)], [.6, () => souls(m, '#ffd98a')]];
+  if (what === 'die') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 7); }], [1.25, () => { burst(m); souls(m, '#ffd98a'); }]];
 };
 const mountOne = el => {
   if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;

@@ -1,34 +1,51 @@
 /* World data: map, weapons, hall rooms. No passage content here.
    To add a boss: set `pack` on its map entry to the key of a file in content/pack-*.js. */
 window.WORLD = {
+  /* x, y: places on img/map.webp (1672 x 941) */
   zones: [
-    { id: 'rung', name: 'Rừng Rậm', lord: 'Chúa Rừng' },
-    { id: 'dao', name: 'Đảo Sương Mù', lord: 'Chúa Đảo' },
-    { id: 'hang', name: 'Hang Đá', lord: 'Chúa Hang' },
-    { id: 'vuc', name: 'Vực Sâu', lord: 'Chúa Vực' }
+    { id: 'rung', name: 'Rừng Rậm', scene: 'forest', fog: [0, 20, 670, 608] },
+    { id: 'dao', name: 'Đảo Sương Mù', scene: 'swamp', fog: [498, 169, 518, 712] },
+    { id: 'hang', name: 'Hang Đá', scene: 'cave', fog: [904, 221, 471, 593] },
+    { id: 'vuc', name: 'Vực Sâu', scene: 'abyss', fog: [1018, 380, 654, 561] },
+    { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'hall', fog: [1219, 0, 453, 504] }
   ],
   bosses: [
-    { id: 'sau', zone: 'rung', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence', art: 'worm' },
-    { id: 'nhen', zone: 'rung', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart' },
-    { id: 'cu', zone: 'rung', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion' },
-    { id: 'qua', zone: 'rung', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions' },
-    { id: 'coc', zone: 'dao', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given' },
-    { id: 'cao', zone: 'dao', name: 'Cáo Đổi Tên', type: 'Matching features, information' },
-    { id: 'ran', zone: 'hang', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings' },
-    { id: 'kynhong', zone: 'hang', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings', art: 'salamander' },
-    { id: 'muc', zone: 'vuc', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án' },
-    { id: 'bachtuoc', zone: 'vuc', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án' }
+    { id: 'sau', zone: 'rung', x: 185, y: 336, w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
+    { id: 'nhen', zone: 'rung', x: 293, y: 354, label: 'up', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart' },
+    { id: 'cu', zone: 'rung', x: 397, y: 378, label: 'under', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion' },
+    { id: 'qua', zone: 'rung', x: 510, y: 368, w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions' },
+    { id: 'coc', zone: 'dao', x: 738, y: 500, w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given' },
+    { id: 'cao', zone: 'dao', x: 893, y: 533, w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information' },
+    { id: 'ran', zone: 'hang', x: 1020, y: 537, w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings' },
+    { id: 'kynhong', zone: 'hang', x: 1178, y: 526, w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
+    { id: 'muc', zone: 'vuc', x: 1300, y: 760, w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án' },
+    { id: 'bachtuoc', zone: 'vuc', x: 1518, y: 764, w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án' }
+  ],
+  lords: [
+    { id: 'rung', zone: 'rung', x: 466, y: 262, name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },
+    { id: 'dao', zone: 'dao', x: 802, y: 350, name: 'Chúa Đảo', type: 'Cả một bài đọc, trộn các dạng của Đảo Sương Mù' },
+    { id: 'hang', zone: 'hang', x: 1150, y: 416, name: 'Chúa Hang', type: 'Cả một bài đọc, trộn các dạng của Hang Đá' },
+    { id: 'vuc', zone: 'vuc', x: 1450, y: 650, name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
+    { id: 'final', zone: 'final', x: 1494, y: 326, name: 'Giám Khảo Bóng Tối', type: 'Đề đủ 3 bài đọc, 40 câu, 60 phút' }
   ],
   weapons: {
-    dao: { name: 'Dao Từ Loại', skill: 'Đoán loại từ cần điền' },
-    keo: { name: 'Kéo Mệnh Đề', skill: 'Cắt mệnh đề phụ, giữ mệnh đề chính' },
-    kinh: { name: 'Kính lúp', skill: 'Gạch keywords trong câu hỏi' },
-    duoc: { name: 'Đuốc Scanning', skill: 'Tìm tên, số, năm, thuật ngữ' },
-    guong: { name: 'Gương chiếu yêu', skill: 'Nhận ra paraphrase' },
-    song: { name: 'Sóng Skimming', skill: 'Đọc lướt nắm nội dung cả đoạn' },
-    khien: { name: 'Khiên Dẫn Chứng', skill: 'Chỉ đúng câu dẫn chứng', shield: true },
-    chimsau: { name: 'Mỏ Chim Sâu', skill: 'Gắp đúng từ cần điền', predator: true },
-    dieuhau: { name: 'Mắt diều hâu', skill: 'Nhìn cả đoạn, rút ra một ý chính', predator: true }
+    dao: { name: 'Dao Từ Loại', skill: 'Đoán loại từ cần điền', good: ['sau', 'nhen', 'cu'] },
+    keo: { name: 'Kéo Mệnh Đề', skill: 'Cắt mệnh đề phụ, giữ mệnh đề chính', good: ['ran', 'kynhong'] },
+    kinh: { name: 'Kính lúp', skill: 'Gạch keywords trong câu hỏi', good: ['qua', 'coc', 'cao', 'muc'] },
+    duoc: { name: 'Đuốc Scanning', skill: 'Tìm tên, số, năm, thuật ngữ', good: ['sau', 'cu', 'coc', 'cao', 'bachtuoc'] },
+    guong: { name: 'Gương chiếu yêu', skill: 'Nhận ra paraphrase', good: ['nhen', 'qua', 'coc', 'cao', 'ran', 'muc', 'bachtuoc'] },
+    song: { name: 'Sóng Skimming', skill: 'Đọc lướt nắm nội dung cả đoạn', good: ['kynhong'] },
+    khien: { name: 'Khiên Dẫn Chứng', skill: 'Chỉ đúng câu dẫn chứng để đỡ đòn', shield: true, good: [] },
+    chimsau: { name: 'Mỏ Chim Sâu', skill: 'Gắp đúng từ cần điền', predator: true, good: ['sau'] },
+    kim: { name: 'Kim thêu', skill: 'Vá từng lỗ hổng bằng cách dò tiêu đề và vùng thông tin', predator: true, good: ['nhen'] },
+    daibang: { name: 'Mắt Đại Bàng', skill: 'Nhìn toàn hình rồi sà xuống từng bộ phận', predator: true, good: ['cu'] },
+    vuot: { name: 'Vuốt hung tàn', skill: 'Lao thẳng vào mục tiêu theo từ hỏi', predator: true, good: ['qua'] },
+    nanhran: { name: 'Nanh Rắn', skill: 'Siết từng ý: khớp, ngược lại, hay không nói tới', predator: true, good: ['coc'] },
+    muicho: { name: 'Mũi Chó Săn', skill: 'Đánh hơi một tên hoặc một ý khắp bài', predator: true, good: ['cao'] },
+    mangut: { name: 'Móng Cầy Mangut', skill: 'Giữ đầu câu, thử từng đuôi, bỏ đuôi sai ngữ pháp', predator: true, good: ['ran'] },
+    dieuhau: { name: 'Mắt diều hâu', skill: 'Nhìn cả đoạn, rút ra một ý chính', predator: true, good: ['kynhong'] },
+    caheo: { name: 'Sóng Âm Cá Heo', skill: 'Dò từng lựa chọn để tách đáp án nhiễu', predator: true, good: ['muc'] },
+    cavoi: { name: 'Hàm Cá voi', skill: 'Xét mỗi lựa chọn như một câu đúng sai', predator: true, good: ['bachtuoc'] }
   },
   /* teach: steps shown one at a time. In `eg`, [word]{n} is lit from step n on. */
   rooms: [
@@ -89,6 +106,7 @@ window.WORLD = {
     stun: { name: 'Choáng', t: 'Boss mất lượt phản công kế tiếp' },
     recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu đặc biệt' }
   },
+  outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Giáp vai da, mũ gắn lông vũ', 'Mũ sừng và gậy đèn lồng', 'Giáp vai vàng, vương miện thép, kiếm', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
   ranks: [['C', 0], ['C+', 5], ['B', 10], ['B+', 15], ['A', 20], ['A+', 24], ['S', 25]],
   sample: { name: 'Lớp mẫu', students: ['An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hà', 'Huy', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Minh', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Thảo', 'Trang', 'Vy'] }
 };

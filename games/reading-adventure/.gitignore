@@ -1,2 +1,5 @@
 # question packs hold test questions; this repository is public
 content/packs.js
+# built from a private picture; the live copy is in the project files
+img/map.webp
+img/fog-*.webp

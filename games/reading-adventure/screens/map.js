@@ -7,7 +7,7 @@ async function exportCard(s) {
   await pic(A.heroId(heroOf(s), rankOf(m)), 50, 20, 290, 350);
   const t = (s, X, Y, f, c = '#f6ead3', al = 'left') => { x.font = f; x.fillStyle = c; x.textAlign = al; x.fillText(s, X, Y); };
   t(s.name, 370, 150, '700 92px "Grenze Gotisch",serif'); t(S.cls.name + ', IELTS Reading Adventure', 372, 205, '500 32px "Be Vietnam Pro",sans-serif', '#cdb6b0');
-  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(m), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${m}/10 boss đã nắm, ${s.mvp} lần MVP`, 525, 304, '600 34px "Be Vietnam Pro",sans-serif');
+  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(m), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${m}/${ORDER.length} boss đã nắm, ${s.mvp} lần MVP`, 525, 304, '600 34px "Be Vietnam Pro",sans-serif');
   for (const [i, b] of W.bosses.entries()) { const y = 440 + i * 88, r = s.rec[b.id]; x.fillStyle = i % 2 ? '#2c1522' : '#381b2b'; x.fillRect(40, y - 44, 1000, 84); await pic('boss/' + b.id, 50, y - 42, 100, 80); if (!r) { x.fillStyle = 'rgba(44,21,34,.6)'; x.fillRect(50, y - 42, 100, 80); } t(b.name, 165, y - 4, '700 32px "Be Vietnam Pro",sans-serif', r ? '#f6ead3' : '#9c8791'); t(b.type, 165, y + 28, '500 23px "Be Vietnam Pro",sans-serif', '#9c8791'); t(r ? `${r.right}/${r.total}  ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh', 1010, y + 10, '700 32px "Be Vietnam Pro",sans-serif', r ? r.ok ? '#8fcf5a' : '#ff9a4d' : '#9c8791', 'right'); }
   const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = 'ban-do-reading.png'; let dl = null; try { dl = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { }
   try { if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } } catch (e) { toast('Chưa lưu được ảnh.'); }
@@ -23,7 +23,7 @@ const LAYERS = Object.values(ASSETS.list).filter(a => a.group === 'map' && !a.si
 const layered = () => W.map === 'isles' && LAYERS.every(a => a.optional || A.has(a.id));
 const ISLE = layered() ? W.isles : { plaque: { rung: [250, 446], dao: [650, 640], hang: [1010, 690], vuc: [1300, 868] }, hall: [178, 650], home: [195, 775] };
 if (layered()) { W.route = ISLE.route; W.bosses.forEach(b => [b.x, b.y] = ISLE.at[b.id]); W.lords.forEach(b => [b.x, b.y] = ISLE.lords[b.id]); }
-const ALLB = [...W.bosses, ...W.lords], zoneName = z => W.zones.find(x => x.id === z).name;
+const ALLB = ORDER, zoneName = z => W.zones.find(x => x.id === z).name;
 const inZone = z => ALLB.filter(b => b.zone === z), doneBy = (b, who) => who ? !!(who.rec[b.id] || {}).ok : !!S.beaten[b.id];
 const zoneOpen = z => inZone(z).some(b => isOpen(b.id));
 /* done, next, open, redo (one student's map) or shut */
@@ -43,7 +43,7 @@ function card(who) {
     const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn('travel:' + b.id, s === 'done' ? 'Đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
     return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p>${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
       ${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}
-      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : isLord(b) ? '' : `${ok}/${S.cls.st.length} em đã nắm dạng này.`}</p><div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
+      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok}/${S.cls.st.length} em đã nắm.`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}</div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
   }
   const l = inZone(cam.z);
   return `<h3>${zoneName(cam.z)}</h3><p>Đã hạ ${l.filter(b => doneBy(b, who)).length}/${l.length} boss</p><div class="zl">${l.map(b => { const s = stateOf(b, who); return btn('node:' + b.id, `<b>${b.type.split(',')[0]}</b><small>${b.name}</small><span class="chip ${s}">${SAY[s]}</span>`); }).join('')}</div><div class="row">${btn('wide', 'Toàn bản đồ')}</div>`;

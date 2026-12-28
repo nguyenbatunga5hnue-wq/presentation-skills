@@ -5,7 +5,9 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | File | Holds |
 |---|---|
 | `content/world.js` | Map, bosses, weapons, training rooms, ranks, sample class |
-| `content/packs.js` | One question pack per boss. **Not committed**: this repository is public and packs hold test questions. The live copy is in the project files, `reading-adventure/content/packs.js` |
+| `content/packs.js` | The packs of `sau` and `kynhong`, in the older shape. **Not committed**: this repository is public and packs hold test questions. The live copy is in the project files, `reading-adventure/content/packs.js` |
+| `content/samples.js`, `content/lords.js` | Sample readings written for this game, one per boss, shown with the label "Bài mẫu". Safe to commit |
+| `readings.js` | The ten kinds of question: how a pasted reading is split, the prompts for the AI, the checks on what comes back, and `build`, which turns a raw pack into the pack a fight is played with. No page code, tested by `node --test` |
 | `rules.js` | Damage, hearts, bonuses, results. No page code, tested by `node --test` |
 | `content/sounds.js` | Which recording plays at which moment, how loud, and what still has none |
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |
@@ -14,7 +16,17 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html` |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
 
-To change a reading, edit its pack: `passage` (text per section), `questions` (question, answer, `sec` = section, `hl` = the exact words to light up, paraphrase pairs, traps), `focus` (what the weapon's power leaves of each section), `quests` (the side questions that unlock the weapon, eight or more) and `tent` steps (the optional lesson). To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
+## Readings
+
+The teacher's own readings live in `screens/reading.js` (menu "Bài đọc"): paste a text, pick bosses, level and number of questions, let Claude write, then check and correct. The page calls Claude through the artifact's `sample` capability, only on a press and never again by itself; each boss takes two calls, the questions first and the side questions after, and the questions are kept even if the second fails. "Soạn ở nơi khác" gives the same prompt to copy and a box for the answer, for when the page cannot call Claude.
+
+A reading is `{ id, title, text, secs, level, packs: { boss: raw pack }, ts }`, kept in the browser and as its own document `saves/r-...` in `db`. `S.use = { boss: reading id }` says what each class plays; `packOf(id)` gives that pack, or the built-in one when there is none or fewer than three of its questions can be played. The first change to a built-in reading makes a copy of the teacher's own. A fight keeps the pack it began with (`S.pack`).
+
+A raw pack is `{ groups: [{ t, options, board, limit, info, yn, questions }], quests, focus }`; the top of `readings.js` explains it. In every question `sec` is the paragraph and `hl` the exact words that prove the answer. Nothing the AI returns is trusted: `take` drops unknown fields and looks every quote up in the passage, `faults` lists what is wrong with a question, and a question with a hard fault is never played.
+
+Lords mix the kinds of their zone and the final boss mixes them all (`MIX` in `readings.js`). A lord's weapon has the power that suits the question on the sheet, `power` in `KINDS`.
+
+To change a built-in reading, edit its file: `samples.js` and `lords.js` use the raw shape plus `title`, `secs` and `tent` (the optional lesson).
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 
@@ -28,7 +40,7 @@ Attendance (`S.away`) counts for one day. Teams (`S.squads`) stay until split ag
 
 Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<weapon>` and `predator/<weapon>` pictures when they exist, `lore` and `power` texts in `world.js`), then four small monsters guard it, one side question each. A wrong answer leaves the monster standing and it returns with another question; when all are down the weapon awakens. The teacher can skip the introduction and open the weapon by hand. The weapon is for one fight: leaving the fight puts it away (`S.arms`).
 
-Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: only the words in the pack's `focus` stay on the sheet.
+Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: for gaps and headings only the words in the pack's `focus` stay on the sheet, the other kinds have their own (`power` in `KINDS`).
 
 Ten bonuses, at most 5 per fight for the class and 3 for a team (`BONUS` in rules.js). `combo`, `hint` and `time` work on the next question that is not skipped (`carried`) and are not drawn when there is none; `mirror` stops a blow like `guard` and `stun` and sends damage back; `treasure` adds 20 damage at once.
 
@@ -44,7 +56,7 @@ A team (or the class) with no hearts left is knocked out and stands up at the ne
 
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. At 0:00 the game only rings and offers a button.
 
-The teacher can enter the answer of the class or of each team, typed or picked from the headings; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. Against teams the boss defends itself in 30% of the blows (`DEFEND` in `rules.js`): half dodged, half shielded.
+The teacher can enter the answer of the class or of each team, typed or picked from the options; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. Against teams the boss defends itself in 30% of the blows (`DEFEND` in `rules.js`): half dodged, half shielded.
 
 `content/sounds.js` names the recordings to play; anything not named there, or whose file is missing, uses a synthesised stand-in. The recordings in `sound/` are not in this public repository; the live copies are in the project files. `tools/sound.sh FOLDER` brings new WAV files in at an even level.
 
@@ -67,4 +79,4 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.

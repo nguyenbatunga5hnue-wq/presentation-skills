@@ -19,7 +19,7 @@ const plate = (k, id) => A.has('intro/' + k) ? `<div class="scene" style="backgr
 /* screens */
 Object.assign(V, {
   unlock(id) {
-    const b = boss(id), p = packOf(id), k = p.predator, w = W.weapons[k], z = questOf(id), f = fx || {}, top = bar('Mở khoá vũ khí', { back: 'go:map', label: 'Về bản đồ' }), learn = btn('go:tent:' + id, 'Xem lại cách làm');
+    const b = boss(id), p = packOf(id), k = p.predator, w = W.weapons[k], z = questOf(id), f = fx || {}, top = bar('Mở khoá vũ khí', { back: 'go:map', label: 'Về bản đồ' }), learn = p.tent ? btn('go:tent:' + id, 'Xem lại cách làm') : '';
     if (hasWeapon(id)) return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>${embers(34)}
       <div class="wake">${A.weapon(k)}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${w.name}</h2><p>${w.skill}</p><p class="pw">Chiêu một lần mỗi trận: ${w.power}</p></div><div class="flash"></div></div>
       <div class="cfoot">${btn('quest:again', 'Làm lại câu hỏi phụ')}${btn('go:prep:' + id, 'Trang bị, đi gặp boss', 'go')}</div></div>`;
@@ -34,7 +34,7 @@ Object.assign(V, {
       <div class="foot">${done ? btn('unside', 'Bấm nhầm, chọn lại') : learn + btn('byhand', 'Mở bằng tay')}${btn('nextside', ok && last ? 'Khai mở vũ khí' : ok ? 'Quái tiếp theo' : 'Câu tiếp', 'go', done ? '' : 'disabled')}</div>`;
   },
   tent(id) {
-    const p = packOf(id), n = room.n, s = p.tent.steps;
+    const p = packOf(id), n = room.n; if (!p.tent) return V.unlock(id); const s = p.tent.steps;
     return `${A.scene('hall')}${bar(boss(id).type, { back: 'go:unlock:' + id, label: 'Về câu hỏi' })}<div class="teach"><div class="steps">${s.map((t, i) => btn('tstep:' + i, `${i + 1}. ${t.h}`, i === n ? 'on' : i < n ? 'past' : '')).join('')}</div><div class="panel lesson"><p>${s[n].t}</p><div class="eg">${fmt(p.tent.eg, n + 1)}</div><div class="eg">${fmt(p.tent.src, n + 1)}</div></div></div><div class="foot">${btn('tstep:' + (n - 1), 'Quay lại', '', n ? '' : 'disabled')}${n === s.length - 1 ? btn('go:unlock:' + id, 'Vào câu hỏi phụ', 'go') : btn('tstep:' + (n + 1), 'Bước tiếp', 'go')}</div>`;
   }
 });

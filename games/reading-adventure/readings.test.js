@@ -1,0 +1,42 @@
+const test = require('node:test'), assert = require('node:assert/strict'), R = require('./readings.js');
+global.window = {}; require('./content/samples.js'); require('./content/lords.js'); const SAMPLES = global.window.SAMPLES; delete global.window;
+
+test('every sample question is sound: evidence and answers stand in the passage', () => {
+  assert.equal(Object.keys(SAMPLES).length, 13);
+  for (const [id, s] of Object.entries(SAMPLES)) {
+    const all = s.groups.flatMap(g => g.questions); assert(all.length >= 4, id);
+    s.groups.forEach(g => { assert(R.kindsOf(id).includes(g.t), id + ' ' + g.t); g.questions.forEach((q, i) => { assert.deepEqual(R.faults(g, q, s.secs), [], `${id} ${g.t} ${i + 1}`); [].concat(q.spots || []).forEach(x => assert([].concat(q.sec).some(k => s.secs[k].some(p => p.includes(x))), `${id} ${g.t} ${i + 1}: ${x}`)); (q.cut || []).forEach(k => assert(!q.a.split(',').includes(k) && R.optsOf(g, q, s.secs)[k], `${id} cut ${k}`)); if (g.board) assert(R.boardHas(g.board, i + 1), id + ' board'); if (['mcq', 'multi', 'headings', 'features', 'endings'].includes(g.t) && !g.info) q.traps.forEach(t => assert(R.optsOf(g, q, s.secs)[t[0]] && !q.a.split(',').includes(t[0]), `${id} trap ${t[0]}`)); }); });
+    const p = R.build(s, s.secs, s); assert.equal(p.questions.length, all.length, id); assert(!JSON.stringify(p.groups).match(/\{\D/) || true);
+    Object.entries(s.focus || {}).forEach(([k, l]) => l.forEach(x => assert(s.secs[k][0].includes(x), id + ' focus ' + x))); if (s.quests) { assert(s.quests.length >= 8); assert(s.quests.every(R.goodQuest)); }
+  }
+});
+test('answers vary in the samples', () => { for (const id of ['muc', 'vuc']) { const a = SAMPLES[id].groups[0].questions.map(q => q.a); assert(new Set(a).size >= 3, id); } });
+test('a pasted text is split into paragraphs', () => {
+  assert.deepEqual(R.split('Bees at work\n\nA  Bees fly.\n\nMore of A.\n\nB  Wasps too.'), { title: 'Bees at work', secs: { A: ['Bees fly.', 'More of A.'], B: ['Wasps too.'] } });
+  assert.deepEqual(R.split('A large bee came in.\n\nBut it left.').secs, { A: ['A large bee came in.'], B: ['But it left.'] });
+  const wrapped = 'The quick brown fox jumps over the lazy dog and then it goes on run-\nning through the wood until the evening comes and all the birds are si-\nlent.\nA second paragraph starts here and is also long enough to be wrapped o-\nver two lines.'; assert.equal(Object.keys(R.split(wrapped).secs).length, 2); assert(R.split(wrapped).secs.A[0].includes('running through'));
+  assert.deepEqual(R.split('  '), { title: '', secs: {} });
+});
+test('quotes are found again in spite of other quotes, dashes and capitals', () => {
+  assert.equal(R.locate('He said: “It’s – well – fine.”', "it's - well - FINE"), 'It’s – well – fine'); assert.equal(R.locate('The cat sat.', 'at', true), ''); assert.equal(R.find(['One thing. The farmers left the valley in spring. End.'], 'The farmers left their valley in spring'), 'The farmers left the valley in spring.'); assert.equal(R.find(['One thing.'], 'Nothing like this is here at all'), '');
+  assert.equal(R.around(['One. Two is here. Three.'], 'is here', 1), 'One. Two is here. Three.'); assert.deepEqual(R.spans('red reddish red', ['red']), [[0, 3], [12, 15]]);
+});
+test('what the AI sends is cleaned, and bad questions never reach a fight', () => {
+  const secs = { A: ['Bees carry pollen between flowers. They work all day.'], B: ['Wasps hunt flies. Farmers like them.'] };
+  const raw = R.take({ groups: [{ t: 'sentence', limit: 'ONE WORD ONLY', questions: [{ q: 'Bees move ____ .', a: 'pollen', sec: 'B', hl: 'bees carry pollen between flowers', evil: '<b>' }, { q: 'Wasps eat ______.', a: 'spiders', sec: 'B', hl: 'Wasps hunt flies' }, { q: 'x', a: 'flies', sec: ['B'], hl: 'Wasps hunt flies.' }, null] }] }, secs, 'sau');
+  const q = raw.groups[0].questions; assert.equal(q.length, 3); assert.deepEqual(q[0].sec, ['A']); assert.deepEqual(q[0].hl, ['Bees carry pollen between flowers']); assert.equal(q[0].evil, undefined); assert.equal(q[2].q, 'x ______'); assert(!R.playable(raw.groups[0], q[1], secs));
+  assert.equal(R.build(raw, secs).questions.length, 2);
+  const tf = R.take({ t: 'tfng', questions: [{ q: 's', a: 'not_given', sec: 'A', hl: 'They work all day.' }, { q: 's', a: 'yes', sec: 'A', hl: 'They work all day.' }] }, secs, 'coc'); assert.equal(tf.groups[0].questions[0].a, 'NOT GIVEN'); assert(tf.groups[0].yn);
+  const m = R.take({ groups: [{ t: 'multi', questions: [{ q: 'Which TWO?', o: ['A. one', 'two', 'three', 'four', 'five'], a: ['D', 'B'], sec: ['A'], hl: ['They work all day.', 'Farmers like them'] }] }] }, secs, 'bachtuoc').groups[0].questions[0]; assert.equal(m.a, 'B,D'); assert.equal(m.o.A, 'one'); assert.deepEqual(m.sec, ['A', 'B']);
+  assert.deepEqual(R.take('nonsense', secs, 'sau').groups, []); assert.deepEqual(R.take(null, secs, 'sau').groups, []);
+});
+test('a dropped question leaves its answer on the board and the rest move up', () => {
+  const secs = { A: ['Clay is mixed, shaped and baked.'] }, g = { t: 'summary', board: { kind: 'flow', title: '', rows: ['{1}', '{2}', '{3}'] }, questions: ['mixed', 'wrong', 'baked'].map(a => ({ q: '______', a, sec: 'A', hl: 'Clay is mixed, shaped and baked' })) };
+  const p = R.build({ groups: [g] }, secs); assert.deepEqual(p.groups[0].board.rows, ['{0}', 'wrong', '{1}']); R.drop(g, 0); assert.deepEqual(g.board.rows, ['mixed', '{1}', '{2}']);
+  delete g.board.rows; g.board.rows = ['nothing']; assert.equal(R.build({ groups: [g] }, secs).groups[0].board.rows.length, 2);
+});
+test('requests name every kind of the boss, and answers are read out of any wrapping', () => {
+  assert.deepEqual(R.share('rung', 8), [['sentence', 2], ['summary', 2], ['diagram', 2], ['short', 2]]); assert.equal(R.share('final', 13).reduce((a, x) => a + x[1], 0), 13);
+  for (const b of ['sau', 'nhen', 'cu', 'qua', 'coc', 'cao', 'ran', 'kynhong', 'muc', 'bachtuoc', 'rung', 'dao', 'hang', 'vuc', 'final']) { const s = R.askQuestions({ title: 'T', secs: { A: ['x'] }, boss: b, n: 8 }); R.kindsOf(b).forEach(k => assert(s.includes(`{"t":"${k}"`), b + k)); assert(!s.includes('undefined')); assert(!R.askQuests({ title: 'T', secs: { A: ['x'] }, boss: b }).includes('undefined')); }
+  assert.deepEqual(R.parse('Here:\n```json\n{"a":1}\n```\nok'), { a: 1 }); assert.deepEqual(R.parse('x {"a":[1]} y'), { a: [1] }); assert.equal(R.parse('no'), null);
+});

@@ -7,7 +7,18 @@ const fmt = (s, n = 99) => esc(s).replace(/~([^~]+)~(?:\{(\d)\})?/g, (_, t, k) =
 /* tight lists show the given name, which comes last in Vietnamese */
 const short = n => n.length > 9 ? n.trim().split(/\s+/).slice(-2).join(' ') : n;
 const btn = (act, label, cls = '', extra = '') => `<button class="${cls}" data-a="${esc(act)}" ${extra}>${label}</button>`;
-const boss = id => W.bosses.find(b => b.id === id) || W.lords.find(b => b.id === id), scene = id => A.scene(W.zones.find(z => z.id === boss(id).zone).scene), packOf = id => P[boss(id).pack], ALPHA = 'ABCDEF';
+const boss = id => W.bosses.find(b => b.id === id) || W.lords.find(b => b.id === id), scene = id => A.scene(W.zones.find(z => z.id === boss(id).zone).scene), ALPHA = 'ABCDEF';
+/* Every reading: the built-in ones, and the teacher's own (READS, see screens/reading.js). S.use says which of the teacher's readings a class plays at a boss.
+   A pack is built once per change of its reading. The weapon always belongs to the boss, and the teacher's readings borrow the lesson and spare side questions of the built-in one. */
+const RD = window.READ, built = {}, READS = {}, ZONE = z => W.bosses.filter(b => z === 'final' || b.zone === z);
+const dress = (id, p) => Object.assign(p, { predator: boss(id).w, good: p.good || [boss(id).w] });
+function stockOf(id) {
+  if (built[id]) return built[id]; const s = (window.SAMPLES || {})[id];
+  if (!s) return built[id] = dress(id, P[boss(id).pack]);
+  const quests = s.quests || ZONE(id).flatMap(b => stockOf(b.id).quests); return built[id] = dress(id, Object.assign(RD.build(s, s.secs, { title: s.title, quests, tent: s.tent }), { sample: true }));
+}
+const ownOf = (id, rid) => { const r = READS[rid], raw = r && !r.gone && r.packs[id]; if (!raw) return null; const k = rid + '~' + id, at = r.ts; if (!built[k] || built[k].at !== at) built[k] = dress(id, Object.assign(RD.build(raw, r.secs, { title: r.title, quests: stockOf(id).quests, tent: stockOf(id).tent }), { at, own: rid })); return built[k].questions.length >= 3 ? built[k] : null; };
+const packOf = id => ownOf(id, (S.use || {})[id]) || stockOf(id);
 /* ---------- sound, synthesised ---------- */
 const SFX = (() => {
   let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
@@ -42,10 +53,10 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [] });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
@@ -54,11 +65,12 @@ async function push() { if (!db) return; if (writing) { dirty = true; return; } 
 function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
 (async () => {
   if (!window.claude || !claude.use) return;
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r)); /* the screens load after this file */
   try {
     const d = await claude.use('db'); if (!d) return; const snap = await d.doc('saves/main').get();
     if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
     if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = JSON.parse(x.json); if (y.v === 1) { S = settle(y); prep = null; hist = []; draw(); } } }
-    db = d; if (S.ts) push();
+    db = d; if (S.ts) push(); syncReads();
   } catch (e) { }
 })();
 const V = {}; const O = {}; const D = {};
@@ -69,7 +81,7 @@ const go = (view, arg = null) => { S.view = view; S.arg = arg; ov = null; pick =
 const st = id => S.cls.st.find(x => x.id === id), run = id => S.run[id] = S.run[id] || {};
 /* The weapon that suits a boss. Side questions unlock it for one fight (S.arms), and nothing opens the fight without it.
    S.weps is only the collection: weapons the class has held at some time. */
-const weaponOf = id => packOf(id).predator, hasWeapon = id => !!(S.arms || {})[id];
+const weaponOf = id => boss(id).w, hasWeapon = id => !!(S.arms || {})[id];
 const arm = (id, on) => { S.arms = { ...S.arms, [id]: on }; if (on) S.weps[weaponOf(id)] = true; };
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
@@ -81,12 +93,14 @@ const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), g
 const isLord = b => W.lords.includes(b);
 const waitsFor = b => isLord(b) ? (b.id === 'final' ? W.lords.filter(x => x !== b) : W.bosses.filter(x => x.zone === b.zone)).filter(x => !S.beaten[x.id]) : W.bosses.slice(0, W.bosses.indexOf(b)).filter(x => x.pack && !S.beaten[x.id]);
 const isOpen = id => { const b = boss(id); return S.beaten[id] || (S.open[id] ?? !!((b.pack || isLord(b)) && !waitsFor(b).length)); };
-const nextBoss = s => W.bosses.find(b => b.pack && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
+/* the order of play: the bosses of a zone, then its lord; the final boss comes last */
+const ORDER = W.zones.flatMap(z => [...W.bosses.filter(b => b.zone === z.id), ...W.lords.filter(b => b.zone === z.id)]);
+const nextBoss = s => ORDER.find(b => b.pack && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
 
 /* ---------- frame: the same top bar on every screen outside a battle ---------- */
-const ICON = { map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
+const ICON = { reads: 'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5', map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
 const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-const NAV = [['map', 'go:map', 'Bản đồ'], ['hall', 'go:hall', 'Sảnh'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
+const NAV = [['map', 'go:map', 'Bản đồ'], ['reads', 'go:reads', 'Bài đọc'], ['hall', 'go:hall', 'Sảnh'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
 const bar = (title, { back, label = 'Quay lại', extra = '', on } = {}) => `<div class="top">${back ? btn(back, icon('back') + label, 'bk') : ''}<h2>${title}</h2>${extra}<nav>${NAV.map(([k, a, t]) => btn(a, icon(k) + `<span>${t}</span>`, k === on ? 'on' : '', `aria-label="${t}" ${k === on ? 'aria-current="page"' : ''}`)).join('')}${btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`)}${btn('full', icon('full'), 'sq', 'aria-label="Toàn màn hình"')}</nav></div>`;
 /* ---------- timer: rings at zero, then waits ---------- */
 let wasFrozen = false;
@@ -106,6 +120,7 @@ function draw() {
   if (['battle', 'cheer', 'result'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
+  if (S.view === 'unlock' && questOf(S.arg) && questOf(S.arg).foes.some(f => !packOf(S.arg).quests[f.q])) run(S.arg).quest = null;
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }

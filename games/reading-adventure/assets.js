@@ -11,6 +11,7 @@ const G = {
   weapon: { name: 'Vũ khí', where: 'Sảnh luyện tập, trận đấu, bộ sưu tập, phần thưởng', w: 1024, h: 1024, alpha: true },
   predator: { name: 'Thiên địch lao vào boss', where: 'Trận đấu, và trong phần giới thiệu vũ khí', w: 1024, h: 1024, alpha: true },
   hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 700, h: 600, alpha: true },
+  skill: { name: 'Chiêu của anh hùng', where: 'Trận đấu, khi từng đội tung chiêu', w: 768, h: 768, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
   intro: { name: 'Giới thiệu vũ khí', where: 'Trước câu hỏi phụ, khung 16:8', w: 1600, h: 800, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
@@ -85,6 +86,9 @@ const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it,
 const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'red scarf and headband, wooden sword'], ['b', 'B', 'green cloak, feathered hat, bow'], ['b1', 'B+', 'horned helmet, lantern staff'], ['a', 'A', 'steel armour, silver crown, sword and shield'], ['a1', 'A+', 'crystal antlers, magic staff'], ['s', 'S', 'wings, halo and golden crown']];
 [['meo', 'Mèo', 'cat'], ['tho', 'Thỏ', 'rabbit'], ['gau', 'Gấu', 'bear'], ['huou', 'Hươu', 'deer'], ['cu', 'Cú', 'owl'], ['cho', 'Chó', 'dog'], ['ech', 'Ếch', 'frog'], ['chuot', 'Chuột', 'mouse']
 ].forEach(([k, t, d]) => RANK.forEach(([r, name, wear], i) => add(`hero/${k}-${r}`, `${t}, rank ${name}`, `small ${d} adventurer holding a book, wearing ${wear}${i ? `. Same character as hero/${k}-c` : ''}`, { optional: i > 0 })));
+/* Poses of a hero, all cut from one sheet at the scale of its standing picture. Without them the standing picture is bent and moved. */
+const MOVES = [['wind', 'lấy đà', 'gathering strength before the attack'], ['attack', 'tung chiêu', 'the strongest moment of the attack'], ['hit', 'trúng đòn', 'thrown back by a blow'], ['ko', 'gục', 'lying knocked out'], ['win', 'ăn mừng', 'jumping for joy']];
+['meo', 'tho', 'gau', 'huou', 'cu', 'cho', 'ech', 'chuot'].forEach(k => { MOVES.forEach(([p, t, d]) => add(`hero/${k}-c-${p}`, `${list['hero/' + k + '-c'].title}, ${t}`, `Same character as hero/${k}-c, ${d}`, { optional: true })); add('skill/' + k, `Chiêu của ${list['hero/' + k + '-c'].title.split(',')[0]}`, 'the attack effect alone, no character', { optional: true }); });
 
 [['title', 'Màn mở đầu', 'epic view of floating islands under a red moon, open space in the upper middle for the title', true], ['hall', 'Sảnh luyện tập', 'inside a warm candle-lit stone training hall'], ['forest', 'Đấu trường Rừng Rậm', 'dark pine forest clearing with a stone circle'], ['swamp', 'Đấu trường Đảo Sương Mù', 'misty teal swamp with wooden platforms'], ['cave', 'Đấu trường Hang Đá', 'volcanic cave with lava light'], ['abyss', 'Đấu trường Vực Sâu', 'deep-sea cavern with purple corals and glowing jellyfish'], ['cathedral', 'Đấu trường Đại Sảnh', 'black gothic cathedral interior with a red round window']
 ].forEach(([k, t, d, optional]) => add('scene/' + k, t, d + '. No characters. Calm, darker lower third where the game puts its panels.', { optional: !!optional }));

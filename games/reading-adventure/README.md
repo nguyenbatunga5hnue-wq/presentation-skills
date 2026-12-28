@@ -26,6 +26,10 @@ Each weapon has a power, used once per fight by the class or by each team while 
 
 After the marking the right answers land first, then the boss strikes back by itself at the teams that were wrong. It waits while an explanation is open. The timer and the next question always stay with the teacher.
 
+In the team modes the right answers strike one team after another, each hero with the move of its animal (`skills` in `world.js`, `MOVE` in `anim.js`); in the solo mode the class leaps in together. "The show" in `battle.js` only acts out what `rules.js` has already worked out, so the teacher can skip it at any moment.
+
+A team (or the class) with no hearts left is knocked out and stands up at the next question with one heart. Missing that question puts it out of the fight. The teacher can bring it back with a chosen number of hearts (`revive` on the question's record); teams that are out do not weigh on the others.
+
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. At 0:00 the game only rings and offers a button.
 
 The teacher can enter the answer of the class or of each team, typed or picked from the headings; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. Against teams the boss defends itself in 30% of the blows (`DEFEND` in `rules.js`): half dodged, half shielded.
@@ -43,6 +47,7 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `rig.js` moves a boss part by part: `RIGS` lists the parts, their joints and place on a 1024 grid, and the pictures are `art/part/<id>-*`. `sau` and `kynhong` have one; the other bosses still use the strips.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
 - Heroes: one tight crop per rank, all seven cut from one sheet at one scale. The game sizes them against rank C, so replace a species as a whole set.
+- Heroes move with `anim.js` too. Optional pose pictures `hero/<animal>-c-wind`, `-attack`, `-hit`, `-ko` and `-win` are swapped in during those moves, and `skill/<animal>` replaces the effect sheet of its attack.
 - `scene/page` is the frame of the reading sheet (stretched between its corners) and `scene/library` the picture behind it; without them the old parchment shows.
 - The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
 - `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.

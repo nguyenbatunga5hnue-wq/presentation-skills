@@ -31,12 +31,32 @@ test('time up: the boss strikes once, and not again for the same question', () =
   assert.equal(solo([q({ done: false, late: true }), q(todo)]).hearts, 4); const d = solo([miss(20, { late: true }), q(todo)]); assert.equal(d.hearts, 4); assert.equal(d.per[0].counter, 'none'); });
 test('a guard bonus blocks one counterattack', () => {
   const d = solo([miss(15, { bonus: [{ k: 'guard' }] }), miss(15), q(todo)]); assert.equal(d.per[0].counter, 'blocked'); assert.equal(d.per[1].counter, 'pending'); });
-test('no hearts left loses, the rest can still be played', () => { const d = solo([miss(20, { star: true, shield: 'fail' }), miss(20, { shield: 'fail' }), miss(20, { shield: 'fail' }), q(), q(todo)]); assert.equal(d.over, 'lose'); assert.equal(d.left, 1); });
+const down = [miss(20, { star: true, shield: 'fail' }), miss(20, { shield: 'fail' }), miss(20, { shield: 'fail' })];
+test('class: no hearts left is a knock-out, one more miss loses, the rest can still be played', () => {
+  let d = solo([...down, q(todo), q(todo)], { i: 2 }); assert.equal(d.ko, true); assert.equal(d.per[2].ko, true); assert.equal(d.over, null);
+  d = solo([...down, q(todo), q(todo)], { i: 3 }); assert.equal(d.hearts, 1); assert.equal(d.last, true); assert.equal(d.per[3].back, true);
+  d = solo([...down, q(), q(todo)], { i: 3 }); assert.equal(d.per[3].held, true); assert.equal(d.last, false); assert.equal(d.over, null);
+  d = solo([...down, miss(20), q(todo)], { i: 3 }); assert.equal(d.pending, true);
+  d = solo([...down, miss(20, { shield: 'fail' }), q(todo)], { i: 3 }); assert.equal(d.over, 'lose'); assert.equal(d.left, 1); assert.equal(solo([...down, miss(20, { shield: 'fail' }), q()], { i: 4 }).per[4].counter, 'none'); });
 test('evidence points count for MVP, not for the boss', () => { const d = solo([q({ evid: [3] }), q(todo)]); assert.deepEqual(d.mvp, [3]); assert.equal(d.max - d.hp, 200); });
 test('team: full round 45, star doubles, tank wrong waits for the counter', () => {
   assert.equal(tm([r(1, 1, 1)]).T[0].dmg, 45); assert.equal(tm([r(1, 1, 1, { star: [true] })]).T[0].dmg, 90); assert.equal(tm([r(1, 0, 1)]).pending, true); assert.equal(tm([r(0, 0, 1, { shield: 'fail' }), r(1, 1, 1, todo)]).T[0].hearts, 2); });
-test('team: at zero hearts it rests one round and returns with one', () => {
-  const d = tm([r(0, 0, 1, { star: [true], shield: 'fail' }), r(1, 1, 1), r(0, 1, 0, todo)]); assert.equal(d.per[1][0].resting, true); assert.equal(d.per[1][0].dmg, 0); assert.equal(d.T[0].hearts, 1); });
+const ko = r(0, 0, 0, { star: [true], shield: 'fail' }), bad = o => r(0, 0, 0, { shield: 'fail', ...o }), open = r(1, 1, 1, todo);
+test('team: knocked out, back at the next question with a last chance', () => {
+  let d = tm([ko, open, open], { i: 0 }); assert.equal(d.per[0][0].ko, true); assert.equal(d.T[0].ko, true); assert.equal(d.over, null);
+  d = tm([ko, open, open], { i: 1 }); assert.deepEqual([d.T[0].hearts, d.T[0].last, d.per[1][0].back], [1, true, true]);
+  d = tm([ko, r(1, 1, 1), open], { i: 1 }); assert.deepEqual([d.per[1][0].held, d.per[1][0].dmg, d.T[0].out, d.T[0].last], [true, 45, false, false]);
+  d = tm([ko, r(0, 0, 0), open], { i: 1 }); assert.equal(d.pending, true); });
+test('team: wrong again is out, no guard helps, and time running out waits for the marking', () => {
+  let d = tm([ko, bad({ bonus: [{ k: 'guard', who: 0 }] }), open], { i: 1 }); assert.deepEqual([d.per[1][0].out, d.T[0].out, d.fell, d.over], [true, true, true, 'lose']);
+  d = tm([ko, r(1, 1, 1, { late: true, done: false }), open], { i: 1 }); assert.equal(d.per[1][0].late, 'wait'); assert.equal(d.T[0].out, false);
+  assert.equal(tm([ko, r(1, 1, 1, { late: true }), open], { i: 1 }).T[0].out, false); assert.equal(tm([ko, bad({ late: true }), open], { i: 1 }).T[0].out, true); });
+test('the teacher revives a team, straight away or before a later question', () => {
+  let d = tm([ko, bad({ revive: [{ k: 0, h: 2, after: true }] }), open], { i: 1 }); assert.deepEqual([d.per[1][0].out, d.T[0].out, d.T[0].hearts, d.over], [true, false, 2, null]);
+  d = tm([ko, bad(), r(1, 1, 1), r(1, 1, 1, { done: false, revive: [{ k: 0, h: 3 }] })], { i: 3 }); assert.deepEqual([d.per[2][0].gone, d.per[2][0].dmg, d.per[3][0].revived, d.T[0].hearts, d.T[0].last], [true, 0, true, 3, false]); });
+test('a team that is out no longer weighs on the others, and cannot win a contest', () => {
+  const y = { s: 1, t: 1, f: 1 }, n = { s: 0, t: 0, f: 0 }, two = (a, b, o = {}) => ({ res: [a, b], done: true, bonus: [], move: 'atk', shield: 'fail', ...o }), rec = [two(y, n, { star: [false, true] }), two(y, n), ...ids(6).map(() => two(y, y))];
+  const both = m => tm(rec, { mode: m, w: ['dao', 'dao'], teams: [{}, {}], i: 7 }), d = both('team'); assert.equal(d.rate, 8 / 10); assert.equal(d.over, 'win'); assert.deepEqual(both('versus').best, [0]); });
 test('versus: one boss each, most damage wins, then hearts', () => {
   const two = (a, b, o = {}) => ({ res: [a, b], done: true, bonus: [], move: 'atk', ...o }), y = { s: 1, t: 1, f: 1 }, f = { s: 1, t: 1, f: 0 }, t0 = { s: 1, t: 0, f: 1 };
   const vs = rec => tm(rec, { mode: 'versus', w: ['dao', 'dao'], teams: [{}, {}] });

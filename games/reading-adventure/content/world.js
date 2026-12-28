@@ -120,6 +120,13 @@ window.WORLD = {
     recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' }
   },
   outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Áo choàng xanh, mũ lông vũ, cung', 'Mũ sừng và gậy đèn lồng', 'Giáp sắt, vương miện bạc, kiếm và khiên', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
+  /* each animal's own attack, in the order of ART.SPECIES. fx: effect sheet until art/skill/ has a picture; fly: the effect travels from the hero to the boss; how it moves is in anim.js */
+  skills: [
+    { name: 'Vuốt Bóng Đêm', fx: 'feral-claw', glow: '#c9566b' }, { name: 'Cú Dậm Trăng Rằm', fx: 'impact', glow: '#f3e3b8' },
+    { name: 'Địa Chấn', fx: 'earth', glow: '#d9a441' }, { name: 'Gạc Rừng Thiêng', fx: 'wood', glow: '#8fb04a' },
+    { name: 'Lưỡi Gió Đêm', fx: 'slash', glow: '#7f9be0', fly: 1 }, { name: 'Cuồng Phong Nanh', fx: 'mongoose-claw', glow: '#d8d8e0' },
+    { name: 'Sóng Đầm Lầy', fx: 'water', glow: '#4fc0b0', fly: 1 }, { name: 'Tia Chớp Nhỏ', fx: 'critical', glow: '#ffd34d' }
+  ],
   ranks: [['C', 0], ['C+', 5], ['B', 10], ['B+', 15], ['A', 20], ['A+', 24], ['S', 25]],
   sample: { name: 'Lớp mẫu', students: ['An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hà', 'Huy', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Minh', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Thảo', 'Trang', 'Vy'] }
 };

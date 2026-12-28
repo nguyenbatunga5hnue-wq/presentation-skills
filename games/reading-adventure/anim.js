@@ -30,17 +30,26 @@ const LIFE = {
   'enemy/3': { breath: [.03, 3.4], y: [[.045, 9, 9, 'edge']], float: [.02, 3], tic: 'shiver' },
   'enemy/4': { breath: [.05, 2.6], x: [[.04, 2.6, 1, 'top']], tic: 'hop' }
 };
+/* heroes: each animal stands in its own way */
+const HERO = {
+  meo: { breath: [.022, 2.2], x: [[.02, 1.5, 1.5, 'top']], tic: 'prowl' }, tho: { breath: [.035, 3.6], x: [[.012, 2.4, 1, 'top']], tic: 'hops' },
+  gau: { breath: [.045, 1.5], x: [[.014, .9, 1, 'top']], tic: 'stomp' }, huou: { breath: [.022, 2], x: [[.022, 1.2, 1, 'top']], tic: 'nod' },
+  cu: { breath: [.03, 2.2], y: [[-.03, 2.2, 0, 'edge']], float: [.018, 2.2], tic: 'flap' }, cho: { breath: [.04, 4.2], x: [[.02, 4.2, 1, 'low']], tic: 'prowl' },
+  ech: { breath: [.06, 2.6], tic: 'puffs' }, chuot: { breath: [.03, 5.5], x: [[.012, 6, 2, 'top']], tic: 'twitch' }
+};
+const heroOf = id => (/^hero\/([a-z]+)-/.exec(id) || [])[1], lifeOf = id => LIFE[id] || HERO[heroOf(id)] || { breath: [.03, 2.4], x: [[.02, 1.6, 1, 'top']], tic: 'hop' };
 const key = id => id.includes('/') ? id : 'boss/' + id, has = id => window.ART.has(id);
 const html = (id, h, state = 'idle', o = {}) => has(key(id))
-  ? `<div class="pup live ${o.cls || ''}" data-id="${id}" data-state="${state}" ${o.rage ? 'data-rage="1"' : ''} style="width:${h}px;height:${h}px"><canvas class="body"></canvas><canvas class="sparks"></canvas></div>`
+  ? `<div class="pup live ${o.cls || ''}" data-id="${id}" data-state="${state}" ${o.rage ? 'data-rage="1"' : ''} ${o.k ? `data-k="${o.k}"` : ''} style="width:${h}px;height:${h}px"><canvas class="body"></canvas><canvas class="sparks"></canvas></div>`
   : `<div class="pup ${o.cls || ''}" data-id="${id}" data-state="${state}" style="width:${h}px;height:${h}px"><div class="body">${ART.pic(key(id), 'pose')}</div></div>`;
 
 /* pictures, shrunk once to the size they are shown at */
 const imgs = {}, cut = {};
 const load = id => imgs[id] || (imgs[id] = Object.assign(new Image(), { src: ART.url(id) }));
-const sized = (id, R) => {
-  const k = id + R, im = load(id); if (cut[k] || !im.complete || !im.naturalWidth) return cut[k];
-  const c = document.createElement('canvas'); c.width = c.height = R; const g = c.getContext('2d'), s = R / max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+/* px: canvas pixels per picture pixel, for pictures that keep a common scale; without it the picture fills the square */
+const sized = (id, R, px) => {
+  const k = id + R + (px || ''), im = load(id); if (cut[k] || !im.complete || !im.naturalWidth) return cut[k];
+  const c = document.createElement('canvas'); c.width = c.height = R; const g = c.getContext('2d'), s = px || R / max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
   g.imageSmoothingQuality = 'high'; g.drawImage(im, (R - w) / 2, R - h, w, h); return cut[k] = c;
 };
 
@@ -68,7 +77,32 @@ const ACT = {
   /* a small monster: struck, knocked up, gone in a puff */
   die: { len: 1.9, f(t) { if (t < HIT + .32) return ACT.hit.f(t); const v = t - HIT - .32, u = ease(v, .3, .75); return { y: -.3 * bump(v, 0, .6), r: 40 * ease(v, 0, .7), sx: 1 - .55 * u, sy: 1 - .55 * u, white: .6 * u, dark: .3 * ease(v, 0, .3), a: 1 - u }; } }
 };
+/* Heroes. x and y are shares of the canvas square; D is the way to the target. Every cast lands at CAST seconds. */
+const CAST = .95, trip = (t, a, b, c, d) => ease(t, a, b) - ease(t, c, d), spin = (deg, c = .26) => { const q = deg * PI / 180; return { r: deg, x: -c * sin(q), y: -c + c * cos(q) }; };
+const MOVE = {
+  meo(t, D) { const gone = bump(t, .44, .74), u = trip(t, .42, .6, 1.25, 1.65), claw = bump(t, .78, 1.12); return { x: D.x * 1.06 * u, y: D.y * u - .16 * bump(t, .74, 1.1) - .1 * bump(t, 1.25, 1.65), a: 1 - .95 * gone, sy: 1 - .24 * bump(t, .05, .48) + .1 * claw, sx: 1 + .14 * bump(t, .05, .48) + .22 * bump(t, .4, .52), r: -10 * bump(t, .1, .46) + 34 * claw * (t < .95 ? -1 : 1) }; },
+  tho(t, D) { const u = trip(t, .32, .92, 1.15, 1.7), down = ease(t, .7, .93) * (1 - ease(t, 1.1, 1.2)); return { x: D.x * u, y: D.y * u - .95 * bump(t, .32, .98) - .35 * bump(t, 1.1, 1.7), sy: 1 - .34 * bump(t, .05, .36) + .22 * bump(t, .34, .7) - .3 * bump(t, .92, 1.12), sx: 1 + .22 * bump(t, .05, .36) + .22 * bump(t, .92, 1.12), r: 12 * bump(t, .35, .7) - 14 * down }; },
+  gau(t, D) { const u = trip(t, .55, .93, 1.25, 1.85), v = t - CAST; return { x: D.x * .86 * u, y: D.y * u - .38 * bump(t, .55, .95), z: 1 + .22 * trip(t, .1, .6, 1.1, 1.6), sy: 1 + .16 * trip(t, .05, .5, .82, .95) - (v > 0 ? .34 * exp(-6 * v) : 0), sx: 1 - .06 * trip(t, .05, .5, .82, .95) + (v > 0 ? .3 * exp(-6 * v) : 0), r: -16 * trip(t, .1, .5, .8, .95) + 10 * trip(t, .85, .95, 1.2, 1.5), buzz: v > 0 && v < .25 ? .012 : .004 * bump(t, .2, .6) }; },
+  huou(t, D) { const u = trip(t, .6, .94, 1.15, 1.7), paw = t < .58 ? sin(t * 26) * .022 : 0; return { x: D.x * 1.02 * u - .07 * bump(t, .3, .64) + paw, y: D.y * u - .05 * abs(sin(t * 18)) * bump(t, .6, .95), r: 20 * trip(t, .1, .4, 1, 1.25) - 16 * bump(t, .96, 1.3), sx: 1 + .18 * bump(t, .62, .96), sy: 1 - .08 * bump(t, .62, .96) }; },
+  cu(t, D) { const up = trip(t, .08, .5, 1.25, 1.75), beat = sin(t * 24) * bump(t, .05, 1.7), push = bump(t, .6, .95); return { x: D.x * .28 * up - .06 * bump(t, .5, .72) + .1 * push, y: D.y * .5 * up - .62 * up, sx: 1 + .12 * beat + .2 * push, sy: 1 - .07 * beat, wing: -.1 * beat, r: -14 * bump(t, .45, .72) + 18 * push }; },
+  cho(t, D) { const u = trip(t, .38, .9, 1.2, 1.7), w = t > .36 && t < 1.12 ? spin(360 * 3 * ease(t, .36, 1.12)) : { r: 0, x: 0, y: 0 }; return { x: D.x * u + w.x, y: D.y * u - .22 * bump(t, .38, .92) + w.y - .12 * bump(t, 1.2, 1.7), r: w.r - 12 * bump(t, .05, .36), sy: 1 - .16 * bump(t, .05, .36), sx: 1 + .08 * bump(t, .05, .36) }; },
+  ech(t, D) { const u = trip(t, .06, .5, 1.25, 1.75), puffed = trip(t, .42, .68, .7, .8), blow = bump(t, .7, 1.05); return { x: D.x * .36 * u - .05 * puffed + .07 * blow, y: D.y * .3 * u - .24 * abs(sin(PI * 2 * min(1, max(0, (t - .06) / .44)))) - .3 * bump(t, 1.25, 1.75), sx: 1 + .34 * puffed - .08 * blow, sy: 1 + .1 * puffed - .16 * blow, r: -10 * puffed + 16 * blow }; },
+  chuot(t, D) { const p = min(1, max(0, (t - .28) / .67)), seg = p * 4, zig = t < 1.02 ? (abs((seg % 2) - 1) - .5) * bump(p, -.05, 1.05) : 0, b = 1 - ease(t, 1.2, 1.6); return { x: D.x * 1.02 * p * b, y: D.y * p * b + .5 * zig * (seg > 0 ? 1 : 0), r: 14 * bump(t, .28, 1), sx: 1 + .26 * bump(t, .28, 1) - .1 * bump(t, .02, .28), sy: 1 - .14 * bump(t, .28, 1), buzz: .006 * bump(t, 0, .28) }; }
+};
+Object.assign(ACT, {
+  cast: { len: 1.9, f(t) { const a = (MOVE[heroOf(this.id)] || MOVE.meo)(t, this.to || { x: 1.2, y: -.15 }); a.pic = t < .06 ? '' : t < .62 ? 'wind' : t < 1.2 ? 'attack' : ''; a.white = .25 * bump(t, .3, .7); return a; } },
+  hurt: { len: 1.1, f(t) { return { x: -.12 * bump(t, 0, .9), r: spring(t, -16, 4, 11), sx: 1 + spring(t, .16), sy: 1 - spring(t, .2), white: .9 * exp(-10 * t), buzz: .012 * exp(-5 * t), pic: t < .7 ? 'hit' : '' }; } },
+  /* thrown up, falls on its back and stays down */
+  ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : .09 * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: .34 * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
+  down: { len: 0, f() { return ACT.ko.f.call(this, 9); } },
+  out: { len: 0, f() { return { ...ACT.ko.f.call(this, 9), dark: .72, a: .8 }; } },
+  rise: { len: 1.9, f(t) { const k = ACT.ko.f.call(this, 9), u = 1 - ease(t, .35, .8); return { x: k.x * u, y: k.y * u - .34 * bump(t, .8, 1.3) - .06 * bump(t, 1.35, 1.6), r: k.r * u, dark: k.dark * u, white: .75 * bump(t, .15, 1), sy: 1 + .1 * bump(t, .8, 1.1) - .14 * bump(t, 1.26, 1.45), pic: t < .5 ? 'ko' : t > .8 && t < 1.3 ? 'win' : '' }; } },
+  cheer: { len: 2, f(t) { return { y: -.26 * abs(sin(t * PI)), sy: 1 + .06 * sin(t * PI * 2), r: 5 * sin(t * PI * 2), pic: 'win' }; } }
+});
 const TIC = {
+  prowl: p => ({ sy: 1 - .09 * bump(p, 0, .5), sx: 1 + .05 * bump(p, 0, .5), x: .03 * sin(p * PI * 2) }), hops: p => ({ y: -.09 * abs(sin(p * PI * 2)), sy: 1 + .05 * sin(p * PI * 4) }),
+  stomp: p => ({ r: 4 * sin(p * PI * 4) * bump(p, 0, 1), y: -.015 * abs(sin(p * PI * 4)) }), nod: p => ({ r: 9 * bump(p, .1, .5) + 6 * bump(p, .55, .9) }),
+  puffs: p => ({ sx: 1 + .16 * bump(p, 0, .7), sy: 1 + .07 * bump(p, 0, .7), y: -.06 * bump(p, .7, 1) }), twitch: p => ({ buzz: .007 * bump(p, 0, 1), x: .05 * sin(p * PI * 4) * bump(p, 0, 1) }),
   hop: p => ({ y: -.09 * bump(p, .25, .7), sy: 1 - .12 * bump(p, 0, .28) + .08 * bump(p, .28, .6) - .12 * bump(p, .66, 1), sx: 1 + .09 * bump(p, 0, .28) + .1 * bump(p, .66, 1) }),
   snap: p => ({ bend: -.05 * bump(p, 0, .4) + .1 * bump(p, .36, .8), sx: 1 + .07 * bump(p, .36, .7), sy: 1 + .06 * bump(p, 0, .4) - .06 * bump(p, .4, .8) }),
   shiver: p => ({ buzz: .01 * bump(p, 0, 1), sy: 1 + .035 * bump(p, 0, 1) }),
@@ -104,9 +138,9 @@ const paintBits = (m, dt) => {
 const STEP = 2, mid = document.createElement('canvas');
 const paint = (m, t, dt) => {
   const L = m.life, R = m.R, rig = window.RIG && RIG.get(m.id), act = m.act && ACT[m.act.k], doing = m.act && m.act.k, since = m.act ? t - m.act.t : 0; let a = {}, live = 1;
-  if (act) { const u = t - m.act.t; m.pose = `${key(m.id)}-defeat`; m.jointed = !!rig; a = act.f.call(m, u); if (!act.len || m.act.k === 'defeat' && u > 1.7) live = 0; m.cues = m.cues.filter(([at, f]) => u < at || (f(), 0)); if (act.len && u > act.len && !['defeat', 'die'].includes(m.act.k)) { m.act = null; m.freed = t; } }
+  if (act) { const u = t - m.act.t; m.pose = `${key(m.id)}-defeat`; m.jointed = !!rig; a = act.f.call(m, u); if (!act.len || m.act.k === 'defeat' && u > 1.7 || m.act.k === 'ko' && u > .6) live = 0; if (m.act.k === 'cheer' && u > act.len) m.act.t = t; m.cues = m.cues.filter(([at, f]) => u < at || (f(), 0)); if (act.len && u > act.len && !['defeat', 'die', 'ko'].includes(m.act.k)) { m.act = null; m.freed = t; } }
   else if (L.tic && !rig) { const every = 4.6 + (m.seed % 1) * 2, p = ((t + m.seed * 9) % every) / .95; if (p < 1) a = TIC[L.tic](p); }
-  const src = rig || a.pic && has(`${key(m.id)}-${a.pic}`) && sized(`${key(m.id)}-${a.pic}`, R) || sized(key(m.id), R); if (!src) return false;
+  const src = rig || a.pic && has(`${key(m.id)}-${a.pic}`) && sized(`${key(m.id)}-${a.pic}`, R, m.px) || sized(key(m.id), R, m.px); if (!src) return false;
   const fast = m.rage ? 1.7 : 1, amp = (m.rage ? 1.25 : 1) * live, T = t * fast, W = m.cv.width, H = m.cv.height, x0 = R * SIDE, y0 = R * TOP, foot = y0 + R * FOOT, b = sin(T * L.breath[1]) * L.breath[0] * amp;
   const sx = (a.sx || 1) * (1 - b * .6), sy = (a.sy || 1) * (1 + b), g = m.cv.getContext('2d');
   if (rig) {
@@ -141,22 +175,26 @@ const tick = now => {
 const jolt = (m, px) => { const a = m.el.closest('.arena,.ped,.hunt'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
 const start = (m, what) => {
   const c = (m.life.fx || ['#ffd98a'])[0]; m.act = { k: what, t: clock }; m.cues = [];
-  if (still) { if (what === 'defeat' || what === 'dead') m.act.k = 'dead'; else m.act = null; return; }
+  if (still) { m.act = { defeat: 'dead', dead: 'dead', ko: 'down', down: 'down', out: 'out' }[what] ? { k: { defeat: 'dead', ko: 'down' }[what] || what, t: clock } : null; return; }
   if (what === 'hit') m.cues = [[HIT, () => { burst(m, m.crit); jolt(m, m.crit ? 13 : 7); }]];
   if (what === 'attack') m.cues = [[.52, () => { dust(m, 1.3); jolt(m, 12); }]];
   if (what === 'dodge') m.cues = [[.26, () => dust(m, .9)], [1.15, () => dust(m, .6)]];
   if (what === 'defeat') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 10); }], [1.15, () => burst(m)], [1.5, () => burst(m, 1)], [2.0, () => { dust(m, 1.5); souls(m, c); jolt(m, 14); }]];
+  if (what === 'ko') m.cues = [[0, () => burst(m)], [.62, () => dust(m, .7)]];
+  if (what === 'rise') m.cues = [[.1, () => souls(m, '#b8ff8f')], [1.3, () => dust(m, .5)]];
+  if (what === 'cast') m.cues = [[.3, () => dust(m, .4)]];
   if (what === 'die') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 7); }], [1.25, () => { burst(m); souls(m, '#ffd98a'); }]];
 };
 const mountOne = el => {
   if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;
   cv.width = R * (1 + SIDE * 2); cv.height = R * (TOP + 1.05); cv.style.cssText = `width:${h * (1 + SIDE * 2)}px;height:${h * (TOP + 1.05)}px;left:${-h * SIDE}px;top:${-h * TOP}px;transform-origin:50% ${(TOP + FOOT) / (TOP + 1.05) * 100}%`;
   sp.width = R * 2.2; sp.height = R * 1.7; sp.style.cssText = `width:${h * 2.2}px;height:${h * 1.7}px;left:${-h * .6}px;top:${h * FOOT - h * 1.7 * .82}px`;
-  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: LIFE[id] || { breath: [.03, 2.4], x: [[.02, 1.6, 1, 'top']], tic: 'hop' }, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
-  ['hit', 'attack', 'defeat'].forEach(p => has(`${key(id)}-${p}`) && load(`${key(id)}-${p}`)); if (el.dataset.state !== 'idle') start(m, el.dataset.state);
+  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: lifeOf(id), px: +el.dataset.k * R / h || 0, seed: [...(id + (el.dataset.k ? [...document.querySelectorAll('.pup')].indexOf(el) : ''))].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
+  (heroOf(id) ? ['wind', 'attack', 'hit', 'ko', 'win'] : ['hit', 'attack', 'defeat']).forEach(p => has(`${key(id)}-${p}`) && load(`${key(id)}-${p}`)); if (el.dataset.state !== 'idle') start(m, el.dataset.state);
   m.drawn = paint(m, clock, 0); if (still) { const again = n => { if (!m.drawn && n) setTimeout(() => { m.drawn = paint(m, 0, 0); again(n - 1); }, 120); }; again(80); return; } live.add(m); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); }
 };
 const mount = root => root.querySelectorAll('.pup').forEach(mountOne);
-const play = (el, what) => { mountOne(el); if (el._m) { start(el._m, what); if (still) paint(el._m, 0, 0); } };
-window.ANIM = { html, mount, play, key };
+/* to: where a hero's attack goes, in squares of its own canvas */
+const play = (el, what, to) => { mountOne(el); if (el._m) { el._m.to = to; start(el._m, what); if (still) paint(el._m, 0, 0); } };
+window.ANIM = { CAST, html, mount, play, key };
 }

@@ -4,3 +4,5 @@ content/packs.js
 art/**/*.webp
 art/**/*.png
 img/fog-*.webp
+# recordings are private too
+sound/

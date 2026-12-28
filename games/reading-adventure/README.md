@@ -7,7 +7,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `content/world.js` | Map, bosses, weapons, training rooms, ranks, sample class |
 | `content/packs.js` | One question pack per boss. **Not committed**: this repository is public and packs hold test questions. The live copy is in the project files, `reading-adventure/content/packs.js` |
 | `rules.js` | Damage, hearts, bonuses, results. No page code, tested by `node --test` |
-| `content/sounds.js` | Recorded sounds, once there are any |
+| `content/sounds.js` | Which recording plays at which moment, how loud, and what still has none |
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |
 | `screens/*.js` | One file per screen, each adding to `V`, `O` and `D` |
 | `start.js` | Clicks, keys, fitting to the screen |
@@ -22,7 +22,7 @@ Progress is one JSON object: browser storage always, plus the artifact's `db` (`
 
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. The teacher sets off every step, including the boss's own attacks: at 0:00 the game only rings and offers a button.
 
-`content/sounds.js` names the recordings to play; anything not named there uses a synthesised stand-in.
+`content/sounds.js` names the recordings to play; anything not named there, or whose file is missing, uses a synthesised stand-in. The recordings in `sound/` are not in this public repository; the live copies are in the project files. `tools/sound.sh FOLDER` brings new WAV files in at an even level.
 
 ## Illustrations
 

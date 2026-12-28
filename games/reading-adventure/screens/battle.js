@@ -125,26 +125,26 @@ const bossTurn = (was, key) => {
   const heal = on.reduce((a, y) => a + y.healed, 0); return heal ? { heal, was: was.hp } : { atk: 1, lost: on.some(y => y.lost) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
-const noise = f => { const all = f.T || [f]; if (all.some(x => x.lost || x.atk && !x.shield)) SFX.roar(); else if (all.some(x => x.shield)) SFX.shield(); else SFX.heal(); };
+const noise = (f, counter) => { const all = f.T || [f]; if (all.some(x => x.lost || x.atk && !x.shield)) sndBoss(S.battle.boss, { counter, lost: f.lost || all.some(x => x.lost) }); if (all.some(x => x.shield)) cue('shield', IMPACT); if (all.some(x => x.heal)) SFX.heal(); };
 Object.assign(D, {
   arm(id) { const n = S.cls.st.length - prep.out.length; if (!n) return toast('Cần ít nhất một em có mặt.'); prep.w = prep.mode === 'solo' ? [prep.w && prep.w[0]] : prep.teams.map((t, i) => prep.w && prep.w[i]); prep.at = 0; go('arm', id); },
   backprep: id => go('prep', id),
   armteam(k) { prep.at = +k; draw(); },
   take(w) {
-    if (!S.weps[w] && !twice('w' + w, 'Vũ khí này chưa học hoặc chưa nhận.')) return; S.weps[w] = true; prep.w[prep.at] = w; save(); if (!R.isGood(packOf(S.arg), w)) toast('Boss kháng vũ khí này, sát thương giảm 20%.');
+    if (!S.weps[w] && !twice('w' + w, 'Vũ khí này chưa học hoặc chưa nhận.')) return; S.weps[w] = true; prep.w[prep.at] = w; SFX.lock(); save(); if (!R.isGood(packOf(S.arg), w)) toast('Boss kháng vũ khí này, sát thương giảm 20%.');
     if (prep.mode !== 'solo') { const n = prep.teams.findIndex((t, i) => !prep.w[i]); if (n >= 0) prep.at = n; } draw();
   },
   start(id) {
     const p = packOf(id), present = S.cls.st.map(s => s.id).filter(x => !prep.out.includes(x)), grp = prep.mode !== 'solo'; if (!prep.w || prep.w.some(w => !w) || !present.length) return;
     S.battle = { v: 2, boss: id, mode: prep.mode, present, teams: grp ? prep.teams : [], w: grp ? prep.w : prep.w[0], i: 0, phase: 'boss', special: 0, fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, ...(grp ? { res: prep.teams.map(() => ({ s: 1, t: 1, f: 1 })), star: prep.teams.map(() => false) } : { wrong: [], evid: [], star: false }) })) };
-    hist = []; setT(60); SFX.roar(); fx = grp && prep.mode === 'versus' ? { T: prep.teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
+    hist = []; setT(60); SFX.intro(); fx = grp && prep.mode === 'versus' ? { T: prep.teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
   },
   star(k) { const { b } = cur(); if (starGone(b, k)) return toast('Ngôi sao đã dùng ở câu trước.'); const on = !starOn(b, k); mut((b, r) => { b.rec.forEach(x => { if (b.mode === 'solo') x.star = false; else x.star[k] = false; }); if (b.mode === 'solo') r.star = on; else r.star[k] = on; }); if (on) SFX.star(); },
   open() { if (cur().r.skip) return toast('Câu này đang được bỏ qua.'); fx = { open: 1 }; mut(b => b.phase = 'ask'); SFX.open(); },
   shut: () => mut(b => b.phase = 'boss'),
   /* only shown at 0:00, and only the teacher sets it off */
   late() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.late = true; r.move = move; b.phase = 'late'; fx = bossTurn(d, 'late'); noise(fx); save(); draw(); },
-  reveal() { T.run = false; mut(b => b.phase = 'mark'); SFX.ding(); },
+  reveal() { T.run = false; mut(b => b.phase = 'mark'); SFX.lock(); },
   back: () => { pick = null; mut(b => b.phase = 'ask'); },
   role: (k, z) => mut((b, r) => r.res[k][z] = r.res[k][z] ? 0 : 1),
   who(id) {
@@ -156,14 +156,14 @@ Object.assign(D, {
   strike() {
     const { p, d: was, grp, vs } = cur(); pick = null; hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.done = true; b.phase = 'hit'; frozen = false; const d = R.derive(p, b), x = d.per[b.i];
     const f = (y, w) => y.dmg ? { hit: 1, dmg: y.dmg, crit: y.crit, star: y.star, was: w } : {}, dmg = grp ? x.reduce((a, y) => a + y.dmg, 0) : x.dmg;
-    fx = vs ? { T: x.map((y, k) => f(y, was.T[k].hp)) } : grp ? f({ dmg, crit: x.some(y => y.crit), star: x.some(y => y.star && y.dmg) }, was.hp) : f(x, was.hp); dmg ? SFX.hit() : SFX.no(); if (d.hp === 0 && !vs) SFX.win(); save(); draw();
+    fx = vs ? { T: x.map((y, k) => f(y, was.T[k].hp)) } : grp ? f({ dmg, crit: x.some(y => y.crit), star: x.some(y => y.star && y.dmg) }, was.hp) : f(x, was.hp); if (dmg) sndStrike([].concat(b.w).filter((w, k) => !grp || x[k].dmg), { crit: grp ? x.some(y => y.dmg && (y.crit || y.star)) : x.crit || x.star, fall: d.hp === 0 && !vs }); else cue('dodge', IMPACT); save(); draw();
   },
-  shield(x) { SFX.shield(); fx = { shield: 1 }; mut((b, r) => r.shield = x); },
-  counter() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = move; frozen = false; fx = bossTurn(d, 'counter'); noise(fx); save(); draw(); },
-  final() { const { d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; SFX.hit(); SFX.win(); save(); draw(); },
+  shield(x) { cue('shield', IMPACT); fx = { shield: 1 }; mut((b, r) => r.shield = x); },
+  counter() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = move; frozen = false; fx = bossTurn(d, 'counter'); noise(fx, true); save(); draw(); },
+  final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); save(); draw(); },
   fix: () => { pick = null; mut((b, r) => { r.done = false; r.shield = null; b.fin = false; b.phase = 'mark'; }); },
-  jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; pick = null; if (!S.battle.rec[i].done) setT(60); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; }); },
-  next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } go('result'); },
+  jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; if (!S.battle.rec[i].done) setT(60); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; }); },
+  next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } SFX.tap(); go('result'); },
   skip: () => { pick = null; mut((b, r) => { r.skip = !r.skip; b.fin = false; if (r.skip) { r.done = false; r.late = false; r.shield = null; if (b.mode === 'solo') r.star = false; else r.star = r.star.map(() => false); } b.phase = 'boss'; }); toast(S.battle.rec[S.battle.i].skip ? 'Câu này không tính. Máu boss đã giảm theo.' : 'Câu này được tính lại.'); },
   undo() { if (!hist.length) return; S.battle = JSON.parse(hist.pop()); pick = null; ov = null; save(); draw(); },
   explain() { T.run = false; ov = { t: 'explain', n: 0 }; draw(); },

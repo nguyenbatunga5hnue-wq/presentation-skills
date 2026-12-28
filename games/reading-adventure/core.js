@@ -24,8 +24,20 @@ const SFX = (() => {
     heal: () => [392, 494, 587].forEach((f, i) => tone(f, .7, { type: 'triangle', v: .13, at: .2 + i * .12 })), shield: () => { noise(.25, { f: 3000, v: .2, at: .1 }); tone(520, .5, { type: 'triangle', to: 780, v: .16, at: .1 }); }
   };
 })();
-/* a real recording named in content/sounds.js replaces the synthesised sound of the same name */
-for (const [k, src] of Object.entries(window.SOUNDS || {})) { const a = new Audio(src); a.preload = 'auto'; SFX[k] = () => { if (!S.mute) a.cloneNode().play().catch(() => { }); }; }
+/* moments that only a recording tells apart borrow a stand-in; an empty one stays silent */
+Object.assign(SFX, { lock: SFX.ding, turn: SFX.tap, chest: SFX.loot, unlock: SFX.loot, intro: SFX.roar, crit: SFX.hit, dodge: SFX.no, fall: SFX.win, counter: SFX.roar });
+/* recordings named in content/sounds.js play in place of the synthesised sounds of the same name.
+   With `land`, the loudest point of the recording falls that many seconds from now; stand-ins keep their own timing. */
+for (const [k, [file, v, peak]] of Object.entries(window.SOUNDS || {})) {
+  const a = new Audio(`sound/${file}.mp3`), synth = SFX[k]; a.preload = 'auto';
+  SFX[k] = land => { if (S.mute) return; if (a.error) return synth && synth(); setTimeout(() => { if (S.mute) return; const x = a.paused ? a : a.cloneNode(); x.volume = v; x.currentTime = 0; x.play().catch(() => { }); }, Math.max(0, ((land || 0) - peak) * 1000)); };
+}
+const cue = (k, land) => SFX[k] && SFX[k](land);
+/* the picture lands at .5 s (HIT in anim.js, .vfx in art.css) and a beaten boss drops at 2 s */
+const IMPACT = .5, FALL = 2;
+/* one blow: each weapon's own sound, three at most so a class of teams stays clear, then the blow itself */
+const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window.WEAPON_SOUND || {})[w] || W.fx[w]))].slice(0, 3).forEach((k, i) => cue(k, IMPACT + i * .09)); cue(crit ? 'crit' : 'hit', IMPACT); if (fall) cue('fall', FALL); };
+const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roar', IMPACT); cue(W.bossFx[id], IMPACT + .04); if (lost) cue('hurt', IMPACT + .12); };
 /* ---------- state and saving ---------- */
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
@@ -86,7 +98,7 @@ function draw() {
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
-  if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ'); }
+  if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }

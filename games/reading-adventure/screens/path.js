@@ -33,5 +33,5 @@ Object.assign(D, {
   foe(n) { foe = { n: +n }; draw(); },
   ans(i) { i = +i; let q, o; if (S.view === 'room') { const r = W.rooms.find(x => x.id === S.arg); q = r.quiz[room.n - r.teach.length]; o = room; } else { q = packOf(S.arg).monsters[foe.n]; o = foe; } if (o.pick === q.a) return; if (i === q.a) { o.pick = i; SFX.ding(); if (S.view === 'foes') { run(S.arg).mon[foe.n] = true; save(); } } else { o.bad = [...(o.bad || []), i]; SFX.no(); } draw(); },
   door(k) { const id = S.arg, r = run(id), kills = r.mon.filter(Boolean).length; if (k === 'fight') k = 'prep'; if (k === 'prep' && kills < 3 && !twice('prep' + id, 'Cửa boss mở khi hạ ít nhất 3 quái nhỏ.')) return; enter(k, id); },
-  openchest() { const c = $('.chest'); if (c.classList.contains('open')) return; c.classList.add('open'); c.outerHTML = A.chest(true); $('.chest').classList.add('open'); SFX.loot(); const id = S.arg; setTimeout(() => { run(id).chest = true; S.weps[packOf(id).predator] = true; save(); if (S.view === 'chest') draw(); }, 750); }
+  openchest() { const c = $('.chest'); if (c.classList.contains('open')) return; c.classList.add('open'); c.outerHTML = A.chest(true); $('.chest').classList.add('open'); SFX.chest(); const id = S.arg; setTimeout(() => { SFX.loot(); run(id).chest = true; S.weps[packOf(id).predator] = true; save(); if (S.view === 'chest') draw(); }, 750); }
 });

@@ -1,5 +1,16 @@
-/* Sounds. Without an entry the game plays a synthesised stand-in. To use a recording, put the file in sound/ and name it here:
-     hit: 'sound/hit.mp3'
-   Names: hit (class strikes), roar (boss strikes), heal (boss heals), shield, star (hope star on), open (question sheet comes up),
-   ding (answer shown), no, bell (time is up), win, lose, loot (bonus or weapon), spin, tap (any button). */
-window.SOUNDS = {};
+/* Sounds. name: [file in sound/, volume 0 to 1, seconds from its start to its loudest point].
+   The loudest point lets a blow be heard at the moment it is seen. A name that is missing here, or whose file does not load, plays a synthesised stand-in.
+   Still stand-ins: no (wrong answer), star (hope star on), open (question sheet comes up), spin (bonus wheel), lose (the class is beaten). */
+window.SOUNDS = {
+  /* buttons and progress */
+  tap: ['ui-click', .35, 0], ding: ['answer-correct', .7, 0], lock: ['lock-answer', .7, 0], turn: ['turn-change', .7, 0], bell: ['time-up', .9, 0],
+  loot: ['reward', .7, 0], chest: ['chest-open', .8, 0], unlock: ['region-unlock', .8, 0], step: ['step', .5, 0], win: ['victory', .9, 0],
+  /* the fight */
+  intro: ['boss-intro', .9, 0], hit: ['boss-hit', .7, .13], crit: ['critical', .9, .07], dodge: ['dodge', .8, .13], fall: ['boss-defeat', .9, .07],
+  roar: ['boss-attack', .8, .05], counter: ['counter', .8, .14], hurt: ['hit', .6, .11], shield: ['shield', .9, .21], heal: ['heal', .8, 0],
+  /* the weapon that strikes, the element the boss uses */
+  slash: ['slash', .7, .14], metal: ['metal', .7, .17], fire: ['fire', .7, .28], water: ['water', .7, .25], earth: ['earth', .8, .13], wood: ['wood', .8, .37], curse: ['curse', .8, .49],
+  'feral-claw': ['feral-claw', .7, .51], 'mongoose-claw': ['mongoose-claw', .7, .23], 'snake-fang': ['snake-fang', .7, .09], 'hound-scent': ['hound-scent', .7, .1], 'dolphin-sonic': ['dolphin-sonic', .45, .78]
+};
+/* weapons with a sound of their own; the others use the name of their effect sheet (fx in world.js) */
+window.WEAPON_SOUND = { nanhran: 'snake-fang', muicho: 'hound-scent', caheo: 'dolphin-sonic' };

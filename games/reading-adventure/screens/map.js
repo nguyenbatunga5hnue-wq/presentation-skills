@@ -89,7 +89,7 @@ Object.assign(V, {
 /* remember what the class has seen, so a newly opened or beaten place plays its moment exactly once */
 after.map = () => {
   paintCam(); if (S.arg) return; const now = {}; ALLB.forEach(b => { const s = stateOf(b); if (s !== 'shut') now[b.id] = s === 'done' ? 'd' : 'o'; });
-  if (S.seen && ALLB.some(b => now[b.id] && now[b.id] !== S.seen[b.id])) SFX.loot();
+  if (S.seen && ALLB.some(b => now[b.id] && now[b.id] !== S.seen[b.id])) SFX.unlock();
   if (JSON.stringify(S.seen) !== JSON.stringify(now)) { S.seen = now; save(); }
 };
 
@@ -102,7 +102,7 @@ Object.assign(D, {
   relock(id) { S.open[id] = false; save(); draw(); },
   /* the hero follows the glowing path, then the road to the boss opens */
   travel(id) {
-    const tk = $('.token'); if (walking || !tk || S.arg) return; const b = boss(id), from = boss(S.at || ''), i = W.bosses.indexOf(from), j = W.bosses.indexOf(b); let pts = [];
+    const tk = $('.token'); if (walking || !tk || S.arg) return; SFX.tap(); const b = boss(id), from = boss(S.at || ''), i = W.bosses.indexOf(from), j = W.bosses.indexOf(b); let pts = [];
     if (i >= 0 && j > i && W.bosses.slice(i + 1, j + 1).every(x => W.route[x.id])) W.bosses.slice(i + 1, j + 1).forEach(x => pts.push(...W.route[x.id], [x.x, x.y]));
     else pts = [[((from || { x: ISLE.home[0] }).x + b.x) / 2, Math.min((from || { y: ISLE.home[1] }).y, b.y) - 70], [b.x, b.y]];
     S.at = id; walking = true; paintCam();
@@ -110,7 +110,7 @@ Object.assign(D, {
     pts = [[parseFloat(tk.style.left) / MK, parseFloat(tk.style.top) / MK], ...pts.slice(0, -1), [b.x - 52, b.y]];
     const len = pts.map((p, k) => k ? Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0), all = len.reduce((x, y) => x + y, 0) || 1; let run = 0;
     tk.animate(pts.map((p, k) => ({ left: mpx(p[0]), top: mpx(p[1]), offset: Math.min(1, (run += len[k]) / all) })), { duration: Math.min(1900, 700 + all * 1.6), easing: 'ease-in-out', fill: 'forwards' });
-    setTimeout(end, Math.min(1900, 700 + all * 1.6) + 150);
+    const ms = Math.min(1900, 700 + all * 1.6); for (let t = 200; t < ms; t += 380) setTimeout(() => walking && cue('step'), t); setTimeout(end, ms + 150);
   },
   png: id => exportCard(st(id))
 });

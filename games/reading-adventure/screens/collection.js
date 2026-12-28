@@ -29,7 +29,7 @@ Object.assign(O, {
 Object.assign(D, {
   cx(k, v) { look[k] = v; draw(); },
   cxh(k, v) { look.hero = { ...look.hero, [k]: +v }; draw(); },
-  move(m) { const e = $('.ped .pup'); if (m === 'idle') return draw(); if (e.dataset.fell) { e.outerHTML = A.boss(look.boss, 268); ANIM.mount($('.ped')); } const n = $('.ped .pup'); ANIM.play(n, m); $('.ped').querySelectorAll('.vfx').forEach(x => x.remove()); n.insertAdjacentHTML('afterend', m === 'attack' ? A.vfx(W.bossFx[look.boss], 'atk') : A.vfx(W.fx[boss(look.boss).w] || 'slash') + (m === 'defeat' ? A.vfx('curse', 'end') : '')); if (m === 'defeat') n.dataset.fell = 1; m === 'attack' ? SFX.roar() : SFX.hit(); },
+  move(m) { const e = $('.ped .pup'); if (m === 'idle') return draw(); if (e.dataset.fell) { e.outerHTML = A.boss(look.boss, 268); ANIM.mount($('.ped')); } const n = $('.ped .pup'); ANIM.play(n, m); $('.ped').querySelectorAll('.vfx').forEach(x => x.remove()); n.insertAdjacentHTML('afterend', m === 'attack' ? A.vfx(W.bossFx[look.boss], 'atk') : A.vfx(W.fx[boss(look.boss).w] || 'slash') + (m === 'defeat' ? A.vfx('curse', 'end') : '')); if (m === 'defeat') n.dataset.fell = 1; m === 'attack' ? sndBoss(look.boss) : sndStrike([boss(look.boss).w], { fall: m === 'defeat' }); },
   look(id) { ov = { t: 'look', id }; draw(); },
   hero(id, k, v) { const s = st(id); s.hero = { ...heroOf(s), [k]: +v }; save(); draw(); }
 });

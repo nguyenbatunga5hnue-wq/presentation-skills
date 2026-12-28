@@ -722,33 +722,33 @@ window.ART_FILES = {
 ],
 "scene/hall": [
 "scene/hall.webp",
-1920,
-1080
+1672,
+941
 ],
 "scene/forest": [
 "scene/forest.webp",
-1920,
-1080
+1672,
+941
 ],
 "scene/swamp": [
 "scene/swamp.webp",
-1920,
-1080
+1672,
+941
 ],
 "scene/cave": [
 "scene/cave.webp",
-1920,
-1080
+1672,
+941
 ],
 "scene/abyss": [
 "scene/abyss.webp",
-1920,
-1080
+1672,
+941
 ],
 "scene/cathedral": [
 "scene/cathedral.webp",
-1920,
-1080
+1672,
+941
 ],
 "intro/chimsau": [
 "intro/chimsau.webp",

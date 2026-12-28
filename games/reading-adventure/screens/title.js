@@ -7,7 +7,7 @@ Object.assign(V, {
     const back = A.has('scene/title') ? A.scene('title') : `<div class="panmap">${A.pic('map/painting')}</div>`;
     return `${back}<div class="title"><h1>IELTS Reading Adventure</h1><p>${esc(S.cls.name)}, đã hạ ${W.bosses.filter(b => S.beaten[b.id]).length}/${W.bosses.length} boss dạng bài${n ? `. Tiếp theo: ${n.type}` : ''}</p>
       <div class="row">${S.battle ? btn('resume', 'Đánh tiếp trận đang dở', 'go') : ''}${btn('go:map', 'Vào bản đồ', S.battle ? '' : 'go')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Danh sách lớp')}</div>
-      ${have < need.length ? btn('go:assets', `Danh sách ảnh, đã có ${have}/${need.length}`, 'quiet') : ''}</div>`;
+      ${S.order.length > 1 ? btn('classes', 'Đổi lớp', 'quiet') : ''}${have < need.length ? btn('go:assets', `Danh sách ảnh, đã có ${have}/${need.length}`, 'quiet') : ''}</div>`;
   },
   assets(tab) {
     const g = ASSETS.groups[tab] ? tab : 'boss', all = Object.values(ASSETS.list);

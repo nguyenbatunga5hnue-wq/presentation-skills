@@ -1,43 +1,154 @@
-/* Class list, student table, preparation and teams. */
-const strength = s => { const r = Object.values(s.rec); return r.length ? r.reduce((a, x) => a + x.right / x.total, 0) / r.length : .5; };
-function makeTeams(mix) {
-  const list = S.cls.st.filter(s => !prep.out.includes(s.id)).map(s => [s, strength(s) + (mix ? Math.random() * .2 : 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  const n = Math.max(1, Math.min(5, Math.round(list.length / 5))), g = Array.from({ length: n }, () => []);
-  list.forEach((s, i) => { const k = i % (2 * n); g[k < n ? k : 2 * n - 1 - k].push(s.id); });
-  prep.teams = g.map((m, i) => ({ name: 'Đội ' + (i + 1), ids: { f: m.slice(0, 1), t: m.slice(1, 3), s: m.slice(3) } }));
-}
-function openPrep() { prep = { mode: packOf(S.arg).roles ? 'team' : 'solo', out: [], teams: [], sel: null }; makeTeams(); setT(packOf(S.arg).prepMin * 60); }
+/* Team management: classes, class list, attendance, teams, one student's page, past fights, and the preparation before a boss.
+   Attendance (S.away) counts for one day. Teams (S.squads) stay until they are split again: every student of the class is in one,
+   absent ones too, and whoever is away is left out when a fight starts. The first student present is the captain, whose hero fights. */
 
-/* screens */
+/* ---------- classes ---------- */
+const CLASS_KEYS = Object.keys(freshClass('', []));
+const takeOut = () => Object.fromEntries(CLASS_KEYS.map(k => [k, S[k]]));
+const classAt = id => id === S.id ? S : S.shelf[id];
+function openClass(id) {
+  if (id === S.id || !S.shelf[id]) return; S.shelf[S.id] = takeOut(); Object.assign(S, freshClass('', []), S.shelf[id]); delete S.shelf[id]; S.id = id; settle(S);
+  hist = []; prep = null; sel = null; T.run = false;
+}
+/* a second press confirms */
+const sure = (key, msg) => { if (armed === key) { armed = null; return true; } armed = key; toast(msg + ' Bấm lần nữa để đồng ý.'); return false; };
+/* a list pasted from a spreadsheet or a chat: numbers in front and further columns are dropped */
+const cleanNames = t => t.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\t-]?\s*/, '').split('\t')[0].trim().slice(0, 30)).filter(Boolean).slice(0, 30);
+const hasProgress = s => s.dmg > 0 || s.mvp > 0 || Object.keys(s.rec).length > 0;
+const inFight = id => !!S.battle && S.battle.present.includes(id);
+function forget(ids) { if (S.battle && ids.some(inFight)) { S.battle = null; hist = []; } if (S.squads) S.squads.teams.forEach(t => t.ids = t.ids.filter(x => !ids.includes(x))); if (S.away) S.away.ids = S.away.ids.filter(x => !ids.includes(x)); prep = null; sel = null; }
+
+/* ---------- attendance ---------- */
+const today = () => new Date().toDateString();
+const awayIds = () => S.away && S.away.day === today() ? S.away.ids : [];
+const isAway = id => awayIds().includes(id), here = () => S.cls.st.filter(s => !isAway(s.id));
+
+/* ---------- teams ---------- */
+let sel = null;
+const LEVEL = [['Cần kèm', .3], ['Vừa', .55], ['Vững', .8]];
+/* how strong a student is, only for splitting: results so far, and the level the teacher set */
+const strength = s => { const r = Object.values(s.rec), a = [...(r.length ? [r.reduce((x, y) => x + y.right / y.total, 0) / r.length] : []), ...(s.lv ? [LEVEL[s.lv - 1][1]] : [])]; return a.length ? a.reduce((x, y) => x + y) / a.length : .55; };
+const SPLIT = { even: ['Cân sức', 'Mỗi đội đều có em vững và em cần kèm'], same: ['Cùng trình độ', 'Các em ngang sức vào chung một đội'], mix: ['Ngẫu nhiên', 'Bốc thăm'] };
+const smallest = teams => teams.reduce((a, t) => t.ids.length < a.ids.length ? t : a);
+function splitTeams(n, kind) {
+  n = Math.max(2, Math.min(5, n)); const old = S.squads ? S.squads.teams : [], teams = Array.from({ length: n }, (_, i) => ({ name: old[i] ? old[i].name : 'Đội ' + (i + 1), ids: [] }));
+  const list = here().map(s => [s.id, kind === 'mix' ? Math.random() : strength(s) + Math.random() * .08]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  if (kind === 'same') { let at = 0; teams.forEach((t, i) => { const k = Math.floor(list.length / n) + (i < list.length % n ? 1 : 0); t.ids = list.slice(at, at += k); }); }
+  else list.forEach((id, i) => { const k = i % (2 * n); teams[k < n ? k : 2 * n - 1 - k].ids.push(id); });
+  S.cls.st.filter(s => isAway(s.id)).forEach(s => smallest(teams).ids.push(s.id)); S.squads = { kind, teams }; sel = null;
+}
+/* the saved teams, with students added since then put into the smallest team */
+function squads() {
+  if (!S.squads) splitTeams(Math.round(here().length / 5), 'even');
+  const inTeam = new Set(S.squads.teams.flatMap(t => t.ids)); S.cls.st.forEach(s => { if (!inTeam.has(s.id)) smallest(S.squads.teams).ids.push(s.id); });
+  return S.squads.teams;
+}
+/* battle.js wants three groups per team; the first of f is the captain */
+const fightTeams = () => squads().map(t => ({ name: t.name, all: t.ids.filter(x => st(x) && !isAway(x)) })).filter(t => t.all.length).map(t => ({ name: t.name, ids: { f: t.all.slice(0, 1), t: t.all.slice(1), s: [] } }));
+function teamBoard() {
+  const teams = squads(), n = teams.length, big = Math.max(...teams.map(t => t.ids.length)), cols = big > 7 ? 2 : 1, s = sel && st(sel);
+  return `<div class="tset"><span>Số đội</span>${btn('tnum:-1', '−', 'pm', `aria-label="Bớt một đội" ${n > 2 ? '' : 'disabled'}`)}<b>${n}</b>${btn('tnum:1', '+', 'pm', `aria-label="Thêm một đội" ${n < 5 ? '' : 'disabled'}`)}<i></i>${Object.entries(SPLIT).map(([k, x]) => btn('split:' + k, x[0], S.squads.kind === k ? 'cur' : '', `title="${x[1]}"`)).join('')}</div>
+    <p class="thint"><span>${s ? `Đang chọn <b>${esc(s.name)}</b>. Bấm một bạn khác để đổi chỗ, hoặc bấm tên đội để chuyển sang.` : 'Bấm tên học sinh để đổi chỗ, bấm tên đội để đặt tên. Tên màu vàng là đội trưởng, em này ra trận thay đội.'}</span>${s ? btn('cap', 'Cho làm đội trưởng', 'gold') : ''}</p>
+    <div class="tboard ${s ? 'moving' : ''}" style="--n:${n};--c:${cols};--rh:${big > 14 ? 32 : big > 12 ? 38 : 44}px">${teams.map((t, k) => { const cap = t.ids.find(x => st(x) && !isAway(x)), c = cap && st(cap); return `<div class="tcol t${k}">${btn('tname:' + k, `${c ? heroImg(c, 54) : ''}<span class="${n > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}<small>${t.ids.filter(x => !isAway(x)).length} em</small></span>`, 'thead')}<div class="tmem">${t.ids.map(st).filter(Boolean).map(x => btn('swap:' + x.id, `<span>${esc(short(x.name))}</span>`, `${sel === x.id ? 'on' : ''} ${x.id === cap ? 'lead' : ''} ${isAway(x.id) ? 'off' : ''}`)).join('')}</div></div>`; }).join('')}</div>`;
+}
+function openPrep() { prep = { mode: packOf(S.arg).roles ? 'team' : 'solo' }; sel = null; setT(packOf(S.arg).prepMin * 60); }
+
+/* ---------- past fights ---------- */
+const MODE = { solo: 'Cá nhân', team: 'Đồng đội', versus: 'Thi đấu' };
+/* newest first. Individual: rows [id, right, total, score]. Teams: who was in each one, best = places of the winning teams */
+function logFight(b, d) {
+  const solo = b.mode === 'solo', win = solo || b.mode === 'team' ? d.over === 'win' : d.best.length > 0;
+  S.log.unshift({ t: Date.now(), boss: b.boss, mode: b.mode, win, ...(solo ? { rows: d.totals.map(x => [x.id, x.right, x.total, x.score]), mvp: d.mvp } : { teams: b.teams.map((t, k) => ({ name: t.name, ids: Object.values(t.ids).flat(), score: d.T[k].score })), best: b.mode === 'versus' ? d.best : win ? b.teams.map((_, k) => k).filter(k => !d.T[k].out) : [] }) });
+  S.log.length = Math.min(S.log.length, 40);
+}
+const day = t => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+const listNames = (ids, n = 2) => { const a = ids.map(st).filter(Boolean).map(s => esc(short(s.name))); return a.slice(0, n).join(', ') + (a.length > n ? ` và ${a.length - n} em` : ''); };
+const outcome = f => f.mode === 'versus' ? f.best.length ? `${f.best.map(k => f.teams[k].name).join(', ')} ${f.best.length > 1 ? 'hoà nhau' : 'thắng'}` : 'Chưa đội nào thắng' : f.win ? 'Hạ được boss' : 'Boss còn đứng vững';
+const teamWins = id => S.log.filter(f => f.teams && f.best.some(k => f.teams[k].ids.includes(id))).length;
+/* what one student did in a fight, or nothing when they were not there */
+const partOf = (f, id) => { if (f.rows) { const r = f.rows.find(x => x[0] === id); return r && `Đúng ${r[1]}/${r[2]}, ${r[3]} sát thương${f.mvp.includes(id) ? ', MVP' : ''}`; } const k = f.teams.findIndex(t => t.ids.includes(id)); return k >= 0 ? `${f.teams[k].name}${f.best.includes(k) ? ', thắng' : ''}` : ''; };
+
+/* ---------- screens ---------- */
+const TABS = [['list', 'Học sinh'], ['away', 'Điểm danh'], ['teams', 'Chia đội'], ['log', 'Nhật ký trận']];
+const TAB = {
+  list: () => `<div class="roster" style="--cols:${S.cls.st.length > 25 ? 6 : 5}">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:student:${s.id}" class="${isAway(s.id) ? 'off' : ''}">${heroImg(s, 58)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}${s.mvp ? `, ${s.mvp} MVP` : ''}${isAway(s.id) ? ', vắng' : ''}</small></button>`; }).join('')}</div>`,
+  away: () => `<div class="panel roll2"><div class="tset"><p>Bấm tên em vắng. Có mặt <b>${here().length}/${S.cls.st.length}</b> em. Danh sách này dùng cho mọi trận trong hôm nay.</p>${btn('allhere', 'Có mặt đủ', '', awayIds().length ? '' : 'disabled')}</div>${attendance()}</div>`,
+  teams: () => `<div class="panel tbox">${teamBoard()}</div>`,
+  log: () => { const top = S.cls.st.filter(s => s.dmg > 0).sort((a, b) => b.dmg - a.dmg).slice(0, 5); return S.log.length || top.length ? `<div class="logs"><div class="panel"><div class="flist">${S.log.map(f => `<div>${A.thumb(f.boss)}<p><b>${boss(f.boss).name}</b><small>${day(f.t)}, ${MODE[f.mode].toLowerCase()}</small></p><p class="${f.win ? 'w' : ''}">${outcome(f)}${f.mvp && f.mvp.length ? `<small>MVP ${listNames(f.mvp)}</small>` : ''}</p></div>`).join('') || '<p>Chưa có trận nào được ghi.</p>'}</div></div><div class="panel gold5"><h3>Bảng vàng</h3>${top.map(s => `<button data-a="go:student:${s.id}">${heroImg(s, 52)}<b>${esc(short(s.name))}</b><span>${s.dmg}</span></button>`).join('') || '<p>Chưa có trận cá nhân nào.</p>'}<p>Tổng sát thương qua các trận cá nhân.</p></div></div>` : '<div class="panel none5"><h3>Chưa có trận nào</h3><p>Sau mỗi trận, bấm “Ghi kết quả” thì trận đó hiện ở đây.</p></div>'; }
+};
+const attendance = () => `<div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), isAway(s.id) ? 'off' : '', `aria-pressed="${isAway(s.id)}"`)).join('')}</div>`;
 Object.assign(V, {
   prep(id) {
-    const p = packOf(id), n = S.cls.st.length - prep.out.length, teams = prep.teams;
+    const p = packOf(id), n = here().length;
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     return `${scene(id)}${bar('Chuẩn bị đánh ' + boss(id).name, { back: 'go:map', label: 'Về bản đồ' })}
     <div class="prep"><div class="panel"><p>Phát phiếu: <b>${esc(p.paper)}</b></p>${mode('solo', 'Cá nhân', 'Cả lớp đánh chung, mỗi em tự trả lời. Tính vào bản đồ riêng.')}${mode('team', 'Đồng đội', 'Các đội cùng hạ một boss. Để luyện tập.') + mode('versus', 'Thi đấu', 'Mỗi đội một con boss riêng, đội gây nhiều sát thương nhất thắng.')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
-    <div class="panel">${prep.mode !== 'solo' ? `<p>Bấm hai tên để đổi chỗ.</p><div class="tnames" style="--n:${teams.length}">${teams.map((t, k) => `<div><h3>${t.name}</h3>${['s', 't', 'f'].flatMap(x => t.ids[x].map(i => btn(`swap:${i}`, `${esc(short(st(i).name))}`, prep.sel === i ? 'on' : ''))).join('')}</div>`).join('')}</div>`
-        : `<p>Bấm tên em vắng. Có mặt <b>${n}</b> em, boss có <b>${n * p.questions.length * 10}</b> máu.</p><div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), prep.out.includes(s.id) ? 'off' : '')).join('')}</div>`}</div></div>
-    <div class="foot">${prep.mode !== 'solo' ? btn('shuffle', 'Chia lại đội') : ''}${btn('start:' + id, 'Vào trận', 'go')}</div>`;
+    <div class="panel ${prep.mode === 'solo' ? '' : 'tbox'}">${prep.mode !== 'solo' ? teamBoard() : `<p>Bấm tên em vắng. Có mặt <b>${n}</b> em, boss có <b>${n * p.questions.length * 10}</b> máu.</p>${attendance()}`}</div></div>
+    <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },
-  roster() {
-    return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('table', 'Bảng tổng') + btn('edit', 'Sửa danh sách') })}<div class="roster">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:map:${s.id}">${heroImg(s, 62)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}, ${m} boss, ${s.mvp} MVP</small></button>`; }).join('')}</div>`;
+  roster(tab) {
+    const t = TAB[tab] ? tab : 'list', n = S.order.length;
+    return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('classes', n > 1 ? `Đổi lớp (${n})` : 'Thêm lớp khác') })}<div class="tabs">${TABS.map(([k, x]) => btn('go:roster:' + k, x, k === t ? 'go' : '')).join('')}</div>${t === 'list' ? `<div class="ract">${btn('pupil', 'Thêm học sinh')}${btn('table', 'Bảng tổng')}${btn('edit', 'Sửa danh sách')}</div>` : ''}${TAB[t]()}`;
+  },
+  student(id) {
+    const s = st(id), m = mastered(s), nx = nextRank(m), rk = rankOf(m), i = S.cls.st.indexOf(s), N = S.cls.st.length, past = S.log.map(f => [f, partOf(f, id)]).filter(x => x[1]).slice(0, 3);
+    const stat = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+    return `${A.scene('hall')}${bar(esc(s.name), { on: 'roster', back: 'go:roster', label: 'Cả lớp' })}<div class="pupil"><div class="phero">${A.liveHero(heroOf(s), 250, rk)}<div class="panel"><span class="rank">${rk}</span><div><p>${nx ? `${m}/${nx[1]} boss để lên rank ${nx[0]}` : 'Rank cao nhất'}</p><div class="xp"><i style="width:${nx ? m / nx[1] * 100 : 100}%"></i></div></div></div></div>
+      <div class="pinfo"><div class="pstat">${stat(`${m}/${W.bosses.length}`, 'dạng bài đã nắm')}${stat(s.dmg, 'sát thương')}${stat(s.mvp, 'lần MVP')}${stat(teamWins(id), 'lần thắng cùng đội')}</div>
+      <div class="ptypes">${W.bosses.map(b => { const r = s.rec[b.id]; return `<div class="${r ? r.ok ? 'ok' : 're' : ''}">${A.thumb(b.id)}<b>${/^Multiple/.test(b.type) ? b.type : b.type.split(',')[0]}</b><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span></div>`; }).join('')}</div>
+      <div class="panel plog">${past.map(([f, x]) => `<p><small>${day(f.t)}</small><b>${boss(f.boss).name}</b><span>${x}</span></p>`).join('') || '<p>Chưa đánh trận nào.</p>'}</div></div></div>
+      <div class="foot">${btn('go:student:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + id, 'Bản đồ riêng', 'go')}${btn('look:' + id, 'Đổi nhân vật')}${btn('png:' + id, 'Lưu ảnh')}${btn('pupil:' + id, 'Sửa')}${btn('go:student:' + S.cls.st[(i + 1) % N].id, 'Em sau')}</div>`;
   }
 });
 
-/* pop-ups */
+/* ---------- pop-ups ---------- */
 Object.assign(O, {
-  edit: () => `<h2>Danh sách lớp</h2><input id="cname" value="${esc(S.cls.name)}" aria-label="Tên lớp" maxlength="40"><textarea id="cnames" rows="11" aria-label="Tên học sinh, mỗi dòng một em">${esc(S.cls.st.map(s => s.name).join('\n'))}</textarea><p>Mỗi dòng một em, tối đa 30 em. Giữ nguyên tên thì giữ nguyên tiến độ.</p><div class="row">${btn('reset', 'Xoá hết tiến độ', 'ghost')}${btn('close', 'Huỷ')}${btn('savecls', 'Lưu', 'go')}</div>`,
+  classes: () => `<h2>Các lớp</h2><div class="clist scroll">${S.order.map(id => { const c = classAt(id); return btn('class:' + id, `<b>${esc(c.cls.name)}</b><small>${c.cls.st.length} em, đã hạ ${W.bosses.filter(b => c.beaten[b.id]).length}/${W.bosses.length} boss${c.battle ? ', có trận đang dở' : ''}</small>${id === S.id ? '<span class="chip next">Đang mở</span>' : ''}`); }).join('')}</div><p>Mỗi lớp có bản đồ, đội và tiến độ riêng.</p><div class="row">${btn('close', 'Đóng')}${btn('newclass', 'Thêm lớp', 'go')}</div>`,
+  edit: () => { const add = ov.add; return `<h2>${add ? 'Lớp mới' : 'Danh sách lớp'}</h2><input id="cname" value="${add ? '' : esc(S.cls.name)}" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"><textarea id="cnames" rows="${add ? 11 : 10}" placeholder="Mỗi dòng một em" aria-label="Tên học sinh, mỗi dòng một em">${add ? '' : esc(S.cls.st.map(s => s.name).join('\n'))}</textarea><p>Mỗi dòng một em, tối đa 30 em. Dán thẳng từ Excel cũng được.${add ? '' : ' Muốn đổi tên một em mà giữ tiến độ thì vào hồ sơ của em đó.'}</p><div class="row">${add ? '' : btn('reset', 'Xoá hết tiến độ', 'ghost') + (S.order.length > 1 ? btn('dropclass', 'Xoá lớp này', 'ghost') : '')}${btn('close', 'Huỷ')}${btn('savecls', 'Lưu', 'go')}</div>`; },
+  pupil: () => { const s = ov.id && st(ov.id), others = S.order.filter(x => x !== S.id); return `<h2>${s ? 'Sửa học sinh' : 'Thêm học sinh'}</h2><input id="pname" value="${esc(ov.name)}" placeholder="Họ và tên" aria-label="Họ và tên" maxlength="30"><p>Sức đọc, chỉ dùng để chia đội cân sức và không hiện ở nơi khác</p><div class="row lv">${LEVEL.map((l, i) => btn('level:' + (i + 1), l[0], ov.lv === i + 1 ? 'cur' : '')).join('')}</div>${s && others.length ? `<p>Chuyển sang lớp khác, mang theo tiến độ</p><div class="row lv">${others.map(id => btn('moveto:' + id, esc(classAt(id).cls.name))).join('')}</div>` : ''}<div class="row">${s ? btn('droppupil', 'Xoá khỏi lớp', 'ghost') : ''}${btn('close', 'Huỷ')}${btn('savepupil', 'Lưu', 'go')}</div>`; },
+  tname: () => `<h2>Tên đội</h2><input id="tn" value="${squads()[ov.k].name}" aria-label="Tên đội" maxlength="12"><div class="row">${btn('close', 'Huỷ')}${btn('savetn', 'Lưu', 'go')}</div>`,
   table: () => { const bs = W.bosses.filter(b => b.pack); return `<h2>Ai đang yếu dạng nào</h2><div class="scroll"><table class="tb"><tr><th>Học sinh</th>${bs.map(b => `<th>${b.type}</th>`).join('')}<th>Rank</th></tr>${[...S.cls.st].sort((a, b) => mastered(a) - mastered(b)).map(s => `<tr><td>${esc(s.name)}</td>${bs.map(b => { const r = s.rec[b.id]; return `<td><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span></td>`; }).join('')}<td>${rankOf(mastered(s))}</td></tr>`).join('')}</table></div><div class="row">${btn('close', 'Đóng', 'go')}</div>`; }
 });
 
-/* teacher actions */
+/* ---------- teacher actions ---------- */
+const typedName = () => { const e = $('#pname'); if (e) ov.name = e.value; return ov.name.trim(); };
 Object.assign(D, {
-  mode(k) { prep.mode = k; draw(); },
-  out(id) { prep.out = prep.out.includes(id) ? prep.out.filter(x => x !== id) : [...prep.out, id]; makeTeams(); draw(); },
-  shuffle() { makeTeams(true); draw(); },
-  swap(id) { if (!prep.sel) prep.sel = id; else { const at = x => { for (const t of prep.teams) for (const k in t.ids) { const i = t.ids[k].indexOf(x); if (i >= 0) return [t.ids[k], i]; } }; const a = at(prep.sel), b = at(id);[a[0][a[1]], b[0][b[1]]] = [id, prep.sel]; prep.sel = null; } draw(); },
+  mode(k) { prep.mode = k; sel = null; draw(); },
+  out(id) { const l = awayIds(); S.away = { day: today(), ids: l.includes(id) ? l.filter(x => x !== id) : [...l, id] }; save(); draw(); },
+  allhere() { S.away = null; save(); draw(); },
+  /* teams */
+  tnum(d) { splitTeams(squads().length + +d, S.squads.kind); save(); draw(); },
+  split(k) { splitTeams(squads().length, k); save(); draw(); },
+  swap(id) {
+    if (!sel || sel === id) { sel = sel ? null : id; return draw(); }
+    const at = x => { const t = S.squads.teams.find(t => t.ids.includes(x)); return [t.ids, t.ids.indexOf(x)]; }, a = at(sel), b = at(id);
+    [a[0][a[1]], b[0][b[1]]] = [id, sel]; sel = null; save(); draw();
+  },
+  tname(k) { k = +k; if (!sel) { ov = { t: 'tname', k }; draw(); return $('#tn').select(); } const teams = S.squads.teams; teams.forEach(t => t.ids = t.ids.filter(x => x !== sel)); teams[k].ids.push(sel); sel = null; save(); draw(); },
+  cap() { if (isAway(sel)) return toast('Em này đang vắng.'); const t = S.squads.teams.find(t => t.ids.includes(sel)); t.ids = [sel, ...t.ids.filter(x => x !== sel)]; sel = null; save(); draw(); },
+  savetn() { const v = $('#tn').value.replace(/[<>&"'`]/g, '').trim(); if (!v) return toast('Tên đội đang trống.'); squads()[ov.k].name = v; ov = null; save(); draw(); },
+  /* classes */
+  classes() { ov = { t: 'classes' }; draw(); },
+  class(id) { openClass(id); go('roster'); },
+  newclass() { if (S.order.length >= 12) return toast('Tối đa 12 lớp.'); ov = { t: 'edit', add: true }; draw(); $('#cname').focus(); },
   table() { ov = { t: 'table' }; draw(); },
   edit() { ov = { t: 'edit' }; draw(); },
-  savecls() { const names = $('#cnames').value.split('\n').map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 30); if (!names.length) return toast('Danh sách đang trống.'); const pool = [...S.cls.st]; S.cls = { name: $('#cname').value.trim() || 'Lớp', st: names.map((n, i) => { const k = pool.findIndex(s => s.name === n); return k >= 0 ? pool.splice(k, 1)[0] : newStudent(n, i); }) }; if (S.battle && S.battle.present.some(id => !st(id))) { S.battle = null; hist = []; toast('Đã bỏ trận đang dở vì danh sách lớp thay đổi.'); } prep = null; ov = null; save(); draw(); },
-  reset() { if (armed !== 'reset') { armed = 'reset'; return toast('Xoá tiến độ của cả lớp? Bấm lần nữa để xoá.'); } const c = S.cls; S = fresh(); S.cls = { name: c.name, st: c.st.map((s, i) => ({ ...newStudent(s.name, i), hero: heroOf.call(null, s) })) }; hist = []; go('map'); }
+  savecls() {
+    const names = cleanNames($('#cnames').value), name = $('#cname').value.trim(); if (!names.length) return toast('Danh sách đang trống.');
+    if (ov.add) { const id = 'c' + Date.now().toString(36); S.shelf[id] = freshClass(name || 'Lớp mới', names); S.order.push(id); openClass(id); return go('roster'); }
+    const pool = [...S.cls.st], list = names.map((n, i) => { const k = pool.findIndex(s => s.name === n); return k >= 0 ? pool.splice(k, 1)[0] : newStudent(n, i); }), gone = pool.map(s => s.id), lose = pool.filter(hasProgress);
+    if ((lose.length || gone.some(inFight)) && !sure('list' + gone, `${lose.length ? `Xoá tiến độ của ${listNames(lose.map(s => s.id))}?` : ''}${gone.some(inFight) ? ' Trận đang dở sẽ bị bỏ.' : ''}`)) return;
+    forget(gone); S.cls = { name: name || 'Lớp', st: list }; ov = null; save(); draw();
+  },
+  reset() { if (!sure('reset', 'Xoá tiến độ của cả lớp?')) return; const c = S.cls, { squads, away } = S; Object.assign(S, freshClass(c.name, []), { squads, away, cls: { name: c.name, st: c.st.map(s => ({ ...s, rec: {}, dmg: 0, mvp: 0 })) } }); hist = []; prep = null; go('map'); },
+  dropclass() { if (S.order.length < 2 || !sure('dropclass', `Xoá lớp ${S.cls.name} cùng toàn bộ tiến độ?`)) return; const old = S.id; openClass(S.order.find(x => x !== old)); delete S.shelf[old]; S.order = S.order.filter(x => x !== old); go('roster'); },
+  /* one student */
+  pupil(id) { if (!id && S.cls.st.length >= 30) return toast('Lớp đã đủ 30 em.'); const s = id && st(id); ov = { t: 'pupil', id, name: s ? s.name : '', lv: s ? s.lv : undefined }; draw(); if (!s) $('#pname').focus(); },
+  level(i) { typedName(); ov.lv = ov.lv === +i ? undefined : +i; draw(); },
+  savepupil() { const n = typedName(); if (!n) return toast('Tên đang trống.'); let s = ov.id && st(ov.id); if (!s) { s = newStudent(n, S.cls.st.length); S.cls.st.push(s); } s.name = n; s.lv = ov.lv; ov = null; save(); draw(); },
+  droppupil() { const s = st(ov.id); if (S.cls.st.length < 2) return toast('Lớp cần ít nhất một em.'); if (!sure('drop' + s.id, `Xoá ${s.name} cùng tiến độ?${inFight(s.id) ? ' Trận đang dở sẽ bị bỏ.' : ''}`)) return; forget([s.id]); S.cls.st = S.cls.st.filter(x => x !== s); go('roster'); },
+  moveto(id) {
+    const s = st(ov.id), to = S.shelf[id]; if (to.cls.st.length >= 30) return toast('Lớp đó đã đủ 30 em.'); if (S.cls.st.length < 2) return toast('Lớp cần ít nhất một em.');
+    if (!sure('move' + s.id + id, `Chuyển ${s.name} sang ${to.cls.name}?${inFight(s.id) ? ' Trận đang dở sẽ bị bỏ.' : ''}`)) return; forget([s.id]); S.cls.st = S.cls.st.filter(x => x !== s); to.cls.st.push(s); go('roster'); toast(`${s.name} đã sang ${to.cls.name}.`);
+  }
 });

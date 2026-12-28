@@ -81,7 +81,7 @@ Object.assign(V, {
     const back = LAYERS.filter(a => a.depth < 1), front = LAYERS.filter(a => a.depth > 1);
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map' })}<div id="mcard"></div>
-      <div class="mbar">${who ? `<span class="rank">${rankOf(m)}</span><div class="wr"><b>${nx ? `${m}/${nx[1]} boss để lên rank ${nx[0]}` : 'Rank cao nhất'}</b><div class="xp"><i style="width:${nx ? m / nx[1] * 100 : 100}%"></i></div><small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('look:' + sid, 'Đổi nhân vật')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
+      <div class="mbar">${who ? `<span class="rank">${rankOf(m)}</span><div class="wr"><b>${nx ? `${m}/${nx[1]} boss để lên rank ${nx[0]}` : 'Rank cao nhất'}</b><div class="xp"><i style="width:${nx ? m / nx[1] * 100 : 100}%"></i></div><small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
         : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : '<b>Đã hạ hết các chặng đang có bài.</b>'}`}</div></div>`;
   }
 });

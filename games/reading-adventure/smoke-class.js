@@ -1,0 +1,37 @@
+/* Class screens in a real browser: old saves, several classes, attendance, teams in every mode, past fights, moving and deleting. All names are invented.
+   Usage: node smoke-class.js [folder for pictures]. Same private files as smoke.js. */
+const { chromium } = require('playwright'), assert = require('assert');
+(async () => {
+  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1280, height: 720 } }), bad = []; pg.on('pageerror', e => bad.push(e.message));
+  const url = 'file://' + require('path').join(__dirname, 'index.html'); await pg.goto(url);
+  const out = process.argv[2], shot = async n => { if (out) { await pg.waitForTimeout(800); await pg.screenshot({ path: `${out}/${n}.png` }); } const o = await pg.evaluate(() => [...document.querySelectorAll('#view button,#ov button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > 1281 || r.bottom > 721) || b.scrollWidth > b.clientWidth + 2; }).map(b => b.dataset.a)); if (o.length) bad.push(n + ' overflow ' + o); };
+  const click = a => pg.click(`[data-a="${a}"]`), ev = (f, x) => pg.evaluate(f, x);
+  // old save migration
+  await ev(() => { const o = fresh(); ['id', 'order', 'shelf', 'log', 'away', 'squads'].forEach(k => delete o[k]); o.cls.st.forEach(s => delete s.hero); o.beaten = { sau: true }; o.view = 'roster'; localStorage.setItem(KEY, JSON.stringify(o)); }); await pg.reload(); assert(await ev(() => S.beaten.sau && S.order.length === 1 && S.cls.st[3].hero.sp === 3));
+  await shot('r-list'); await click('classes'); await shot('r-classes'); await click('newclass');
+  const N = ['Nguyễn Hoàng Bảo Anh', 'Trần Thị Phương Thảo', 'Lê Minh', 'Phạm Quỳnh Như', 'Đỗ Gia Huy', 'Vũ Khánh Linh', 'Hoàng Nam', 'Bùi Tuấn Kiệt', 'Ngô Hải Yến', 'Đặng Trúc Quỳnh', 'Lý Gia Bảo', 'Mai Thanh Tâm', 'Hồ Anh Thư', 'Dương Nhật Minh', 'Tạ Bích Ngọc', 'Phan Đức Trí', 'Cao Thu Trang', 'Trịnh Quốc Khánh', 'Lương Mỹ Duyên', 'Đinh Tiến Đạt', 'Chu Hà My', 'Võ Thành Long', 'Kiều Lan Chi', 'Thái Sơn', 'La Hoài Thương'];
+  await pg.fill('#cname', 'Lớp 7+ tối thứ Ba'); await pg.fill('#cnames', N.map((n, i) => `${i + 1}\t${n}\t2010`).join('\n')); await shot('r-new'); await click('savecls');
+  assert.deepEqual(await ev(() => [S.cls.name, S.cls.st.length, S.cls.st[0].name, S.beaten.sau]), ['Lớp 7+ tối thứ Ba', 25, 'Nguyễn Hoàng Bảo Anh', undefined]); await shot('r-list25');
+  await click('go:roster:away'); const ids = await ev(() => S.cls.st.map(s => s.id)); await click('out:' + ids[3]); await click('out:' + ids[9]); await shot('r-away');
+  await click('go:roster:teams'); await shot('r-teams5'); let t = await ev(() => S.squads.teams.map(t => t.ids.length)); assert.equal(t.length, 5); assert.equal(t.reduce((a, b) => a + b), 25);
+  await ev(() => S.cls.st.forEach((s, i) => s.lv = i % 3 + 1)); await click('split:same'); assert.equal(await ev(() => S.squads.teams[0].ids.filter(x => !isAway(x)).every(x => strength(st(x)) > .6)), true); await click('split:even'); console.log('even', await ev(() => fightTeams().map(t => (Object.values(t.ids).flat().reduce((a, x) => a + strength(st(x)), 0) / Object.values(t.ids).flat().length).toFixed(2))));
+  const a = await ev(() => S.squads.teams[0].ids[2]), b = await ev(() => S.squads.teams[2].ids[1]); await click('swap:' + a); await shot('r-sel'); await click('swap:' + b); assert(await ev(([a, b]) => S.squads.teams[2].ids.includes(a) && S.squads.teams[0].ids.includes(b), [a, b]));
+  await click('swap:' + a); await click('tname:1'); assert(await ev(a => S.squads.teams[1].ids.includes(a), a)); await click('swap:' + a); await click('cap'); assert(await ev(a => S.squads.teams[1].ids[0] === a, a));
+  await click('tname:0'); await pg.fill('#tn', 'Hổ <b>'); await click('savetn'); assert.equal(await ev(() => S.squads.teams[0].name), 'Hổ b'); await click('tname:0'); await pg.fill('#tn', 'Đại Bàng Đen'); await shot('r-tn'); await click('savetn'); assert.equal(await ev(() => S.squads.teams[0].name), 'Đại Bàng Đen');
+  for (const n of [1, 2]) await click('tnum:-1'); await shot('r-teams3'); await click('tnum:-1'); await shot('r-teams2'); for (const n of [1, 2, 3]) await click('tnum:1'); await pg.reload(); assert.equal(await ev(() => S.squads.teams.length), 5); await shot('r-reload');
+  await ev(() => arm('sau', true)); for (const m of ['solo', 'team', 'versus']) {
+    await ev(m => { arm('sau', true); D.go('prep', 'sau'); D.mode(m); }, m); await shot('p-' + m); await click('start:sau'); assert.equal(await ev(() => S.battle.present.length), 23); if (m !== 'solo') { const x = await ev(() => S.battle.teams.flatMap(t => Object.values(t.ids).flat())); assert.equal(new Set(x).size, 23); assert(!x.includes(ids[3])); } await ev(() => D.open()); await shot('b-' + m); await ev(() => { D.reveal(); }); await shot('b-mark-' + m); await ev(() => { D.strike(); }); await pg.waitForTimeout(900); await shot('b-hit-' + m); await ev(() => D.rush && showing && D.rush()); await shot('b-end-' + m);
+    await ev(() => { S.battle.rec.forEach((r, i) => { r.done = true; if (S.battle.mode === 'solo') r.wrong = S.battle.present.slice(0, i * 2); else r.res[1] = { s: 0, t: 0, f: 0 }; r.shield = 'fail'; }); S.battle.fin = true; S.battle.phase = 'hit'; D.go('result'); }); await shot('b-res-' + m); await click('commit'); await click('leave');
+  }
+  assert.equal(await ev(() => S.log.length), 3); await ev(() => D.go('roster', 'log')); await shot('r-log'); await ev(id => D.go('student', id), ids[24]); await shot('r-student'); console.log(await ev(id => [teamWins(id), st(id).dmg, st(id).mvp], ids[24]));
+  // rename keeps progress, move to another class, back
+  await click('pupil:' + ids[24]); await pg.fill('#pname', 'La Hoài An'); await click('level:3'); await shot('r-pupil'); await click('savepupil'); assert(await ev(id => st(id).name === 'La Hoài An' && st(id).dmg > 0, ids[24]));
+  await click('pupil:' + ids[24]); await click('moveto:c1'); await click('moveto:c1'); assert.deepEqual(await ev(() => [S.cls.st.length, S.shelf.c1.cls.st.length]), [24, 21]);
+  await click('classes'); await click('class:c1'); assert(await ev(id => S.beaten.sau && st(id).dmg > 0 && S.log.length === 0 && S.cls.st.length === 21, ids[24])); await ev(() => D.go('title')); await shot('r-title');
+  // reset touches only this class; list edit warns; delete class
+  await ev(() => D.go('roster')); await click('edit'); await pg.fill('#cnames', 'An\nBảo'); await click('savecls'); assert.equal(await ev(() => S.cls.st.length), 21); await pg.waitForTimeout(700); await click('savecls'); assert.equal(await ev(() => S.cls.st.length), 2);
+  await click('edit'); await click('reset'); await click('reset'); assert.equal(await ev(() => Object.values(S.shelf)[0].log.length), 3); assert.equal(await ev(() => !!S.beaten.sau), false);
+  await ev(() => D.go('roster')); await click('edit'); await click('dropclass'); await click('dropclass'); assert.deepEqual(await ev(() => [S.order.length, S.cls.st.length, Object.keys(S.shelf).length]), [1, 24, 0]);
+  await ev(() => D.pupil()); await pg.fill('#pname', 'Em Mới'); await click('savepupil'); assert(await ev(() => squads().flatMap(t => t.ids).length === 25)); await ev(() => { S.away.day = 'x'; }); assert.equal(await ev(() => here().length), 25);
+  await br.close(); console.log(bad.length ? bad.join('\n') : 'ok');
+})().catch(e => { console.error(e.message.slice(0, 900)); process.exit(1); });

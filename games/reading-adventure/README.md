@@ -18,6 +18,12 @@ To change a reading, edit its pack: `passage` (text per section), `questions` (q
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 
+## Classes and teams
+
+`screens/class.js` holds every class screen. The class on screen has its data directly in `S` (`cls`, `beaten`, `battle`, `squads`, `log` and the other keys of `freshClass` in `core.js`); the other classes wait in `S.shelf`, so no other screen needs to know there are several. A new per-class key goes into `freshClass`.
+
+Attendance (`S.away`) counts for one day. Teams (`S.squads`) stay until split again and hold absent students too; `fightTeams()` leaves them out when a fight starts. The first student present is the captain. `logFight` keeps the last 40 recorded fights of a class, which the student page and the fight list read.
+
 ## The boss fight
 
 Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<weapon>` and `predator/<weapon>` pictures when they exist, `lore` and `power` texts in `world.js`), then four small monsters guard it, one side question each. A wrong answer leaves the monster standing and it returns with another question; when all are down the weapon awakens. The teacher can skip the introduction and open the weapon by hand. The weapon is for one fight: leaving the fight puts it away (`S.arms`).
@@ -55,4 +61,4 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 
 ## Checks
 
-`node --test` for the rules, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.

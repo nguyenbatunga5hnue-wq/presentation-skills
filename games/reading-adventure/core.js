@@ -39,11 +39,16 @@ const IMPACT = .5, FALL = 2;
 const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window.WEAPON_SOUND || {})[w] || W.fx[w]))].slice(0, 3).forEach((k, i) => cue(k, IMPACT + i * .09)); cue(crit ? 'crit' : 'hit', IMPACT); if (fall) cue('fall', FALL); };
 const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roar', IMPACT); cue(W.bossFx[id], IMPACT + .04); if (lost) cue('hurt', IMPACT + .12); };
 /* ---------- state and saving ---------- */
-const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
-const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
+const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
+const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
+/* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [] });
+const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false });
+/* saves from before there were several classes, and heroes that used to follow the place in the list */
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
-try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = x; } catch (e) { }
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
 let writing = false, dirty = false;
 async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; try { await db.doc('saves/main').set({ json: JSON.stringify(S), ts: S.ts }); } catch (e) { db = null; toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); } writing = false; if (dirty) { dirty = false; push(); } }
 function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
@@ -52,7 +57,7 @@ function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.string
   try {
     const d = await claude.use('db'); if (!d) return; const snap = await d.doc('saves/main').get();
     if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
-    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = JSON.parse(x.json); if (y.v === 1) { S = y; hist = []; draw(); } } }
+    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = JSON.parse(x.json); if (y.v === 1) { S = settle(y); prep = null; hist = []; draw(); } } }
     db = d; if (S.ts) push();
   } catch (e) { }
 })();
@@ -69,7 +74,7 @@ const arm = (id, on) => { S.arms = { ...S.arms, [id]: on }; if (on) S.weps[weapo
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
-const heroOf = s => { const i = Math.max(0, S.cls.st.indexOf(s)); return s.hero || { sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 }; };
+const heroOf = s => s.hero || heroAt(Math.max(0, S.cls.st.indexOf(s)));
 const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), guide = (w, rank = 'C', cls) => A.hero({ sp: 0, c: 0 }, w, rank, cls);
 /* where the class stands. S.open: true = opened by the teacher, false = kept locked by the teacher, unset = follows the order.
    A type boss opens once every earlier boss that has a reading is beaten; a lord opens once its zone is cleared. */
@@ -100,7 +105,7 @@ function draw() {
   if (S.battle) S.battle.rec.forEach(r => r.power = r.power || []);
   if ((S.view === 'battle' || S.view === 'result') && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
-  if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
+  if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
@@ -118,5 +123,5 @@ Object.assign(D, {
   pp() { T.off = false; T.run = !T.run; if (T.run && T.left <= 0) { T.run = false; return toast('Hết giờ. Bấm +30 giây hoặc +1 phút để thêm.'); } T.last = performance.now(); frozen = !T.run && S.view === 'battle'; paintT(); },
   add(s) { T.off = false; T.left += +s; T.full = Math.max(T.full, T.left); T.last = performance.now(); paintT(); },
   toff() { T.run = false; T.off = true; frozen = false; paintT(); },
-  close() { clearInterval(spinT); ov = null; draw(); }
+  close() { clearInterval(spinT); ov = null; armed = null; draw(); }
 });

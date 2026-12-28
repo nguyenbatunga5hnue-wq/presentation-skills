@@ -42,6 +42,8 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `anim.js` moves each single picture in thin strips (breathing, bending, flapping); every boss has a line in `LIFE`, moves are in `ACT`. `boss/<id>-hit`, `-attack` and `-defeat` pictures are swapped in during those moves when they exist: same canvas, same ground line.
 - `rig.js` moves a boss part by part: `RIGS` lists the parts, their joints and place on a 1024 grid, and the pictures are `art/part/<id>-*`. `sau` and `kynhong` have one; the other bosses still use the strips.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
+- Heroes: one tight crop per rank, all seven cut from one sheet at one scale. The game sizes them against rank C, so replace a species as a whole set.
+- `scene/page` is the frame of the reading sheet (stretched between its corners) and `scene/library` the picture behind it; without them the old parchment shows.
 - The map: `map` in `content/world.js` picks `isles` (sky plus six separate islands, with parallax set by `depth`; places in `isles`) or `painting` (the one-piece painting; places on each boss). Both use a 1672 x 941 grid.
 - `art/vfx/` holds effect sheets, 8 frames in a 4 by 2 grid. `fx` and `bossFx` in `world.js` choose one per weapon and per boss.
 - Paintings are not in this public repository; the live copies are in the project files. `tools/map-fog.py` made the fog plates in `img/` from the one-piece painting. `img/u-*.webp` are interface textures.

@@ -9,7 +9,9 @@ const pic = (id, c = '', x = '') => has(id) ? `<img class="art ${c}" src="${url(
 const img = (n, c = '', x = '') => `<img class="${c}" src="img/${n}.webp" alt="" draggable="false" ${x}>`;
 /* h: { sp: 0-7, c: 0-5 }; a rank without its own picture borrows the nearest lower one */
 const heroId = (h, rank) => { for (let i = Math.max(0, RANKS.indexOf(rank)); i >= 0; i--) { const id = `hero/${SPECIES[h.sp]}-${RK[i]}`; if (has(id)) return id; } return `hero/${SPECIES[h.sp]}-${RK[Math.max(0, RANKS.indexOf(rank))]}`; };
-const hero = (h, w = 100, rank = 'C', cls = '') => `<span class="hero ${cls}" style="width:${w}px;height:${w * 1.25}px;--team:${cloak[h.c]}">${pic(heroId(h, rank))}</span>`;
+/* one species is drawn to one scale: rank C fills most of the box, higher ranks stand taller and wings may reach outside it */
+const fit = (id, w) => { const c = F[id.replace(/-\w+$/, '-c')], f = F[id]; if (!f || !c) return ''; const k = Math.min(w * .98 / c[2], w * 1.38 / f[2], w * (w < 80 ? 1.12 : 1.42) / f[1]); return `width:${(f[1] * k).toFixed(1)}px;height:${(f[2] * k).toFixed(1)}px`; };
+const hero = (h, w = 100, rank = 'C', cls = '') => { const id = heroId(h, rank); return `<span class="hero ${cls}" style="width:${w}px;height:${w * 1.25}px;--team:${cloak[h.c]}">${pic(id, '', fit(id, w))}</span>`; };
 const scene = k => { const id = 'scene/' + k; return has(id) ? `<div class="scene" style="background-image:url(${url(id)})"></div>` : `<div class="scene none"><span>Chờ tranh nền: ${LIST[id].title}<small>${id}.webp, ${LIST[id].w} × ${LIST[id].h}</small></span></div>`; };
 window.ART = {
   has, ready, url, pic, img, hero, heroId, scene, RANKS, SPECIES, speciesName: ['Mèo', 'Thỏ', 'Gấu', 'Hươu', 'Cú', 'Chó', 'Ếch', 'Chuột'], cloakName: ['Đỏ', 'Xanh ngọc', 'Rêu', 'Tím', 'Cam', 'Lam'], cloak,

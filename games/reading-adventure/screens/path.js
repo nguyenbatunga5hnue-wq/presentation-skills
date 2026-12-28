@@ -20,7 +20,7 @@ const plate = (k, id) => A.has('intro/' + k) ? `<div class="scene" style="backgr
 Object.assign(V, {
   unlock(id) {
     const b = boss(id), p = packOf(id), k = p.predator, w = W.weapons[k], z = questOf(id), f = fx || {}, top = bar('Mở khoá vũ khí', { back: 'go:map', label: 'Về bản đồ' }), learn = btn('go:tent:' + id, 'Xem lại cách làm');
-    if (hasWeapon(id)) return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>${embers(34)}
+    if (hasWeapon(id)) return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>${embers(34)}
       <div class="wake">${A.weapon(k)}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${w.name}</h2><p>${w.skill}</p><p class="pw">Chiêu một lần mỗi trận: ${w.power}</p></div><div class="flash"></div></div>
       <div class="cfoot">${btn('quest:again', 'Làm lại câu hỏi phụ')}${btn('go:prep:' + id, 'Trang bị, đi gặp boss', 'go')}</div></div>`;
     if (!z) return `<div class="cine intro ${introSeen === id ? 'still' : ''}"><div class="frame"><div class="plate p1">${scene(id)}<div class="loom">${A.boss(id, 470)}</div></div><div class="plate p2">${plate(k, id)}</div><div class="swoop">${A.has('predator/' + k) ? A.diver(k) : A.weapon(k)}</div>

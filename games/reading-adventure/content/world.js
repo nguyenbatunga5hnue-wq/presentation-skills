@@ -119,7 +119,7 @@ window.WORLD = {
     stun: { name: 'Choáng', t: 'Boss mất lượt phản công kế tiếp' },
     recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' }
   },
-  outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Giáp vai da, mũ gắn lông vũ', 'Mũ sừng và gậy đèn lồng', 'Giáp vai vàng, vương miện thép, kiếm', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
+  outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Áo choàng xanh, mũ lông vũ, cung', 'Mũ sừng và gậy đèn lồng', 'Giáp sắt, vương miện bạc, kiếm và khiên', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
   ranks: [['C', 0], ['C+', 5], ['B', 10], ['B+', 15], ['A', 20], ['A+', 24], ['S', 25]],
   sample: { name: 'Lớp mẫu', students: ['An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hà', 'Huy', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Minh', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Thảo', 'Trang', 'Vy'] }
 };

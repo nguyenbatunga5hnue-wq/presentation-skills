@@ -295,6 +295,16 @@ window.ART_FILES = {
 768,
 768
 ],
+"predator/chimsau": [
+"predator/chimsau.webp",
+1024,
+1010
+],
+"predator/dieuhau": [
+"predator/dieuhau.webp",
+1024,
+1012
+],
 "part/sau-head": [
 "part/sau-head.webp",
 443,
@@ -432,43 +442,283 @@ window.ART_FILES = {
 ],
 "hero/meo-c": [
 "hero/meo-c.webp",
-1024,
-1536
+257,
+333
+],
+"hero/meo-c1": [
+"hero/meo-c1.webp",
+371,
+372
+],
+"hero/meo-b": [
+"hero/meo-b.webp",
+335,
+421
+],
+"hero/meo-b1": [
+"hero/meo-b1.webp",
+402,
+440
+],
+"hero/meo-a": [
+"hero/meo-a.webp",
+435,
+464
+],
+"hero/meo-a1": [
+"hero/meo-a1.webp",
+423,
+507
+],
+"hero/meo-s": [
+"hero/meo-s.webp",
+664,
+563
 ],
 "hero/tho-c": [
 "hero/tho-c.webp",
-1024,
-1536
+219,
+432
+],
+"hero/tho-c1": [
+"hero/tho-c1.webp",
+371,
+438
+],
+"hero/tho-b": [
+"hero/tho-b.webp",
+318,
+440
+],
+"hero/tho-b1": [
+"hero/tho-b1.webp",
+366,
+441
+],
+"hero/tho-a": [
+"hero/tho-a.webp",
+406,
+534
+],
+"hero/tho-a1": [
+"hero/tho-a1.webp",
+414,
+533
+],
+"hero/tho-s": [
+"hero/tho-s.webp",
+622,
+560
 ],
 "hero/gau-c": [
 "hero/gau-c.webp",
-1024,
-1536
+260,
+352
+],
+"hero/gau-c1": [
+"hero/gau-c1.webp",
+391,
+370
+],
+"hero/gau-b": [
+"hero/gau-b.webp",
+352,
+430
+],
+"hero/gau-b1": [
+"hero/gau-b1.webp",
+413,
+442
+],
+"hero/gau-a": [
+"hero/gau-a.webp",
+430,
+492
+],
+"hero/gau-a1": [
+"hero/gau-a1.webp",
+428,
+522
+],
+"hero/gau-s": [
+"hero/gau-s.webp",
+642,
+556
 ],
 "hero/huou-c": [
 "hero/huou-c.webp",
-1024,
-1536
+233,
+405
+],
+"hero/huou-c1": [
+"hero/huou-c1.webp",
+353,
+419
+],
+"hero/huou-b": [
+"hero/huou-b.webp",
+331,
+428
+],
+"hero/huou-b1": [
+"hero/huou-b1.webp",
+386,
+438
+],
+"hero/huou-a": [
+"hero/huou-a.webp",
+405,
+512
+],
+"hero/huou-a1": [
+"hero/huou-a1.webp",
+432,
+560
+],
+"hero/huou-s": [
+"hero/huou-s.webp",
+694,
+567
 ],
 "hero/cu-c": [
 "hero/cu-c.webp",
-1024,
-1536
+263,
+340
+],
+"hero/cu-c1": [
+"hero/cu-c1.webp",
+392,
+349
+],
+"hero/cu-b": [
+"hero/cu-b.webp",
+355,
+434
+],
+"hero/cu-b1": [
+"hero/cu-b1.webp",
+419,
+438
+],
+"hero/cu-a": [
+"hero/cu-a.webp",
+426,
+482
+],
+"hero/cu-a1": [
+"hero/cu-a1.webp",
+426,
+517
+],
+"hero/cu-s": [
+"hero/cu-s.webp",
+648,
+549
 ],
 "hero/cho-c": [
 "hero/cho-c.webp",
-1024,
-1536
+269,
+374
+],
+"hero/cho-c1": [
+"hero/cho-c1.webp",
+375,
+386
+],
+"hero/cho-b": [
+"hero/cho-b.webp",
+349,
+433
+],
+"hero/cho-b1": [
+"hero/cho-b1.webp",
+397,
+448
+],
+"hero/cho-a": [
+"hero/cho-a.webp",
+422,
+488
+],
+"hero/cho-a1": [
+"hero/cho-a1.webp",
+434,
+534
+],
+"hero/cho-s": [
+"hero/cho-s.webp",
+627,
+564
 ],
 "hero/ech-c": [
 "hero/ech-c.webp",
-1024,
-1536
+251,
+341
+],
+"hero/ech-c1": [
+"hero/ech-c1.webp",
+390,
+351
+],
+"hero/ech-b": [
+"hero/ech-b.webp",
+343,
+431
+],
+"hero/ech-b1": [
+"hero/ech-b1.webp",
+424,
+442
+],
+"hero/ech-a": [
+"hero/ech-a.webp",
+419,
+482
+],
+"hero/ech-a1": [
+"hero/ech-a1.webp",
+453,
+528
+],
+"hero/ech-s": [
+"hero/ech-s.webp",
+687,
+552
 ],
 "hero/chuot-c": [
 "hero/chuot-c.webp",
-1024,
-1536
+269,
+346
+],
+"hero/chuot-c1": [
+"hero/chuot-c1.webp",
+371,
+370
+],
+"hero/chuot-b": [
+"hero/chuot-b.webp",
+329,
+415
+],
+"hero/chuot-b1": [
+"hero/chuot-b1.webp",
+399,
+424
+],
+"hero/chuot-a": [
+"hero/chuot-a.webp",
+398,
+457
+],
+"hero/chuot-a1": [
+"hero/chuot-a1.webp",
+437,
+501
+],
+"hero/chuot-s": [
+"hero/chuot-s.webp",
+670,
+547
 ],
 "scene/hall": [
 "scene/hall.webp",
@@ -499,6 +749,31 @@ window.ART_FILES = {
 "scene/cathedral.webp",
 1920,
 1080
+],
+"intro/chimsau": [
+"intro/chimsau.webp",
+1600,
+800
+],
+"intro/dieuhau": [
+"intro/dieuhau.webp",
+1600,
+800
+],
+"scene/library": [
+"scene/library.webp",
+1672,
+941
+],
+"scene/page": [
+"scene/page.webp",
+1478,
+949
+],
+"intro/shrine": [
+"intro/shrine.webp",
+1200,
+800
 ],
 "prop/tent": [
 "prop/tent.webp",

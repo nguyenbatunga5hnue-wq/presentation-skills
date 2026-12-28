@@ -10,7 +10,7 @@ const G = {
   enemy: { name: 'Quái nhỏ', where: 'Đường tới boss, phòng quái nhỏ', w: 1024, h: 1024, alpha: true },
   weapon: { name: 'Vũ khí', where: 'Sảnh luyện tập, trận đấu, bộ sưu tập, phần thưởng', w: 1024, h: 1024, alpha: true },
   predator: { name: 'Thiên địch lao vào boss', where: 'Trận đấu, và trong phần giới thiệu vũ khí', w: 1024, h: 1024, alpha: true },
-  hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 1024, h: 1536, alpha: true },
+  hero: { name: 'Anh hùng', where: 'Bản đồ, danh sách lớp, trận đấu, bảng rank, thẻ tiến độ', w: 700, h: 600, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
   intro: { name: 'Giới thiệu vũ khí', where: 'Trước câu hỏi phụ, khung 16:8', w: 1600, h: 800, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
@@ -82,7 +82,7 @@ const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it,
 ].forEach(([k, t, d]) => add('bonus/' + k, t, d));
 
 /* Heroes: rank C is enough to play. A missing rank uses the nearest lower one. */
-const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'scarf and red headband'], ['b', 'B', 'leather shoulder armour, feathered cap'], ['b1', 'B+', 'horned helmet, lantern staff'], ['a', 'A', 'golden shoulder armour, steel crown, sword'], ['a1', 'A+', 'crystal antlers, magic staff'], ['s', 'S', 'wings, halo and golden crown']];
+const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'red scarf and headband, wooden sword'], ['b', 'B', 'green cloak, feathered hat, bow'], ['b1', 'B+', 'horned helmet, lantern staff'], ['a', 'A', 'steel armour, silver crown, sword and shield'], ['a1', 'A+', 'crystal antlers, magic staff'], ['s', 'S', 'wings, halo and golden crown']];
 [['meo', 'Mèo', 'cat'], ['tho', 'Thỏ', 'rabbit'], ['gau', 'Gấu', 'bear'], ['huou', 'Hươu', 'deer'], ['cu', 'Cú', 'owl'], ['cho', 'Chó', 'dog'], ['ech', 'Ếch', 'frog'], ['chuot', 'Chuột', 'mouse']
 ].forEach(([k, t, d]) => RANK.forEach(([r, name, wear], i) => add(`hero/${k}-${r}`, `${t}, rank ${name}`, `small ${d} adventurer holding a book, wearing ${wear}${i ? `. Same character as hero/${k}-c` : ''}`, { optional: i > 0 })));
 
@@ -91,6 +91,8 @@ const RANK = [['c', 'C', 'rough cloth cloak'], ['c1', 'C+', 'scarf and red headb
 
 [['chimsau', 'Giới thiệu Mỏ Chim Sâu', 'tailorbird on a branch in a dark pine forest under a blood red moon'], ['dieuhau', 'Giới thiệu Mắt diều hâu', 'hawk gliding high above a crystal cavern with a river of lava']
 ].forEach(([k, t, d]) => add('intro/' + k, t, d + '. Subject in the right third, left half calm and dark for text.', { optional: true }));
+add('scene/library', 'Thư viện sau trang bài đọc', 'dark gothic library at night, bookshelves and candles at both sides, middle almost black', { optional: true });
+add('scene/page', 'Trang giấy bài đọc', 'blank cream page with a thin plum and old gold frame, a small diamond in each corner, even light tone', { w: 1478, h: 949, optional: true });
 add('intro/shrine', 'Đền khai mở vũ khí', 'ruined gothic shrine with an empty altar, broken chains, calm dark space above the altar', { optional: true });
 
 [['tent', 'Lều học', 'small red canvas tent with a lantern and open books'], ['chest', 'Rương đóng', 'closed wooden treasure chest with iron bands'], ['chest-open', 'Rương mở', 'same chest as prop/chest, open, golden light inside']

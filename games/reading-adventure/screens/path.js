@@ -8,7 +8,7 @@ function quiz(q, o, art, dead) {
 Object.assign(V, {
   crusade(id) {
     const b = boss(id), p = packOf(id), r = run(id), kills = r.mon.filter(Boolean).length, w = W.weapons[p.predator];
-    const d = [['tent', A.tent(), 'Lều học', p.tent.steps.length + ' bước làm bài', r.tent], ['foes', A.imp(1), 'Quái nhỏ', `Hạ ${kills}/4 con, được ${kills * 25} XP`, kills >= 3], ['chest', A.chest(r.chest), 'Rương', r.chest ? w.name : 'Thiên địch của boss', r.chest], ['prep', A.weapon('khien'), 'Chuẩn bị', 'Phát phiếu, chọn chế độ', false], ['fight', A.thumb(id), b.name, b.type, S.beaten[id]]];
+    const d = [['tent', A.tent(), 'Lều học', p.tent.steps.length + ' bước làm bài', r.tent], ['foes', A.pic('enemy/2', 'imp'), 'Quái nhỏ', `Hạ ${kills}/4 con, được ${kills * 25} XP`, kills >= 3], ['chest', A.chest(r.chest), 'Rương', r.chest ? w.name : 'Thiên địch của boss', r.chest], ['prep', A.weapon('khien'), 'Chuẩn bị', 'Phát phiếu, chọn chế độ', false], ['fight', A.thumb(id), b.name, b.type, S.beaten[id]]];
     const live = d.findIndex(x => !x[4]);
     return `${scene(id)}${bar('Đường tới ' + b.name, { back: 'go:map', label: 'Về bản đồ' })}<div class="rooms" style="--n:5">${d.map((x, i) => `<button class="door ${x[4] ? 'done' : ''} ${i === live ? 'live' : ''}" data-a="door:${x[0]}">${x[1]}<b>${x[2]}</b><span>${x[3]}</span>${x[0] === 'prep' && kills < 3 ? A.lock : ''}</button>`).join('')}</div>`;
   },
@@ -18,7 +18,7 @@ Object.assign(V, {
   },
   foes(id) {
     const p = packOf(id), r = run(id), i = foe.n;
-    return `${scene(id)}${bar('Quái nhỏ', { back: 'go:crusade:' + id, label: 'Rời phòng', extra: `<div class="dots">${p.monsters.map((m, k) => btn('foe:' + k, k + 1, (k === i ? 'on ' : '') + (r.mon[k] ? 'd' : ''))).join('')}</div>` })}${quiz(p.monsters[i], foe, A.imp(i), r.mon[i])}<div class="foot">${btn('foe:' + (i - 1), 'Con trước', '', i ? '' : 'disabled')}${i < p.monsters.length - 1 ? btn('foe:' + (i + 1), 'Con tiếp', 'go') : btn('door:chest', 'Tới rương', 'go')}</div>`;
+    return `${scene(id)}${bar('Quái nhỏ', { back: 'go:crusade:' + id, label: 'Rời phòng', extra: `<div class="dots">${p.monsters.map((m, k) => btn('foe:' + k, k + 1, (k === i ? 'on ' : '') + (r.mon[k] ? 'd' : ''))).join('')}</div>` })}${quiz(p.monsters[i], foe, A.imp(i, r.mon[i]), r.mon[i])}<div class="foot">${btn('foe:' + (i - 1), 'Con trước', '', i ? '' : 'disabled')}${i < p.monsters.length - 1 ? btn('foe:' + (i + 1), 'Con tiếp', 'go') : btn('door:chest', 'Tới rương', 'go')}</div>`;
   },
   chest(id) {
     const p = packOf(id), w = W.weapons[p.predator], r = run(id);

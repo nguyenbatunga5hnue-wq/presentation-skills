@@ -38,8 +38,7 @@ button:disabled{opacity:.4;cursor:default}
 mark{background:none;color:inherit;border-radius:6px;padding:1px 3px}mark.on{background:#ffcf4a;animation:pop .35s}s{text-decoration:none;color:inherit}s.on{text-decoration:line-through;text-decoration-thickness:3px;color:#a08d86}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}}
 .quiz{position:absolute;inset:96px 40px 100px;display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}.quiz .foe{display:grid;justify-items:center;gap:12px}
-.imp{width:250px;animation:breathe 1.7s infinite}.foe.dead .imp{animation:die .9s forwards}.foe.dead .wicon{opacity:.25}.foe .wicon{width:200px}
-@keyframes die{40%{transform:translateY(-30px) rotate(-10deg)}to{transform:translateY(60px) rotate(90deg) scale(.4);opacity:0}}
+.imp{width:250px}.foe.dead .wicon{opacity:.25}.foe .wicon{width:200px}
 .quiz .q{display:grid;gap:16px}.quiz .q p{font-size:28px;font-weight:600}.opts{display:grid;gap:12px}
 .opts button{font-size:23px;text-align:left;padding:13px 20px}.opts .ok{background:var(--ok);color:var(--ink)}.opts .no{background:#6d2737;animation:shake .4s}.why{font-size:21px;color:var(--gold)}
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
@@ -63,7 +62,6 @@ mark{background:none;color:inherit;border-radius:6px;padding:1px 3px}mark.on{bac
 .arena{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:flex-end}
 .bossbox{position:relative;display:flex;justify-content:center;align-items:flex-end}.bossbox:before{content:"";position:absolute;left:14%;right:14%;bottom:0;height:12%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
 .reveal .pa{filter:drop-shadow(0 0 12px #ffd34d)}
-.arena.shake{animation:shake .32s .5s}
 .dial{position:absolute;left:4px;top:0;width:124px;height:124px;background:url(img/u-dial.webp) center/contain no-repeat;display:grid;place-items:center}.dial s{position:absolute;inset:17%;border-radius:50%;background:conic-gradient(rgba(213,39,62,.72) calc(var(--p,0)*360deg),transparent 0)}.dial .clock{position:relative;font:700 33px/1 var(--head);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}.dial .zero{color:#ff7a6a}
 .squad{position:absolute;left:0;bottom:-6px;display:flex}.squad .hero{margin-right:-20px}.squad .hero:nth-child(even){bottom:10px}.squad.charge{animation:charge .8s}@keyframes charge{35%{transform:translateX(-14px)}60%{transform:translate(70px,-16px) rotate(4deg)}}
 .diver{position:absolute;right:-60px;top:-60px;width:300px;z-index:3;animation:dive 1.15s cubic-bezier(.6,0,.6,1) both;pointer-events:none}.diver :is(img,.ph){width:100%}@keyframes dive{0%{transform:translate(120px,-140px)}45%{transform:translate(-250px,120px) scale(1.15)}60%{transform:translate(-230px,100px)}100%{transform:translate(-900px,-260px)}}

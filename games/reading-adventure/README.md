@@ -24,6 +24,7 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `assets.js` is the manifest: every picture's file name, size, use and a description for the image generator. The game shows the same list under "Danh sách ảnh".
 - `python3 tools/art.py FOLDER` brings PNG or WebP files in from a folder, checks name, size and transparency, saves WebP into `art/` and rewrites `art/files.js`. Without a folder it only checks and rewrites.
 - `art/draft/` holds stand-ins cut from concept sheets. They are shown until the finished file is in `art/`, and never counted as done.
+- `anim.js` moves each single picture in thin strips (breathing, bending, flapping); every boss has a line in `LIFE`, moves are in `ACT`. `boss/<id>-hit`, `-attack` and `-defeat` pictures are swapped in during those moves when they exist: same canvas, same ground line.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
 - The map is one painting until the sky and all six islands exist; then it is layered, with parallax set by `depth`. Marker places and path bends are in `content/world.js`, on a 1672 x 941 grid.
 - Paintings are not in this public repository; the live copies are in the project files. `tools/map-fog.py` made the fog plates in `img/` from the one-piece painting. `img/u-*.webp` are interface textures.

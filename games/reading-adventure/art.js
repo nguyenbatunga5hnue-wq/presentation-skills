@@ -13,8 +13,8 @@ const hero = (h, w = 100, rank = 'C', cls = '') => `<span class="hero ${cls}" st
 const scene = k => { const id = 'scene/' + k; return has(id) ? `<div class="scene" style="background-image:url(${url(id)})"></div>` : `<div class="scene none"><span>Chờ tranh nền: ${LIST[id].title}<small>${id}.webp, ${LIST[id].w} × ${LIST[id].h}</small></span></div>`; };
 window.ART = {
   has, ready, url, pic, img, hero, heroId, scene, RANKS, SPECIES, speciesName: ['Mèo', 'Thỏ', 'Gấu', 'Hươu', 'Cú', 'Chó', 'Ếch', 'Chuột'], cloakName: ['Đỏ', 'Xanh ngọc', 'Rêu', 'Tím', 'Cam', 'Lam'], cloak,
-  boss: (id, h, state = 'idle') => ANIM.html(id, h, state), thumb: (id, c = '') => pic('boss/' + id, 'thumb ' + c), weapon: id => pic('weapon/' + id, 'wicon'),
-  diver: id => pic('predator/' + id, 'dimg'), imp: k => pic('enemy/' + (k % 4 + 1), 'imp'), chest: open => pic(open ? 'prop/chest-open' : 'prop/chest', 'chest'), tent: () => pic('prop/tent', 'tent'),
+  boss: (id, h, state = 'idle', o) => ANIM.html(id, h, state, o), thumb: (id, c = '') => pic('boss/' + id, 'thumb ' + c), weapon: id => pic('weapon/' + id, 'wicon'),
+  diver: id => pic('predator/' + id, 'dimg'), imp: (k, dead) => ANIM.html('enemy/' + (k % 4 + 1), 250, dead ? 'die' : 'idle', { cls: 'imp' }), chest: open => pic(open ? 'prop/chest-open' : 'prop/chest', 'chest'), tent: () => pic('prop/tent', 'tent'),
   heart: on => img(on ? 'u-heart' : 'u-heart0', 'heart'), lock: img('u-lock', 'lockic')
 };
 }

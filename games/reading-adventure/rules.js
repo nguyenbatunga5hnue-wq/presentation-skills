@@ -1,84 +1,107 @@
 /* Battle rules. Everything is derived from the per-question records, so undo, going back
-   to an old question and correcting a mark always give the right totals. */
+   to an old question and correcting a mark always give the right totals.
+
+   Boss HP is one equal part per question, so it lasts exactly as long as the questions do:
+   - while a question is unanswered the boss keeps at least half of that question's part, whatever the bonuses did;
+   - after the last question the boss falls if the class was right at least 80% of the time, or at least 70% and
+     bonuses or the star brought its HP down to 20%. Below 70% it never falls.
+   Weapons are chosen before the fight: b.w (one for the class, or one per team). */
 (function (root) {
   const ROLES = { s: { name: 'Hỗ trợ', dmg: 10 }, t: { name: 'Đỡ đòn', dmg: 15 }, f: { name: 'Đấu sĩ', dmg: 20 } };
-  const TEAM_HEARTS = 3;
+  const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, HEAL = .25, E = 1e-9;
   const isGood = (pack, w) => pack.good.includes(w);
   const activeIdx = b => b.rec.map((r, i) => i).filter(i => !b.rec[i].skip);
 
-  function solo(pack, b) {
-    const act = activeIdx(b), need = Math.ceil(pack.needRate * act.length - 1e-9), n = b.present.length;
-    const max = n * need * 10, st = {};
-    b.present.forEach(id => st[id] = { dmg: 0, right: 0, total: 0, evid: 0 });
-    let dealt = 0, hearts = pack.hearts, block = 0; const per = [];
-    b.rec.forEach((r, i) => {
-      if (r.skip || !r.done) { per[i] = null; return; }
-      const crit = (r.bonus || []).some(x => x.k === 'crit'), hit = (isGood(pack, r.w) ? 10 : 5) * (crit ? 2 : 1);
-      let right = 0;
-      b.present.forEach(id => {
-        st[id].total++;
-        if (!r.wrong.includes(id)) { right++; st[id].right++; st[id].dmg += hit; }
-        if ((r.evid || []).includes(id)) { st[id].evid += 5; }
-      });
-      const counter = right * 2 < n; let state = 'none';
-      if (counter) { if (block > 0) { block--; state = 'blocked'; } else if (r.shield === 'ok') state = 'shielded'; else if (r.shield === 'fail') { hearts--; state = 'hurt'; } else state = 'pending'; }
-      (r.bonus || []).forEach(x => { if (x.k === 'heal') hearts = Math.min(pack.hearts, hearts + 1); if (x.k === 'guard' || x.k === 'stun') block++; });
-      dealt += right * hit; per[i] = { hit, right, dmg: right * hit, counter: state, crit };
-    });
-    const hp = Math.max(0, max - dealt), left = act.filter(i => !b.rec[i].done).length;
-    const pending = per.some(p => p && p.counter === 'pending');
-    const over = hp === 0 ? 'win' : hearts <= 0 ? 'lose' : left === 0 && act.length && !pending ? 'lose' : null;
-    const totals = b.present.map(id => ({ id, ...st[id], score: st[id].dmg + st[id].evid })).sort((x, y) => y.score - x.score);
-    const best = totals.length ? totals[0].score : 0;
-    return { max, hp, hearts, maxHearts: pack.hearts, need, per, st, totals, mvp: best ? totals.filter(t => t.score === best).map(t => t.id) : [], over, left };
-  }
+  /* one boss: HP goes down with damage, up with healing, never above full */
+  const foe = (part, count) => {
+    const max = part * count; let raw = max;
+    return {
+      max, part, hurt: d => { raw -= d; }, heal: k => { const h = Math.round(part * HEAL * k), was = raw; raw = Math.min(max, raw + h); return raw - was; },
+      end(left, rate, fin) { const weak = raw <= max * WEAK + E, win = !left && count > 0 && (rate >= PASS - E || rate >= FLOOR - E && weak); let hp = Math.max(0, raw, left * part / 2); if (!left && !win) hp = Math.max(hp, max * WEAK + 1); return { hp: fin && win ? 0 : Math.min(max, Math.round(hp)), win }; }
+    };
+  };
 
-  function team(pack, b) {
-    const act = activeIdx(b), each = Math.round(0.75 * 45 * act.length / 5) * 5, max = each * b.teams.length;
-    const T = b.teams.map(() => ({ dmg: 0, hearts: TEAM_HEARTS, rest: false, block: 0, right: 0 })), per = [];
+  function solo(pack, b) {
+    const act = activeIdx(b), n = b.present.length, F = foe(n * 10, act.length), good = isGood(pack, b.w), st = {};
+    b.present.forEach(id => st[id] = { dmg: 0, right: 0, total: 0, evid: 0 });
+    let hearts = HEARTS, block = 0, dead = false, hits = 0, tries = 0; const per = [];
     b.rec.forEach((r, i) => {
       if (r.skip) { per[i] = null; return; }
-      const row = per[i] = T.map(t => ({ resting: t.rest, dmg: 0, note: '' }));
+      const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', lost: 0, healed: 0, dmg: 0, right: 0, hit: 0, crit: false };
+      const strike = () => { if (block > 0) { block--; return 'blocked'; } if (r.move === 'heal') { out.healed = F.heal(k); return 'healed'; } out.lost = Math.min(hearts, k); hearts -= out.lost; if (!hearts) dead = true; return 'hurt'; };
+      if (r.late) out.late = strike(); if (!r.done) { per[i] = r.late ? out : null; return; }
+      const bonus = r.bonus || []; out.crit = bonus.some(x => x.k === 'crit'); out.hit = (good ? 10 : 10 * OFF) * (out.crit ? 2 : 1) * (r.star ? STAR.deal : 1);
+      b.present.forEach(id => { st[id].total++; tries++; if (!r.wrong.includes(id)) { out.right++; hits++; st[id].right++; st[id].dmg += out.hit; } if ((r.evid || []).includes(id)) st[id].evid += 5; });
+      bonus.forEach(x => { if (x.k === 'heal') hearts = Math.min(HEARTS, hearts + 1); if (x.k === 'guard' || x.k === 'stun') block++; });
+      out.dmg = out.right * out.hit; F.hurt(out.dmg);
+      if (!r.late && out.right * 2 < n) out.counter = r.shield === 'ok' ? 'shielded' : r.shield === 'fail' ? strike() : block > 0 ? strike() : 'pending';
+      per[i] = out;
+    });
+    const left = act.filter(i => !b.rec[i].done).length, pending = per.some(p => p && p.counter === 'pending'), rate = tries ? hits / tries : 0, e = F.end(left, rate, b.fin), win = e.win && !dead;
+    const totals = b.present.map(id => ({ id, ...st[id], score: st[id].dmg + st[id].evid })).sort((x, y) => y.score - x.score), best = totals.length ? totals[0].score : 0;
+    return { max: F.max, part: F.part, hp: e.hp, hearts, maxHearts: HEARTS, dead, rate, per, st, totals, mvp: best ? totals.filter(t => t.score === best).map(t => t.id) : [], win, left, pending, over: dead ? 'lose' : left || pending || !act.length ? null : win ? 'win' : 'lose' };
+  }
+
+  /* 'team': all teams against one boss. 'versus': one boss per team, most damage wins, then hearts. */
+  function team(pack, b) {
+    const act = activeIdx(b), n = b.teams.length, vs = b.mode === 'versus', one = vs ? null : foe(PART * n, act.length);
+    const T = b.teams.map(() => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS, rest: false, block: 0, right: 0, foe: one || foe(PART, act.length) })), per = [];
+    b.rec.forEach((r, i) => {
+      if (r.skip) { per[i] = null; return; }
+      const row = per[i] = T.map((t, k) => ({ resting: t.rest, dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', late: '', lost: 0, healed: 0, crit: false }));
+      const strike = (t, out) => {
+        if (t.block > 0) { t.block--; out.note = 'Đã chặn đòn của boss'; return 'blocked'; } const m = out.star ? STAR.take : 1;
+        if (r.move === 'heal') { out.healed = t.foe.heal(m); t.healed += out.healed; out.note = `Boss hồi ${out.healed} máu`; return 'healed'; }
+        out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${out.lost} tim`; return 'hurt';
+      };
+      T.forEach((t, k) => { if (r.late && !t.rest) row[k].late = strike(t, row[k]); });
       if (!r.done) return;
       T.forEach((t, k) => {
         const out = row[k], res = r.res[k], mine = (r.bonus || []).filter(x => x.who === k);
         if (t.rest) { t.rest = false; t.hearts = 1; out.note = 'Nghỉ lượt này, trở lại với 1 tim'; return; }
-        let d = 0; if (res.s) d += ROLES.s.dmg; if (res.t) d += ROLES.t.dmg; if (res.f) d += ROLES.f.dmg;
-        t.right += res.s + res.t + res.f;
-        d *= isGood(pack, r.w[k]) ? 1 : 0.5; if (mine.some(x => x.k === 'crit')) d *= 2;
+        const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; out.crit = mine.some(x => x.k === 'crit');
+        out.dmg = base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.star ? STAR.deal : 1); t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.s && t.hearts < TEAM_HEARTS) t.hearts++;
-        if (!res.t) { if (t.block > 0) { t.block--; out.note = 'Đã chặn phản công'; } else { t.hearts--; out.note = 'Mất 1 tim'; } }
         mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (x.k === 'guard' || x.k === 'stun') t.block++; });
+        if (!res.t && !r.late) out.counter = r.shield === 'fail' || t.block > 0 ? strike(t, out) : 'pending';
         if (t.hearts <= 0) { t.hearts = 0; t.rest = true; }
-        out.dmg = d; t.dmg += d;
       });
     });
-    const dealt = T.reduce((a, t) => a + t.dmg, 0), hp = Math.max(0, max - dealt), left = act.filter(i => !b.rec[i].done).length;
-    return { max, hp, each, per, T, left, over: hp === 0 ? 'win' : left === 0 && act.length ? 'lose' : null };
+    const left = act.filter(i => !b.rec[i].done).length, pending = per.some(p => p && p.some(x => x.counter === 'pending')), full = PART * act.length || 1;
+    const out = T.map(({ foe: f, ...t }) => ({ ...t, score: t.dmg - (vs ? t.healed : 0), rate: t.base / full, ...(vs ? { max: f.max, part: f.part, ...f.end(left, t.base / full, b.fin) } : {}) }));
+    const base = { per, T: out, left, pending, max: 0, hp: 0, part: 0 }, over = !left && !pending && act.length > 0;
+    if (vs) {
+      const best = out.reduce((a, t) => !a || t.score > a.score || t.score === a.score && t.hearts > a.hearts ? t : a, null);
+      return { ...base, win: out.some(t => t.win), best: out.map((t, k) => k).filter(k => out[k].score > 0 && out[k].score === best.score && out[k].hearts === best.hearts), over: over ? 'done' : null };
+    }
+    const rate = T.reduce((a, t) => a + t.base, 0) / (full * n), e = one.end(left, rate, b.fin);
+    return { ...base, max: one.max, part: one.part, hp: e.hp, win: e.win, rate, over: over ? e.win ? 'win' : 'lose' : null };
   }
 
-  const derive = (pack, b) => b.mode === 'team' ? team(pack, b) : solo(pack, b);
+  const derive = (pack, b) => b.mode === 'solo' ? solo(pack, b) : team(pack, b);
 
   /* What may still be drawn: solo 3 per fight, team 2 per team, one critical hit each. */
   function bonusPool(b, who) {
-    const all = b.rec.flatMap(r => r.bonus || []), mine = b.mode === 'team' ? all.filter(x => x.who === who) : all;
-    if (mine.length >= (b.mode === 'team' ? 2 : 3)) return [];
+    const grp = b.mode !== 'solo', all = b.rec.flatMap(r => r.bonus || []), mine = grp ? all.filter(x => x.who === who) : all;
+    if (mine.length >= (grp ? 2 : 3)) return [];
     return ['crit', 'heal', 'guard', 'stun', 'recharge'].filter(k => k !== 'crit' || !mine.some(x => x.k === 'crit'));
   }
   const specialsLeft = b => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge').length - (b.special || 0);
+  /* Hope star: once per fight for the class, or once per team. Free to move until the question it is on is answered. */
+  const starAt = (b, k) => b.rec.findIndex(r => b.mode === 'solo' ? r.star : (r.star || [])[k]);
+  /* The boss answers with a strike or by healing; healing makes no sense while it is still at full HP. */
+  const nextMove = (canHeal, rnd) => canHeal && rnd < .4 ? 'heal' : 'atk';
 
-  /* Rooms to review after a loss: rooms of the questions most often missed, plus weapons that did not fit. */
+  /* Rooms to review after a loss: rooms of the questions most often missed, plus the room of a weapon that fits. */
   function review(pack, b, rooms) {
-    const score = {};
+    const score = {}, grp = b.mode !== 'solo';
     b.rec.forEach((r, i) => {
       if (r.skip || !r.done) return; const room = pack.questions[i].room;
-      const miss = b.mode === 'team' ? r.res.reduce((a, x) => a + 3 - x.s - x.t - x.f, 0) / (3 * r.res.length) : r.wrong.length / b.present.length;
-      score[room] = (score[room] || 0) + miss;
-      const bad = b.mode === 'team' ? r.w.some(w => !isGood(pack, w)) : !isGood(pack, r.w);
-      if (bad) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + .5; }
+      score[room] = (score[room] || 0) + (grp ? r.res.reduce((a, x) => a + 3 - x.s - x.t - x.f, 0) / (3 * r.res.length) : r.wrong.length / b.present.length);
     });
+    if ([].concat(b.w).some(w => !isGood(pack, w))) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + 1; }
     return Object.entries(score).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  const api = { ROLES, TEAM_HEARTS, isGood, derive, bonusPool, specialsLeft, review };
+  const api = { ROLES, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, bonusPool, specialsLeft, starAt, nextMove, review };
   if (typeof module !== 'undefined') module.exports = api; root.RULES = api;
 })(typeof window === 'undefined' ? globalThis : window);

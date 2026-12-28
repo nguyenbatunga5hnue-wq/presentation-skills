@@ -19,9 +19,13 @@ const SFX = (() => {
     hit: () => { noise(.45, { f: 500, to: 2600, v: .1 }); tone(150, .35, { to: 50, v: .4, at: .5 }); noise(.2, { f: 300, v: .3, at: .5 }); },
     roar: () => { tone(120, .8, { type: 'sawtooth', to: 55, v: .22 }); noise(.7, { f: 260, v: .25 }); },
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, { v: .14, at: .9 + i * .13 })), lose: () => [330, 277, 220].forEach((f, i) => tone(f, .5, { v: .14, at: i * .22 })),
-    bell: () => [0, .35, .7].forEach(a => tone(880, .5, { at: a, v: .2 })), loot: () => [660, 880, 1320].forEach((f, i) => tone(f, .4, { v: .12, at: .4 + i * .09 }))
+    bell: () => [0, .35, .7].forEach(a => tone(880, .5, { at: a, v: .2 })), loot: () => [660, 880, 1320].forEach((f, i) => tone(f, .4, { v: .12, at: .4 + i * .09 })),
+    open: () => noise(.35, { f: 900, to: 3200, v: .12 }), star: () => [784, 1175, 1568, 2349].forEach((f, i) => tone(f, .6, { v: .1, at: i * .07 })),
+    heal: () => [392, 494, 587].forEach((f, i) => tone(f, .7, { type: 'triangle', v: .13, at: .2 + i * .12 })), shield: () => { noise(.25, { f: 3000, v: .2, at: .1 }); tone(520, .5, { type: 'triangle', to: 780, v: .16, at: .1 }); }
   };
 })();
+/* a real recording named in content/sounds.js replaces the synthesised sound of the same name */
+for (const [k, src] of Object.entries(window.SOUNDS || {})) { const a = new Audio(src); a.preload = 'auto'; SFX[k] = () => { if (!S.mute) a.cloneNode().play().catch(() => { }); }; }
 /* ---------- state and saving ---------- */
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
@@ -70,14 +74,15 @@ const setT = s => { T.left = s; T.full = s; T.run = false; T.off = false; frozen
 function paintT() {
   document.querySelectorAll('.clock').forEach(e => { const s = Math.max(0, Math.ceil(T.left)); e.textContent = T.off ? '–:––' : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; e.classList.toggle('zero', !T.off && s === 0); });
   document.querySelectorAll('.dial').forEach(e => e.style.setProperty('--p', T.off ? 0 : Math.min(1, T.left / (T.full || 60)))); if (frozen !== wasFrozen) { wasFrozen = frozen; ANIM.freeze($('#view'), frozen); }
-  document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen);
+  document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen); $('#stage').classList.toggle('timeup', !T.off && T.left <= 0);
 }
 setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);
 /* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
 const after = {}; let shown = '';
 function draw() {
+  if (S.battle && S.battle.v !== 2) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if ((S.view === 'battle' || S.view === 'result') && !S.battle) S.view = 'map';
-  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'foes') foe = foe || { n: 0 }; if (S.view === 'prep' && !prep) openPrep();
+  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'foes') foe = foe || { n: 0 }; if ((S.view === 'prep' || S.view === 'arm') && !prep) openPrep(); if (S.view === 'arm' && !prep.w) prep.w = prep.mode === 'solo' ? [null] : prep.teams.map(() => null);
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';

@@ -7,6 +7,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `content/world.js` | Map, bosses, weapons, training rooms, ranks, sample class |
 | `content/packs.js` | One question pack per boss. **Not committed**: this repository is public and packs hold test questions. The live copy is in the project files, `reading-adventure/content/packs.js` |
 | `rules.js` | Damage, hearts, bonuses, results. No page code, tested by `node --test` |
+| `content/sounds.js` | Recorded sounds, once there are any |
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |
 | `screens/*.js` | One file per screen, each adding to `V`, `O` and `D` |
 | `start.js` | Clicks, keys, fitting to the screen |
@@ -16,6 +17,12 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 To change a reading, edit its pack: `questions` (question, answer, evidence, paraphrase pairs, traps), `monsters`, `tent` steps, `good` weapons, and `roles` for team mode. To add a boss, add a pack and put its key in `pack` on that boss in `world.js`.
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
+
+## The boss fight
+
+`screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. The teacher sets off every step, including the boss's own attacks: at 0:00 the game only rings and offers a button.
+
+`content/sounds.js` names the recordings to play; anything not named there uses a synthesised stand-in.
 
 ## Illustrations
 
@@ -32,4 +39,4 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 
 ## Checks
 
-`node --test` for the rules, `node smoke.js` plays through every screen in a browser.
+`node --test` for the rules, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.

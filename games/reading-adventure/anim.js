@@ -127,7 +127,7 @@ const tick = now => {
   for (const m of live) { if (!m.el.isConnected) { live.delete(m); continue; } if (!paused || !m.drawn) m.drawn = paint(m, clock, paused ? 0 : dt) || m.drawn; }
   if (live.size) requestAnimationFrame(tick); else on = false;
 };
-const jolt = (m, px) => { const a = m.el.closest('.fight,.tfight,.ped'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
+const jolt = (m, px) => { const a = m.el.closest('.arena,.ped'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
 const start = (m, what) => {
   const c = (m.life.fx || ['#ffd98a'])[0]; m.act = { k: what, t: clock }; m.cues = [];
   if (still) { if (what === 'defeat' || what === 'dead') m.act.k = 'dead'; else m.act = null; return; }

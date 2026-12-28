@@ -11,309 +11,233 @@ window.ART_FILES = {
 1024
 ],
 "boss/nhen": [
-"draft/boss/nhen.webp",
-512,
-512,
-1
+"boss/nhen.webp",
+1024,
+1024
 ],
 "boss/cu": [
-"draft/boss/cu.webp",
-512,
-512,
-1
+"boss/cu.webp",
+1024,
+1024
 ],
 "boss/qua": [
-"draft/boss/qua.webp",
-512,
-512,
-1
+"boss/qua.webp",
+1024,
+1024
 ],
 "boss/coc": [
-"draft/boss/coc.webp",
-512,
-512,
-1
+"boss/coc.webp",
+1024,
+1024
 ],
 "boss/cao": [
-"draft/boss/cao.webp",
-512,
-512,
-1
+"boss/cao.webp",
+1024,
+1024
 ],
 "boss/ran": [
-"draft/boss/ran.webp",
-512,
-512,
-1
+"boss/ran.webp",
+1024,
+1024
 ],
 "boss/kynhong": [
-"draft/boss/kynhong.webp",
-512,
-512,
-1
+"boss/kynhong.webp",
+1024,
+1024
 ],
 "boss/muc": [
-"draft/boss/muc.webp",
-512,
-512,
-1
+"boss/muc.webp",
+1024,
+1024
 ],
 "boss/bachtuoc": [
-"draft/boss/bachtuoc.webp",
-512,
-512,
-1
+"boss/bachtuoc.webp",
+1024,
+1024
 ],
 "boss/rung": [
-"draft/boss/rung.webp",
-512,
-512,
-1
+"boss/rung.webp",
+1024,
+1024
 ],
 "boss/dao": [
-"draft/boss/dao.webp",
-512,
-512,
-1
+"boss/dao.webp",
+1024,
+1024
 ],
 "boss/hang": [
-"draft/boss/hang.webp",
-512,
-512,
-1
+"boss/hang.webp",
+1024,
+1024
 ],
 "boss/vuc": [
-"draft/boss/vuc.webp",
-512,
-512,
-1
+"boss/vuc.webp",
+1024,
+1024
 ],
 "boss/final": [
-"draft/boss/final.webp",
-512,
-512,
-1
+"boss/final.webp",
+1024,
+1024
 ],
 "enemy/1": [
-"draft/enemy/1.webp",
-384,
-384,
-1
+"enemy/1.webp",
+768,
+768
 ],
 "enemy/2": [
-"draft/enemy/2.webp",
-384,
-384,
-1
+"enemy/2.webp",
+768,
+768
 ],
 "enemy/3": [
-"draft/enemy/3.webp",
-384,
-384,
-1
+"enemy/3.webp",
+768,
+768
 ],
 "enemy/4": [
-"draft/enemy/4.webp",
-384,
-384,
-1
+"enemy/4.webp",
+768,
+768
 ],
 "weapon/dao": [
-"draft/weapon/dao.webp",
-256,
-256,
-1
+"weapon/dao.webp",
+768,
+768
 ],
 "weapon/keo": [
-"draft/weapon/keo.webp",
-256,
-256,
-1
+"weapon/keo.webp",
+768,
+768
 ],
 "weapon/kinh": [
-"draft/weapon/kinh.webp",
-256,
-256,
-1
+"weapon/kinh.webp",
+768,
+768
 ],
 "weapon/duoc": [
-"draft/weapon/duoc.webp",
-256,
-256,
-1
+"weapon/duoc.webp",
+768,
+768
 ],
 "weapon/guong": [
-"draft/weapon/guong.webp",
-256,
-256,
-1
+"weapon/guong.webp",
+768,
+768
 ],
 "weapon/khien": [
-"draft/weapon/khien.webp",
-256,
-256,
-1
+"weapon/khien.webp",
+768,
+768
 ],
 "weapon/chimsau": [
-"draft/weapon/chimsau.webp",
-256,
-256,
-1
+"weapon/chimsau.webp",
+768,
+768
 ],
 "weapon/kim": [
-"draft/weapon/kim.webp",
-256,
-256,
-1
+"weapon/kim.webp",
+768,
+768
 ],
 "weapon/daibang": [
-"draft/weapon/daibang.webp",
-256,
-256,
-1
+"weapon/daibang.webp",
+768,
+768
 ],
 "weapon/dieuhau": [
-"draft/weapon/dieuhau.webp",
-256,
-256,
-1
+"weapon/dieuhau.webp",
+768,
+768
 ],
 "weapon/cavoi": [
-"draft/weapon/cavoi.webp",
-256,
-256,
-1
+"weapon/cavoi.webp",
+768,
+768
 ],
 "hero/meo-c": [
-"draft/hero/meo-c.webp",
-256,
-384,
-1
-],
-"hero/meo-a": [
-"draft/hero/meo-a.webp",
-256,
-384,
-1
+"hero/meo-c.webp",
+1024,
+1536
 ],
 "hero/tho-c": [
-"draft/hero/tho-c.webp",
-256,
-384,
-1
-],
-"hero/tho-a": [
-"draft/hero/tho-a.webp",
-256,
-384,
-1
+"hero/tho-c.webp",
+1024,
+1536
 ],
 "hero/gau-c": [
-"draft/hero/gau-c.webp",
-256,
-384,
-1
-],
-"hero/gau-a": [
-"draft/hero/gau-a.webp",
-256,
-384,
-1
+"hero/gau-c.webp",
+1024,
+1536
 ],
 "hero/huou-c": [
-"draft/hero/huou-c.webp",
-256,
-384,
-1
-],
-"hero/huou-a": [
-"draft/hero/huou-a.webp",
-256,
-384,
-1
+"hero/huou-c.webp",
+1024,
+1536
 ],
 "hero/cu-c": [
-"draft/hero/cu-c.webp",
-256,
-384,
-1
+"hero/cu-c.webp",
+1024,
+1536
 ],
 "hero/cho-c": [
-"draft/hero/cho-c.webp",
-256,
-384,
-1
-],
-"hero/cho-a": [
-"draft/hero/cho-a.webp",
-256,
-384,
-1
+"hero/cho-c.webp",
+1024,
+1536
 ],
 "hero/ech-c": [
-"draft/hero/ech-c.webp",
-256,
-384,
-1
+"hero/ech-c.webp",
+1024,
+1536
 ],
 "hero/chuot-c": [
-"draft/hero/chuot-c.webp",
-256,
-384,
-1
+"hero/chuot-c.webp",
+1024,
+1536
 ],
 "scene/hall": [
-"draft/scene/hall.webp",
-1280,
-720,
-1
+"scene/hall.webp",
+1920,
+1080
 ],
 "scene/forest": [
-"draft/scene/forest.webp",
-1280,
-720,
-1
+"scene/forest.webp",
+1920,
+1080
 ],
 "scene/swamp": [
-"draft/scene/swamp.webp",
-1280,
-720,
-1
+"scene/swamp.webp",
+1920,
+1080
 ],
 "scene/cave": [
-"draft/scene/cave.webp",
-1280,
-720,
-1
+"scene/cave.webp",
+1920,
+1080
 ],
 "scene/abyss": [
-"draft/scene/abyss.webp",
-1280,
-720,
-1
+"scene/abyss.webp",
+1920,
+1080
 ],
 "scene/cathedral": [
-"draft/scene/cathedral.webp",
-1280,
-720,
-1
+"scene/cathedral.webp",
+1920,
+1080
 ],
 "prop/tent": [
-"draft/prop/tent.webp",
-384,
-384,
-1
+"prop/tent.webp",
+768,
+768
 ],
 "prop/chest": [
-"draft/prop/chest.webp",
-384,
-384,
-1
+"prop/chest.webp",
+768,
+768
 ],
 "prop/chest-open": [
-"draft/prop/chest-open.webp",
-384,
-384,
-1
+"prop/chest-open.webp",
+768,
+768
 ]
 };

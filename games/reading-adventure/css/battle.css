@@ -40,7 +40,7 @@
 .psg{display:grid;gap:calc(var(--fs)*.42);font-size:var(--ps,var(--fs));line-height:1.48;font-weight:500}.psg.long{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-color:#8b2136 transparent}
 .zoom{margin-left:auto;display:flex;gap:6px}.zoom .btn{padding:4px 12px;font-size:18px;min-height:0}.psg mark.on{background:#ffcf4a;box-decoration-break:clone}
 .qs{border-top:4px solid #8b2136;padding-top:10px;display:grid;gap:6px;flex:none}.ask1{font-size:calc(var(--fs)*1.12);line-height:1.4;font-weight:700}
-.hs{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}.hs .o{font-size:calc(var(--fs)*.88);line-height:1.28;font-weight:600;padding:3px 8px;border-radius:8px;display:flex;gap:8px}.hs b{min-width:2em}
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}.hs .o{all:unset;box-sizing:border-box;cursor:pointer;font-size:calc(var(--fs)*.88);line-height:1.28;font-weight:600;padding:3px 8px;border-radius:8px;display:flex;gap:8px}.hs b{min-width:2em}
 .side{max-height:100%;align-self:stretch}.roll{grid-template-columns:repeat(var(--cols,2),1fr)}.roll[style*="--cols:3"] button{font-size:13.5px;padding:2px 5px}.side .hintl{min-height:19px}.side{gap:5px}
 .troll{grid-template-columns:1fr;gap:9px}.troll button{height:70px;font-size:24px;padding:4px 14px 4px 10px}.troll em{font-size:20px;color:inherit;display:flex;align-items:center;gap:6px}.troll .bad span{text-decoration:none}
 .o.ok{background:var(--ok)}.o.no{opacity:.45}
@@ -55,3 +55,12 @@
 .lane .ward :is(img,.ph){width:110px;height:110px}.lane .ward b{font-size:24px}
 .reel .rpic{position:relative;height:230px;display:grid;place-items:center;margin-bottom:8px}.reel .rpic>:is(img,.ph){position:relative;z-index:1;width:210px;height:210px;object-fit:contain}.reel.end .rpic>img{animation:pop .5s}
 .lb.tm div{grid-template-columns:40px 1fr auto auto auto;gap:18px}
+/* answers entered by the teacher */
+.hs .o:disabled{cursor:default}.hs .o:not(:disabled):hover{background:rgba(139,33,54,.14)}.hs .o:focus-visible{outline:3px solid #8b2136}.hs .o.on{background:#ffcf4a}.hs .o.miss{background:#f0a9a0;text-decoration:line-through}.hs .o .flag:first-of-type{margin-left:auto}
+.flag{display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em;border-radius:6px;font:700 .85em/1 var(--body);font-style:normal;color:#fff;background:var(--tc,#8b2136)}.flag.t0{--tc:#b3202f}.flag.t1{--tc:#1c7280}.flag.t2{--tc:#5d7a2a}.flag.t3{--tc:#7a4aa0}.flag.t4{--tc:#b5651d}
+.ansin{font:700 1em var(--body);color:#14532d;width:9.5em;max-width:100%;padding:0 .35em;border:0;border-bottom:4px solid #8b2136;border-radius:6px 6px 0 0;background:rgba(255,255,255,.6);text-align:center}.ansin::placeholder{color:#7d6a5c;font-weight:500;font-size:.8em}.ansin:focus{outline:3px solid #8b2136;background:#fff}
+.missed{color:#b3202f}.answers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:4px}.answers label{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;white-space:nowrap}.answers .ansin{flex:1;min-width:0;width:0;font-size:20px;height:40px}
+.answers button{min-height:44px;padding:2px 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px}.answers button b{min-width:2em;font-size:22px;color:var(--gold)}.answers button.on{outline:4px solid #8b2136;outline-offset:1px}
+.troll .tn small{display:block;font:600 16px/1.1 var(--body);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the boss defends itself */
+.dodged{position:absolute;left:50%;top:0;z-index:5;pointer-events:none;translate:-50%;white-space:nowrap;font:700 84px/1 var(--head);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:num 2.2s .45s both}.lane .dodged{font-size:46px}.vfx.block{animation-delay:.3s;animation-duration:1s;z-index:4}

@@ -20,9 +20,11 @@ Progress is one JSON object: browser storage always, plus the artifact's `db` (`
 
 ## The boss fight
 
-Before a boss, `screens/path.js` asks four side questions; three right unlock the weapon, otherwise the class tries another set. The teacher can also open it by hand. An unlocked weapon is equipped by itself.
+Before a boss, `screens/path.js` asks four side questions; three right unlock the weapon, otherwise the class tries another set. The teacher can also open it by hand. The weapon is equipped by itself, for one fight: leaving the fight puts it away (`S.arms`), so every fight starts with the side questions.
 
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. The teacher sets off every step, including the boss's own attacks: at 0:00 the game only rings and offers a button.
+
+The teacher can enter the answer of the class or of each team, typed or picked from the headings; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. Against teams the boss defends itself in 30% of the blows (`DEFEND` in `rules.js`): half dodged, half shielded.
 
 `content/sounds.js` names the recordings to play; anything not named there, or whose file is missing, uses a synthesised stand-in. The recordings in `sound/` are not in this public repository; the live copies are in the project files. `tools/sound.sh FOLDER` brings new WAV files in at an even level.
 

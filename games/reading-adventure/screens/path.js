@@ -1,15 +1,16 @@
 /* Before a boss: a few side questions unlock the weapon that suits it. Four at a time, three right to pass;
    a failed try starts over with other questions. The lesson (tent) can be opened from here at any point.
-   S.run[id].quest = { list: question numbers, n: where the class is, ans: what it chose, tries } */
+   Every fight asks again: the weapon is put away when the class leaves the fight.
+   S.run[id] = { tries, quest: { list: question numbers, n: where the class is, ans: what it chose } } */
 const NEED = 3, ASK = 4;
 function quiz(q, o, art, dead) {
   const done = o.pick === q.a || dead;
   return `<div class="quiz"><div class="foe ${done ? 'dead' : ''}">${art}</div><div class="q">${q.src ? `<div class="eg">${esc(q.src)}</div>` : ''}<p>${esc(q.q)}</p><div class="opts">${q.o.map((x, i) => btn('ans:' + i, `${ALPHA[i]}. ${esc(x)}`, done && i === q.a ? 'ok' : (o.bad || []).includes(i) ? 'no' : '')).join('')}</div>${done ? `<p class="why">${esc(q.why)}</p>` : ''}</div></div>`;
 }
-const newQuest = (id, tries) => {
-  const all = packOf(id).quests.map((q, i) => i), sets = Math.max(1, Math.floor(all.length / ASK)), k = tries % sets, list = all.slice(k * ASK, k * ASK + ASK);
+const newQuest = id => {
+  const u = run(id), all = packOf(id).quests.map((q, i) => i), sets = Math.max(1, Math.floor(all.length / ASK)), k = (u.tries = (u.tries ?? -1) + 1) % sets, list = all.slice(k * ASK, k * ASK + ASK);
   for (let i = list.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[list[i], list[j]] = [list[j], list[i]]; }
-  return run(id).quest = { list, n: 0, ans: [], tries };
+  return u.quest = { list, n: 0, ans: [] };
 };
 const questOf = id => run(id).quest, rightIn = (id, z) => z.ans.filter((a, i) => a === packOf(id).quests[z.list[i]].a).length;
 
@@ -36,13 +37,13 @@ Object.assign(D, {
   tstep(n) { room = { n: Math.max(0, +n) }; draw(); },
   /* a question in a training room of the hall */
   ans(i) { i = +i; const r = W.rooms.find(x => x.id === S.arg), q = r.quiz[room.n - r.teach.length], o = room; if (o.pick === q.a) return; if (i === q.a) { o.pick = i; SFX.ding(); } else { o.bad = [...(o.bad || []), i]; SFX.no(); } draw(); },
-  quest(again) { const id = S.arg, z = questOf(id); if (again) S.weps[weaponOf(id)] = false; newQuest(id, z ? z.tries + 1 : 0); save(); draw(); },
+  quest(again) { const id = S.arg; if (again) arm(id, false); newQuest(id); save(); draw(); },
   side(i) { const id = S.arg, z = questOf(id), q = packOf(id).quests[z.list[z.n]]; if (z.ans[z.n] !== undefined) return; z.ans[z.n] = +i; +i === q.a ? SFX.ding() : SFX.no(); save(); draw(); },
   unside() { const z = questOf(S.arg); z.ans.length = z.n; save(); draw(); },
   nextside() {
     const id = S.arg, z = questOf(id); if (z.ans[z.n] === undefined) return; z.n++;
-    if (z.n >= z.list.length) { if (rightIn(id, z) >= NEED) { S.weps[weaponOf(id)] = true; SFX.chest(); SFX.loot(); } else SFX.no(); }
+    if (z.n >= z.list.length) { if (rightIn(id, z) >= NEED) { arm(id, true); SFX.chest(); SFX.loot(); } else SFX.no(); }
     save(); draw();
   },
-  byhand() { if (!twice('hand' + S.arg, 'Vũ khí này mở khi lớp làm đủ câu hỏi phụ.')) return; S.weps[weaponOf(S.arg)] = true; save(); SFX.chest(); draw(); }
+  byhand() { if (!twice('hand' + S.arg, 'Vũ khí này mở khi lớp làm đủ câu hỏi phụ.')) return; arm(S.arg, true); save(); SFX.chest(); draw(); }
 });

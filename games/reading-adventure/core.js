@@ -40,7 +40,7 @@ const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window
 const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roar', IMPACT); cue(W.bossFx[id], IMPACT + .04); if (lost) cue('hurt', IMPACT + .12); };
 /* ---------- state and saving ---------- */
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0 });
-const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
+const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, cls: { name: W.sample.name, st: W.sample.students.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, mute: false });
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = x; } catch (e) { }
@@ -62,8 +62,10 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 function twice(key, msg) { if (armed === key) { armed = null; return true; } armed = key; toast(msg + ' Bấm lần nữa để mở bằng tay.'); return false; }
 const go = (view, arg = null) => { S.view = view; S.arg = arg; ov = null; pick = null; armed = null; $('#toast').classList.remove('on'); save(); draw(); };
 const st = id => S.cls.st.find(x => x.id === id), run = id => S.run[id] = S.run[id] || {};
-/* the weapon that suits a boss; side questions unlock it, and the fight waits for it */
-const weaponOf = id => packOf(id).predator, hasWeapon = id => !!S.weps[weaponOf(id)];
+/* The weapon that suits a boss. Side questions unlock it for one fight (S.arms), and nothing opens the fight without it.
+   S.weps is only the collection: weapons the class has held at some time. */
+const weaponOf = id => packOf(id).predator, hasWeapon = id => !!(S.arms || {})[id];
+const arm = (id, on) => { S.arms = { ...S.arms, [id]: on }; if (on) S.weps[weaponOf(id)] = true; };
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
@@ -94,7 +96,7 @@ setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (
 /* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
 const after = {}; let shown = '';
 function draw() {
-  if (S.battle && S.battle.v !== 2) { S.battle = null; hist = []; } /* fights saved under the older rules */
+  if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if ((S.view === 'battle' || S.view === 'result') && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null;

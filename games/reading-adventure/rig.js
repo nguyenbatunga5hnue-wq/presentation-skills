@@ -73,6 +73,7 @@ const channels = (rig, t, act, u, seed, free) => {
   c.open = .5 + .16 * sin(s * 2.4 - .6); if (chomp < 1) c.open = chomp < .3 ? .5 + .5 * ease(chomp, 0, .3) : chomp < .45 ? 1 - ease(chomp, .36, .45) : chomp < .7 ? .75 * bump(chomp, .45, .72) : .5 * ease(chomp, .7, 1);
   c.blink = blink < .2 ? sin(PI * blink / .2) : 0;
   if (act === 'attack') { c.wind = ease(u, 0, .3) - ease(u, .34, .46); c.strike = ease(u, .36, .5) * (1 - ease(u, .72, 1.2)); if (u < 1.3) c.open = u < .5 ? max(c.open, ease(u, .02, .3)) : u < .8 ? .9 * (1 - ease(u, .5, .56)) : .5 * ease(u, .85, 1.3); c.blink = 0; }
+  if (act === 'dodge') { c.wind = .9 * (ease(u, .1, .4) - ease(u, .8, 1.15)); c.look = 1; c.blink = 0; c.open = .35; }
   if (act === 'hit' || act === 'defeat') { const v = u - .48; c.shock = whip(v, act === 'hit' ? 3.4 : 2.2, 11); if (v > 0 && v < .9) { c.blink = v < .55 ? 1 : 1 - ease(v, .55, .7); c.open = max(c.open, 1 - ease(v, .5, .9)); } }
   if (act === 'defeat' || act === 'dead') { const v = act === 'dead' ? 9 : u - .78; c.fall = ease(v, .85, 1.25) + .07 * whip(v - 1.25, 6, 18) * (v > 1.25); const live = 1 - ease(v, .6, 1.2); for (const k of ['breath', 'sway', 'sway2', 'sway3', 'look']) c[k] *= live; if (v > .5) { c.blink = max(c.blink, ease(v, .5, .8)); c.open = max(.3, live); } }
   return c;

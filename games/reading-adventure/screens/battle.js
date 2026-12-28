@@ -15,13 +15,21 @@ const starOn = (b, k) => { const r = b.rec[b.i]; return !!(b.mode === 'solo' ? r
 
 /* one boss with everything that happens to it; f: what has just happened, see strike(), late(), counter(), final() */
 function foeView(b, p, h, f, size, w) {
-  const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w);
+  const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.dodge ? 'dodge' : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w);
   return `<div class="arena" style="--size:${size}px"><div class="bossbox">${A.boss(b.boss, size, state, { rage: h.hp > 0 && h.hp <= h.max * .35 })}</div>
-    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx(f.crit || f.star || f.final ? 'critical' : W.fx[w]) + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : f.shield && !f.by ? A.vfx('shield', 'now') : ''}${f.by ? `${A.vfx(f.by === 'stun' ? 'stun' : 'shield', (f.by === 'stun' ? 'head ' : '') + (f.hit || f.after ? 'later' : 'now'))}<div class="ward ${f.hit || f.after ? 'later' : ''}">${A.pic('bonus/' + f.by)}<b>${f.by === 'stun' ? 'Boss bị choáng' : 'Khiên chặn đòn'}</b></div>` : ''}
-    ${f.hit ? `<div class="dmg ${f.crit || f.star ? 'crit' : ''}">${A.img('u-splat')}<span>${f.final ? '<small>Đòn kết liễu</small>' : f.crit ? '<small>Chí mạng</small>' : f.star ? '<small>Ngôi sao</small>' : ''}${f.dmg}</span></div>` : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield ? '<div class="claws"></div>' : ''}</div>`;
+    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit || f.dodge ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx(f.crit || f.star || f.final ? 'critical' : W.fx[w]) + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : f.shield && !f.by ? A.vfx('shield', 'now') : ''}${f.guarded ? A.vfx('shield', 'block') : ''}${f.dodge ? '<div class="dodged">Né đòn!</div>' : ''}${f.by ? `${A.vfx(f.by === 'stun' ? 'stun' : 'shield', (f.by === 'stun' ? 'head ' : '') + (f.hit || f.after ? 'later' : 'now'))}<div class="ward ${f.hit || f.after ? 'later' : ''}">${A.pic('bonus/' + f.by)}<b>${f.by === 'stun' ? 'Boss bị choáng' : 'Khiên chặn đòn'}</b></div>` : ''}
+    ${f.hit ? `<div class="dmg ${f.crit || f.star ? 'crit' : ''}">${A.img('u-splat')}<span>${f.final ? '<small>Đòn kết liễu</small>' : f.guarded ? '<small>Khiên đỡ một nửa</small>' : f.crit ? '<small>Chí mạng</small>' : f.star ? '<small>Ngôi sao</small>' : ''}${f.dmg}</span></div>` : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield ? '<div class="claws"></div>' : ''}</div>`;
 }
+/* the answer the teacher enters: one for the class, or one per team. Capitals, spaces and end punctuation do not count; q.also lists other accepted answers */
+const plain = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘]/g, "'").replace(/[\s.,;:!?]+$/, '').replace(/\s+/g, ' ').trim(), isRight = (q, a) => !!plain(a) && [q.a, ...(q.also || [])].some(x => plain(x) === plain(a));
+const answered = r => [].concat(r.ans).some(plain); let turn = 0;
+const ansBox = (k, v, label) => `<input class="ansin" data-ans="${k}" value="${esc(v)}" placeholder="Nhập đáp án" aria-label="${label}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">`;
 const usedHeads = (b, p) => b.rec.map((r, i) => r.done && i !== b.i ? p.questions[i].a : null);
-const headList = (b, p, q, show) => Object.entries(p.headings).map(([k, t]) => `<div class="o ${show && k === q.a ? 'ok' : show || usedHeads(b, p).includes(k) ? 'no' : ''}"><b>${k}</b><span>${esc(t)}</span></div>`).join('');
+const headList = (b, p, q, r, show) => Object.entries(p.headings).map(([k, t]) => {
+  const by = [].concat(r.ans).map((a, i) => a === k ? i : -1).filter(i => i >= 0), who = b.mode === 'solo' ? '' : by.map(i => `<i class="flag t${i}" title="${b.teams[i].name}">${i + 1}</i>`).join('');
+  return `<button class="o ${show && k === q.a ? 'ok' : show && by.length ? 'miss' : show || usedHeads(b, p).includes(k) ? 'no' : ''} ${!show && by.length && b.mode === 'solo' ? 'on' : ''}" data-a="head:${k}" ${show ? 'disabled' : ''}><b>${k}</b><span>${esc(t)}</span>${who}</button>`;
+}).join('');
+const teamAns = (b, p, r) => `<div class="answers">${b.teams.map((t, k) => p.headings ? btn('turn:' + k, `<span class="flag t${k}">${k + 1}</span>${t.name}<b>${esc(r.ans[k]) || '…'}</b>`, k === turn ? 'on' : '') : `<label><span class="flag t${k}">${k + 1}</span>${t.name}${ansBox(k, r.ans[k], 'Đáp án của ' + t.name)}</label>`).join('')}</div>`;
 
 function actions({ b, p, r, d, grp }) {
   if (b.phase === 'boss') return (R.specialsLeft(b) > 0 && [].concat(b.w).includes(p.predator) ? btn('special', 'Chiêu đặc biệt') : '') + (grp ? '' : starBtn(b)) + btn('open', 'Mở câu hỏi', 'go');
@@ -42,7 +50,8 @@ const boons = a => a && a.length ? `<div class="boons">${a.map((x, i) => `<div s
 function news({ b, r, d, grp, vs }) {
   const x = d.per[b.i]; if (r.skip) return 'Câu này được bỏ qua.';
   if (b.phase === 'boss') return grp ? 'Đội nào tự tin thì bật ngôi sao trước khi mở câu hỏi.' : starOn(b) ? 'Ngôi sao đang bật: cả lớp gây sát thương x2, nhưng nếu sai thì chịu đòn x3.' : '';
-  if (grp) return b.phase === 'late' ? 'Hết giờ, boss ra đòn.' : d.pending ? 'Đội trả lời sai sẽ bị phản đòn.' : !d.left && !vs && !b.fin ? d.win ? 'Boss đã kiệt sức!' : 'Boss vẫn đứng vững.' : '';
+  const def = !vs && grp && b.phase === 'hit' && x ? (x.find(y => y.def) || {}).def : '', guard = def === 'dodge' ? 'Boss né được đòn này! ' : def === 'shield' ? 'Boss tạo khiên, sát thương chỉ còn một nửa. ' : '';
+  if (grp) return b.phase === 'late' ? 'Hết giờ, boss ra đòn.' : guard + (d.pending ? 'Đội trả lời sai sẽ bị phản đòn.' : !d.left && !vs && !b.fin ? d.win ? 'Boss đã kiệt sức!' : 'Boss vẫn đứng vững.' : '');
   const what = k => ({ hurt: `Boss tấn công, lớp mất ${x.lost} tim.`, healed: `Boss hồi ${x.healed} máu.`, blocked: 'Bonus đã chặn đòn của boss.', shielded: 'Khiên đã đỡ đòn.' }[k] || '');
   if (b.phase === 'late') return 'Hết giờ. ' + what(x.late); if (!x) return '';
   return `${x.right}/${b.present.length} em đúng, mỗi em gây ${x.hit}. ` + (x.counter === 'pending' ? 'Chưa tới nửa lớp đúng, boss chuẩn bị phản đòn!' : what(x.counter)) + (d.dead ? ' Lớp đã hết tim.' : !d.left && !d.pending && !b.fin ? d.win ? ' Boss đã kiệt sức!' : ` Cả lớp đúng ${Math.floor(d.rate * 100)}%, chưa đủ để hạ boss.` : '');
@@ -51,8 +60,9 @@ function news({ b, r, d, grp, vs }) {
 /* the reading and its question. The text is set as large as fits, see after.battle */
 const reading = (p, q, show) => p.passage[q.sec].map(t => { const k = show ? t.indexOf(q.hl) : -1; return `<p>${k < 0 ? esc(t) : `${esc(t.slice(0, k))}<mark class="on">${esc(q.hl)}</mark>${esc(t.slice(k + q.hl.length))}`}</p>`; }).join('');
 function sheet(c) {
-  const { b, p, q } = c, show = b.phase === 'mark';
-  const ask = p.headings ? `<p class="ask1">Chọn heading cho đoạn ${q.sec}</p><div class="hs">${headList(b, p, q, show)}</div>` : `<p class="ask1">${esc(q.q).replace('______', `<span class="blank">${show ? esc(q.a) : '&nbsp;'}</span>`)}</p>`;
+  const { b, p, q, r, grp } = c, show = b.phase === 'mark', miss = show && !grp && answered(r) && !isRight(q, r.ans);
+  const gap = show ? `${miss ? `<s class="missed">${esc(r.ans)}</s> ` : ''}<span class="blank">${esc(q.a)}</span>` : grp ? '<span class="blank">&nbsp;</span>' : ansBox('', r.ans, 'Đáp án của lớp');
+  const ask = (p.headings ? `<p class="ask1">Chọn heading cho đoạn ${q.sec}</p><div class="hs">${headList(b, p, q, r, show)}</div>` : `<p class="ask1">${esc(q.q).split('______').join(gap)}</p>`) + (grp && !show ? teamAns(b, p, r) : '');
   return `<div class="sheet ${show ? 'show' : ''}"><div class="paper"><div class="shead"><h3>Đoạn ${q.sec}<small>${qname(q)}${p.headings ? '' : ', ' + p.limit}</small></h3><span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${reading(p, q, show)}</div><div class="qs">${ask}</div></div>${show ? c.grp ? teamRoll(c) : roll(c) : ''}</div>`;
 }
 after.battle = () => { const e = $('.sheet .paper'); if (!e) return; let k = 31; do e.style.setProperty('--fs', k + 'px'); while (e.scrollHeight > e.clientHeight + 1 && --k > 13); fsBase = k; zoomed(); const m = $('.psg mark.on'); if (m && zoom) m.scrollIntoView({ block: 'center' }); };
@@ -64,10 +74,10 @@ const clampZ = z => Math.max(0, Math.min(z, 38 - fsBase));
 const relics = (a, c = '') => a.map(k => `<i class="relic1 ${c}" title="${W.bonuses[k].name}">${A.pic('bonus/' + k)}</i>`).join('');
 function teamRoll({ b, r, d }) {
   const bonus = pick === 'bonus';
-  return `<div class="side"><h3>Đội nào đúng?</h3><p class="hintl">${bonus ? 'Bấm đội giải thích thuyết phục.' : 'Bấm vào đội trả lời sai.'}</p><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${(d.per[b.i] || [])[k] && d.per[b.i][k].resting || x.rest ? 'nghỉ' : ok ? 'đúng' : 'sai'}</em>`, ok ? 'good' : 'bad'); }).join('')}</div></div>`;
+  return `<div class="side"><h3>Đội nào đúng?</h3><p class="hintl">${bonus ? 'Bấm đội giải thích thuyết phục.' : answered(r) ? 'Đã chấm theo đáp án vừa nhập. Bấm vào đội để sửa.' : 'Bấm vào đội trả lời sai.'}</p><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}${plain(r.ans[k]) ? `<small>${esc(r.ans[k])}</small>` : ''}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${(d.per[b.i] || [])[k] && d.per[b.i][k].resting || x.rest ? 'nghỉ' : ok ? 'đúng' : 'sai'}</em>`, ok ? 'good' : 'bad'); }).join('')}</div></div>`;
 }
 function roll({ b, r }) {
-  const cols = b.present.length > 20 ? 3 : 2, rows = Math.ceil(b.present.length / cols), rh = Math.min(44, Math.floor(400 / rows) - 5), note = pick === 'evid' ? 'Bấm tên em chỉ đúng câu dẫn chứng.' : pick === 'bonus' ? 'Bấm tên em giải thích thuyết phục.' : 'Bấm tên những em trả lời sai.';
+  const cols = b.present.length > 20 ? 3 : 2, rows = Math.ceil(b.present.length / cols), rh = Math.min(44, Math.floor(400 / rows) - 5), note = pick === 'evid' ? 'Bấm tên em chỉ đúng câu dẫn chứng.' : pick === 'bonus' ? 'Bấm tên em giải thích thuyết phục.' : answered(r) && r.wrong.length === b.present.length ? 'Đáp án của lớp chưa đúng. Bấm tên em nào làm đúng.' : 'Bấm tên những em trả lời sai.';
   return `<div class="side"><h3>${b.present.length - r.wrong.length}/${b.present.length} em đúng ${relics((r.bonus || []).map(x => x.k))}</h3><p class="hintl">${note}</p><div class="roll ${pick ? 'pick' : ''}" style="--rh:${rh}px;--cols:${cols}">${b.present.map(id => { const s = st(id); return btn('who:' + id, `<span>${esc(s ? short(s.name) : '?')}</span><em>${(r.evid || []).includes(id) ? '+5' : ''}</em>`, r.wrong.includes(id) ? 'bad' : 'good'); }).join('')}</div></div>`;
 }
 /* team cards: star before the question, what happened afterwards */
@@ -78,7 +88,7 @@ const cards = ({ b, r, d, vs }) => `<div class="teams" style="--n:${b.teams.leng
 
 function fight() {
   const c = cur(), { b, p, d, grp, vs } = c, f = fx || {}, up = b.phase === 'ask' || b.phase === 'mark', fk = k => f.T ? f.T[k] || {} : f, n = vs ? b.teams.length : 1, tops = grp ? [] : d.totals.filter(t => t.score).slice(0, 3);
-  const squad = (grp ? b.teams.map(t => [...t.ids.f, ...t.ids.t, ...t.ids.s][0]) : b.present.slice(0, 10)).map(st).filter(Boolean), half = Math.ceil(squad.length / 2), side = (a, k) => `<div class="squad ${k} ${f.hit || f.T && f.T.some(x => x.hit) ? 'charge' : ''}">${a.map(s => heroImg(s, 84)).join('')}</div>`;
+  const squad = (grp ? b.teams.map(t => [...t.ids.f, ...t.ids.t, ...t.ids.s][0]) : b.present.slice(0, 10)).map(st).filter(Boolean), half = Math.ceil(squad.length / 2), side = (a, k) => `<div class="squad ${k} ${[f, ...(f.T || [])].some(x => x.hit || x.dodge) ? 'charge' : ''}">${a.map(s => heroImg(s, 84)).join('')}</div>`;
   const stage = vs ? `<div class="lanes" style="--n:${n}">${d.T.map((t, k) => `<div class="lane t${k} ${starOn(b, k) ? 'starred' : ''}">${hpbar(t, fk(k).was, b.boss, true)}${foeView(b, p, t, fk(k), Math.min(290, 1180 / n - 24), b.w[k])}</div>`).join('')}</div>`
     : `${foeView(b, p, d, f, up ? 430 : grp ? 380 : 450, [].concat(b.w).find(w => w === p.predator) || [].concat(b.w)[0])}${side(squad.slice(0, half), 'l')}${side(squad.slice(half), 'r')}`;
   const msg = up ? '' : news(c), held = grp ? [] : [...d.block, ...Array(Math.max(0, R.specialsLeft(b) - 1)).fill('recharge')];
@@ -129,16 +139,26 @@ const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max)
 const noise = (f, counter) => { const all = f.T || [f]; if (all.some(x => x.lost || x.atk && !x.shield)) sndBoss(S.battle.boss, { counter, lost: f.lost || all.some(x => x.lost) }); if (all.some(x => x.shield)) cue('shield', IMPACT); if (all.some(x => x.heal)) SFX.heal(); };
 Object.assign(D, {
   start(id) {
-    const p = packOf(id), present = S.cls.st.map(s => s.id).filter(x => !prep.out.includes(x)), grp = prep.mode !== 'solo'; if (!present.length) return toast('Cần ít nhất một em có mặt.'); const w = weaponOf(id);
-    S.battle = { v: 2, boss: id, mode: prep.mode, present, teams: grp ? prep.teams : [], w: grp ? prep.teams.map(() => w) : w, i: 0, phase: 'boss', special: 0, fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, ...(grp ? { res: prep.teams.map(() => ({ s: 1, t: 1, f: 1 })), star: prep.teams.map(() => false) } : { wrong: [], evid: [], star: false }) })) };
+    const p = packOf(id), present = S.cls.st.map(s => s.id).filter(x => !prep.out.includes(x)), grp = prep.mode !== 'solo'; if (!present.length) return toast('Cần ít nhất một em có mặt.'); if (!hasWeapon(id)) return enter('unlock', id); const w = weaponOf(id);
+    S.battle = { v: 3, boss: id, mode: prep.mode, present, teams: grp ? prep.teams : [], w: grp ? prep.teams.map(() => w) : w, i: 0, phase: 'boss', special: 0, fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, ...(grp ? { res: prep.teams.map(() => ({ s: 1, t: 1, f: 1 })), star: prep.teams.map(() => false), ans: prep.teams.map(() => ''), def: null } : { wrong: [], evid: [], star: false, ans: '' }) })) };
     hist = []; setT(60); SFX.intro(); fx = grp && prep.mode === 'versus' ? { T: prep.teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
   },
   star(k) { const { b } = cur(); if (starGone(b, k)) return toast('Ngôi sao đã dùng ở câu trước.'); const on = !starOn(b, k); mut((b, r) => { b.rec.forEach(x => { if (b.mode === 'solo') x.star = false; else x.star[k] = false; }); if (b.mode === 'solo') r.star = on; else r.star[k] = on; }); if (on) SFX.star(); },
-  open() { if (cur().r.skip) return toast('Câu này đang được bỏ qua.'); fx = { open: 1 }; mut(b => b.phase = 'ask'); SFX.open(); },
+  open() { if (cur().r.skip) return toast('Câu này đang được bỏ qua.'); fx = { open: 1 }; turn = 0; mut(b => b.phase = 'ask'); SFX.open(); },
+  /* answers as the teacher enters them; typing never redraws the screen */
+  typed(k, v) { const { r, grp } = cur(); if (grp) r.ans[+k] = v; else r.ans = v; save(); },
+  turn(k) { turn = +k; draw(); },
+  head(k) { const { b, grp } = cur(); if (b.phase !== 'ask') return; mut((b, r) => { if (!grp) r.ans = r.ans === k ? '' : k; else { r.ans[turn] = r.ans[turn] === k ? '' : k; if (r.ans[turn]) turn = Math.max(0, [...r.ans.keys()].map(i => (turn + i) % r.ans.length).find(i => !r.ans[i]) ?? turn); } }); },
   shut: () => mut(b => b.phase = 'boss'),
   /* only shown at 0:00, and only the teacher sets it off */
   late() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.late = true; r.move = move; b.phase = 'late'; fx = bossTurn(d, 'late'); noise(fx); save(); draw(); },
-  reveal() { T.run = false; mut(b => b.phase = 'mark'); SFX.lock(); },
+  /* entered answers are marked at once and the teacher can still change any mark; with nothing entered everyone starts as right.
+     Once some teams have an answer, a team without one counts as wrong. */
+  reveal() {
+    const { q, grp } = cur(); T.run = false;
+    mut((b, r) => { b.phase = 'mark'; const now = JSON.stringify(r.ans), any = answered(r); if (now === r.checked || !any && !r.checked) return; r.checked = now;
+      if (grp) r.res = r.ans.map(a => { const v = !any || isRight(q, a) ? 1 : 0; return { s: v, t: v, f: v }; }); else r.wrong = !any || isRight(q, r.ans) ? [] : [...b.present]; }); SFX.lock();
+  },
   back: () => { pick = null; mut(b => b.phase = 'ask'); },
   /* a team answers as one: the three shares of a round (rules.js) are right or wrong together */
   role: k => mut((b, r) => { const v = r.res[k].t ? 0 : 1; r.res[k] = { s: v, t: v, f: v }; }),
@@ -149,9 +169,13 @@ Object.assign(D, {
     SFX.tap(); mut((b, r) => r.wrong = r.wrong.includes(id) ? r.wrong.filter(x => x !== id) : [...r.wrong, id]);
   },
   strike() {
-    const { p, d: was, grp, vs } = cur(); pick = null; hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.done = true; b.phase = 'hit'; frozen = false; const d = R.derive(p, b), x = d.per[b.i];
-    const f = (y, w) => y.dmg ? { hit: 1, dmg: y.dmg, crit: y.crit, star: y.star, was: w } : {}, dmg = grp ? x.reduce((a, y) => a + y.dmg, 0) : x.dmg;
-    fx = vs ? { T: x.map((y, k) => f(y, was.T[k].hp)) } : grp ? f({ dmg, crit: x.some(y => y.crit), star: x.some(y => y.star && y.dmg) }, was.hp) : f(x, was.hp); if (dmg) sndStrike([].concat(b.w).filter((w, k) => !grp || x[k].dmg), { crit: grp ? x.some(y => y.dmg && (y.crit || y.star)) : x.crit || x.star, fall: d.hp === 0 && !vs }); else cue('dodge', IMPACT);
+    const { p, d: was, grp, vs } = cur(); pick = null; hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.done = true; b.phase = 'hit'; frozen = false;
+    /* the boss may dodge or raise a shield: one chance per blow, so once for a shared boss and once per team when each has its own. A corrected mark keeps it. */
+    if (grp && !r.def) { const one = R.defence(Math.random()); r.def = b.teams.map(() => vs ? R.defence(Math.random()) : one); }
+    const d = R.derive(p, b), x = d.per[b.i];
+    const f = (y, w) => y.def === 'dodge' ? { dodge: 1 } : y.dmg ? { hit: 1, guarded: y.def === 'shield', dmg: y.dmg, crit: y.crit, star: y.star, was: w } : {}, dmg = grp ? x.reduce((a, y) => a + y.dmg, 0) : x.dmg;
+    fx = vs ? { T: x.map((y, k) => f(y, was.T[k].hp)) } : grp ? f({ dmg, def: (x.find(y => y.def) || {}).def, crit: x.some(y => y.crit), star: x.some(y => y.star && y.dmg) }, was.hp) : f(x, was.hp); if (dmg) sndStrike([].concat(b.w).filter((w, k) => !grp || x[k].dmg), { crit: grp ? x.some(y => y.dmg && (y.crit || y.star)) : x.crit || x.star, fall: d.hp === 0 && !vs }); else cue('dodge', IMPACT);
+    if (dmg && grp && x.some(y => y.def === 'dodge')) cue('dodge', IMPACT); if (grp && x.some(y => y.def === 'shield')) cue('shield', IMPACT);
     const names = k => grp ? b.teams[k].name : short((st(k) || { name: '' }).name); fx.boons = (r.bonus || []).map(y => ({ k: y.k, name: names(y.who) }));
     /* a bonus held back from now or earlier may stop the counterattack at once */
     if (vs) x.forEach((y, k) => { if (y.counter === 'blocked') Object.assign(fx.T[k], { by: y.by, after: 1 }); }); else { const y = grp ? x.find(y => y.counter === 'blocked') : x.counter === 'blocked' && x; if (y) Object.assign(fx, { by: y.by, after: 1 }); }
@@ -182,6 +206,6 @@ Object.assign(D, {
     if (b.mode === 'solo') d.totals.forEach(x => { const s = st(x.id); if (!s) return; const old = s.rec[b.boss], ok = x.total > 0 && x.right >= Math.ceil(p.needRate * x.total - 1e-9); if (x.total && !(old && old.ok && !ok)) s.rec[b.boss] = { right: x.right, total: x.total, ok }; s.dmg += x.score; if (d.mvp.includes(x.id)) s.mvp++; });
     save(); SFX.ding(); draw(); toast(b.mode === 'solo' ? 'Đã ghi vào bản đồ của từng em.' : 'Đã ghi kết quả của lớp.');
   },
-  leave(to) { if (!S.battle.saved && !twice('leave', 'Kết quả chưa được ghi.')) return; S.battle = null; hist = []; enter(to || 'map'); },
+  leave(to) { if (!S.battle.saved && !twice('leave', 'Kết quả chưa được ghi.')) return; arm(S.battle.boss, false); run(S.battle.boss).quest = null; S.battle = null; hist = []; enter(to || 'map'); },
   again() { if (!S.battle.saved && !twice('again', 'Kết quả chưa được ghi.')) return; const id = S.battle.boss; S.battle = null; enter('prep', id); }
 });

@@ -58,6 +58,8 @@ const ACT = {
     const wind = ease(t, 0, .3) - ease(t, .36, .46), fly = ease(t, .36, .5), back = ease(t, .72, 1.15), v = t - .54;
     return { sx: 1 + .13 * wind + spring(v, .16, 4.5), sy: 1 - .2 * wind + .16 * bump(t, .36, .54) - spring(v, .18, 4.5), r: -7 * wind + 5 * fly * (1 - back), y: -.2 * bump(t, .36, .56) + .07 * fly * (1 - back), z: 1 + .38 * fly * (1 - back), bend: -.09 * wind + spring(v, .13, 4), buzz: .008 * wind, pic: t > .3 && t < 1 ? 'attack' : '' };
   } },
+  /* gone before the blow lands, then back */
+  dodge: { len: 1.35, f(t) { const u = ease(t, .26, .46) - ease(t, .82, 1.2), far = this.room < .1 ? .17 : .42; return { x: -far * u, y: -.13 * bump(t, .24, .62) - .06 * bump(t, .8, 1.15), r: -9 * u, sx: 1 - .1 * bump(t, .24, .5) + spring(t - 1.2, .06), sy: 1 - .1 * ease(t, 0, .22) * (1 - ease(t, .24, .3)) + .08 * bump(t, .26, .55) }; } },
   defeat: { len: 3, f(t) {
     if (t < HIT + .3) return ACT.hit.f(t); const v = t - HIT - .3, sway = ease(v, 0, .3) * (1 - ease(v, .95, 1.3)), fall = ease(v, .85, 1.3), pose = this.jointed || has(this.pose);
     return { buzz: .022 * sway, white: .55 * max(0, sin(v * 12)) * sway, sy: (1 + .1 * sway) * (1 - (pose ? .1 : .6) * fall) + spring(v - 1.3, .05, 5, 20), sx: (1 - .05 * sway) * (1 + .2 * fall), r: 5 * sin(v * 9) * sway, bend: .05 * sin(v * 6) * sway, dark: .72 * fall, a: 1 - .15 * fall, pic: v > .85 ? 'defeat' : 'hit' };
@@ -141,6 +143,7 @@ const start = (m, what) => {
   if (still) { if (what === 'defeat' || what === 'dead') m.act.k = 'dead'; else m.act = null; return; }
   if (what === 'hit') m.cues = [[HIT, () => { burst(m, m.crit); jolt(m, m.crit ? 13 : 7); }]];
   if (what === 'attack') m.cues = [[.52, () => { dust(m, 1.3); jolt(m, 12); }]];
+  if (what === 'dodge') m.cues = [[.26, () => dust(m, .9)], [1.15, () => dust(m, .6)]];
   if (what === 'defeat') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 10); }], [1.15, () => burst(m)], [1.5, () => burst(m, 1)], [2.0, () => { dust(m, 1.5); souls(m, c); jolt(m, 14); }]];
   if (what === 'die') m.cues = [[.05, () => burst(m)], [.6, () => souls(m, '#ffd98a')]];
 };

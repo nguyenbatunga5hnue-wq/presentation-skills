@@ -8,7 +8,7 @@
    Weapons are chosen before the fight: b.w (one for the class, or one per team). */
 (function (root) {
   const ROLES = { s: { name: 'Hỗ trợ', dmg: 10 }, t: { name: 'Đỡ đòn', dmg: 15 }, f: { name: 'Đấu sĩ', dmg: 20 } };
-  const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, HEAL = .25, E = 1e-9;
+  const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, DEFEND = .3, HEAL = .25, E = 1e-9;
   const isGood = (pack, w) => pack.good.includes(w);
   const activeIdx = b => b.rec.map((r, i) => i).filter(i => !b.rec[i].skip);
 
@@ -60,7 +60,8 @@
         const out = row[k], res = r.res[k], mine = (r.bonus || []).filter(x => x.who === k);
         if (t.rest) { t.rest = false; t.hearts = 1; out.note = 'Nghỉ lượt này, trở lại với 1 tim'; return; }
         const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; out.crit = mine.some(x => x.k === 'crit');
-        out.dmg = base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.star ? STAR.deal : 1); t.dmg += out.dmg; t.foe.hurt(out.dmg);
+        out.def = base ? (r.def || [])[k] || '' : ''; out.note = { dodge: 'Boss né đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
+        out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * (out.crit ? 2 : 1) * (out.star ? STAR.deal : 1) * ({ dodge: 0, shield: .5 }[out.def] ?? 1)); t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.s && t.hearts < TEAM_HEARTS) t.hearts++;
         mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(TEAM_HEARTS, t.hearts + 1); if (x.k === 'guard' || x.k === 'stun') t.block.push(x.k); });
         if (!res.t && !r.late) out.counter = r.shield === 'fail' || t.block.length ? strike(t, out) : 'pending';
@@ -92,6 +93,10 @@
   /* The boss answers with a strike or by healing; healing makes no sense while it is still at full HP. */
   const nextMove = (canHeal, rnd) => canHeal && rnd < .4 ? 'heal' : 'atk';
 
+  /* Against teams the boss defends itself in 30% of the blows: half of those it dodges (no damage), half it raises a shield (half damage).
+     Winning still follows the share of right answers, so luck never costs the class the fight. */
+  const defence = rnd => rnd < DEFEND / 2 ? 'dodge' : rnd < DEFEND ? 'shield' : '';
+
   /* Rooms to review after a loss: rooms of the questions most often missed, plus the room of a weapon that fits. */
   function review(pack, b, rooms) {
     const score = {}, grp = b.mode !== 'solo';
@@ -102,6 +107,6 @@
     if ([].concat(b.w).some(w => !isGood(pack, w))) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + 1; }
     return Object.entries(score).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  const api = { ROLES, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, bonusPool, specialsLeft, starAt, nextMove, review };
+  const api = { ROLES, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, bonusPool, specialsLeft, starAt, nextMove, defence, review };
   if (typeof module !== 'undefined') module.exports = api; root.RULES = api;
 })(typeof window === 'undefined' ? globalThis : window);

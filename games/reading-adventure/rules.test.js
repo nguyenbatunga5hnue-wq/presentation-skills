@@ -45,3 +45,7 @@ test('versus: one boss each, most damage wins, then hearts', () => {
 test('bonus limits', () => {
   assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: [{ k: 'crit' }] })] }).includes('crit'), false);
   assert.equal(R.bonusPool({ mode: 'versus', rec: [r(1, 1, 1, { bonus: [{ k: 'heal', who: 0 }, { k: 'stun', who: 0 }] })] }, 0).length, 0); });
+test('the boss defends 30% of the blows, half by dodging and half with a shield', () => {
+  const n = { dodge: 0, shield: 0, '': 0 }; for (let i = 0; i < 1000; i++) n[R.defence((i + .5) / 1000)]++; assert.deepEqual(n, { dodge: 150, shield: 150, '': 700 });
+  assert.equal(tm([r(1, 1, 1, { def: ['dodge'] })]).T[0].dmg, 0); assert.equal(tm([r(1, 1, 1, { def: ['shield'], star: [true] })]).T[0].dmg, 45); assert.equal(tm([r(0, 0, 0, { def: ['dodge'], shield: 'ok' })]).per[0][0].def, ''); });
+test('dodging never costs the class the fight', () => { const d = tm(ids(5).map(() => r(1, 1, 1, { def: ['dodge'] }))); assert.equal(d.over, 'win'); assert.ok(d.hp > 0); });

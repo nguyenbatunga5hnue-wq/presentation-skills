@@ -55,7 +55,7 @@ const boss = (k, t, d, x = '') => {
  ['final', 'Giám Khảo Bóng Tối', 'dark examiner: tall hooded shadow with horned crown and red eyes, three glowing exam scrolls floating before it']
 ].forEach(([k, t, d]) => boss(k, t, d, 'imposing, larger than normal bosses, '));
 
-[['1', 'Quái giấy vụn', 'small imp made of crumpled paper'], ['2', 'Quái mực đổ', 'small ink blot creature with glowing eyes'], ['3', 'Quái bút gãy', 'small gremlin carrying a broken quill as a spear'], ['4', 'Quái sách rách', 'small torn book with teeth and stubby legs']
+[['1', 'Dơi nhỏ', 'small bat with one big eye'], ['2', 'Quái nhầy', 'small green slime with a worried face'], ['3', 'Nhện con', 'small black spider with one red eye'], ['4', 'Nấm độc', 'small red-capped mushroom creature']
 ].forEach(([k, t, d]) => add('enemy/' + k, t, d));
 
 [['dao', 'Dao Từ Loại', 'short engraved steel dagger'], ['keo', 'Kéo Mệnh Đề', 'large iron scissors with red handles'], ['kinh', 'Kính lúp', 'brass magnifying glass with a glowing lens'], ['duoc', 'Đuốc Scanning', 'wooden torch with a bright narrow flame'], ['guong', 'Gương chiếu yêu', 'ornate demon-revealing hand mirror'], ['song', 'Sóng Skimming', 'magic horn or staff releasing a curling teal wave'], ['khien', 'Khiên Dẫn Chứng', 'red and gold shield with an open book crest'],

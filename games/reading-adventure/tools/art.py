@@ -23,16 +23,17 @@ def bring(folder):
             if os.path.exists(out[:-5] + '.png'): os.remove(out[:-5] + '.png')
 
 if len(sys.argv) > 1: bring(sys.argv[1])
+# art/draft/ holds stand-ins cut from concept sheets: shown until the finished file is in art/, never counted as done
 files = {}
 for k, a in A.items():
-    for ext in ('.webp', '.png'):
-        p = os.path.join(art, k + ext)
+    for sub, ext in (('', '.webp'), ('', '.png'), ('draft/', '.webp'), ('draft/', '.png')):
+        p = os.path.join(art, sub + k + ext)
         if not os.path.exists(p): continue
         im = Image.open(p)
         if a['alpha'] and (im.mode not in ('RGBA', 'LA', 'P') or im.convert('RGBA').getextrema()[3][0] > 0): bad.append(f'{k}: the background is not transparent')
-        if im.width < a['w'] / 2: bad.append(f'{k}: {im.width} x {im.height} is small, wanted {a["w"]} x {a["h"]}')
+        if not sub and im.width < a['w'] / 2: bad.append(f'{k}: {im.width} x {im.height} is small, wanted {a["w"]} x {a["h"]}')
         if os.path.getsize(p) > 3e6: bad.append(f'{k}: over 3 MB, run it through this tool')
-        files[k] = [k + ext, im.width, im.height]; break
+        files[k] = [sub + k + ext, im.width, im.height] + ([1] if sub else []); break
 os.makedirs(art, exist_ok=True)
-open(os.path.join(art, 'files.js'), 'w').write('/* written by tools/art.py: file, width, height */\nwindow.ART_FILES = ' + json.dumps(files, indent=0) + ';\n')
-need = [k for k in A if not A[k]['optional']]; print(f'{sum(k in files for k in need)} of {len(need)} needed pictures, {len(files)} of {len(A)} in all'); print('\n'.join(bad))
+open(os.path.join(art, 'files.js'), 'w').write('/* written by tools/art.py: file, width, height, 1 = draft */\nwindow.ART_FILES = ' + json.dumps(files, indent=0) + ';\n')
+need = [k for k in A if not A[k]['optional']]; done = [k for k in files if len(files[k]) < 4]; print(f'{sum(k in done for k in need)} of {len(need)} needed pictures finished, {sum(k in files and k not in done for k in need)} more as drafts'); print('\n'.join(bad))

@@ -28,19 +28,21 @@ const dmgTag = (y, note) => `<div class="dmg ${y.crit || y.star ? 'crit' : ''}">
 const TURN = 2.05, GAP = 1.4;
 let play = null, showing = false, showT = [];
 const at = (s, fn) => showT.push(setTimeout(() => S.view === 'battle' && fn(), s * 1000)), stopShow = () => { showT.forEach(clearTimeout); showT = []; showing = false; };
+/* in solo one hero carries what is written for the whole class */
+const lead = n => n > 5 ? 2 : 0;
 const pupOf = i => $(`.fighter[data-f="${i}"] .pup`), foeEl = k => $(S.battle.mode === 'versus' ? `.lane[data-l="${k}"] .arena` : '.duel>.arena');
 /* the way from a hero to the boss, in squares of the hero's canvas; heroes on the right are mirrored */
 function wayTo(pup, foe) { const a = pup.getBoundingClientRect(), b = foe.querySelector('.bossbox .pup').getBoundingClientRect(), right = !!pup.closest('.squad.r'), x = right ? b.right - b.width * .22 : b.left + b.width * .22; return { x: Math.abs(x - a.left - a.width / 2) / a.width, y: (b.bottom - b.height * .06 - a.bottom) / a.height }; }
 const setHp = (el, from, to, max) => { if (!el) return; el.querySelectorAll('.tr i,.tr u').forEach(e => { e.style.setProperty('--a', from / max); e.style.setProperty('--b', to / max); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; e.style.animationDelay = e.tagName === 'I' ? '0s' : '.5s'; }); const t = el.querySelector('b:last-child'); if (t) t.textContent = `${to} / ${max}`; };
 /* one hero's attack reaching the boss: it lands half a second after it is put on the page */
 const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && (y.crit || y.star) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${y.def === 'dodge' ? '<div class="dodged">Né đòn!</div>' : dmgTag(y, y.def === 'shield' ? 'Khiên đỡ một nửa' : y.crit ? 'Chí mạng' : y.star ? 'Ngôi sao' : '')}`}</div>`; };
-function cast(i, k, y, { small, last, fall } = {}) {
+function cast(i, k, y, { small, last, fall, mute } = {}) {
   const pup = pupOf(i), foe = foeEl(k); if (!pup || !foe) return; const f = pup.closest('.fighter'), sp = +f.dataset.sp, right = !!pup.closest('.squad.r'), to = wayTo(pup, foe), way = Math.abs(to.x) * pup.offsetWidth;
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
     const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = !!(y.crit || y.star); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit'); }
-    cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : y.crit || y.star ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
+    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : y.crit || y.star ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
   });
 }
 const callOut = (cls, who, what) => { const old = $('.call'); if (old) old.remove(); $('.duel').insertAdjacentHTML('beforeend', `<div class="call ${cls}"><b>${who}</b><span>${what}</span></div>`); };
@@ -49,10 +51,10 @@ function runShow(p) {
   if (p.seq) {
     showing = true; let t = p.boons ? 2.3 + .35 * p.boons : .25;
     p.seq.forEach(x => {
-      const n = x.movers ? x.movers.length : 1, late = x.movers ? Math.max(0, n - 1) * .24 : 0, land = t + late + ANIM.CAST;
+      const n = x.movers ? x.movers.length : 1, step = Math.min(.24, 2.2 / n), late = (n - 1) * step, land = t + late + ANIM.CAST;
       at(t, () => {
         document.querySelectorAll('.lane').forEach(e => e.classList.toggle('dim', +e.dataset.l !== x.k));
-        if (x.movers) { callOut('all', 'Cả lớp', `${x.right} em cùng tung chiêu`); x.movers.forEach((i, j) => at(j * .24, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
+        if (x.movers) { callOut('all', 'Cả lớp', `${x.right} em cùng tung chiêu`); x.movers.forEach((i, j) => at(j * step, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, mute: n > 10 && j % 3 > 0 && j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
         else { const f = $(`.fighter[data-f="${x.k}"]`); callOut('t' + x.k + (f && f.closest('.squad.r') ? ' right' : ''), b.teams[x.k].name, f ? W.skills[+f.dataset.sp].name : ''); cast(x.k, x.k, x.y, { fall: x.fall }); }
       });
       at(land, () => { setHp($(b.mode === 'versus' ? `.lane[data-l="${x.k}"] .hp` : '.duel>.bar .hp'), x.from, x.to, x.max); const c = $(`.tc[data-t="${x.k}"]`); if (c && !x.movers) { c.classList.remove('soon'); const e = c.querySelector('h3 em'); e.textContent = e.dataset.n; } });
@@ -63,7 +65,7 @@ function runShow(p) {
   if (p.final) document.querySelectorAll('.fighter').forEach((e, i) => { const q = e.querySelector('.pup'), k = +e.dataset.f; if (q && !['out', 'down'].includes(q.dataset.state) && (b.mode !== 'versus' || p.final.includes(k))) at(i * .05, () => ANIM.play(q, 'cast', wayTo(q, foeEl(k)))); });
   (p.hits || []).forEach((x, k) => {
     if (!x) return; const s = x.i * GAP, boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack'));
-    if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', p.all && k !== (S.battle.present.length > 5 ? 2 : 0) ? '' : `<b class="koed">${x.fall}</b>`); cue('earth'); } });
+    if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', p.all && k !== lead(S.battle.present.length) ? '' : `<b class="koed">${x.fall}</b>`); cue('earth'); } });
   });
 }
 /* the blows are over: a counterattack that a bonus had already stopped is shown now, the others follow from strikeBack */
@@ -147,24 +149,45 @@ const cards = ({ b, r, d, vs }, hitOf, f) => `<div class="teams" style="--n:${b.
   return `<div class="tc t${k} ${x.out ? 'rest' : ''} ${x.last && !hit ? 'edge' : ''} ${soon ? 'soon' : ''} ${starOn(b, k) ? 'starred' : ''}" data-t="${k}"><h3><span class="an ${b.teams.length > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}</span><em data-n="${x.dmg}">${soon ? x.dmg - row.dmg : x.dmg}</em>${relics(x.block)}${hearts(x.hearts, R.TEAM_HEARTS, hitOf(k).lost, hitOf(k).i)}</h3>${note}</div>`;
 }).join('')}</div>`;
 
+/* whose hero fights for a team */
+const captain = t => st(Object.values(t.ids).flat()[0]);
+/* solo: the whole class stands on the field, half on each side: up to so many a side, [in a row, size of a hero] */
+const CROWD = [[3, [3, 112]], [5, [5, 84]], [8, [4, 84]], [12, [4, 72]], [99, [5, 66]]];
 function fight() {
   const c = cur(), { b, p, r, d, grp, vs } = c, f = fx || {}, up = b.phase === 'ask' || b.phase === 'mark', fk = k => f.T ? f.T[k] || {} : vs ? {} : f, n = vs ? b.teams.length : 1, tops = grp || f.seq ? [] : d.totals.filter(t => t.score).slice(0, 3);
   play = f.seq || f.hits || f.final ? { seq: f.seq, hits: f.hits, all: !grp, boons: (f.boons || []).length, final: f.final && (vs ? d.T.map((t, k) => t.win ? k : -1) : [0]) } : null;
-  const squad = grp ? b.teams.map(t => st([...t.ids.f, ...t.ids.t, ...t.ids.s][0]) || S.cls.st[0]) : b.present.slice(0, 10).map(st).filter(Boolean), half = Math.ceil(squad.length / 2),
+  const squad = grp ? b.teams.map(t => captain(t) || S.cls.st[0]) : b.present.map(st).filter(Boolean), half = Math.ceil(squad.length / 2), [cols, solo] = CROWD.find(x => half <= x[0])[1],
     hitOf = k => f.hits && f.hits[k] || {}, rise = f.rise || [],
     /* one hero on the field: its health, and the boss's attack flying into it. In solo the whole class is hit at once */
     fighter = (s, i, size) => {
-      const u = grp ? d.T[i] : d, x = hitOf(i), h = u.hearts, hero = heroOf(s), aim = (x.lost || x.by) && (grp || i === 2 || i === squad.length - 3 || squad.length < 6 && !i), low = u.ko || b.phase !== 'boss' && !h;
-      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0}">${grp && !u.out ? `<span class="hpm"><i style="--a:${(h + (x.lost || 0)) / R.TEAM_HEARTS};--b:${h / R.TEAM_HEARTS}"></i></span>` : ''}${A.liveHero(hero, size, rankOf(mastered(s)), x.fall ? 'idle' : rise.includes(grp ? i : 0) ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${rise.includes(grp ? i : 0) ? A.vfx('heal', 'up') : ''}${rise.length && (grp ? rise.includes(i) : i === (squad.length > 5 ? 2 : 0)) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${aim ? A.vfx(W.bossFx[b.boss], 'bolt') : ''}${x.lost && (grp || !i) ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by && grp ? `<span class="saved">${A.pic('bonus/' + x.by)}</span>` : ''}</div>`; },
-    side = (a, k) => `<div class="squad ${k} ${squad.length < 5 ? 'wide' : ''}">${a.map(s => fighter(s, squad.indexOf(s), grp ? squad.length > 4 ? 118 : 150 : 84)).join('')}</div>`, first = f.seq && f.seq[0];
+      const u = grp ? d.T[i] : d, x = hitOf(i), h = u.hearts, hero = heroOf(s), aim = (x.lost || x.by) && (grp || i === lead(squad.length) || i === squad.length - 3 && squad.length > 5), low = u.ko || b.phase !== 'boss' && !h;
+      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0}">${grp && !u.out ? `<span class="hpm"><i style="--a:${(h + (x.lost || 0)) / R.TEAM_HEARTS};--b:${h / R.TEAM_HEARTS}"></i></span>` : ''}${A.liveHero(hero, size, rankOf(mastered(s)), x.fall ? 'idle' : rise.includes(grp ? i : 0) ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${rise.includes(grp ? i : 0) ? A.vfx('heal', 'up') : ''}${rise.length && (grp ? rise.includes(i) : i === lead(squad.length)) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${aim ? A.vfx(W.bossFx[b.boss], 'bolt') : ''}${x.lost && (grp || !i) ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by && grp ? `<span class="saved">${A.pic('bonus/' + x.by)}</span>` : ''}${grp ? `<b class="nm t${i}">${b.teams[i].name}<small>${esc(short(s.name))}</small></b>` : `<b class="nm">${esc(short(s.name))}</b>`}</div>`; },
+    side = (a, k) => `<div class="squad ${k} ${squad.length < 5 ? 'wide' : ''} ${grp ? '' : 'crowd'}" style="--cols:${Math.min(cols, a.length)}">${a.map(s => fighter(s, squad.indexOf(s), grp ? squad.length > 4 ? 118 : 150 : solo)).join('')}</div>`, first = f.seq && f.seq[0];
   const stage = vs ? `<div class="lanes" style="--n:${n}">${d.T.map((t, k) => { const y = f.seq && f.seq.find(z => z.k === k), h = y ? { ...t, hp: y.from } : t; return `<div class="lane t${k} ${starOn(b, k) ? 'starred' : ''}" data-l="${k}">${hpbar(h, fk(k).was, b.boss, true)}${foeView(b, p, h, fk(k), Math.min(290, 1180 / n - 24), b.w[k])}${up ? '' : `<div class="squad l">${fighter(squad[k], k, 84)}</div>`}</div>`; }).join('')}</div>`
     : `${foeView(b, p, first ? { ...d, hp: first.from } : d, f, up ? 430 : grp ? 380 : 450, [].concat(b.w).find(w => w === p.predator) || [].concat(b.w)[0])}${side(squad.slice(0, half), 'l')}${side(squad.slice(half), 'r')}`;
   const msg = up ? '' : news(c, f), held = grp ? [] : [...d.block, ...Array(Math.max(0, R.specialsLeft(b) - 1)).fill('recharge')];
   return `${scene(b.boss)}<div class="duel ${b.mode} ${up ? 'up' : ''} ${f.open ? 'opening' : ''} ${!grp && starOn(b) ? 'starred' : ''} ${f.lost && !grp ? 'ouch' : ''}">${stage}
-    <div class="bar"><h2>${boss(b.boss).name}</h2>${vs ? '<span class="gap"></span>' : hpbar(first ? { ...d, hp: first.from } : d, f.was, b.boss)}${grp ? '' : hearts(d.hearts, d.maxHearts, f.lost)}${dots(b, p)}</div>${held.length && !up ? `<div class="held"><small>Đang giữ</small>${relics(held)}</div>` : ''}${boons(f.boons)}
+    <div class="bar"><h2>${boss(b.boss).name}</h2>${vs ? `<span class="gap">${msg ? `<p class="news">${msg}</p>` : ''}</span>` : hpbar(first ? { ...d, hp: first.from } : d, f.was, b.boss)}${grp ? '' : hearts(d.hearts, d.maxHearts, f.lost)}${dots(b, p)}</div>${held.length && !up ? `<div class="held"><small>Đang giữ</small>${relics(held)}</div>` : ''}${boons(f.boons)}
     ${tops.length && !up ? `<div class="tops"><b>Dẫn đầu</b>${tops.map(t => `<span>${esc(short((st(t.id) || { name: '?' }).name))}<em>${t.score}</em></span>`).join('')}</div>` : ''}
-    ${up ? `<div class="veil">${A.has('scene/library') ? A.scene('library') : ''}</div>` + sheet(c) : ''}<div class="low">${msg ? `<p class="news">${msg}</p>` : ''}${grp && !up ? cards(c, hitOf, f) : ''}<div class="acts">${actions(c, f)}</div></div></div>`;
+    ${up ? `<div class="veil">${A.has('scene/library') ? A.scene('library') : ''}</div>` + sheet(c) : ''}<div class="low">${msg && !vs ? `<p class="news">${msg}</p>` : ''}${grp && !up ? cards(c, hitOf, f) : ''}<div class="acts">${actions(c, f)}</div></div></div>`;
 }
+
+/* after a fight between or with teams, the team with the most damage is celebrated first. In versus an equal score is settled by the hearts left, as in the result */
+const topTeams = ({ d, vs }) => { if (vs && d.best.length) return d.best; const top = Math.max(...d.T.map(t => t.score)); return top > 0 ? d.T.map((_, k) => k).filter(k => d.T[k].score === top) : []; };
+const ending = () => { const c = cur(); return c.grp && c.d.over && topTeams(c).length ? 'cheer' : 'result'; };
+function cheer() {
+  const c = cur(), { b, d } = c, ks = topTeams(c), n = ks.length, most = d.T.every(t => t.score <= d.T[ks[0]].score), body = (s, w) => A.liveHero(heroOf(s), w, rankOf(mastered(s)), 'cheer');
+  const team = k => {
+    const t = b.teams[k], [cap, ...mates] = Object.values(t.ids).flat().map(st).filter(Boolean), half = Math.ceil(mates.length / 2), w = mates.length > 8 ? 66 : 84;
+    const words = `<h1>${t.name}</h1><p class="cdmg"><b data-to="${d.T[k].score}">${d.T[k].score}</b> sát thương</p>`, tag = s => `<b>${esc(short(s.name))}</b>${partTag(s)}`;
+    if (n > 1) return `<div class="champ">${words}${cap ? body(cap, [0, 0, 180, 150, 120, 104][n]) : ''}<div class="mates">${cap ? `<div class="lead">${tag(cap)}<small>Đội trưởng</small></div>` : ''}${mates.map(s => `<div>${tag(s)}</div>`).join('')}</div></div>`;
+    const side = a => `<div class="flank">${a.map(s => `<div>${body(s, w)}${tag(s)}</div>`).join('')}</div>`;
+    return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210)}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
+  };
+  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${n > 1 ? `${n} đội cùng gây nhiều sát thương nhất` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
+}
+/* the damage counts up once, unless the computer asks for less motion */
+after.cheer = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('.cdmg b').forEach(e => { const to = +e.dataset.to, t0 = performance.now(); const f = t => { if (!e.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - 400) / 1300)); e.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); };
 
 function result() {
   const { b, p, d, grp, vs } = cur(), win = d.over === 'win', rooms = R.review(p, b, W.rooms).map(id => W.rooms.find(r => r.id === id)), done = !!d.over;
@@ -187,7 +210,7 @@ function layers(b, p, q) {
 const mut = f => { hist.push(JSON.stringify(S.battle)); if (hist.length > 60) hist.shift(); frozen = false; f(S.battle, S.battle.rec[S.battle.i]); save(); draw(); };
 
 /* screens */
-Object.assign(V, { battle: () => fight(), result: () => result() });
+Object.assign(V, { battle: () => fight(), cheer: () => cheer(), result: () => result() });
 
 /* pop-ups */
 Object.assign(O, {
@@ -202,7 +225,7 @@ Object.assign(O, {
 /* teacher actions */
 /* fx for the boss: its strike or its healing, as the rules worked it out. fall: what is written over a hero that goes down */
 const bossTurn = (was, key) => {
-  const { b, d, grp, vs } = cur(), x = d.per[b.i], n = b.present.slice(0, 10).length, fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'Thua cuộc!' : 'Hạ gục!';
+  const { b, d, grp, vs } = cur(), x = d.per[b.i], n = b.present.length, fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'Thua cuộc!' : 'Hạ gục!';
   if (!grp) return x.healed ? { heal: x.healed, was: was.hp } : { atk: 1, shield: x[key] === 'blocked', by: x.by, lost: x.lost, hits: Array.from({ length: n }, () => x.lost ? { lost: x.lost, i: 0, fall: fall(x, d) } : null) };
   const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), hits = x.map((y, k) => on.includes(y) && !y.healed ? { lost: y.lost, by: y.by, i: on.indexOf(y), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0);
   return { hits, ...(!heal ? {} : vs ? { T: x.map((y, k) => y.healed ? { heal: y.healed, was: was.T[k].hp } : {}) } : { heal, was: was.hp }) };
@@ -246,7 +269,7 @@ Object.assign(D, {
     if (grp && !r.def) r.def = b.teams.map(() => R.defence(Math.random()));
     const d = R.derive(p, b), x = d.per[b.i], seq = []; let hp = was.hp;
     if (grp) x.forEach((y, k) => { if (!y.dmg && y.def !== 'dodge') return; const from = vs ? was.T[k].hp : hp, to = vs ? d.T[k].hp : hp = Math.max(d.hp, hp - y.dmg); seq.push({ k, y: { dmg: y.dmg, def: y.def, crit: y.crit, star: y.star }, from, to, max: vs ? d.T[k].max : d.max }); });
-    else if (x.dmg) { const movers = b.present.slice(0, 10).map((id, i) => r.wrong.includes(id) ? -1 : i).filter(i => i >= 0); seq.push({ k: 0, movers: movers.length ? movers : [0], right: x.right, y: { dmg: x.dmg, crit: x.crit, star: x.star }, from: was.hp, to: d.hp, max: d.max }); }
+    else if (x.dmg) { const movers = b.present.map((id, i) => r.wrong.includes(id) ? -1 : i).filter(i => i >= 0); seq.push({ k: 0, movers: movers.length ? movers : [0], right: x.right, y: { dmg: x.dmg, crit: x.crit, star: x.star }, from: was.hp, to: d.hp, max: d.max }); }
     if (seq.length && !vs) seq[seq.length - 1].to = d.hp; seq.forEach(z => { z.fall = z.to === 0 && z.from > 0; });
     const names = k => grp ? b.teams[k].name : short((st(k) || { name: '' }).name), boon = (r.bonus || []).map(y => ({ k: y.k, name: names(y.who) }));
     if (!seq.length) { if (boon.length) { fx = { boons: boon }; save(); return draw(); } save(); return endShow(); }
@@ -264,7 +287,7 @@ Object.assign(D, {
   final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { final: 1, T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); save(); draw(); },
   fix: () => { pick = null; mut((b, r) => { r.done = false; r.shield = null; b.fin = false; b.phase = 'mark'; }); },
   jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; if (!S.battle.rec[i].done) setT(60); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; if (b.rec[i].done || b.rec[i].skip) return; const x = R.derive(packOf(b.boss), b).per[i], rise = [].concat(x || []).map((y, k) => y.back ? k : -1).filter(k => k >= 0); if (rise.length) { fx = { rise }; SFX.heal(); } }); },
-  next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } SFX.tap(); go('result'); },
+  next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } SFX.tap(); go(ending()); },
   skip: () => { pick = null; mut((b, r) => { r.skip = !r.skip; b.fin = false; if (r.skip) { r.done = false; r.late = false; r.shield = null; if (b.mode === 'solo') r.star = false; else r.star = r.star.map(() => false); } b.phase = 'boss'; }); toast(S.battle.rec[S.battle.i].skip ? 'Câu này không tính. Máu boss đã giảm theo.' : 'Câu này được tính lại.'); },
   undo() { if (!hist.length) return; S.battle = JSON.parse(hist.pop()); pick = null; ov = null; save(); draw(); },
   explain() { T.run = false; ov = { t: 'explain', n: 0 }; draw(); },
@@ -280,7 +303,7 @@ Object.assign(D, {
     pick = null; const k = pool[Math.random() * pool.length | 0]; ov = { t: 'spin', show: pool[0], name: b.mode !== 'solo' ? b.teams[who].name : st(who).name }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
     spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue({ crit: 'crit', heal: 'heal', guard: 'shield', stun: 'curse' }[k] || 'loot'); } else { ov.show = Object.keys(W.bonuses)[n % 5]; SFX.spin(); } draw(); }, 90);
   },
-  finish() { const { d } = cur(); d.over === 'lose' ? SFX.lose() : SFX.win(); go('result'); },
+  finish() { const to = ending(); to === 'result' && cur().d.over === 'lose' ? SFX.lose() : SFX.win(); go(to); },
   resume: () => go('battle'),
   rest() { T.run = false; save(); go('title'); toast('Đã lưu. Buổi sau bấm “Đánh tiếp trận đang dở”.'); },
   commit() {

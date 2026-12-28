@@ -1000,6 +1000,11 @@ window.ART_FILES = {
 1600,
 800
 ],
+"scene/victory": [
+"scene/victory.webp",
+1672,
+941
+],
 "scene/library": [
 "scene/library.webp",
 1672,

@@ -95,6 +95,7 @@ const MOVES = [['wind', 'lấy đà', 'gathering strength before the attack'], [
 
 [['chimsau', 'Giới thiệu Mỏ Chim Sâu', 'tailorbird on a branch in a dark pine forest under a blood red moon'], ['dieuhau', 'Giới thiệu Mắt diều hâu', 'hawk gliding high above a crystal cavern with a river of lava']
 ].forEach(([k, t, d]) => add('intro/' + k, t, d + '. Subject in the right third, left half calm and dark for text.', { optional: true }));
+add('scene/victory', 'Màn chúc mừng đội dẫn đầu', 'ruined gothic cathedral square at night, crimson and gold banners at both sides, a beam of golden light on an empty round dais', { optional: true });
 add('scene/library', 'Thư viện sau trang bài đọc', 'dark gothic library at night, bookshelves and candles at both sides, middle almost black', { optional: true });
 add('scene/page', 'Trang giấy bài đọc', 'blank cream page with a thin plum and old gold frame, a small diamond in each corner, even light tone', { w: 1478, h: 949, optional: true });
 add('intro/shrine', 'Đền khai mở vũ khí', 'ruined gothic shrine with an empty altar, broken chains, calm dark space above the altar', { optional: true });

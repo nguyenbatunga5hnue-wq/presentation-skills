@@ -22,13 +22,15 @@ Progress is one JSON object: browser storage always, plus the artifact's `db` (`
 
 `screens/class.js` holds every class screen. The class on screen has its data directly in `S` (`cls`, `beaten`, `battle`, `squads`, `log` and the other keys of `freshClass` in `core.js`); the other classes wait in `S.shelf`, so no other screen needs to know there are several. A new per-class key goes into `freshClass`.
 
-Attendance (`S.away`) counts for one day. Teams (`S.squads`) stay until split again and hold absent students too; `fightTeams()` leaves them out when a fight starts. The first student present is the captain. `logFight` keeps the last 40 recorded fights of a class, which the student page and the fight list read.
+Attendance (`S.away`) counts for one day. Teams (`S.squads`) stay until split again and hold absent students too; `fightTeams()` leaves them out when a fight starts. The first student present is the captain. A student's part in the team (`part`: sup, mage, fight or tank) is a label kept with the student; damage does not depend on it. `logFight` keeps the last 40 recorded fights of a class, which the student page and the fight list read.
 
 ## The boss fight
 
 Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<weapon>` and `predator/<weapon>` pictures when they exist, `lore` and `power` texts in `world.js`), then four small monsters guard it, one side question each. A wrong answer leaves the monster standing and it returns with another question; when all are down the weapon awakens. The teacher can skip the introduction and open the weapon by hand. The weapon is for one fight: leaving the fight puts it away (`S.arms`).
 
 Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: only the words in the pack's `focus` stay on the sheet.
+
+In solo everyone present stands on the field with their name (`CROWD` in `screens/battle.js` sets the rows); with teams, each team's captain stands under the team's name. A finished team fight goes to `cheer`, which celebrates the team with the most damage, before the result.
 
 After the marking the right answers land first, then the boss strikes back by itself at the teams that were wrong. It waits while an explanation is open. The timer and the next question always stay with the teacher.
 

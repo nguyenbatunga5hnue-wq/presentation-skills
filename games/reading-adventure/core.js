@@ -103,7 +103,7 @@ const after = {}; let shown = '', introSeen = null;
 function draw() {
   if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if (S.battle) S.battle.rec.forEach(r => r.power = r.power || []);
-  if ((S.view === 'battle' || S.view === 'result') && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
+  if (['battle', 'cheer', 'result'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';

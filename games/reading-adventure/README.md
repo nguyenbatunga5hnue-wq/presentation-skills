@@ -69,6 +69,7 @@ Characters, islands, weapons and scenes are painted image files, never drawn in 
 - `art/draft/` holds stand-ins cut from concept sheets. They are shown until the finished file is in `art/`, and never counted as done.
 - `anim.js` moves each single picture in thin strips (breathing, bending, flapping); every boss has a line in `LIFE`, moves are in `ACT`. `boss/<id>-hit`, `-attack` and `-defeat` pictures are swapped in during those moves when they exist: same canvas, same ground line.
 - `rig.js` moves a boss part by part: `RIGS` lists the parts, their joints and place on a 1024 grid, and the pictures are `art/part/<id>-*`. `sau` and `kynhong` have one; the other bosses still use the strips.
+- `diagram/<name>` is a picture for a diagram question, without words. A board names it in `pic`, each question has `pin: [number x, y, part x, y]` in picture pixels, and `diagram()` in `screens/battle.js` lays the numbers over it and writes the found words. Without `pic`, or without the file, the labels show as a list.
 - A missing picture shows a labelled placeholder. An `optional` one is left out.
 - Heroes: one tight crop per rank, all seven cut from one sheet at one scale. The game sizes them against rank C, so replace a species as a whole set.
 - Heroes move with `anim.js` too. The pose pictures `hero/<animal>-c-wind`, `-attack`, `-hit`, `-ko` and `-win` (rank C only, all at the scale of `hero/<animal>-c`) are swapped in during those moves, and `skill/<animal>` replaces the effect sheet of its attack.

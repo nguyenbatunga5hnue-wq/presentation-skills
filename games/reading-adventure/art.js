@@ -19,7 +19,8 @@ const scene = k => { const id = 'scene/' + k; return has(id) ? `<div class="scen
 window.ART = {
   has, ready, url, pic, img, hero, liveHero, heroId, scene, RANKS, SPECIES, speciesName: ['Mèo', 'Thỏ', 'Gấu', 'Hươu', 'Cú', 'Chó', 'Ếch', 'Chuột'], cloakName: ['Đỏ', 'Xanh ngọc', 'Rêu', 'Tím', 'Cam', 'Lam'], cloak,
   boss: (id, h, state = 'idle', o) => ANIM.html(id, h, state, o), thumb: (id, c = '') => pic('boss/' + id, 'thumb ' + c), weapon: id => pic('weapon/' + id, 'wicon'),
-  diver: id => pic('predator/' + id, 'dimg'), imp: (k, state = 'idle', h = 230) => ANIM.html('enemy/' + (k % 4 + 1), h, state, { cls: 'imp' }), chest: open => pic(open ? 'prop/chest-open' : 'prop/chest', 'chest'), tent: () => pic('prop/tent', 'tent'),
+  /* a long, low animal (the snake) is shown wider, so that it looks as big as the others */
+  diver: id => { const f = F['predator/' + id], k = f ? Math.max(1, Math.sqrt(f[1] / f[2] / 1.3)) : 1; return pic('predator/' + id, 'dimg', k > 1.1 ? `width:${Math.round(k * 100)}%;max-width:none;margin-left:${Math.round((1 - k) * 50)}%` : ''); }, imp: (k, state = 'idle', h = 230) => ANIM.html('enemy/' + (k % 4 + 1), h, state, { cls: 'imp' }), chest: open => pic(open ? 'prop/chest-open' : 'prop/chest', 'chest'), tent: () => pic('prop/tent', 'tent'),
   vfx: (k, c = '') => has('vfx/' + k) ? `<i class="vfx ${c}" style="background-image:url(${url('vfx/' + k)})"></i>` : '',
   /* a hero's own attack: its picture when there is one, otherwise the nearest effect sheet; n: 0-7 */
   skill: (n, sheet, c = '') => has('skill/' + SPECIES[n]) ? `<i class="skill ${c}" style="background-image:url(${url('skill/' + SPECIES[n])})"></i>` : has('vfx/' + sheet) ? `<i class="vfx ${c}" style="background-image:url(${url('vfx/' + sheet)})"></i>` : '',

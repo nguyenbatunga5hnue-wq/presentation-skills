@@ -17,6 +17,8 @@ def bring(folder):
             if not k: bad.append(f'{rel}{ext}: no such name in assets.js'); continue
             a = A[k]; im = Image.open(os.path.join(d, f)).convert('RGBA' if a['alpha'] else 'RGB')
             if a['alpha'] and im.getextrema()[3][0] > 0: bad.append(f'{k}: the background is not transparent'); continue
+            # the empty margin round a predator goes, so that every animal is shown as large as its body
+            if a['group'] == 'predator': im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
             s = min(1, a['w'] / im.width if im.width / im.height >= a['w'] / a['h'] else a['h'] / im.height)
             if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
             out = os.path.join(art, k + '.webp'); os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=90, method=6)

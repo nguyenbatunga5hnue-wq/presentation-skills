@@ -77,7 +77,7 @@ function form({ r, id, raw }) {
   const s = desk.sel, g = raw.groups[s.g];
   if (s.quest !== undefined) { const q = raw.quests[s.quest]; if (!q) return ''; return field('Câu tiếng Anh', area('src', q.src, 3)) + field('Câu hỏi', area('q', q.q)) + field('Lựa chọn, bấm chữ cái để chọn đáp án đúng', q.o.map((x, i) => `<div class="opt">${btn('qkey:' + i, ALPHA[i], +q.a === i ? 'on' : '')}${line('o.' + i, x)}</div>`).join('')) + field('Giải thích', area('why', q.why)); }
   if (s.opts) return field(g.t === 'headings' ? 'Các heading' : 'Các lựa chọn', Object.entries(g.options).map(([k, x]) => `<div class="opt"><b>${k}</b>${line('opts.' + k, x)}${btn('delopt:' + k, '×', 'x', 'aria-label="Xoá"')}</div>`).join('') + btn('addopt', 'Thêm lựa chọn'));
-  if (s.board) return field('Tiêu đề', line('btitle', g.board.title)) + field(`Mỗi dòng một ý, {1} là chỗ trống của câu 1${Array.isArray(g.board.rows[0]) ? ', dấu | chia cột' : ''}`, area('brows', g.board.rows.map(rowText).join('\n'), 9));
+  if (s.board) return field('Tiêu đề', line('btitle', g.board.title)) + field(`Mỗi dòng một ý, {1} là chỗ trống của câu 1${Array.isArray(g.board.rows[0]) ? ', dấu | chia cột' : ''}`, area('brows', g.board.rows.map(rowText).join('\n'), 9)) + (g.board.pic ? field('Hình của sơ đồ', `<p>Bài này đang hiện hình có đánh số, nên các dòng ở trên không hiện khi đánh boss. Chữ của nhãn sửa ở từng câu hỏi.</p>${btn('nopic', 'Bỏ hình, hiện các dòng')}`) : '');
   const q = g.questions[s.i]; if (!q) return ''; const K = RD.KINDS[g.t], keys = Object.keys(RD.optsOf(g, q, r.secs));
   return (g.t === 'headings' ? '' : field(g.t === 'endings' ? 'Đầu câu' : K.gap && g.t !== 'short' ? 'Câu hỏi, ______ là chỗ trống' : 'Câu hỏi', area('q', q.q)))
     + (K.own ? field('Lựa chọn, bấm chữ cái để chọn đáp án đúng', Object.entries(q.o).map(([k, x]) => `<div class="opt">${btn('akey:' + k, k, holds(q.a, k) ? 'on' : '')}${line('o.' + k, x)}</div>`).join('')) : K.gap ? field('Đáp án', line('a', q.a), 'half') : field('Đáp án', chips('akey', keys, k => q.a === k)))
@@ -154,6 +154,7 @@ Object.assign(D, {
   addquest: () => edit((c, g, q, s) => { c.raw.quests.push({ src: '', q: '', o: ['', '', ''], a: 0, why: '' }); desk.sel = { arg: s.arg, quest: c.raw.quests.length - 1 }; }),
   delq: () => edit((c, g, q, s) => { if (s.quest !== undefined) c.raw.quests.splice(s.quest, 1); else RD.drop(g, s.i); desk.sel = { arg: s.arg, ...(s.quest !== undefined ? { quest: Math.max(0, s.quest - 1) } : { g: s.g, i: Math.max(0, s.i - 1) }) }; }),
   addopt: () => edit((c, g) => { const all = g.t === 'headings' ? RD.ROMAN : [...'ABCDEFGHIJKLMN'], k = all.find(x => !(x in g.options)); if (k) g.options[k] = ''; }),
+  nopic: () => edit((c, g) => { delete g.board.pic; }),
   delopt: k => edit((c, g) => { delete g.options[k]; }),
   /* without Claude in the page: the request to copy, and a place for the answer */
   elsewhere() { const r = READS[S.arg]; if (!desk.picks.length || RD.size(r.secs) < 30) return toast('Dán bài đọc và chọn một boss trước.'); ov = { t: 'elsewhere', id: desk.picks[0] }; draw(); },

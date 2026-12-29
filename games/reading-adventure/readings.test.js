@@ -40,3 +40,8 @@ test('requests name every kind of the boss, and answers are read out of any wrap
   for (const b of ['sau', 'nhen', 'cu', 'qua', 'coc', 'cao', 'ran', 'kynhong', 'muc', 'bachtuoc', 'rung', 'dao', 'hang', 'vuc', 'final']) { const s = R.askQuestions({ title: 'T', secs: { A: ['x'] }, boss: b, n: 8 }); R.kindsOf(b).forEach(k => assert(s.includes(`{"t":"${k}"`), b + k)); assert(!s.includes('undefined')); assert(!R.askQuests({ title: 'T', secs: { A: ['x'] }, boss: b }).includes('undefined')); }
   assert.deepEqual(R.parse('Here:\n```json\n{"a":1}\n```\nok'), { a: 1 }); assert.deepEqual(R.parse('x {"a":[1]} y'), { a: [1] }); assert.equal(R.parse('no'), null);
 });
+
+test('a diagram with a picture: every question of the board has a pin on it', () => {
+  const g0 = global.window; global.window = {}; const list = require('./assets.js').list; global.window = g0; let n = 0;
+  Object.values(SAMPLES).forEach(s => (s.groups || []).forEach(g => { if (!g.board || !g.board.pic) return; n++; const a = list[g.board.pic]; assert(a); g.questions.forEach(q => { assert.equal(q.pin.length, 4); q.pin.forEach((v, i) => assert(v > 0 && v < (i % 2 ? a.h : a.w))); }); }));
+  assert.equal(n, 1); });

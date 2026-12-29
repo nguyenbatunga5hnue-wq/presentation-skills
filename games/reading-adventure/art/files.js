@@ -300,10 +300,50 @@ window.ART_FILES = {
 1024,
 1010
 ],
+"predator/kim": [
+"predator/kim.webp",
+1024,
+881
+],
+"predator/daibang": [
+"predator/daibang.webp",
+1024,
+966
+],
+"predator/vuot": [
+"predator/vuot.webp",
+1024,
+883
+],
+"predator/nanhran": [
+"predator/nanhran.webp",
+1024,
+289
+],
+"predator/muicho": [
+"predator/muicho.webp",
+1024,
+701
+],
+"predator/mangut": [
+"predator/mangut.webp",
+1024,
+751
+],
 "predator/dieuhau": [
 "predator/dieuhau.webp",
 1024,
 1012
+],
+"predator/caheo": [
+"predator/caheo.webp",
+1024,
+963
+],
+"predator/cavoi": [
+"predator/cavoi.webp",
+1024,
+787
 ],
 "part/sau-head": [
 "part/sau-head.webp",
@@ -1024,6 +1064,51 @@ window.ART_FILES = {
 "intro/dieuhau.webp",
 1600,
 800
+],
+"intro/kim": [
+"intro/kim.webp",
+1600,
+800
+],
+"intro/daibang": [
+"intro/daibang.webp",
+1600,
+800
+],
+"intro/vuot": [
+"intro/vuot.webp",
+1600,
+800
+],
+"intro/nanhran": [
+"intro/nanhran.webp",
+1600,
+800
+],
+"intro/muicho": [
+"intro/muicho.webp",
+1600,
+800
+],
+"intro/mangut": [
+"intro/mangut.webp",
+1600,
+800
+],
+"intro/caheo": [
+"intro/caheo.webp",
+1600,
+800
+],
+"intro/cavoi": [
+"intro/cavoi.webp",
+1600,
+800
+],
+"diagram/windcatcher": [
+"diagram/windcatcher.webp",
+1536,
+1024
 ],
 "scene/victory": [
 "scene/victory.webp",

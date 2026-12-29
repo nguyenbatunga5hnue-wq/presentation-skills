@@ -14,6 +14,7 @@ const G = {
   skill: { name: 'Chiêu của anh hùng', where: 'Trận đấu, khi từng đội tung chiêu', w: 768, h: 768, alpha: true },
   scene: { name: 'Bối cảnh', where: 'Nền các màn hình', w: 1920, h: 1080, alpha: false },
   intro: { name: 'Giới thiệu vũ khí', where: 'Trước câu hỏi phụ, khung 16:8', w: 1600, h: 800, alpha: false },
+  diagram: { name: 'Sơ đồ', where: 'Câu hỏi diagram, cạnh bài đọc; số và nhãn do game đặt lên', w: 1536, h: 1024, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
   prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true },
   part: { name: 'Bộ phận boss', where: 'Boss cử động từng phần, xem rig.js', w: 512, h: 512, alpha: true },
@@ -71,7 +72,7 @@ const boss = (k, t, d, x = '') => {
  ['chimsau', 'Mỏ Chim Sâu', 'weapon shaped like a tailorbird beak, thin precise tweezers'], ['kim', 'Kim thêu', 'long silver embroidery needle with glowing thread'], ['daibang', 'Mắt Đại Bàng', 'golden amulet with an eagle eye'], ['vuot', 'Vuốt hung tàn', 'clawed gauntlet with savage talons'], ['nanhran', 'Nanh Rắn', 'pair of curved snake-fang daggers with green venom'], ['muicho', 'Mũi Chó Săn', 'bronze hound-head tracking relic'], ['mangut', 'Móng Cầy Mangut', 'mongoose claw blades on a leather grip'], ['dieuhau', 'Mắt diều hâu', 'hawk-eye spyglass with feathers'], ['caheo', 'Sóng Âm Cá Heo', 'dolphin-shaped sonar conch with sound rings'], ['cavoi', 'Hàm Cá voi', 'great club made from an orca jawbone']
 ].forEach(([k, t, d]) => add('weapon/' + k, t, d + ', single object, three-quarter view'));
 
-[['chimsau', 'Chim sâu', 'tailorbird'], ['kim', 'Ong bắp cày săn nhện', 'spider-hunting wasp'], ['daibang', 'Đại bàng', 'eagle'], ['vuot', 'Mèo rừng', 'wildcat'], ['nanhran', 'Rắn', 'snake striking'], ['muicho', 'Chó săn', 'hunting hound'], ['mangut', 'Cầy mangut', 'mongoose'], ['dieuhau', 'Diều hâu', 'hawk'], ['caheo', 'Cá heo', 'dolphin'], ['cavoi', 'Cá voi sát thủ', 'orca with open jaws']
+[['chimsau', 'Chim sâu', 'tailorbird'], ['kim', 'Ong bắp cày săn nhện', 'spider-hunting wasp'], ['daibang', 'Đại bàng', 'eagle'], ['vuot', 'Mèo rừng', 'wildcat'], ['nanhran', 'Rắn', 'snake striking'], ['muicho', 'Chó săn', 'hunting hound'], ['mangut', 'Cầy mangut', 'mongoose'], ['dieuhau', 'Diều hâu', 'hawk'], ['caheo', 'Cá heo', 'dolphin'], ['cavoi', 'Cá voi', 'sperm whale with open jaws']
 ].forEach(([k, t, d]) => add('predator/' + k, t, `${d} attacking from right to left, full body`, { optional: true }));
 
 /* Bosses in separate parts. rig.js says where each part sits and how it moves; the names here and there must match. */
@@ -93,8 +94,12 @@ const MOVES = [['wind', 'lấy đà', 'gathering strength before the attack'], [
 [['title', 'Màn mở đầu', 'epic view of floating islands under a red moon, open space in the upper middle for the title', true], ['hall', 'Sảnh luyện tập', 'inside a warm candle-lit stone training hall'], ['forest', 'Đấu trường Rừng Rậm', 'dark pine forest clearing with a stone circle'], ['swamp', 'Đấu trường Đảo Sương Mù', 'misty teal swamp with wooden platforms'], ['cave', 'Đấu trường Hang Đá', 'volcanic cave with lava light'], ['abyss', 'Đấu trường Vực Sâu', 'deep-sea cavern with purple corals and glowing jellyfish'], ['cathedral', 'Đấu trường Đại Sảnh', 'black gothic cathedral interior with a red round window']
 ].forEach(([k, t, d, optional]) => add('scene/' + k, t, d + '. No characters. Calm, darker lower third where the game puts its panels.', { optional: !!optional }));
 
-[['chimsau', 'Giới thiệu Mỏ Chim Sâu', 'tailorbird on a branch in a dark pine forest under a blood red moon'], ['dieuhau', 'Giới thiệu Mắt diều hâu', 'hawk gliding high above a crystal cavern with a river of lava']
+[['chimsau', 'Giới thiệu Mỏ Chim Sâu', 'tailorbird on a branch in a dark pine forest under a blood red moon'], ['dieuhau', 'Giới thiệu Mắt diều hâu', 'hawk gliding high above a crystal cavern with a river of lava'],
+ ['kim', 'Giới thiệu Kim thêu', 'spider-hunting wasp above a small spider in a torn web, dark overgrown forest'], ['daibang', 'Giới thiệu Mắt Đại Bàng', 'eagle on a cliff above a misty land laid out like an unlabelled map'], ['vuot', 'Giới thiệu Vuốt hung tàn', 'wildcat creeping along a branch with red leaves under a blood red moon'], ['nanhran', 'Giới thiệu Nanh Rắn', 'great snake rearing out of a misty swamp'],
+ ['muicho', 'Giới thiệu Mũi Chó Săn', 'hunting hound sniffing a trail of paw prints on a misty island'], ['mangut', 'Giới thiệu Móng Cầy Mangut', 'mongoose ready to spring in a purple crystal cave'], ['caheo', 'Giới thiệu Sóng Âm Cá Heo', 'dolphin leaping out of a dark underground lake with purple crystals'], ['cavoi', 'Giới thiệu Hàm Cá voi', 'sperm whale with open jaws bursting out of dark water']
 ].forEach(([k, t, d]) => add('intro/' + k, t, d + '. Subject in the right third, left half calm and dark for text.', { optional: true }));
+/* Diagrams for questions: a clean cutaway without words. A question's `pin` says where its number stands and what it points at. */
+add('diagram/windcatcher', 'Sơ đồ nhà có tháp đón gió', 'cutaway of an old desert house in Yazd: wind tower with openings and a dividing wall, domed living room, basement with clay jars, underground water channel. Plain cream background, empty margins left and right for the numbers. No text, no numbers', { optional: true });
 add('scene/victory', 'Màn chúc mừng đội dẫn đầu', 'ruined gothic cathedral square at night, crimson and gold banners at both sides, a beam of golden light on an empty round dais', { optional: true });
 add('scene/library', 'Thư viện sau trang bài đọc', 'dark gothic library at night, bookshelves and candles at both sides, middle almost black', { optional: true });
 add('scene/page', 'Trang giấy bài đọc', 'blank cream page with a thin plum and old gold frame, a small diamond in each corner, even light tone', { w: 1478, h: 949, optional: true });

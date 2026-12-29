@@ -133,3 +133,7 @@ test('armour: one free revival, also on a last chance, and only once', () => {
 test('experience: full share the first time, half when the same boss falls again, the difference when that is more', () => {
   assert.equal(R.gain(200, .8), 160); assert.equal(R.gain(200, .8, 160), 80); assert.equal(R.gain(200, 1, 60), 140); assert.equal(R.gain(200, 0), 0); assert.equal(R.gain(200, 2), 200);
 });
+
+test('a team divides the experience of the boss once, and the captain takes more', () => {
+  const p = R.shares(5, 1.5); assert(Math.abs(p.reduce((a, x) => a + x) - 1) < 1e-9); assert(Math.abs(p[0] / p[1] - 1.5) < 1e-9); assert.equal(new Set(p.slice(1)).size, 1); assert.deepEqual(R.shares(1, 1.5), [1]);
+});

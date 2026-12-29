@@ -67,7 +67,7 @@ window.ART_FILES = {
 ],
 "boss/cao": [
 "boss/cao.webp",
-1024,
+1006,
 1024
 ],
 "boss/ran": [
@@ -303,32 +303,32 @@ window.ART_FILES = {
 "predator/kim": [
 "predator/kim.webp",
 1024,
-881
+977
 ],
 "predator/daibang": [
 "predator/daibang.webp",
 1024,
-967
+923
 ],
 "predator/vuot": [
 "predator/vuot.webp",
 1024,
-884
+1005
 ],
 "predator/nanhran": [
 "predator/nanhran.webp",
 1024,
-289
+633
 ],
 "predator/muicho": [
 "predator/muicho.webp",
 1024,
-701
+827
 ],
 "predator/mangut": [
 "predator/mangut.webp",
 1024,
-752
+470
 ],
 "predator/dieuhau": [
 "predator/dieuhau.webp",
@@ -338,12 +338,12 @@ window.ART_FILES = {
 "predator/caheo": [
 "predator/caheo.webp",
 1024,
-964
+983
 ],
 "predator/cavoi": [
 "predator/cavoi.webp",
 1024,
-787
+547
 ],
 "part/sau-head": [
 "part/sau-head.webp",
@@ -455,6 +455,136 @@ window.ART_FILES = {
 209,
 264
 ],
+"part/cao-head": [
+"part/cao-head.webp",
+499,
+512
+],
+"part/cao-head-blink": [
+"part/cao-head-blink.webp",
+499,
+512
+],
+"part/cao-head-shout": [
+"part/cao-head-shout.webp",
+499,
+512
+],
+"part/cao-head-hurt": [
+"part/cao-head-hurt.webp",
+499,
+512
+],
+"part/cao-torso": [
+"part/cao-torso.webp",
+438,
+468
+],
+"part/cao-arm-near": [
+"part/cao-arm-near.webp",
+160,
+439
+],
+"part/cao-arm-far": [
+"part/cao-arm-far.webp",
+191,
+436
+],
+"part/cao-tail": [
+"part/cao-tail.webp",
+315,
+506
+],
+"part/cao-leg-near": [
+"part/cao-leg-near.webp",
+203,
+365
+],
+"part/cao-leg-far": [
+"part/cao-leg-far.webp",
+185,
+367
+],
+"part/cao-mask": [
+"part/cao-mask.webp",
+213,
+436
+],
+"part/cao-cape": [
+"part/cao-cape.webp",
+429,
+417
+],
+"part/meo-head": [
+"part/meo-head.webp",
+512,
+446
+],
+"part/meo-head-blink": [
+"part/meo-head-blink.webp",
+512,
+446
+],
+"part/meo-head-shout": [
+"part/meo-head-shout.webp",
+512,
+446
+],
+"part/meo-head-hurt": [
+"part/meo-head-hurt.webp",
+512,
+446
+],
+"part/meo-tail": [
+"part/meo-tail.webp",
+126,
+350
+],
+"part/a-torso": [
+"part/a-torso.webp",
+297,
+425
+],
+"part/a-arm-near": [
+"part/a-arm-near.webp",
+223,
+354
+],
+"part/a-arm-far": [
+"part/a-arm-far.webp",
+208,
+352
+],
+"part/a-cape": [
+"part/a-cape.webp",
+383,
+397
+],
+"part/a-crown": [
+"part/a-crown.webp",
+224,
+176
+],
+"part/a-leg-near": [
+"part/a-leg-near.webp",
+177,
+338
+],
+"part/a-leg-far": [
+"part/a-leg-far.webp",
+175,
+336
+],
+"part/a-sword": [
+"part/a-sword.webp",
+150,
+421
+],
+"part/a-shield": [
+"part/a-shield.webp",
+283,
+392
+],
 "bonus/crit": [
 "bonus/crit.webp",
 412,
@@ -537,7 +667,7 @@ window.ART_FILES = {
 ],
 "hero/meo-a": [
 "hero/meo-a.webp",
-435,
+388,
 464
 ],
 "hero/meo-a1": [

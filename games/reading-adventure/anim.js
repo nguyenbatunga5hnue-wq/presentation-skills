@@ -99,7 +99,7 @@ Object.assign(ACT, {
   /* thrown up, falls on its back and stays down */
   /* held by the tentacles: struggling, with the hurt pose */
   bound: { len: .74, f(t) { return { x: .035 * sin(t * 34), r: 7 * sin(t * 17), sx: 1 - .05 * bump(t, 0, .7), sy: 1 + .05 * bump(t, 0, .7), buzz: .008, pic: 'hit' }; } },
-  ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: lie ? 0 : .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : .09 * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: (lie ? .1 : .34) * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
+  ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: lie ? 0 : .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : (this.jointed ? .2 : .09) * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: (lie ? .1 : .34) * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
   down: { len: 0, f() { return ACT.ko.f.call(this, 9); } },
   out: { len: 0, f() { return { ...ACT.ko.f.call(this, 9), dark: .5, a: .9 }; } },
   rise: { len: 1.9, f(t) { const k = ACT.ko.f.call(this, 9), u = 1 - ease(t, .35, .8); return { x: k.x * u, y: k.y * u - .34 * bump(t, .8, 1.3) - .06 * bump(t, 1.35, 1.6), r: k.r * u, dark: k.dark * u, white: .75 * bump(t, .15, 1), sy: 1 + .1 * bump(t, .8, 1.1) - .14 * bump(t, 1.26, 1.45), pic: t < .5 ? 'ko' : t > .8 && t < 1.3 ? 'win' : '' }; } },
@@ -152,7 +152,7 @@ const paint = (m, t, dt) => {
   if (rig) {
     /* the joints do the moving; of the whole-body moves only the leap, the turn and a little squash are kept */
     const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = (rig.channels || RIG.channels)(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.tall ? m.px ? m.px * ART_FILES[key(m.id)][2] / rig.tall : R * .8 / rig.tall : R / 1024;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const turn = abs(c.face) < .08 ? .08 : c.face;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const turn = (c.face < 0 ? -1 : 1) * max(.62, abs(c.face)); /* never edge-on: a turning body gets narrower, not flat like a card */
     if (!RIG.draw(g, m.id, R, [u * kx * turn, 0, 0, u * ky, W / 2 - 512 * u * kx * turn + c.at * m.room * R, foot - FOOT * 1024 * u * ky], c)) return false;
   } else {
   if (mid.width < W || mid.height < H) { mid.width = W; mid.height = H; } const q = mid.getContext('2d'); q.clearRect(0, 0, W, H);

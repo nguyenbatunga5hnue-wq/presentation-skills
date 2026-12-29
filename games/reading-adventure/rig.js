@@ -103,7 +103,7 @@ const soft = (g, m, pic, x, y, s, px, py, o) => {
 };
 /* draws the puppet; base maps the 1024 picture onto the canvas. Returns false until every part has loaded. */
 const draw = (g, k, R, base, c) => {
-  const rig = RIGS[k], [fs, fx, fy] = rig.fit, dot = Math.hypot(base[2], base[3]) * fs * 1.3, art = p => p[7] || idOf(k, p[0]), pics = rig.parts.map(p => part(art(p), dot * p[3])); if (!pics.every(Boolean) || rig.more && !rig.more.map(id => part(id, dot * rig.moreSize)).every(Boolean)) return false;
+  const rig = RIGS[k], [fs, fx, fy] = rig.fit, dot = Math.hypot(base[2], base[3]) * fs * 1.3, art = p => p[7] || idOf(k, p[0]), pics = rig.parts.map(p => part(art(p), dot * p[3])), more = (rig.more || []).map(id => part(id, dot * rig.moreSize)); if (!pics.every(Boolean) || !more.every(Boolean)) return false;
   const pose = rig.pose(c), root = mul(base, [fs, 0, 0, fs, 512 - 512 * fs + fx, 993 - 993 * fs + fy]), by = {}; rig.parts.forEach(p => by[p[0]] = p); const done = {};
   const mat = n => done[n] || (done[n] = mul(by[n][6] ? mat(by[n][6]) : root, joint(pose[n] || {}, by[n][4], by[n][5])));
   g.imageSmoothingQuality = 'high';

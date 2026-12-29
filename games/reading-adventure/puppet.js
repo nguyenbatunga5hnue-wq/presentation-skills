@@ -32,9 +32,9 @@ const channels = (rig, t, act, u, seed, free) => {
 
 /* F: 1 faces right, -1 faces left. fwd(degrees) swings a hanging limb forward; positive lean tips the body forward */
 const pose = rig => c => {
-  const F = rig.F, fwd = d => -F * d, lean = d => F * d, lie = c.lie || 0, art = rig.heads[c.head], leg = k => ({ r: fwd(34 * c.walk * sin(c.step + k) + 26 * c.fly * (k ? 1 : -.6) + 6 * c.strike * (k ? -4 : 3) + 14 * c.shock * (k ? 1 : .4) + 24 * lie * (k ? 1 : .3) + 62 * c.fall), y: -34 * c.walk * max(0, cos(c.step + k)) - 18 * c.wind * 0, sy: 1 - .1 * c.fly * c.walk });
+  const F = rig.F, fwd = d => -F * d, lean = d => F * d, lie = c.lie || 0, art = rig.heads[c.head], leg = k => ({ r: fwd(34 * c.walk * sin(c.step + k) + 26 * c.fly * (k ? 1 : -.6) + 6 * c.strike * (k ? -4 : 3) + 14 * c.shock * (k ? 1 : .4) + 24 * lie * (k ? 1 : .3) + 62 * c.fall), y: -34 * c.walk * max(0, cos(c.step + k)), sy: 1 - .1 * c.fly * c.walk });
   const low = 46 * c.wind + 60 * c.fall * (rig.sit || 1), bob = -14 * c.walk * abs(sin(c.step)), beat = c.joy ? 14 * sin((c.beat || 0) * PI * 4) : 0;
-  const weapon = 14 + 5 * c.breath + 118 * c.show * (rig.showing || .5) - 26 * c.walk * sin(c.step) + 172 * c.wind + 46 * c.strike + 70 * c.shock + 138 * c.joy + beat + 60 * lie;
+  const weapon = 14 + 5 * c.breath + 118 * c.show * (rig.showing || .5) - 26 * c.walk * sin(c.step) + 172 * c.wind + 46 * c.strike + 70 * c.shock + 196 * c.joy + beat + 60 * lie;
   const shield = 12 - 4 * c.breath + 26 * c.walk * sin(c.step) + 34 * c.wind + 62 * c.guard + 58 * c.shock + 116 * c.joy - beat + 80 * lie - 26 * c.strike;
   const drag = 24 * c.walk + 16 * c.strike + 14 * c.fly - 12 * c.wind + 26 * c.shock;
   return {
@@ -42,7 +42,7 @@ const pose = rig => c => {
     head: { art, r: lean(4 * c.look + 2.5 * c.sway - 7 * c.wind + 5 * c.strike - 13 * c.shock + 24 * c.fall - 5 * c.joy - 6 * c.walk + 3 * c.walk * sin(c.step * 2)), y: -5 * c.breath + 10 * c.wind + 34 * c.fall, x: F * (8 * c.look + 10 * c.strike) },
     'arm-near': { r: fwd(weapon) }, 'arm-far': { r: fwd(shield) },
     /* the blade trails behind the arm when it is drawn back and snaps through at the blow */
-    weapon: { r: fwd(-28 * c.wind + 34 * c.strike - 18 * c.shock - 20 * c.joy) }, shield: { r: fwd(-shield * .75), sx: 1 },
+    weapon: { r: fwd(-28 * c.wind + 34 * c.strike - 18 * c.shock - 100 * c.joy) }, shield: { r: fwd(-shield * .75), sx: 1 },
     'leg-near': leg(0), 'leg-far': leg(PI),
     cape: { curl: F * (6 + drag * 2.2), wave: [7 + 9 * c.walk, c.t * (2.4 + 5 * c.walk), .55], r: F * drag * .4 },
     tail: { curl: -F * (18 * c.sway2 + 24 * c.wind - 30 * c.shock + 20 * c.joy), wave: [13 + 9 * c.walk, c.t * (2.2 + 5 * c.walk), .7], r: -F * (6 * c.sway - 14 * c.strike) },
@@ -50,10 +50,11 @@ const pose = rig => c => {
   };
 };
 
+/* rest: turn of a part when nothing happens */
 const add = (id, F, places, o) => {
   const parts = Object.entries(places).map(([n, [pic, ax, ay, s, px, py, on]]) => { const f = ART_FILES['part/' + pic]; return f && [n, ax - px * f[1] * s, ay - py * f[2] * s, s, ax, ay, on, 'part/' + pic]; });
   if (!parts.every(Boolean) || !Object.values(o.heads).every(h => ART_FILES[h])) return;
-  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; rig.pose = pose(rig); RIG.add(id, rig);
+  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; const move = pose(rig), rest = Object.entries(o.rest || {}); rig.pose = c => { const m = move(c); rest.forEach(([n, r]) => { m[n] = { ...m[n], r: (m[n].r || 0) + r }; }); return m; }; RIG.add(id, rig);
 };
 window.PUPPET = { add, heads: k => Object.fromEntries(['calm', 'blink', 'shout', 'hurt'].map(h => [h, `part/${k}-head${h === 'calm' ? '' : '-' + h}`])) };
 }

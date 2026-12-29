@@ -21,11 +21,11 @@ const roam = t => {
 const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
 const joint = (o, px, py) => { const r = (o.r || 0) * PI / 180, sx = o.sx === undefined ? 1 : o.sx, sy = o.sy === undefined ? 1 : o.sy, a = cos(r) * sx, b = sin(r) * sx, c = -sin(r) * sy, d = cos(r) * sy; return [a, b, c, d, px + (o.x || 0) - a * px - c * py, py + (o.y || 0) - b * px - d * py]; };
 
-/* parts are shrunk once to the size they are shown at, which keeps the ink lines clean. k: canvas pixels per picture pixel */
+/* all parts of a character come from one sheet (tools/art.py). They are shrunk once to the size they are shown at, which keeps the ink lines clean. k: canvas pixels per picture pixel */
 const imgs = {}, cut = {}, idOf = (k, n) => `part/${k}-${n}`;
 const part = (id, k) => {
-  k = min(1, Math.ceil(k * 10) / 10); const im = imgs[id] || (imgs[id] = Object.assign(new Image(), { src: ART.url(id) })), key = id + k; if (cut[key] || !im.complete || !im.naturalWidth) return cut[key];
-  const c = document.createElement('canvas'); c.width = max(1, Math.round(im.naturalWidth * k)); c.height = max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return cut[key] = Object.assign(c, { w0: im.naturalWidth, h0: im.naturalHeight });
+  k = min(1, Math.ceil(k * 10) / 10); const [, w, h, , x = 0, y = 0] = ART_FILES[id], url = ART.url(id), im = imgs[url] || (imgs[url] = Object.assign(new Image(), { src: url })), key = id + k; if (cut[key] || !im.complete || !im.naturalWidth) return cut[key];
+  const c = document.createElement('canvas'); c.width = max(1, Math.round(w * k)); c.height = max(1, Math.round(h * k)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, c.width, c.height); return cut[key] = Object.assign(c, { w0: w, h0: h });
 };
 const ready = {}, get = k => { const rig = RIGS[k]; if (!rig) return null; if (ready[k] === undefined) ready[k] = rig.parts.every(p => ART.has(p[7] || idOf(k, p[0]))) && (rig.more || []).every(ART.has); return ready[k] ? rig : null; };
 /* a soft part (tail, cape) is drawn in slices from its joint outwards, each turned a little more than the one before.

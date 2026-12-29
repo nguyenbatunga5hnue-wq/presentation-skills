@@ -33,6 +33,15 @@ def bring(folder):
             jobs.append((os.path.join(d, f), k))
     with Pool() as pool: bad.extend(e for e in pool.starmap(fit, jobs) if e)
 
+def sheet(who, parts):
+    """All parts of one character on one picture (art/sheet/), so that the game loads one file for each. Returns where each part is."""
+    out = os.path.join(art, 'sheet', who + '.webp'); at = {}; W = max(1024, max(w for _, _, w, h in parts) + 4); x = y = 2; row = 0
+    for k, p, w, h in sorted(parts, key=lambda a: (-a[3], a[0])):
+        if x + w + 2 > W: x, y, row = 2, y + row + 4, 0
+        at[k] = [f'sheet/{who}.webp', w, h, 0, x, y]; x += w + 4; row = max(row, h)
+    im = Image.new('RGBA', (W, y + row + 2)); [im.paste(Image.open(p).convert('RGBA'), tuple(at[k][4:])) for k, p, _, _ in parts]
+    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=92, method=4); return at
+
 if len(sys.argv) > 1: bring(sys.argv[1])
 # art/draft/ holds stand-ins cut from concept sheets: shown until the finished file is in art/, never counted as done
 files = {}; clear = []
@@ -46,6 +55,11 @@ for k, a in A.items():
         if os.path.getsize(p) > 3e6: bad.append(f'{k}: over 3 MB, run it through this tool')
         files[k] = [sub + k + ext, im.width, im.height] + ([1] if sub else []); break
 with Pool() as pool: bad += [f'{k}: the background is not transparent' for (k, _), b in zip(clear, pool.map(solid, [p for _, p in clear], 8)) if b]
+sets = {}
+for k, f in files.items():
+    if k.startswith('part/') and len(f) < 4: sets.setdefault(k[5:].split('-')[0], []).append((k, os.path.join(art, f[0]), f[1], f[2]))
+done = [k for k in files if len(files[k]) < 4]
+with Pool() as pool: [files.update(at) for at in pool.starmap(sheet, sets.items(), 1)]
 os.makedirs(art, exist_ok=True)
-open(os.path.join(art, 'files.js'), 'w').write('/* written by tools/art.py: file, width, height, 1 = draft */\nwindow.ART_FILES = ' + json.dumps(files, indent=0) + ';\n')
-need = [k for k in A if not A[k]['optional']]; done = [k for k in files if len(files[k]) < 4]; print(f'{sum(k in done for k in need)} of {len(need)} needed pictures finished, {sum(k in files and k not in done for k in need)} more as drafts'); print('\n'.join(bad))
+open(os.path.join(art, 'files.js'), 'w').write('/* written by tools/art.py: file, width, height, 1 = draft; for a part of a character also its place x, y on the sheet */\nwindow.ART_FILES = ' + json.dumps(files, indent=0) + ';\n')
+need = [k for k in A if not A[k]['optional']]; print(f'{sum(k in done for k in need)} of {len(need)} needed pictures finished, {sum(k in files and k not in done for k in need)} more as drafts'); print('\n'.join(bad))

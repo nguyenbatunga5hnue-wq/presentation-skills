@@ -151,7 +151,7 @@ const paint = (m, t, dt) => {
   const sx = (a.sx || 1) * (1 - b * .6), sy = (a.sy || 1) * (1 + b), g = m.cv.getContext('2d');
   if (rig) {
     /* the joints do the moving; of the whole-body moves only the leap, the turn and a little squash are kept */
-    const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = (rig.channels || RIG.channels)(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.tall ? m.px ? m.px * ART_FILES[key(m.id)][2] / rig.tall : R * .8 / rig.tall : R / 1024;
+    const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = rig.channels(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.tall ? m.px ? m.px * ART_FILES[key(m.id)][2] / rig.tall : R * .8 / rig.tall : R / 1024;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const turn = (c.face < 0 ? -1 : 1) * max(.62, abs(c.face)); /* never edge-on: a turning body gets narrower, not flat like a card */
     if (!RIG.draw(g, m.id, R, [u * kx * turn, 0, 0, u * ky, W / 2 - 512 * u * kx * turn + c.at * m.room * R, foot - FOOT * 1024 * u * ky], c)) return false;
   } else {

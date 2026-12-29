@@ -1,7 +1,7 @@
 """Cuts a sheet of separate pieces (transparent background) into single pictures.
   python3 tools/cut.py SHEET OUT ROWS name name ...     names row by row, left to right; "-" skips a piece
 ROWS: pieces per row, such as 4,4 . Pieces are found by their outline, not by a grid; crumbs join the nearest piece.
-All pieces of a sheet keep one scale: the largest side becomes 512. With --same (heads), all get one canvas size, lined up by their outline."""
+All pieces of a sheet keep one scale: the largest side becomes 512. With --same (heads), all get one canvas size, one width, lined up by the top of the head."""
 import sys, os
 import numpy as np
 from PIL import Image
@@ -19,10 +19,9 @@ ix = N.distance_transform_edt(own == 0, return_distances=False, return_indices=T
 for q in range(len(got)):
     o = im.copy(); o[(near != q + 1) | (a < 12)] = 0; p = Image.fromarray(o); pics.append(p.crop(p.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()))
 if same:
-    print('head sizes', [p.size for p in pics]); w, h = pics[0].size
-    pics = [p.resize((w, h), Image.LANCZOS) if abs(p.width / w - 1) < .06 and abs(p.height / h - 1) < .06 else p for p in pics]; W = max(p.width for p in pics); H = max(p.height for p in pics)
-    fit = []
-    for p in pics: c = Image.new('RGBA', (W, H)); c.alpha_composite(p, ((W - p.width) // 2, H - p.height)); fit.append(c)
+    print('head sizes', [p.size for p in pics]); w = pics[0].width; pics = [p.resize((w, round(p.height * w / p.width)), Image.LANCZOS) if abs(p.width / w - 1) < .06 else p for p in pics]
+    W = max(p.width for p in pics); H = max(p.height for p in pics); fit = []
+    for p in pics: c = Image.new('RGBA', (W, H)); c.alpha_composite(p, ((W - p.width) // 2, 0)); fit.append(c)
     pics = fit
 z = min(1, 512 / max(max(p.size) for p in pics)); os.makedirs(out, exist_ok=True)
 for p, name in zip(pics, names):

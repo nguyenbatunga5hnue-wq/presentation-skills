@@ -1,4 +1,4 @@
-/* Two-legged characters made of painted parts: heroes and bosses that stand upright. rig.js draws them, anim.js moves the whole body.
+/* Characters made of painted parts with four heads: heroes, and bosses that stand upright (`pose` below) or move in their own way (`move` in content/puppets.js). rig.js draws them, anim.js moves the whole body.
    A hero is put together from the animal (part/<animal>-head..., tail) and the clothes of its rank (part/<rank>-torso, arms, legs...),
    so one set of clothes serves all animals. PLACES says where the parts sit in a 1024 x 1024 picture with the feet at y = 993:
    name: [picture, at x, at y, size, joint in the picture x, y (shares of its width and height), the part it hangs on].
@@ -10,7 +10,7 @@ const { sin, cos, exp, PI, min, max, abs } = Math, { bump, ease, whip } = RIG.to
 const channels = (rig, t, act, u, seed, free) => {
   const s = t + seed * 40, c = { t: s, breath: sin(s * 2.3), sway: sin(s * 1.1), sway2: sin(s * 1.9 + 1), look: sin(s * .53) * sin(s * .31 + 1), at: 0, face: 1, walk: 0, step: s * (rig.stride || 9), wind: 0, strike: 0, guard: 0, shock: 0, fall: 0, joy: 0, show: 0, fly: 0, head: 'calm' };
   const every = 6.5 + seed % 1 * 3, p = (s % every) / 1.6, blink = s % 3.9;
-  if (rig.roams) { const b = RIG.channels(rig, t, act, u, seed, free); c.at = b.at; c.face = b.face; c.walk = b.walk; }
+  if (rig.roams) { const b = RIG.roam(s); c.at = b.at * free; c.face = 1 + (b.face - 1) * free; c.walk = b.walk * free; }
   if (blink < .16) c.head = 'blink';
   c.show = p < 1 ? bump(p, 0, 1) * (act ? 0 : 1) * (1 - c.walk) : 0;
   if (act === 'cast') {
@@ -54,7 +54,7 @@ const pose = rig => c => {
 const add = (id, F, places, o) => {
   const parts = Object.entries(places).map(([n, [pic, ax, ay, s, px, py, on]]) => { const f = ART_FILES['part/' + pic]; return f && [n, ax - px * f[1] * s, ay - py * f[2] * s, s, ax, ay, on, 'part/' + pic]; });
   if (!parts.every(Boolean) || !Object.values(o.heads).every(h => ART_FILES[h])) return;
-  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; const move = pose(rig), rest = Object.entries(o.rest || {}); rig.pose = c => { const m = move(c); rest.forEach(([n, r]) => { m[n] = { ...m[n], r: (m[n].r || 0) + r }; }); return m; }; RIG.add(id, rig);
+  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; const move = o.move ? c => o.move(c, F, o.heads[c.head]) : pose(rig), rest = Object.entries(o.rest || {}); rig.pose = c => { const m = move(c); rest.forEach(([n, r]) => { m[n] = { ...m[n], r: (m[n].r || 0) + r }; }); return m; }; RIG.add(id, rig);
 };
 window.PUPPET = { add, heads: k => Object.fromEntries(['calm', 'blink', 'shout', 'hurt'].map(h => [h, `part/${k}-head${h === 'calm' ? '' : '-' + h}`])) };
 }

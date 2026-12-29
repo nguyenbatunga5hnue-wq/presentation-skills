@@ -75,13 +75,17 @@ const boss = (k, t, d, x = '') => {
 [['chimsau', 'Chim sâu', 'tailorbird'], ['kim', 'Ong bắp cày săn nhện', 'spider-hunting wasp'], ['daibang', 'Đại bàng', 'eagle'], ['vuot', 'Mèo rừng', 'wildcat'], ['nanhran', 'Rắn', 'snake striking'], ['muicho', 'Chó săn', 'hunting hound'], ['mangut', 'Cầy mangut', 'mongoose'], ['dieuhau', 'Diều hâu', 'hawk'], ['caheo', 'Cá heo', 'dolphin'], ['cavoi', 'Cá voi', 'sperm whale with open jaws']
 ].forEach(([k, t, d]) => add('predator/' + k, t, `${d} attacking from right to left, full body`, { optional: true }));
 
-/* Bosses in separate parts. rig.js says where each part sits and how it moves; the names here and there must match. */
+/* Characters in separate parts (puppet.js): four heads with one outline, a body, arms hanging down, legs, and what they carry. content/puppets.js says where each part sits; the names here and there must match. */
 const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it, rounded ends at the joints';
-[['sau', 'Sâu Gặm Chữ', 'head jaw antenna-left antenna-right eyelids scarf body-front body-middle body-rear tail'], ['kynhong', 'Kỳ Nhông Lửa', 'head jaw fire-crown eyelids body scarf tail tail-flame front-near front-far rear-near rear-far']
-].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')} of boss/${k}, ${SPLIT}`, { optional: true })));
-/* Characters that stand on two legs (puppet.js): four heads with one outline, a body, arms hanging down, legs, and what they carry. */
 const HEADS = 'head head-blink head-shout head-hurt';
-[['cao', 'Cáo Đổi Tên', HEADS + ' torso arm-near arm-far tail leg-near leg-far mask cape'], ['meo', 'Mèo (mọi hạng)', HEADS + ' tail'], ['a', 'Trang phục hạng A', 'torso arm-near arm-far cape crown leg-near leg-far sword shield']
+[['sau', 'Sâu Gặm Chữ', HEADS + ' front middle rear leg-near leg-far ant-near ant-far scarf book'], ['nhen', 'Nhện Thủng Lưới', HEADS + ' body middle leg-1 leg-2 leg-3 leg-4'],
+ ['cu', 'Cú Mất Bản Đồ', HEADS + ' torso wing-near wing-far crown leg-near leg-far map tail'], ['qua', 'Quạ Hỏi Cộc', HEADS + ' torso wing-near wing-far scarf leg-near leg-far tail'],
+ ['coc', 'Cóc Nói Dối', HEADS + ' torso arm-near arm-far cape crown leg-near leg-far tongue'], ['kynhong', 'Kỳ Nhông Lửa', HEADS + ' body tail flame crown scarf leg-1 leg-2 leg-3 leg-4'],
+ ['ran', 'Rắn Đứt Đuôi', HEADS + ' neck coil tip crown tongue'], ['final', 'Giám Khảo Bóng Tối', HEADS + ' torso arm-near arm-far flame scroll sheet spark'],
+ ['muc', 'Mực Bốn Vòi', HEADS + ' arm-1 arm-2 arm-3 arm-4 orb'], ['rung', 'Chúa Rừng', HEADS + ' torso arm-near arm-far cape leg-near leg-far'],
+ ['bachtuoc', 'Bạch Tuộc Nhiều Mặt', HEADS + ' arm-1 arm-2 arm-3 arm-4 crown happy sad angry'], ['dao', 'Chúa Đảo', HEADS + ' torso arm-near arm-far crown mist-1 mist-2 puff'],
+ ['hang', 'Chúa Hang', HEADS + ' torso arm-near arm-far leg-near leg-far rock'], ['vuc', 'Chúa Vực', HEADS + ' torso arm-1 arm-2 arm-3 arm-4 crown cloth'],
+ ['cao', 'Cáo Đổi Tên', HEADS + ' torso arm-near arm-far tail leg-near leg-far mask cape'], ['meo', 'Mèo (mọi hạng)', HEADS + ' tail'], ['a', 'Trang phục hạng A', 'torso arm-near arm-far cape crown leg-near leg-far sword shield']
 ].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')}, ${SPLIT}`, { optional: true })));
 
 [['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy'], ['combo', 'Liên hoàn', 'three crossed blades wrapped in one ribbon of orange fire'], ['mirror', 'Gương phản đòn', 'round silver mirror shield throwing back a beam of light'], ['treasure', 'Rương báu', 'small open treasure chest full of gold coins'], ['hint', 'Mắt thần', 'old parchment scroll with a glowing golden eye'], ['time', 'Đồng hồ cát', 'bone hourglass with glowing sand'], ['power', 'Tăng sát thương', 'clawed gauntlet clenched into a fist with dark red flames'], ['armor', 'Giáp hồi sinh', 'chest plate with phoenix wings and a glowing heart gem']

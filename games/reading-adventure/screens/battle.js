@@ -1,6 +1,8 @@
 /* Boss battle. Each question goes
      boss  the arena, the boss in the middle; hope star
      ask   the reading comes up over the arena, large, with the question under it; answers are entered, a weapon's power can be used
+           teams go through r.step: alone (everybody by themselves, nothing can be entered), talk (the team agrees, answers are entered),
+           lock (answers stand; only now one student of each team is named to explain, r.call)
      late  time is up and the teacher lets the boss strike; the reading goes away until it is called back
      mark  answer shown and lit in the text, wrong ones tapped, bonus for a good explanation
      hit   the reading is gone: damage and bonuses, then the boss strikes back by itself at whoever was wrong
@@ -25,7 +27,7 @@ const dmgTag = (y, note) => `<div class="dmg ${y.crit || y.star ? 'crit' : ''}">
 
 /* ---------- the show: right answers strike one after another, each hero with its own move, then the boss strikes back one by one ----------
    `play` is what the screen just drawn has to act out. Anything that redraws the screen ends it at once with the final picture, so nothing depends on it. */
-const TURN = 2.05, GAP = 1.4;
+const TURN = 2.05, GAP = 1.4, quick = () => !!S.quick; /* S.quick: quick teaching, the same show with less waiting */
 let play = null, showing = false, showT = [];
 const at = (s, fn) => showT.push(setTimeout(() => S.view === 'battle' && fn(), s * 1000)), stopShow = () => { showT.forEach(clearTimeout); showT = []; showing = false; };
 const pupOf = i => $(`.fighter[data-f="${i}"] .pup`), foeEl = k => $(S.battle.mode === 'versus' ? `.lane[data-l="${k}"] .arena` : '.duel>.arena');
@@ -60,7 +62,7 @@ function riposteShow(k, name, y) { flare('counter', name, 'Boss phản đòn!', 
 function runShow(p) {
   const { b, d } = cur();
   if (p.seq) {
-    showing = true; let t = p.boons ? 2.3 + .35 * p.boons : .25;
+    showing = true; let t = p.boons ? quick() ? 1 : 2.3 + .35 * p.boons : .25, stop = 0;
     p.seq.forEach(x => {
       const n = x.movers ? x.movers.length : 1, step = Math.min(.24, 2.2 / n), late = (n - 1) * step, land = t + late + ANIM.CAST;
       at(t, () => {
@@ -74,24 +76,24 @@ function runShow(p) {
         const lift = x.movers.map(i => ({ i, id: b.present[i], y: d.per[b.i].who[b.present[i]] })).filter(z => z.y.times > 1 && (!x.y.star || z.y.times > 2)), crits = lift.filter(z => z.y.crit), rest = lift.filter(z => !z.y.crit);
         lift.forEach(z => at(land - .5, () => perk(z.i, times(z.y.times), z.y.crit ? 'c' : '')));
         if (crits.length) at(land + .1, () => { flare('crit', fewNames(crits.map(z => z.id)), 'Chí mạng!', times(2)); cue('crit'); }); else if (rest.length) at(land + .1, () => flare('power', fewNames(rest.map(z => z.id)), why(rest[0].y).filter(w => w !== 'Ngôi sao')[0] + '!', times(Math.max(...rest.map(z => z.y.times)))));
-        if (lift.length) t += .7;
+        if (lift.length) t += quick() ? 0 : .7;
         /* whose blow the boss avoided, and whom it struck back */
-        const met = k => x.movers.filter(i => d.per[b.i].who[b.present[i]].def === k), dg = met('dodge'), ct = met('counter'), w = i => d.per[b.i].who[b.present[i]], from = land + .2 + (lift.length ? 1.5 : 0);
-        dg.forEach(i => at(from, () => perk(i, 'Boss né', 'n'))); ct.forEach(i => at(from + (dg.length ? 1.5 : 0), () => { perk(i, w(i).slip ? 'Né!' : w(i).ward ? 'Chặn!' : w(i).rip ? '−1 tim' : 'Trụ vững', 'n'); const q = pupOf(i); if (q) ANIM.play(q, w(i).rip ? 'hurt' : 'dodge'); }));
-        if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge'); cue('dodge'); }); t += 1.5; }
-        if (ct.length) { at(from + (dg.length ? 1.5 : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack'); cue('counter'); }); t += 1.5; }
+        const met = k => x.movers.filter(i => d.per[b.i].who[b.present[i]].def === k), dg = met('dodge'), ct = met('counter'), w = i => d.per[b.i].who[b.present[i]], pause = quick() ? .7 : 1.5, from = land + .2 + (lift.length ? pause : 0);
+        dg.forEach(i => at(from, () => perk(i, 'Boss né', 'n'))); ct.forEach(i => at(from + (dg.length ? pause : 0), () => { perk(i, w(i).slip ? 'Né!' : w(i).ward ? 'Chặn!' : w(i).rip ? '−1 tim' : 'Trụ vững', 'n'); const q = pupOf(i); if (q) ANIM.play(q, w(i).rip ? 'hurt' : 'dodge'); }));
+        if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge'); cue('dodge'); }); t += pause; }
+        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack'); cue('counter'); }); t += pause; }
       } else {
         const y = x.y, name = b.teams[x.k].name;
         at(land, () => y.def === 'dodge' ? flare('dodge', name, 'Boss né đòn!') : y.def === 'shield' ? flare('shield', name, 'Khiên boss đỡ một nửa', '+' + y.dmg) : y.def === 'counter' ? riposteShow(x.k, name, y) : y.times >= 1.4 && (flare(big(y) ? 'crit' : 'power', name, why(y).slice(0, 2).join(', ') + '!', `${times(y.times)}<small>+${y.dmg}</small>`), perk(x.k, times(y.times), big(y) ? 'c' : '')));
       }
-      t += late + TURN;
+      t += late + (quick() ? .5 : TURN); stop = Math.max(stop, land + .8);
     });
-    return at(t + .1, endShow);
+    return at(Math.max(t + .1, stop), endShow);
   }
   if (p.final) document.querySelectorAll('.fighter').forEach((e, i) => { const q = e.querySelector('.pup'), k = +e.dataset.f; if (q && !['out', 'down'].includes(q.dataset.state) && (b.mode !== 'versus' || p.final.includes(k))) at(i * .05, () => ANIM.play(q, 'cast', wayTo(q, foeEl(k)))); });
   const fell = [], dodged = [], saved = []; let last = 0;
   (p.hits || []).forEach((x, k) => {
-    if (!x) return; const s = x.i * GAP; last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), h: heroIn(b, b.present[k], st(b.present[k])), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], h: capHero(b, k), out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (x.dodged) dodged.push(k); if (x.armor) saved.push(k);
+    if (!x) return; const s = x.i * (quick() ? .5 : GAP); last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), h: heroIn(b, b.present[k], st(b.present[k])), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], h: capHero(b, k), out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (x.dodged) dodged.push(k); if (x.armor) saved.push(k);
     if (x.dodged) at(s + .55, () => { const q = pupOf(k); if (q) ANIM.play(q, 'dodge'); perk(k, 'Né!', 'n'); cue('dodge', .2); if (!p.all) flare('hdodge', b.teams[k].name, 'Né được đòn của boss!'); });
     if (x.claw) at(s + 1, () => { perk(k, `Cào trả ${x.claw}`, 'c'); if (!p.all) flare('power', b.teams[k].name, 'Cào trả boss!', '+' + x.claw); });
     if (x.armor) at(s + 1.2, () => { const q = pupOf(k); if (q) ANIM.play(q, 'rise'); SFX.heal(); if (!p.all) flare('armor', b.teams[k].name, 'Giáp hồi sinh!', '', A.pic('bonus/armor')); });
@@ -99,7 +101,7 @@ function runShow(p) {
     if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', `<b class="koed">${x.fall === 'out' ? 'Thua cuộc!' : 'Hạ gục!'}</b>`); cue('earth'); } });
   });
   if (p.all && saved.length) at(last + 1.3, () => flare('armor', fewNames(saved.map(k => b.present[k])), 'Giáp hồi sinh!', '', A.pic('bonus/armor'))); else if (p.all && dodged.length) at(last + .9, () => flare('hdodge', fewNames(dodged.map(k => b.present[k])), 'Né được đòn của boss!'));
-  if (fell.length) at(last + (p.all && saved.length ? 3.2 : 2.1), () => takedown(fell));
+  if (fell.length && !quick()) at(last + (p.all && saved.length ? 3.2 : 2.1), () => takedown(fell));
 }
 /* the blows are over: a counterattack that a bonus had already stopped is shown now, the others follow from strikeBack */
 function endShow() { stopShow(); struck = performance.now() - 1700; const { b, d, grp } = cur(), x = d.per[b.i]; if (b.phase === 'hit' && !d.pending && (grp ? x.some(y => y.counter === 'blocked') : x.counter === 'blocked')) { fx = bossTurn(d, 'counter'); noise(fx, true); } draw(); }
@@ -119,12 +121,23 @@ const optList = (b, p, q, r, show) => Object.entries(RD.options(p, q)).map(([k, 
   const by = [].concat(r.ans).map((a, i) => holds(a, k) ? i : -1).filter(i => i >= 0), who = b.mode === 'solo' ? '' : by.map(i => `<i class="flag t${i}" title="${b.teams[i].name}">${i + 1}</i>`).join('');
   return `<button class="o ${show && on ? 'ok' : show && by.length ? 'miss' : show || usedHeads(b, p).includes(k) || cut.has(k) ? 'no' : ''} ${!on && usedHeads(b, p).includes(k) ? 'used' : ''} ${!show && by.length && b.mode === 'solo' ? 'on' : ''}" data-a="head:${k}" ${show ? 'disabled' : ''}>${t === k ? '' : `<b>${k}</b>`}<span>${esc(t)}</span>${who}</button>`;
 }).join('');
+/* the student of a team who explains: whoever was named least often in this fight, by chance among equals */
+const nameOne = (b, k, not) => { const ids = Object.values(b.teams[k].ids).flat().filter(st), n = id => b.rec.filter((r, i) => i !== b.i && (r.call || [])[k] === id).length, pool = ids.filter(id => id !== not), low = Math.min(...pool.map(n)), l = pool.filter(id => n(id) === low); return l[Math.random() * l.length | 0] || ids[0] || null; };
+const named = (b, r) => { r.call = r.call || b.teams.map((_, k) => cur().d.T[k].out ? null : nameOne(b, k)); }, stepOf = r => r.step || 'talk';
+const caller = (r, k) => { const s = r.call && st(r.call[k]); return s ? esc(brief(s.name)) : ''; };
+const beat = r => `<div class="beat">${[['alone', 'Tự làm'], ['talk', 'Hội ý'], ['lock', 'Giải thích']].map(([k, t]) => `<span class="${stepOf(r) === k ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+const lockAns = (b, r, d) => `<div class="answers locked">${b.teams.map((t, k) => d.T[k].out ? `<div class="lost"><b>${t.name} đã thua</b></div>` : btn('recall:' + k, `<span class="flag t${k}">${k + 1}</span><b>${esc(r.ans[k]) || '…'}</b><em>${caller(r, k)}</em>`, '', `title="Đổi người giải thích" aria-label="${t.name}: ${caller(r, k)} giải thích, bấm để đổi người"`)).join('')}</div>`;
+/* quick teaching: every team's answer on one panel, one press each */
+const quickAns = ({ b, p, q, r, d }) => { const K = KD(p, q), ks = Object.keys(RD.options(p, q)), used = usedHeads(b, p), say = k => ({ TRUE: 'T', FALSE: 'F', YES: 'Y', NO: 'N', 'NOT GIVEN': 'NG' }[k] || k);
+  return `<div class="side"><h3>Đáp án các đội</h3><div class="qgrid">${b.teams.map((t, k) => d.T[k].out ? `<div class="out"><b><span class="flag t${k}">${k + 1}</span>${t.name} đã thua</b>${btn('revive:' + k, 'Hồi sinh', 'gold')}</div>` : `<div><b><span class="flag t${k}">${k + 1}</span>${t.name}${powBtn(b, p, r, k, true)}</b>${K.gap ? ansBox(k, r.ans[k], 'Đáp án của ' + t.name) : `<div class="qk">${ks.map(x => btn(`put:${k}:${x}`, say(x), holds(r.ans[k], x) ? 'on' : '', used.includes(x) ? 'disabled' : '')).join('')}</div>`}</div>`).join('')}</div></div>`; };
 const teamAns = (b, p, r, d) => `<div class="answers">${b.teams.map((t, k) => d.T[k].out ? `<div class="lost"><b>${t.name} đã thua</b>${btn('revive:' + k, 'Hồi sinh', 'gold')}</div>` : `<div>${!KD(p, p.questions[b.i]).gap ? btn('turn:' + k, `<span class="flag t${k}">${k + 1}</span>${t.name}<b>${esc(r.ans[k]) || '…'}</b>`, k === turn ? 'on' : '') : `<label><span class="flag t${k}">${k + 1}</span>${b.teams.length > 3 ? '' : `<span class="an">${t.name}</span>`}${ansBox(k, r.ans[k], 'Đáp án của ' + t.name, b.teams.length > 3 ? t.name : undefined)}</label>`}${powBtn(b, p, r, k, true)}</div>`).join('')}</div>`;
 
 function actions({ b, p, r, d, grp }, f) {
   if (f.seq) return btn('rush', 'Lướt nhanh');
   if (b.phase === 'boss') return (grp ? '' : starBtn(b) + (d.out.length ? btn('revive', `Hồi sinh<small>${d.out.length} em thua cuộc</small>`, 'gold star') : '')) + (inHands().length ? btn('give', 'Tặng bonus', 'gold') : '') + btn('open', 'Mở câu hỏi', 'go');
-  if (b.phase === 'ask') return btn('shut', 'Cất phiếu') + (grp ? '' : powBtn(b, p, r)) + (r.power.length ? btn('lens', lens ? 'Hiện cả bài' : 'Bật lại chiêu') : '') + (r.late ? '' : btn('late', 'Hết giờ, boss ra đòn', 'gold ifzero')) + btn('reveal', 'Mở đáp án', 'go');
+  if (b.phase === 'ask' && grp && stepOf(r) === 'alone') return btn('shut', 'Cất phiếu') + btn('talk', 'Hội ý', 'go');
+  if (b.phase === 'ask' && grp && stepOf(r) === 'lock') return btn('fixans', 'Sửa đáp án') + btn('reveal', 'Mở đáp án', 'go');
+  if (b.phase === 'ask') return btn('shut', 'Cất phiếu') + (grp ? '' : powBtn(b, p, r)) + (r.power.length ? btn('lens', lens ? 'Hiện cả bài' : 'Bật lại chiêu') : '') + (r.late ? '' : btn('late', 'Hết giờ, boss ra đòn', 'gold ifzero')) + (grp && !quick() ? btn('lock', 'Chốt đáp án', 'go') : btn('reveal', grp ? 'Chốt, mở đáp án' : 'Mở đáp án', 'go'));
   if (b.phase === 'late') return btn('open', 'Trở lại câu hỏi', 'go');
   if (b.phase === 'mark') return btn('back', 'Che đáp án') + (grp ? '' : btn('pickm:evid', 'Dẫn chứng đúng, +5 điểm', pick === 'evid' ? 'gold' : '')) + btn('pickm:bonus', 'Giải thích hay, tặng bonus', pick === 'bonus' ? 'gold' : '') + btn('strike', 'Tung đòn', 'go');
   const row = d.per[b.i], pend = row && (grp ? row.some(x => x.counter === 'pending') : row.counter === 'pending'), fix = btn('fix', 'Sửa kết quả');
@@ -182,15 +195,15 @@ function diagram(b, p, q, id, show) {
   return `<div class="dia" style="aspect-ratio:${w}/${h};background-image:url(${A.url(id)})"><svg viewBox="0 0 ${w} ${h}">${pins.map(({ x: { pin: [a, y, c, d] }, i }) => `<g class="${now(i)}"><path d="M${a} ${y}L${c} ${d}"/><circle cx="${c}" cy="${d}" r="11"/></g>`).join('')}</svg>${pins.map(({ x, i }) => { const word = (i === b.i ? show : b.rec[i] && b.rec[i].done) ? x.a : '', [a, y] = x.pin; return `<span class="pin ${now(i)} ${word ? 'done' : ''}" style="left:${a / w * 100}%;top:${y / h * 100}%">${i + 1}${word ? `<b>${esc(word)}</b>` : ''}</span>`; }).join('')}</div>`;
 }
 function sheet(c) {
-  const { b, p, q, r, grp } = c, show = b.phase === 'mark', pow = !show && r.power.length > 0, K = KD(p, q), kind = kindOf(p, q), act = pow && lens, f = fx || {}, art = picOf(p, q), miss = show && !grp && answered(r) && !isRight(q, r.ans);
+  const { b, p, q, r, grp } = c, show = b.phase === 'mark', pow = !show && r.power.length > 0, K = KD(p, q), kind = kindOf(p, q), act = pow && lens, f = fx || {}, art = picOf(p, q), fast = grp && !show && quick() && stepOf(r) === 'talk', miss = show && !grp && answered(r) && !isRight(q, r.ans);
   const gap = show ? `${miss ? `<s class="missed">${esc(r.ans)}</s> ` : ''}<span class="blank">${esc(q.a)}</span>` : grp ? '<span class="blank">&nbsp;</span>' : ansBox('', r.ans, 'Đáp án của lớp');
-  const ask = (kind === 'headings' ? `<p class="ask1">Chọn heading cho ${secName(secsOf(p, q)[0]).replace(/^./, c => c.toLowerCase())}</p><div class="hs">${optList(b, p, q, r, show)}</div>` : !K.gap ? `<p class="ask1">${esc(q.q)}${kind === 'endings' ? ' …' : ''}</p>${act && K.power === 'pair' ? `<p class="vsline"><small>Trong bài</small>${region(p, q, 0).map(esc).join(' … ')}</p>` : ''}<div class="hs k-${kind} ${p.groups[q.g].info ? 'info' : ''}">${optList(b, p, q, r, show)}</div>` : q.t && p.groups[q.g].board && !art ? boardView(b, p, q, gap) : `<p class="ask1">${art ? `<span class="pin now">${b.i + 1}</span>` : ''}${q.q.includes('______') ? esc(q.q).split('______').join(gap) : `${esc(q.q)} ${gap}`}</p>`) + (grp && !show ? teamAns(b, p, r, c.d) : '');
+  const ask = (kind === 'headings' ? `<p class="ask1">Chọn heading cho ${secName(secsOf(p, q)[0]).replace(/^./, c => c.toLowerCase())}</p><div class="hs">${optList(b, p, q, r, show)}</div>` : !K.gap ? `<p class="ask1">${esc(q.q)}${kind === 'endings' ? ' …' : ''}</p>${act && K.power === 'pair' ? `<p class="vsline"><small>Trong bài</small>${region(p, q, 0).map(esc).join(' … ')}</p>` : ''}<div class="hs k-${kind} ${p.groups[q.g].info ? 'info' : ''}">${optList(b, p, q, r, show)}</div>` : q.t && p.groups[q.g].board && !art ? boardView(b, p, q, gap) : `<p class="ask1">${art ? `<span class="pin now">${b.i + 1}</span>` : ''}${q.q.includes('______') ? esc(q.q).split('______').join(gap) : `${esc(q.q)} ${gap}`}</p>`) + (!grp || show || fast || stepOf(r) === 'alone' ? '' : stepOf(r) === 'lock' ? lockAns(b, r, c.d) : teamAns(b, p, r, c.d));
   const want = act && K.power === 'want' && q.want ? `<p class="tip">Cần tìm: <b>${esc(q.want)}</b></p>` : '', tip = want + (!show && K.gap && hinted(b) ? `<p class="tip">${A.pic('bonus/hint')}Bắt đầu bằng <b>${esc(q.a[0])}</b>, dài ${q.a.length} ký tự</p>` : '');
-  return `<div class="sheet ${show ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper ${art ? 'withpic' : ''}"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>${q.all ? 'Cả bài' : secsOf(p, q).map((k, i) => i ? k.replace(/^\d/, '') : secName(k)).join(', ')}<small>${qname(q)}${q.limit || kind === 'sentence' ? ', ' + (q.limit || p.limit) : ''}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${reading(p, q, show, act)}</div>${art ? diagram(b, p, q, art, show) : ''}<div class="qs">${ask}${tip}</div></div>${show ? c.grp ? teamRoll(c) : roll(c) : ''}</div>`;
+  return `<div class="sheet ${show || fast ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper ${art ? 'withpic' : ''}"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>${q.all ? 'Cả bài' : secsOf(p, q).map((k, i) => i ? k.replace(/^\d/, '') : secName(k)).join(', ')}<small>${qname(q)}${q.limit || kind === 'sentence' ? ', ' + (q.limit || p.limit) : ''}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}${grp && !show ? beat(r) : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${reading(p, q, show, act)}</div>${art ? diagram(b, p, q, art, show) : ''}<div class="qs">${ask}${tip}</div></div>${show ? c.grp ? teamRoll(c) : roll(c) : fast ? quickAns(c) : ''}</div>`;
 }
 /* whoever was wrong is struck back without a button, once the right ones have landed their blow. It waits while the teacher is explaining */
 let struck = 0, counterT;
-const strikeBack = () => { clearTimeout(counterT); if (S.view !== 'battle' || !S.battle || S.battle.phase !== 'hit' || !cur().d.pending) return; counterT = setTimeout(() => ov || frozen || showing || document.hidden ? strikeBack() : S.view === 'battle' && D.counter(), Math.max(800, 2600 - (performance.now() - struck))); };
+const strikeBack = () => { clearTimeout(counterT); if (S.view !== 'battle' || !S.battle || S.battle.phase !== 'hit' || !cur().d.pending) return; counterT = setTimeout(() => ov || frozen || showing || document.hidden ? strikeBack() : S.view === 'battle' && D.counter(), quick() ? 500 : Math.max(800, 2600 - (performance.now() - struck))); };
 /* a team's label never leaves the screen, however long the name and the talent are */
 const keepIn = () => document.querySelectorAll('.duel.team .field .nm').forEach(e => { e.style.marginLeft = ''; const s = $('#stage').getBoundingClientRect(), k = s.width / 1280, r = e.getBoundingClientRect(), over = r.right - s.right + 8 * k, under = s.left + 8 * k - r.left; if (over > 0) e.style.marginLeft = -over / k + 'px'; else if (under > 0) e.style.marginLeft = under / k + 'px'; });
 after.battle = () => { stopShow(); keepIn(); if (play) { const p = play; play = null; runShow(p); } strikeBack(); const e = $('.sheet .paper'); if (!e) return; let k = 31; const fit = () => { k = 31; do e.style.setProperty('--fs', k + 'px'); while (e.scrollHeight > e.clientHeight + 1 && --k > 13); }; fit(); if (k < 24) { e.classList.add('dense'); fit(); } /* the text never goes below LEAST: a longer reading scrolls, and with the answer open it scrolls to the evidence */
@@ -208,7 +221,7 @@ const inHands = () => { const { b, d, grp } = cur(); return b.rec[b.i].done ? []
 const relics = (a, c = '') => [...new Set(a)].map(k => A.has('bonus/' + k) ? `<i class="relic1 ${c}" title="${W.bonuses[k].name}">${A.pic('bonus/' + k)}${a.filter(x => x === k).length > 1 ? `<u>${a.filter(x => x === k).length}</u>` : ''}</i>` : `<b class="rname">${W.bonuses[k].name}</b>` /* a placeholder says nothing at this size */).join('');
 function teamRoll({ b, r, d }) {
   const bonus = pick === 'bonus';
-  return `<div class="side"><h3>${bonus ? 'Đội nào giải thích hay?' : 'Đội nào đúng?'}</h3><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t, gone = (d.per[b.i] || [])[k] && d.per[b.i][k].gone; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}${plain(r.ans[k]) ? `<small>${esc(r.ans[k])}</small>` : ''}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${gone ? 'đã thua' : ok ? 'đúng' : 'sai'}</em>`, gone ? 'gone' : ok ? 'good' : 'bad', gone ? 'disabled' : ''); }).join('')}</div></div>`;
+  return `<div class="side"><h3>${bonus ? 'Đội nào giải thích hay?' : 'Đội nào đúng?'}</h3><div class="roll troll ${bonus ? 'pick' : ''}">${b.teams.map((t, k) => { const x = d.T[k], ok = r.res[k].t, gone = (d.per[b.i] || [])[k] && d.per[b.i][k].gone; return btn(bonus ? 'who:' + k : 'role:' + k, `<span class="tn t${k}">${t.name}${plain(r.ans[k]) ? `<small>${esc(r.ans[k])}</small>` : ''}${caller(r, k) ? `<small class="who">Mời ${caller(r, k)}</small>` : ''}</span><em>${starOn(b, k) ? 'Sao ' : ''}${relics((r.bonus || []).filter(y => y.who === k).map(y => y.k))}${gone ? 'đã thua' : ok ? 'đúng' : 'sai'}</em>`, gone ? 'gone' : ok ? 'good' : 'bad', gone ? 'disabled' : ''); }).join('')}</div></div>`;
 }
 function roll({ b, r, d }) {
   const gone = id => ((d.per[b.i] || { who: {} }).who[id] || {}).gone, on = b.present.filter(id => !gone(id));
@@ -315,10 +328,12 @@ function result() {
     <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('go:recap', 'Chốt bài', 'go') + btn('leave', home().label) : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
 }
 /* ---------- overlays ---------- */
+/* no sentence proves a NOT GIVEN; the one shown is only the nearest */
+const evName = q => q.a === 'NOT GIVEN' ? 'Câu gần nhất trong bài' : 'Câu dẫn chứng';
 function layers(b, p, q) {
   const pair = a => a.map(x => `<div class="pair"><i>${esc(x[0])}</i><span>trong bài là</span><i>${esc(x[1])}</i></div>`).join(''), L = [];
   if (q.kind) L.push(['Loại từ cần điền', esc(q.kind)]); if (q.want) L.push(['Cần tìm', esc(q.want)]);
-  L.push(['Câu dẫn chứng', esc(q.ev)]); if (q.why) L.push(['So từng ý', esc(q.why)]); if (q.sum) L.push(['Ý chính của đoạn', esc(q.sum)]);
+  if (q.ev) L.push([evName(q), esc(q.ev)]); if (q.why) L.push(['So từng ý', esc(q.why)]); if (q.sum) L.push(['Ý chính của đoạn', esc(q.sum)]);
   const o = RD.options(p, q); if (q.para.length) L.push(['Paraphrase', pair(q.para)]); if (q.traps.length) L.push(['Bẫy', q.traps.map(t => `<p><b>${esc(t[0])}</b>: ${esc(t[1])}</p>`).join('')]); L.push(['Đáp án', KD(p, q).gap ? esc(q.a) : rightKeys(q).map(k => `<p>${esc(o[k] === k ? k : `${k}. ${o[k]}`)}</p>`).join('')]);
   return L;
 }
@@ -368,11 +383,18 @@ Object.assign(D, {
     hist = []; setT(60); SFX.intro(); fx = grp && prep.mode === 'versus' ? { T: teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
   },
   star(k) { const { b } = cur(); if (starGone(b, k)) return toast('Ngôi sao đã dùng ở câu trước.'); const on = !starOn(b, k); mut((b, r) => { b.rec.forEach(x => { if (b.mode === 'solo') x.star = false; else x.star[k] = false; }); if (b.mode === 'solo') r.star = on; else r.star[k] = on; }); if (on) SFX.star(); },
-  open() { if (cur().r.skip) return toast('Câu này đang được bỏ qua.'); fx = { open: 1 }; turn = Math.max(0, cur().grp ? cur().d.T.findIndex(t => !t.out) : 0); mut(b => b.phase = 'ask'); SFX.open(); },
+  open() { if (cur().r.skip) return toast('Câu này đang được bỏ qua.'); fx = { open: 1 }; turn = Math.max(0, cur().grp ? cur().d.T.findIndex(t => !t.out) : 0); const g = cur().grp; mut((b, r) => { b.phase = 'ask'; if (g) r.step = r.late ? 'talk' : r.step || 'alone'; }); SFX.open(); },
+  /* a team question: alone, then talk, then the answers are locked and the names come up. The clock starts on the talk only if the class was playing with it */
+  talk() { const b = S.battle, was = !T.off && T.left < T.full; mut((_, r) => r.step = 'talk'); if (T.off) return; setT(30 + 30 * R.carried(b).filter(x => x.k === 'time').length); if (was) D.pp(); },
+  lock() { T.run = false; mut((b, r) => { r.step = 'lock'; named(b, r); }); SFX.lock(); },
+  fixans: () => mut((_, r) => r.step = 'talk'),
+  recall(k) { mut((b, r) => r.call[+k] = nameOne(b, +k, r.call[+k])); },
+  put(k, x) { turn = +k; D.head(x); },
+  quick() { S.quick = !S.quick; save(); draw(); },
   /* answers as the teacher enters them; typing never redraws the screen */
   typed(k, v) { const { r, grp } = cur(); if (grp) r.ans[+k] = v; else r.ans = v; save(); },
   turn(k) { turn = +k; draw(); },
-  head(k) { const { b, grp } = cur(); if (b.phase !== 'ask') return; const { d } = cur(); if (grp ? d.T[turn].out : 0) return; const { q } = cur(), n = rightKeys(q).length, put = a => { if (n < 2) return a === k ? '' : k; const l = String(a || '').split(',').filter(Boolean); return (l.includes(k) ? l.filter(x => x !== k) : [...l.slice(l.length >= n ? 1 : 0), k]).sort().join(','); }; mut((b, r) => { if (!grp) r.ans = put(r.ans); else { r.ans[turn] = put(r.ans[turn]); if (r.ans[turn].split(',').length >= n && r.ans[turn]) turn = Math.max(0, [...r.ans.keys()].map(i => (turn + i) % r.ans.length).find(i => !r.ans[i] && !d.T[i].out) ?? turn); } }); },
+  head(k) { const { b, r, grp } = cur(); if (b.phase !== 'ask' || grp && stepOf(r) !== 'talk') return; const { d } = cur(); if (grp ? d.T[turn].out : 0) return; const { q } = cur(), n = rightKeys(q).length, put = a => { if (n < 2) return a === k ? '' : k; const l = String(a || '').split(',').filter(Boolean); return (l.includes(k) ? l.filter(x => x !== k) : [...l.slice(l.length >= n ? 1 : 0), k]).sort().join(','); }; mut((b, r) => { if (!grp) r.ans = put(r.ans); else { r.ans[turn] = put(r.ans[turn]); if (r.ans[turn].split(',').length >= n && r.ans[turn]) turn = Math.max(0, [...r.ans.keys()].map(i => (turn + i) % r.ans.length).find(i => !r.ans[i] && !d.T[i].out) ?? turn); } }); },
   shut: () => mut(b => b.phase = 'boss'),
   /* only shown at 0:00, and only the teacher sets it off */
   late() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.late = true; r.move = move; r.luck = r.luck || dice(b); b.phase = 'late'; fx = bossTurn(d, 'late'); noise(fx); save(); draw(); },
@@ -380,10 +402,10 @@ Object.assign(D, {
      Once some teams have an answer, a team without one counts as wrong. */
   reveal() {
     const { q, grp, d } = cur(), away = k => d.T[k].out; T.run = false;
-    mut((b, r) => { b.phase = 'mark'; const now = JSON.stringify(r.ans), any = answered(r); if (now === r.checked || !any && !r.checked) return; r.checked = now;
+    mut((b, r) => { b.phase = 'mark'; if (grp) named(b, r); const now = JSON.stringify(r.ans), any = answered(r); if (now === r.checked || !any && !r.checked) return; r.checked = now;
       if (grp) r.res = r.ans.map((a, k) => { const v = !any || away(k) || isRight(q, a) ? 1 : 0; return { s: v, t: v, f: v }; }); else r.wrong = !any || isRight(q, r.ans) ? [] : [...b.present]; }); SFX.lock();
   },
-  back: () => { pick = null; mut(b => b.phase = 'ask'); },
+  back: () => { pick = null; mut((b, r) => { b.phase = 'ask'; if (r.step) r.step = 'talk'; }); },
   /* a team answers as one: the three shares of a round (rules.js) are right or wrong together */
   role: k => mut((b, r) => { const v = r.res[k].t ? 0 : 1; r.res[k] = { s: v, t: v, f: v }; }),
   who(id) {
@@ -432,7 +454,7 @@ Object.assign(D, {
     const { b, d } = cur(), grp = b.mode !== 'solo', u = grp ? d.T[who] : d.st[who], pool = R.bonusPool(b, who, u.hearts >= (grp ? u.most : u.max));
     const draw1 = l => l[Math.random() * l.length | 0], all = Object.keys(W.bonuses);
     pick = null; const k = draw1(pool), tr = R.traitOf(b, who), two = tr.k === 'wise' ? [k] : null; while (two && two.length < tr.x) two.push(draw1(pool.filter(x => !two.includes(x)))); ov = { t: 'spin', show: pool[0], name: grp ? b.teams[who].name : st(who).name, two, who }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
-    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue(two ? 'loot' : BSOUND[k] || 'loot'); } else { ov.show = all[n * 5 % all.length]; SFX.spin(); } draw(); }, 90);
+    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > (quick() ? 5 : 15)) { clearInterval(spinT); ov.show = k; ov.end = true; cue(two ? 'loot' : BSOUND[k] || 'loot'); } else { ov.show = all[n * 5 % all.length]; SFX.spin(); } draw(); }, 90);
   },
   give() { ov = { t: 'gift' }; draw(); },
   giftnew() { ov = { t: 'gift', who: ov.who, k: ov.show, fresh: true }; draw(); },

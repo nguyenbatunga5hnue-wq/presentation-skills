@@ -3061,6 +3061,11 @@ window.ART_FILES = {
 768,
 768
 ],
+"scene/title": [
+"scene/title.webp",
+1672,
+941
+],
 "scene/hall": [
 "scene/hall.webp",
 1672,
@@ -3185,6 +3190,36 @@ window.ART_FILES = {
 "scene/page.webp",
 1478,
 949
+],
+"intro/story-1": [
+"intro/story-1.webp",
+1672,
+941
+],
+"intro/story-2": [
+"intro/story-2.webp",
+1672,
+941
+],
+"intro/story-3": [
+"intro/story-3.webp",
+1672,
+941
+],
+"intro/story-4": [
+"intro/story-4.webp",
+1672,
+941
+],
+"intro/ending-1": [
+"intro/ending-1.webp",
+1672,
+941
+],
+"intro/ending-2": [
+"intro/ending-2.webp",
+1672,
+941
 ],
 "intro/shrine": [
 "intro/shrine.webp",

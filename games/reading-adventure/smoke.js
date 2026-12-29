@@ -33,7 +33,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (!await page.evaluate(b => hasWeapon(b), b)) bad.push(b + ': four monsters down should unlock'); await see('awake1-' + b); await page.waitForTimeout(out ? 300 : 0); await see('awake2-' + b); if (out) await page.waitForTimeout(2500); await see('awake3-' + b);
     for (const m of await Promise.resolve(['solo', 'team', 'versus'])) {
       const n = `${b}-${m}-`; if (part && part !== b + '-' + m) continue; await page.evaluate(b => arm(b, true), b); await see(n + '0prep', 'go:prep:' + b, 'mode:' + m);
-      await see(n + '2start', 'start:' + b); await see(n + '3star', 'star:0'); await see(n + '4ask', 'open');
+      await see(n + '2start', 'start:' + b); await see(n + '3star', 'star:0'); await see(n + '4ask', 'open'); if (m !== 'solo') { if (await page.evaluate(() => !!$('.ansin') || !!cur().r.call)) bad.push(n + ': answers or names before the students have worked alone'); await see(n + '4talk', 'talk'); }
       /* the weapon's power: once, then only a recharge bonus gives it back */
       const canUse = () => page.evaluate(() => R.specialsLeft(cur().b, cur().grp ? 1 : 0)); await act('power:' + (m === 'solo' ? 0 : 1)); if (out) { await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, n + '4cast.png') }); } await see(n + '4power'); if (await canUse() !== 0) bad.push(n + ': the power can be used twice'); await act('lens'); await act('lens');
       /* answers entered by the teacher: a right one written loosely, a wrong one, and for teams one left empty */

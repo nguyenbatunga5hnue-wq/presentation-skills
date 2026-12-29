@@ -69,3 +69,13 @@ test('one reading becomes a run: its kinds are told apart, or planned safely', (
   assert.deepEqual(R.takePlan({ stages: [{ t: 'mcq', n: 40 }, { t: 'headings', n: 4 }, { t: 'sentence', n: 1 }, { t: 'x' }, null] }, 4).map(x => [x.t, x.n]), [['sentence', 2], ['mcq', 8]]);
   assert.equal(R.takePlan(null, 5, 13).reduce((n, x) => n + x.n, 0), 13); assert(R.askPlan({ title: 'T', secs: { A: ['x'] }, level: 4 }).includes('"tfng"')); assert(!R.askPlan({ title: 'T', secs: { A: ['x'] }, level: 4 }).includes('"headings"'));
 });
+test('a NOT GIVEN and a heading are played without a sentence that proves them; every other kind still needs one', () => {
+  const secs = { A: ['The museum opened in 1998. It holds 300 clocks.'], B: ['Bees dance. They also use smell.'] }, q = 'The museum was the first of its kind.';
+  const ng = x => R.take({ groups: [{ t: 'tfng', questions: [{ q, ...x }] }] }, secs, 'coc'), pack = raw => R.build(raw, secs, {}).questions;
+  for (const x of [{ a: 'NOT GIVEN', sec: 'A', hl: '' }, { a: 'NOT GIVEN', sec: 'A', hl: 'nothing about being first' }, { a: 'NG' }]) { const p = pack(ng(x)); assert.equal(p.length, 1); assert.deepEqual(p[0].hl, ['The museum opened in 1998.']); }
+  assert.equal(pack(ng({ a: 'NG' }))[0].all, true); assert.equal(pack(ng({ a: 'TRUE', sec: 'A', hl: '' })).length, 0); assert.equal(pack(ng({ a: 'FALSE', sec: 'A', hl: 'nothing about being first' })).length, 0);
+  const h = R.build(R.take({ groups: [{ t: 'headings', options: { i: 'How bees talk', ii: 'A town' }, questions: [{ a: 'i', sec: 'B', hl: '', sum: 'Ong báo tin' }] }] }, secs, 'kynhong'), secs, {}); assert.equal(h.questions.length, 1); assert.deepEqual(h.questions[0].hl, []); assert.equal(h.questions[0].ev, ''); assert.deepEqual(h.focus.B, ['Bees dance.']);
+});
+test('every text for "Tự làm" is sound: its answers and evidence stand in it, and it is short', () => {
+  global.window = global.window || {}; require('./content/checks.js'); for (const [lv, l] of Object.entries(window.CHECKS)) for (const [id, c] of Object.entries(l)) { assert(R.inLevel(id, +lv), lv + id); assert(R.size(c.secs) < 170); c.groups.forEach(g => { assert(R.kindsOf(id).includes(g.t)); g.questions.forEach(q => assert.deepEqual(R.faults(g, q, c.secs), [], lv + id + q.q)); }); assert(R.build(c, c.secs, {}).questions.length >= 2); }
+});

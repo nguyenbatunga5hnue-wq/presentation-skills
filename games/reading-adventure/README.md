@@ -35,7 +35,7 @@ The teacher's own readings live in `screens/reading.js` (menu "Bài đọc"): pa
 
 A reading is `{ id, title, text, secs, level, packs: { boss: raw pack }, ts }`, kept in the browser and as its own document `saves/r-...` in `db`. `S.use = { boss: reading id }` says what each class plays; `packOf(id)` gives that pack, or the built-in one when there is none or fewer than three of its questions can be played. The first change to a built-in reading makes a copy of the teacher's own. A fight keeps the pack it began with (`S.pack`).
 
-A raw pack is `{ groups: [{ t, options, board, limit, info, yn, questions }], quests, focus }`; the top of `readings.js` explains it. In every question `sec` is the paragraph and `hl` the exact words that prove the answer. Nothing the AI returns is trusted: `take` drops unknown fields and looks every quote up in the passage, `faults` lists what is wrong with a question, and a question with a hard fault is never played.
+A raw pack is `{ groups: [{ t, options, board, limit, info, yn, questions }], quests, focus }`; the top of `readings.js` explains it. In every question `sec` is the paragraph and `hl` the exact words that prove the answer. A NOT GIVEN and a heading are also played without such words (`unproved`), because no sentence need prove them; a NOT GIVEN then shows the nearest sentence. Nothing the AI returns is trusted: `take` drops unknown fields and looks every quote up in the passage, `faults` lists what is wrong with a question, and a question with a hard fault is never played.
 
 Lords mix the kinds of their zone and the final boss mixes them all (`MIX` in `readings.js`). A lord's weapon has the power that suits the question on the sheet, `power` in `KINDS`.
 
@@ -77,6 +77,14 @@ In the team modes the right answers strike one team after another, each hero wit
 
 In solo every student has hearts of their own, 3, or 5 from ten questions on, and the boss strikes every student who was wrong. In the other modes the team has the hearts. With no hearts left a student or team is taken down by tentacles (`takedown` in `battle.js`; `scene/takedown`, `prop/tentacle-front`, `prop/tentacle-back`) and stands up at the next question with one heart. Missing that one puts them out. The teacher can bring back one, or all, with a chosen number of hearts (`revive` on the question's record). Teams that are out do not weigh on the others; a student who is out counts as wrong until revived. The class loses at once only when everybody is out.
 
+A team question goes in three steps (`r.step`): `alone`, where nothing can be entered; `talk`, 30 seconds, where the answers are entered; `lock`, where one student of each team is named to explain (`r.call`, whoever was named least in this fight; a press on the name picks another).
+
+Quick teaching (`S.quick`, the button "Dạy nhanh" on the map and before a fight, for every class): a boss that has fallen before is met without its monsters (`enter` in `core.js`), the show runs with less waiting, the take-down is left out, and every team's answer is entered on one panel (`quickAns`), which also skips the `lock` step.
+
+`screens/probe.js`, "Tự làm đoạn mới", from the recap: two or three questions of the same kind on a short text from `content/checks.js`, answered alone. The marks go to `s.alone[boss] = [right, asked]` and are shown on the student's page and in the class table; rank and "Đã nắm" stay as they are. `S.probed` counts the texts a class has had.
+
+`screens/print.js`, "In bài đọc": the passage of a boss as an A4 PDF with paragraph letters and a table for answers and evidence.
+
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. At 0:00 the game only rings and offers a button.
 
 The teacher can enter the answer of the class or of each team, typed or picked from the options; opening the answer then marks them, and every mark can still be changed. A question's optional `also` lists other accepted answers. The boss defends itself against 10% of the blows at full health, rising to 40% as it weakens (`defends` in `rules.js`): half are dodged, half are countered, which halves the damage and costs a heart, never the last one. A critical hit always lands.
@@ -108,6 +116,6 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke-story.js` for the opening, the endings, the recap and several classes kept in a stand-in for the account, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke-class-round.js` for the steps of a team question, quick teaching, "Tự làm" and the printed passage, `node smoke-story.js` for the opening, the endings, the recap and several classes kept in a stand-in for the account, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
 
 Speed: `anim.js` measures the screen. A crowd (more than 9 figures) is painted in turns, nothing is painted behind the reading sheet or the take-down, and a slow computer gets more turns, smaller canvases and no glows (`.slow` on `<html>`). Reading text never goes below 20 to 22px (`LEAST` in `screens/battle.js`); a longer reading scrolls.

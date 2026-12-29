@@ -15,7 +15,7 @@ function openClass(id) {
 const sure = (key, msg) => { if (armed === key) { armed = null; return true; } armed = key; toast(msg + ' Bấm lần nữa để đồng ý.'); return false; };
 /* a list pasted from a spreadsheet or a chat: numbers in front and further columns are dropped */
 const cleanNames = t => t.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\t-]?\s*/, '').split('\t')[0].trim().slice(0, 30)).filter(Boolean).slice(0, 30);
-const hasProgress = s => xpOf(s) > 0 || s.dmg > 0 || s.mvp > 0 || Object.keys(s.rec).length > 0;
+const hasProgress = s => xpOf(s) > 0 || s.dmg > 0 || s.mvp > 0 || Object.keys(s.rec).length > 0 || Object.keys(s.alone || {}).length > 0;
 const inFight = id => !!S.battle && S.battle.present.includes(id);
 function forget(ids) { if (S.battle && ids.some(inFight)) { S.battle = null; hist = []; } if (S.squads) S.squads.teams.forEach(t => t.ids = t.ids.filter(x => !ids.includes(x))); if (S.away) S.away.ids = S.away.ids.filter(x => !ids.includes(x)); prep = null; sel = null; }
 
@@ -112,7 +112,7 @@ Object.assign(V, {
     const p = packOf(id), n = here().length;
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     return `${scene(id)}${bar('Đánh ' + boss(id).name, home())}
-    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div>${mode('solo', 'Cá nhân', 'Mỗi em tự trả lời')}${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
+    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài đọc')}${quickBtn()}</div>${mode('solo', 'Cá nhân', 'Mỗi em tự trả lời')}${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
     <div class="panel ${prep.mode === 'solo' ? '' : 'tbox'}">${prep.mode !== 'solo' ? teamBoard() : `<div class="tset"><p>Có mặt <b>${n}/${S.cls.st.length}</b></p>${btn('heroes', 'Chọn nhân vật', 'gold')}${btn('edit', NAMES)}</div>${attendance()}`}</div></div>
     <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },
@@ -125,7 +125,7 @@ Object.assign(V, {
     const stat = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
     return `${A.scene('hall')}${bar(esc(s.name), { on: 'roster', back: 'go:roster', label: 'Cả lớp' })}<div class="pupil"><div class="phero">${A.liveHero(heroOf(s), 250, rk)}<div class="panel"><span class="rank">${rk}</span><div>${partTag(s)}<p class="tal"><b>${A.speciesName[heroOf(s).sp]}: ${R.TRAITS[heroOf(s).sp].name}</b><br>${R.trait(heroOf(s).sp, rankNo(s)).t}</p>${xpLine(s)}</div></div></div>
       <div class="pinfo"><div class="pstat">${stat(`${m}/${W.bosses.length}`, 'dạng bài đã nắm')}${stat(s.dmg, 'sát thương')}${stat(s.mvp, 'lần MVP')}${stat(teamWins(id), 'lần thắng cùng đội')}</div>
-      <div class="ptypes">${W.bosses.map(b => { const r = s.rec[b.id]; return `<div class="${r ? r.ok ? 'ok' : 're' : ''}">${A.thumb(b.id)}<b>${/^Multiple/.test(b.type) ? b.type : b.type.split(',')[0]}</b><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span></div>`; }).join('')}</div>
+      <div class="ptypes">${W.bosses.map(b => { const r = s.rec[b.id]; return `<div class="${r ? r.ok ? 'ok' : 're' : ''}">${A.thumb(b.id)}<b>${/^Multiple/.test(b.type) ? b.type : b.type.split(',')[0]}</b><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total} ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh'}</span>${aloneTag(s, b.id)}</div>`; }).join('')}</div>
       <div class="panel plog">${past.map(([f, x]) => `<p><small>${day(f.t)}</small><b>${boss(f.boss).name}</b><span>${x}</span></p>`).join('') || '<p>Chưa đánh trận nào.</p>'}</div></div></div>
       <div class="foot">${btn('go:student:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + id, 'Bản đồ riêng', 'go')}${btn('go:heroes:' + id, 'Kinh nghiệm')}${btn('look:' + id, 'Đổi nhân vật')}${btn('png:' + id, 'Lưu ảnh')}${btn('pupil:' + id, 'Sửa')}${btn('go:student:' + S.cls.st[(i + 1) % N].id, 'Em sau')}</div>`;
   }
@@ -141,7 +141,7 @@ Object.assign(O, {
   pupil: () => { const s = ov.id && st(ov.id), others = S.order.filter(x => x !== S.id); return `<h2>${s ? 'Sửa học sinh' : 'Thêm học sinh'}</h2><input id="pname" value="${esc(ov.name)}" placeholder="Họ và tên" aria-label="Họ và tên" maxlength="30"><p>Sức đọc, dùng khi chia đội</p><div class="row lv">${LEVEL.map((l, i) => btn('level:' + (i + 1), l[0], ov.lv === i + 1 ? 'cur' : '')).join('')}</div>${s && others.length ? `<p>Chuyển sang lớp khác, mang theo tiến độ</p><div class="row lv">${others.map(id => btn('moveto:' + id, esc(classAt(id).cls.name))).join('')}</div>` : ''}<div class="row">${s ? btn('droppupil', 'Xoá khỏi lớp', 'ghost') : ''}${btn('close', 'Huỷ')}${btn('savepupil', 'Lưu', 'go')}</div>`; },
   tname: () => `<h2>Tên và nhân vật của đội</h2><input id="tn" value="${esc(ov.name ?? squads()[ov.k].name)}" aria-label="Tên đội" maxlength="12">${animals(ov.sp ?? teamSps()[ov.k], 'tsp', 0, teamRank(squads()[ov.k].ids), 'Trung bình đội')}<div class="row">${btn('close', 'Huỷ')}${btn('savetn', 'Lưu', 'go')}</div>`,
   heroes: () => `<h2>Chọn nhân vật</h2><div class="whos">${here().map(s => btn('look:' + s.id + ':1', `${heroImg(s, 64)}<span>${esc(brief(s.name))}</span><small>${A.speciesName[heroOf(s).sp]}: ${R.TRAITS[heroOf(s).sp].name}</small>`)).join('')}</div><div class="row">${btn('close', 'Xong', 'go')}</div>`,
-  table: () => { const bs = ORDER; return `<h2>Ai đang yếu dạng nào</h2><div class="scroll"><table class="tb"><tr><th>Học sinh</th>${bs.map(b => `<th>${b.tag || b.name}</th>`).join('')}<th>Rank</th></tr>${[...S.cls.st].sort((a, b) => mastered(a) - mastered(b)).map(s => `<tr><td>${esc(s.name)}</td>${bs.map(b => { const r = s.rec[b.id]; return `<td><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total}` : '–'}</span></td>`; }).join('')}<td>${rankOf(xpOf(s))}</td></tr>`).join('')}</table></div><div class="row">${btn('close', 'Đóng', 'go')}</div>`; }
+  table: () => { const bs = ORDER; return `<h2>Ai đang yếu dạng nào</h2><div class="scroll"><table class="tb"><tr><th>Học sinh</th>${bs.map(b => `<th>${b.tag || b.name}</th>`).join('')}<th>Rank</th></tr>${[...S.cls.st].sort((a, b) => mastered(a) - mastered(b)).map(s => `<tr><td>${esc(s.name)}</td>${bs.map(b => { const r = s.rec[b.id]; return `<td><span class="pill ${r ? r.ok ? '' : 're' : 'no'}">${r ? `${r.right}/${r.total}` : '–'}</span>${(s.alone || {})[b.id] ? `<small class="al">+${s.alone[b.id].join('/')}</small>` : ''}</td>`; }).join('')}<td>${rankOf(xpOf(s))}</td></tr>`).join('')}</table></div><div class="row">${btn('close', 'Đóng', 'go')}</div>`; }
 });
 
 /* ---------- teacher actions ---------- */
@@ -186,7 +186,7 @@ Object.assign(D, {
     if (!isSample() && names.length > 2 && had.size > 2 && names.filter(n => had.has(n)).length < names.length / 2) { ov = { t: 'which', rows, names, cname, name: cname && cname !== S.cls.name ? cname : freeName() }; return draw(); }
     saveRows(rows, cname);
   },
-  reset() { if (!sure('reset', 'Xoá tiến độ của cả lớp?')) return; const c = S.cls, { squads, away } = S; Object.assign(S, freshClass(c.name, []), { squads, away, cls: { name: c.name, st: c.st.map(s => ({ ...s, rec: {}, dmg: 0, mvp: 0, xp: 0, best: {} })) } }); hist = []; prep = null; go('map'); },
+  reset() { if (!sure('reset', 'Xoá tiến độ của cả lớp?')) return; const c = S.cls, { squads, away } = S; Object.assign(S, freshClass(c.name, []), { squads, away, cls: { name: c.name, st: c.st.map(s => ({ ...s, rec: {}, alone: {}, dmg: 0, mvp: 0, xp: 0, best: {} })) } }); hist = []; prep = null; go('map'); },
   dropclass() { if (S.order.length < 2 || !sure('dropclass', `Xoá lớp ${S.cls.name} cùng toàn bộ tiến độ?`)) return; const old = S.id; openClass(S.order.find(x => x !== old)); delete S.shelf[old]; S.order = S.order.filter(x => x !== old); go('roster'); },
   /* one student */
   pupil(id) { if (!id && S.cls.st.length >= 30) return toast('Lớp đã đủ 30 em.'); const s = id && st(id); ov = { t: 'pupil', id, name: s ? s.name : '', lv: s ? s.lv : undefined }; draw(); if (!s) $('#pname').focus(); },
@@ -204,3 +204,5 @@ document.addEventListener('paste', e => {
   const at = e.target.dataset && e.target.dataset.nm; if (at === undefined) return; const raw = e.clipboardData.getData('text'), names = cleanNames(raw); if (names.length < 2) return; e.preventDefault(); if (raw.split('\n').filter(x => x.trim()).length > 30) toast('Mỗi lớp tối đa 30 em, các tên sau đó không được lấy.');
   document.querySelectorAll('[data-nm]').forEach((x, i) => { const n = names[i - at]; if (n !== undefined || +at === 0) { x.value = n || ''; x.dataset.pasted = 1; } });
 });
+/* quick teaching: on or off from the map and before a fight */
+const quickBtn = () => btn('quick', 'Dạy nhanh', 'qmode ' + (S.quick ? 'on' : ''), `aria-pressed="${!!S.quick}" title="Bỏ quái ở boss đã hạ, hiệu ứng ngắn, nhập đáp án các đội trên một bảng"`);

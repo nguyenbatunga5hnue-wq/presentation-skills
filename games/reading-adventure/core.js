@@ -61,10 +61,10 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {} });
-const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, probed: {}, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {} });
+const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false, quick: false /* quick teaching, for every class */ });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.probed = x.probed || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
@@ -152,8 +152,8 @@ const after = {}; let shown = '', introSeen = null;
 function draw() {
   if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if (S.battle) { S.battle.rec.forEach(r => r.power = r.power || []); settled(S.battle); }
-  if (['battle', 'cheer', 'result', 'recap'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
-  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
+  if (['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
+  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   if (S.view === 'unlock' && questOf(S.arg) && questOf(S.arg).foes.some(f => !packOf(S.arg).quests[f.q])) run(S.arg).quest = null;
@@ -163,7 +163,10 @@ function draw() {
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
-const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = null; go(view, id); };
+const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = S.quick ? id : null;
+  /* quick teaching: a boss that has fallen before is met again without its monsters. They are still there from "Làm lại câu hỏi phụ" */
+  if (view === 'unlock' && S.quick && !hasWeapon(id) && !questOf(id) && lane().beaten[id]) { arm(id, true); prep = null; view = 'prep'; }
+  go(view, id); };
 
 /* teacher actions */
 Object.assign(D, {

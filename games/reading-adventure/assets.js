@@ -17,7 +17,7 @@ const G = {
   diagram: { name: 'Sơ đồ', where: 'Câu hỏi diagram, cạnh bài đọc; số và nhãn do game đặt lên', w: 1536, h: 1024, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
   prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true },
-  part: { name: 'Bộ phận boss', where: 'Boss cử động từng phần, xem rig.js', w: 512, h: 512, alpha: true },
+  part: { name: 'Bộ phận nhân vật', where: 'Boss và anh hùng cử động từng phần, xem rig.js và puppet.js', w: 512, h: 512, alpha: true },
   bonus: { name: 'Bonus', where: 'Trận đấu, khi tặng và khi dùng bonus', w: 512, h: 512, alpha: true }
 };
 const list = {};
@@ -79,6 +79,10 @@ const boss = (k, t, d, x = '') => {
 const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it, rounded ends at the joints';
 [['sau', 'Sâu Gặm Chữ', 'head jaw antenna-left antenna-right eyelids scarf body-front body-middle body-rear tail'], ['kynhong', 'Kỳ Nhông Lửa', 'head jaw fire-crown eyelids body scarf tail tail-flame front-near front-far rear-near rear-far']
 ].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')} of boss/${k}, ${SPLIT}`, { optional: true })));
+/* Characters that stand on two legs (puppet.js): four heads with one outline, a body, arms hanging down, legs, and what they carry. */
+const HEADS = 'head head-blink head-shout head-hurt';
+[['cao', 'Cáo Đổi Tên', HEADS + ' torso arm-near arm-far tail leg-near leg-far mask cape'], ['meo', 'Mèo (mọi hạng)', HEADS + ' tail'], ['a', 'Trang phục hạng A', 'torso arm-near arm-far cape crown leg-near leg-far sword shield']
+].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')}, ${SPLIT}`, { optional: true })));
 
 [['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy'], ['combo', 'Liên hoàn', 'three crossed blades wrapped in one ribbon of orange fire'], ['mirror', 'Gương phản đòn', 'round silver mirror shield throwing back a beam of light'], ['treasure', 'Rương báu', 'small open treasure chest full of gold coins'], ['hint', 'Mắt thần', 'old parchment scroll with a glowing golden eye'], ['time', 'Đồng hồ cát', 'bone hourglass with glowing sand'], ['power', 'Tăng sát thương', 'clawed gauntlet clenched into a fist with dark red flames'], ['armor', 'Giáp hồi sinh', 'chest plate with phoenix wings and a glowing heart gem']
 ].forEach(([k, t, d]) => add('bonus/' + k, t, d));

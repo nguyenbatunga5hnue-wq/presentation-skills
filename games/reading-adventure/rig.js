@@ -83,20 +83,34 @@ const channels = (rig, t, act, u, seed, free) => {
 const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
 const joint = (o, px, py) => { const r = (o.r || 0) * PI / 180, sx = o.sx === undefined ? 1 : o.sx, sy = o.sy === undefined ? 1 : o.sy, a = cos(r) * sx, b = sin(r) * sx, c = -sin(r) * sy, d = cos(r) * sy; return [a, b, c, d, px + (o.x || 0) - a * px - c * py, py + (o.y || 0) - b * px - d * py]; };
 
-/* parts are shrunk once to the size they are shown at, which keeps the ink lines clean */
+/* parts are shrunk once to the size they are shown at, which keeps the ink lines clean. k: canvas pixels per picture pixel */
 const imgs = {}, cut = {}, idOf = (k, n) => `part/${k}-${n}`;
-const part = (id, R) => {
-  const im = imgs[id] || (imgs[id] = Object.assign(new Image(), { src: ART.url(id) })), key = id + R; if (cut[key] || !im.complete || !im.naturalWidth) return cut[key];
-  const c = document.createElement('canvas'), k = min(1, R / 1024 * 1.4); c.width = max(1, Math.round(im.naturalWidth * k)); c.height = max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return cut[key] = Object.assign(c, { w0: im.naturalWidth, h0: im.naturalHeight });
+const part = (id, k) => {
+  k = min(1, Math.ceil(k * 10) / 10); const im = imgs[id] || (imgs[id] = Object.assign(new Image(), { src: ART.url(id) })), key = id + k; if (cut[key] || !im.complete || !im.naturalWidth) return cut[key];
+  const c = document.createElement('canvas'); c.width = max(1, Math.round(im.naturalWidth * k)); c.height = max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return cut[key] = Object.assign(c, { w0: im.naturalWidth, h0: im.naturalHeight });
 };
-const ready = {}, get = k => { if (!RIGS[k]) return null; if (ready[k] === undefined) ready[k] = RIGS[k].parts.every(p => ART.has(idOf(k, p[0]))); return ready[k] ? RIGS[k] : null; };
+const ready = {}, get = k => { const rig = RIGS[k]; if (!rig) return null; if (ready[k] === undefined) ready[k] = rig.parts.every(p => ART.has(p[7] || idOf(k, p[0]))) && (rig.more || []).every(ART.has); return ready[k] ? rig : null; };
+/* a soft part (tail, cape) is drawn in slices from its joint outwards, each turned a little more than the one before.
+   o.curl: degrees over the whole length; o.wave: [degrees, phase, waves along the length]; up: the free end is above the joint */
+const SLICES = 14;
+const soft = (g, m, pic, x, y, s, px, py, o) => {
+  const W = pic.w0 * s, H = pic.h0 * s, up = py > y + H / 2, len = up ? py - y : y + H - py, step = len / SLICES, sign = up ? -1 : 1, back = H - len, [w, ph, n] = o.wave || [0, 0, 1], turn = q => (o.curl || 0) * q ** 1.3 + w * q * sin(ph - n * PI * 2 * q); let last = 0, at = m;
+  for (let i = 0; i < SLICES; i++) {
+    const q = (i + 1) / SLICES, r = turn(q) - last, y0 = py + sign * step * i; last = turn(q); at = mul(at, joint({ r }, px, y0));
+    const lap = W / 2 * abs(sin(r * PI / 180)) + step * .25, a = i ? lap : back + 1, b = step + 1, top = up ? y0 - b : y0 - a, h = a + b, t = max(y, top), e = min(y + H, top + h); if (e <= t) continue;
+    g.setTransform(...at); g.drawImage(pic, 0, (t - y) / H * pic.height, pic.width, (e - t) / H * pic.height, x, t, W, e - t);
+  }
+};
 /* draws the puppet; base maps the 1024 picture onto the canvas. Returns false until every part has loaded. */
 const draw = (g, k, R, base, c) => {
-  const rig = RIGS[k], pics = rig.parts.map(p => part(idOf(k, p[0]), R)); if (!pics.every(Boolean)) return false;
-  const pose = rig.pose(c), [fs, fx, fy] = rig.fit, root = mul(base, [fs, 0, 0, fs, 512 - 512 * fs + fx, 993 - 993 * fs + fy]), by = {}; rig.parts.forEach(p => by[p[0]] = p); const done = {};
+  const rig = RIGS[k], [fs, fx, fy] = rig.fit, dot = Math.hypot(base[2], base[3]) * fs * 1.3, art = p => p[7] || idOf(k, p[0]), pics = rig.parts.map(p => part(art(p), dot * p[3])); if (!pics.every(Boolean) || rig.more && !rig.more.map(id => part(id, dot * rig.moreSize)).every(Boolean)) return false;
+  const pose = rig.pose(c), root = mul(base, [fs, 0, 0, fs, 512 - 512 * fs + fx, 993 - 993 * fs + fy]), by = {}; rig.parts.forEach(p => by[p[0]] = p); const done = {};
   const mat = n => done[n] || (done[n] = mul(by[n][6] ? mat(by[n][6]) : root, joint(pose[n] || {}, by[n][4], by[n][5])));
   g.imageSmoothingQuality = 'high';
-  rig.parts.forEach(([n, x, y, s], i) => { const a = (pose[n] || {}).a; if (a === 0) return; g.setTransform(...mat(n)); g.drawImage(pics[i], x, y, pics[i].w0 * s, pics[i].h0 * s); }); g.setTransform(1, 0, 0, 1, 0, 0); return true;
+  rig.parts.forEach(([n, x, y, s, px, py], i) => {
+    const o = pose[n] || {}, pic = o.art ? part(o.art, dot * s) : pics[i]; if (o.a === 0) return; if (o.curl || o.wave) return soft(g, mat(n), pic, x, y, s, px, py, o);
+    g.setTransform(...mat(n)); g.drawImage(pic, x, y, pic.w0 * s, pic.h0 * s);
+  }); g.setTransform(1, 0, 0, 1, 0, 0); return true;
 };
-window.RIG = { get, draw, channels, mul, parts: Object.fromEntries(Object.entries(RIGS).map(([k, r]) => [k, r.parts.map(p => p[0])])) };
+window.RIG = { get, draw, add: (k, rig) => { RIGS[k] = rig; }, tools: { bump, ease, whip }, channels, mul, parts: Object.fromEntries(Object.entries(RIGS).map(([k, r]) => [k, r.parts.map(p => p[0])])) };
 }

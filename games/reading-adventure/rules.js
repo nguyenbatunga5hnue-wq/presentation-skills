@@ -10,20 +10,20 @@
   const ROLES = { s: { name: 'Hỗ trợ', dmg: 10 }, t: { name: 'Đỡ đòn', dmg: 15 }, f: { name: 'Đấu sĩ', dmg: 20 } };
   const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, GUARD = { from: .1, to: .4 }, HEAL = .25, E = 1e-9;
   const COMBO = 1.5, GIFT = 20, BACK = 20;
-  const POWER = 1.5, POWER_FOR = 2, ARMOR = 2, CHAIN_MAX = 3, SCRATCH = 2;
+  const POWER = 1.5, POWER_FOR = 2, ARMOR = 2, CHAIN_MAX = 3, SCRATCH = 2, TEAM_SCRATCH = 35;
   /* What each animal is good at, in the order of ART.SPECIES, as [at rank C, at rank S]; the ranks between grow evenly (hearts and choices only when a whole one is reached).
      dodge and crit are chances, hearts are extra ones, x belongs to its own talent.
      A fight notes who plays which animal in b.sp and at what rank in b.rk ({ student id or team number: 0 to 6 }), and the dice of a question in r.luck ({ same key: [crit, dodge, talent] }), so correcting a mark never rolls again. */
   const TOP = 6, pc = v => Math.round(v * 100) + '%', num = v => String(Math.round(v * 100) / 100).replace('.', ',');
   const TRAITS = [
-    { k: 'claw', name: 'Móng phản đòn', t: v => `Bị đánh trúng thì có ${pc(v.x)} cào trả boss`, hearts: [0, 0], dodge: [.1, .2], crit: [.15, .25], x: [.4, .65] },
-    { k: 'dodge', name: 'Né như gió', t: v => `Có ${pc(v.dodge)} né được đòn của boss`, hearts: [0, 0], dodge: [.35, .55], crit: [.05, .15], x: [0, 0] },
-    { k: 'tough', name: 'Da dày', t: v => `Thêm ${v.hearts} tim, nhưng không né được đòn nào`, hearts: [1, 2], dodge: [0, 0], crit: [.1, .25], x: [0, 0] },
-    { k: 'mend', name: 'Hồi phục', t: v => `Trả lời đúng thì có ${pc(v.x)} hồi 1 tim`, hearts: [0, 0], dodge: [.1, .2], crit: [.05, .15], x: [.35, .6] },
-    { k: 'wise', name: 'Mắt tinh', t: v => `Được tặng bonus thì chọn 1 trong ${v.x}`, hearts: [0, 0], dodge: [.15, .25], crit: [.1, .2], x: [2, 3], whole: 1 },
-    { k: 'rage', name: 'Càng đau càng hăng', t: v => `Đang mất tim thì sát thương x${num(v.x)}`, hearts: [0, 0], dodge: [.05, .15], crit: [.1, .2], x: [1.5, 2] },
-    { k: 'crit', name: 'Đòn hiểm', t: v => `Có ${pc(v.crit)} đánh chí mạng, sát thương x2`, hearts: [0, 0], dodge: [.05, .15], crit: [.35, .55], x: [0, 0] },
-    { k: 'chain', name: 'Chuỗi thắng', t: v => `Mỗi câu đúng liên tiếp thêm ${pc(v.x)} sát thương, tối đa ${pc(v.x * CHAIN_MAX)}`, hearts: [0, 0], dodge: [.15, .25], crit: [.1, .2], x: [.2, .3] }
+    { k: 'claw', name: 'Móng phản đòn', t: v => `Bị đánh trúng thì có ${pc(v.x)} cào trả boss`, hearts: [0, 0], dodge: [.1, .15], crit: [.1, .2], x: [.35, .6] },
+    { k: 'dodge', name: 'Né như gió', t: v => `Có ${pc(v.dodge)} né được đòn của boss`, hearts: [0, 0], dodge: [.35, .55], crit: [.15, .3], x: [0, 0] },
+    { k: 'tough', name: 'Da dày', t: v => `Thêm ${v.hearts} tim, còn hơn nửa số tim thì sát thương x${num(v.x)}`, hearts: [1, 3], dodge: [0, 0], crit: [.05, .15], x: [1.15, 1.25] },
+    { k: 'mend', name: 'Hồi phục', t: v => `Trả lời đúng thì có ${pc(v.x)} hồi 1 tim`, hearts: [0, 0], dodge: [.1, .2], crit: [.15, .3], x: [.35, .6] },
+    { k: 'wise', name: 'Mắt tinh', t: v => `Được tặng bonus thì chọn 1 trong ${v.x}`, hearts: [0, 0], dodge: [.15, .25], crit: [.15, .3], x: [2, 3], whole: 1 },
+    { k: 'rage', name: 'Càng đau càng hăng', t: v => `Đang mất tim thì sát thương x${num(v.x)}`, hearts: [0, 0], dodge: [.05, .15], crit: [.1, .2], x: [1.4, 1.7] },
+    { k: 'crit', name: 'Đòn hiểm', t: v => `Có ${pc(v.crit)} đánh chí mạng, sát thương x2`, hearts: [0, 0], dodge: [.05, .1], crit: [.4, .6], x: [0, 0] },
+    { k: 'chain', name: 'Chuỗi thắng', t: v => `Mỗi câu đúng liên tiếp thêm ${pc(v.x)} sát thương, tối đa ${pc(v.x * CHAIN_MAX)}`, hearts: [0, 0], dodge: [.1, .2], crit: [.1, .2], x: [.15, .25] }
   ];
   /* the numbers of one animal at one rank */
   const trait = (sp, rank = 0) => { const t = TRAITS[sp], g = Math.max(0, Math.min(1, rank / TOP)), at = ([c, s]) => Math.round((c + (s - c) * g) * 1000) / 1000, v = { k: t.k, name: t.name, hearts: Math.floor(at(t.hearts)), dodge: at(t.dodge), crit: at(t.crit), x: t.whole ? Math.floor(at(t.x)) : at(t.x) }; v.t = t.t(v); return v; };
@@ -46,8 +46,8 @@
   const boosted = (b, i, k) => { let n = 0; for (let j = i - 1; j >= 0 && n < POWER_FOR; j--) { if (b.rec[j].skip) continue; n++; if (b.rec[j].done && (b.rec[j].bonus || []).some(x => x.k === 'power' && x.who === k)) return true; } return false; };
   /* how one hero's right answer is multiplied; row notes why, for the screen */
   function blow(b, r, i, k, u, mine, star, row) {
-    const t = traitOf(b, k); row.crit = mine.some(x => x.k === 'crit') || lucky(r, k, 0, t.crit); row.combo = carried(b, i, k).some(x => x.k === 'combo'); row.power = boosted(b, i, k); row.rage = t.k === 'rage' && row.wounded; row.chain = t.k === 'chain' ? Math.min(CHAIN_MAX, u.streak) : 0;
-    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * (row.rage ? t.x : 1) * (1 + (row.chain ? t.x * row.chain : 0)) * (star ? STAR.deal : 1);
+    const t = traitOf(b, k); row.crit = mine.some(x => x.k === 'crit') || lucky(r, k, 0, t.crit); row.combo = carried(b, i, k).some(x => x.k === 'combo'); row.power = boosted(b, i, k); row.rage = t.k === 'rage' && row.wounded; row.tough = t.k === 'tough' && u.hearts > u.max / 2; row.chain = t.k === 'chain' ? Math.min(CHAIN_MAX, u.streak) : 0;
+    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * (row.rage || row.tough ? t.x : 1) * (1 + (row.chain ? t.x * row.chain : 0)) * (star ? STAR.deal : 1);
   }
   const mend = (b, r, k, u, row, max) => { const t = traitOf(b, k); if (t.k === 'mend' && u.hearts < max && !u.last && lucky(r, k, 2, t.x)) { u.hearts++; row.mend = true; } };
   const scratches = (b, r, k) => { const t = traitOf(b, k); return t.k === 'claw' && lucky(r, k, 2, t.x); };
@@ -124,7 +124,7 @@
       const row = per[i] = T.map((t, k) => ({ dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, back: 0 }));
       if (r.done || r.late || i === b.i) T.forEach((t, k) => { begin(t, r, k, row[k], t.max); row[k].wounded = t.hearts < t.max; if (row[k].gone) t.missed++; });
       const strike = (t, out, k) => {
-        const scratch = () => { if (!scratches(b, r, k)) return; const d = BACK; out.claw = d; out.back += d; t.dmg += d; t.foe.hurt(d); out.note += `, cào trả ${d}`; };
+        const scratch = () => { if (!scratches(b, r, k)) return; const d = TEAM_SCRATCH; out.claw = d; out.back += d; t.dmg += d; t.foe.hurt(d); out.note += `, cào trả ${d}`; };
         if (t.last) { out.lost = t.hearts; t.hearts = 0; out.note = 'Hết cơ hội cuối'; return 'hurt'; }
         if (r.move !== 'heal' && lucky(r, k, 1, traitOf(b, k).dodge)) { out.dodged = true; out.note = 'Né được đòn của boss'; return 'blocked'; }
         if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); out.note = `Gương trả lại ${BACK} sát thương`; } return 'blocked'; } const m = out.star ? STAR.take : 1;

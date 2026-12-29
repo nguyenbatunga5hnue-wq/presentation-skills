@@ -44,7 +44,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   });
 }
 /* why a blow is stronger than usual, the main reason first */
-const why = y => [y.crit && 'Chí mạng', y.star && 'Ngôi sao', y.power && 'Tăng sát thương', y.rage && 'Càng đau càng hăng', y.combo && 'Liên hoàn', y.chain && 'Chuỗi thắng'].filter(Boolean), big = y => !!(y.crit || y.star || y.times >= 2), times = n => 'x' + String(Math.round(n * 10) / 10).replace('.', ',');
+const why = y => [y.crit && 'Chí mạng', y.star && 'Ngôi sao', y.power && 'Tăng sát thương', y.rage && 'Càng đau càng hăng', y.tough && 'Da dày', y.combo && 'Liên hoàn', y.chain && 'Chuỗi thắng'].filter(Boolean), big = y => !!(y.crit || y.star || y.times >= 2), times = n => 'x' + String(Math.round(n * 10) / 10).replace('.', ',');
 /* a team's blow that gets a highlight needs no number over the boss as well */
 const told = y => S.battle.mode !== 'solo' && !!(y.def || y.times >= 1.4);
 /* the highlight: who did it and what, across the arena. kind sets the colour; art: a picture beside it */

@@ -33,7 +33,7 @@ window.CAST = (() => {
   const tick = (t, quiet) => { T.left = t.left; T.full = t.full; T.off = t.off; T.run = false; frozen = t.frozen; quiet || paintT(); };
   const wait = say => `${A.has('scene/title') ? A.scene('title') : ''}<div class="title"><h1>IELTS Reading Adventure</h1><p>${say}</p></div>`;
   /* the parts of a shared screen that only serve the teacher leave the page, they are not merely hidden */
-  const clean = () => { document.querySelectorAll('.tonly,.adm,.foot,#ctl>*,.top nav,.top .bk,.keyn').forEach(e => e.remove()); document.querySelectorAll('button,input,select,textarea').forEach(e => { e.tabIndex = -1; }); };
+  const clean = () => { document.querySelectorAll('.tonly,.adm,.foot,.acts,.mn,#ctl>*,.top nav,.top .bk,.keyn,.row button,.zoom button,button.go,button.gold,button.mini,.mb button:not(.on),.lclock button').forEach(e => e.remove()); document.querySelectorAll('button,input,select,textarea').forEach(e => { e.tabIndex = -1; }); };
   if (chan) chan.onmessage = e => heard(e.data); addEventListener('message', e => { if (e.source === win || TV && e.source === opener) heard(e.data); });
   return {
     send, alive, clean, filter,

@@ -109,10 +109,9 @@ const TAB = {
 const attendance = () => `<div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), isAway(s.id) ? 'off' : '', `aria-pressed="${isAway(s.id)}"`)).join('')}</div>`;
 Object.assign(V, {
   prep(id) {
-    const p = packOf(id);
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     return `${scene(id)}${bar('Đánh ' + boss(id).name, home())}
-    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài đọc')}${quickBtn()}</div>${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="row two3">${btn('gear', 'Đồ của đội')}${btn('tune', 'Luật trận')}</div>${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
+    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài đọc')}${quickBtn()}</div>${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="row two3">${btn('gear', 'Đồ của đội')}${btn('tune', 'Luật trận')}</div>${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
     <div class="panel tbox">${teamBoard()}</div></div>
     <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },

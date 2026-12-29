@@ -87,3 +87,8 @@ test('TRUE/FALSE and YES/NO keep their own labels', () => {
   const secs = RD.split(PASS).secs, mk = (yn, a) => { const p = RD.build({ groups: [{ t: 'tfng', yn, questions: [{ q: 'x', a, sec: ['A'], hl: ['built in 1820'] }] }] }, secs); return v => RD.grade(p, p.questions[0], v); };
   assert.ok(mk(false, 'TRUE')('true').ok); assert.match(mk(false, 'TRUE')('YES').why, /Không có/); assert.match(mk(true, 'YES')('TRUE').why, /Không có/);
 });
+
+test('a key on one line is taken apart, a number inside an answer is not', () => {
+  assert.deepEqual(EXAM.readKey('1 logs 2 medicine 3 summer 4 TRUE 5 FALSE 6 NOT GIVEN').key, { 1: 'logs', 2: 'medicine', 3: 'summer', 4: 'TRUE', 5: 'FALSE', 6: 'NOT GIVEN' });
+  assert.deepEqual(EXAM.readKey('1 about 2 days\n3 wood').key, { 1: 'about 2 days', 3: 'wood' });
+});

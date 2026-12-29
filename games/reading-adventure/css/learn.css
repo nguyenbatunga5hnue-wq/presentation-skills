@@ -72,3 +72,7 @@ button:focus-visible,[data-a]:focus-visible{outline:4px solid var(--gold);outlin
 .mk2{position:relative}.mk2>h3{padding-right:130px}.mk2>.row:first-of-type{position:absolute;right:12px;top:8px}.mk2>.row:first-of-type button{min-height:38px;padding:4px 12px}.mrows .mb button{white-space:nowrap;padding:3px 9px;min-height:36px}
 
 .side.tonly{overflow-y:auto}.tonly .qgrid{gap:4px;align-content:start}.tonly .qgrid>div{gap:3px;padding-bottom:4px;border-bottom:1px solid #ffffff14}.tonly .qgrid b{font-size:16px;white-space:nowrap}.tonly .mn{margin-left:auto;display:flex;gap:4px}.tonly .mn button{white-space:nowrap;min-height:30px;padding:2px 8px;font-size:13px}.tonly .qk{display:grid;grid-template-columns:repeat(var(--n),1fr)}.tonly .qk button{min-width:0;min-height:36px;padding:0 1px;font-size:15px}.tonly .keyn{margin:6px 0 0}
+.top.tight nav span{display:none}.fileof{border:2px solid #ffffff22;border-radius:10px;padding:10px 14px;margin:8px 0}.fileof p{margin:4px 0}
+.aren .aset{display:flex;flex-direction:column;padding:12px 16px}.aset .orow{margin:4px 0;flex-wrap:wrap}.aset .orow>span{width:76px;flex:none}.aset .orow button{padding:4px 9px;font-size:16px}.aset>.row{position:sticky;bottom:-12px;background:var(--panel,#2c1a2c);padding:8px 0;margin-top:auto;z-index:2}
+.lcols .panel p.src{flex:none;max-height:none}
+.lbody.wide .lcols{grid-template-columns:1fr 1.25fr}.lbody.wide .panel .src{font-size:20px;padding:10px 14px}

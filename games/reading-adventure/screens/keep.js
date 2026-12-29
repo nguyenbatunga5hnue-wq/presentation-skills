@@ -21,8 +21,8 @@ Object.assign(V, {
         <div class="row">${btn('ktrip', `Tạo ${stages.length || ''} chặng theo dạng câu`, 'go', n && Object.keys(x.secs).length ? '' : 'disabled')}<select id="kboss" aria-label="Boss">${ORDER.map(b => `<option value="${b.id}" ${b.id === kp.boss ? 'selected' : ''}>${b.name}</option>`).join('')}</select>${btn('kone', 'Cả đề cho boss này', '', n && Object.keys(x.secs).length ? '' : 'disabled')}</div></div></div>`;
   }
 });
-const kSource = (r, part, name) => { r.source = { text: part.text, key: part.key || '', name: name || '' }; r.title = r.title || part.label || ''; saveRead(r); go('keep', r.id); };
-const kFill = (r, x) => { r.title = r.title && r.title !== r.source.name ? r.title : x.title || r.source.name.replace(/\.\w+$/, '') || 'Đề ngày ' + day(Date.now()); r.secs = x.secs; r.text = textOf(x.secs); };
+const kSource = (r, part, name) => { r.source = { text: part.text, key: part.key || '', name: name || '', label: part.label || '' }; saveRead(r); go('keep', r.id); };
+const kFill = (r, x) => { r.title = r.title && r.title !== r.source.name ? r.title : x.title || r.source.label || r.source.name.replace(/\.\w+$/, '') || 'Đề ngày ' + day(Date.now()); r.secs = x.secs; r.text = textOf(x.secs); };
 Object.assign(D, {
   keepnew() { const r = newRead({ level: S.level || 5, source: { text: '', key: '', name: '' } }); go('keep', r.id); },
   kparse() { kp.sig = ''; draw(); }, 

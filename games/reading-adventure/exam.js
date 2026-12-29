@@ -20,7 +20,10 @@
     String(text || '').replace(/\r/g, '').replace(/[|]/g, ' ').split('\n').flatMap(l => l.split(/\s{2,}(?=\d{1,2}[.):\s])|(?<=\S)\s+(?=\d{1,2}[.)]\s*[A-Za-z])/)).forEach(l => {
       const two = /^\W*(\d{1,2})\s*(?:[-–&,/]|and)\s*(\d{1,2})\W+(.+)$/i.exec(l); if (two && +two[2] > +two[1] && +two[2] - +two[1] < 5) { const v = two[3].replace(/\(?in (?:either|any) order\)?/i, ''); for (let n = +two[1]; n <= +two[2]; n++) out[n] = clean(v); return; }
       const one = /^\W*(\d{1,2})\s*[.):]?\s+(.+)$/.exec(l) || /^\W*(\d{1,2})[.):]\s*(.+)$/.exec(l); if (one) put(+one[1], one[2].replace(/\(?in (?:either|any) order\)?/i, ''));
-    }); return { key: out, bad };
+    });
+    /* a PDF may put the whole key on one line, "1 logs 2 medicine 3 summer": taken apart when at least two more numbers follow in order */
+    let chain = -1; Object.keys(out).map(Number).sort((a, b) => a - b).forEach(n0 => { for (let n = n0; out[n] !== undefined && out[n + 1] === undefined; n++) { const m = new RegExp(`^(.+?)\\s${n + 1}[.):]?\\s+(\\S.*)$`).exec(out[n]); if (!m || chain !== n && !new RegExp(`\\s${n + 2}[.):]?\\s+\\S`).test(m[2])) break; out[n] = clean(m[1]); out[n + 1] = clean(m[2]); chain = n + 1; } });
+    return { key: out, bad };
   }
   const label = v => ({ T: 'TRUE', F: 'FALSE', NG: 'NOT GIVEN', Y: 'YES', N: 'NO' }[v.toUpperCase()] || v.toUpperCase());
   /* "the/a car", "(the) car", "cars OR automobiles": every form the key allows, none added */

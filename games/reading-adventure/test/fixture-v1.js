@@ -1,0 +1,14 @@
+/* An invented save in the shape of the version before the upgrade: a class with two difficulties, a student with experience of their own, an opened island, a fight of single students half way,
+   a team fight in the class that waits, a reading typed in by the teacher, and two students with the same name. No real person. */
+const st = (id, name, o = {}) => ({ id, name, rec: {}, dmg: 0, mvp: 0, hero: { sp: 1, c: 2 }, ...o });
+const rec = (o = {}) => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], ...o });
+module.exports = {
+  save: { v: 1, ts: 1700000000000, view: 'map', arg: null, id: 'cA', order: ['cA', 'cB'], mute: true, quick: false, chuaBiet: { giu: 'nguyên' },
+    cls: { name: 'Lớp thử A', st: [st('s1', 'Lan', { xp: 480, best: { sau: 90, coc: 120 }, rec: { sau: { right: 5, total: 5, ok: true } }, dmg: 310, mvp: 2, alone: { sau: [2, 3] }, part: 'sup' }), st('s2', 'Lan'), st('s3', 'Bình', { rec: { sau: { right: 4, total: 5, ok: true }, nhen: { right: 2, total: 5, ok: false } } })] },
+    weps: { chimsau: true, dao: true }, arms: { nhen: true }, beaten: { sau: true }, open: { cu: true, qua: false }, run: {}, level: 5, use: { sau: 'r1' }, trip: null, trips: { r1: { beaten: { sau: true }, open: {}, run: {}, arms: {}, marks: {} } }, told: true, ended: {}, seen: { sau: 'd' }, at: 'sau', away: null, squads: { kind: 'even', teams: [{ name: 'Đội 1', ids: ['s1', 's3'] }, { name: 'Đội 2', ids: ['s2'] }] }, probed: {},
+    log: [{ t: 1, boss: 'sau', mode: 'solo', win: true, xp: { s1: 90 }, rows: [['s1', 5, 5, 60]], mvp: ['s1'] }], pack: null, lv: { 4: { beaten: { sau: true, nhen: true }, open: {}, use: {} } },
+    battle: { v: 3, boss: 'nhen', trip: null, lv: 5, mode: 'solo', present: ['s1', 's2', 's3'], teams: [], w: 'kim', i: 1, phase: 'boss', fin: false, saved: false, rec: [rec({ done: true, wrong: ['s2'], evid: [], ans: 'spring' }), rec({ wrong: [], evid: [], ans: '' })] },
+    shelf: { cB: { cls: { name: 'Lớp thử B', st: [st('t1', 'An', { xp: 30 }), st('t2', 'Chi')] }, weps: {}, arms: { sau: true }, beaten: {}, open: {}, run: {}, level: 4, use: {}, trip: null, trips: {}, told: false, ended: {}, away: null, squads: null, probed: {}, log: [], pack: null, lv: {},
+      battle: { v: 3, boss: 'sau', trip: null, lv: 4, mode: 'team', present: ['t1', 't2'], teams: [{ name: 'Đội 1', ids: { f: ['t1'], t: [], s: [] } }, { name: 'Đội 2', ids: { f: ['t2'], t: [], s: [] } }], w: ['chimsau', 'chimsau'], i: 0, phase: 'boss', fin: false, saved: false, rec: [rec({ res: [{ s: 1, t: 1, f: 1 }, { s: 1, t: 1, f: 1 }], star: [false, false], ans: ['', ''], def: null })] } } } },
+  reads: { r1: { id: 'r1', title: 'Bài thử', ts: 5, level: 5, secs: { A: ['The shop opens at nine.'] }, packs: { sau: { groups: [{ t: 'sentence', limit: 'ONE WORD ONLY', questions: [{ sec: 'A', q: 'The shop opens at ______.', a: 'nine', hl: 'The shop opens at nine' }] }] } }, given: { sau: 1 } } }
+};

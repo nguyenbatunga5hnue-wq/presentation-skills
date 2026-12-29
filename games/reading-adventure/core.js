@@ -61,38 +61,55 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, probed: {}, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {} });
-const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false, quick: false /* quick teaching, for every class */ });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, probed: {}, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {}, ways: {}, sess: null, ledger: [], course: { id: 'k1', name: 'Khoá đang học', start: Date.now() }, past: [], legacy: [], seenSk: [], met: {}, sand: false });
+const fresh = () => ({ v: 2, review: {}, mixes: [], show: 'one', attic: [], ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false, quick: false /* quick teaching, for every class */ });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.probed = x.probed || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.probed = x.probed || {}; x.level = x.level || null; x.review = x.review || {}; x.mixes = x.mixes || []; x.show = x.show || 'one'; x.attic = x.attic || []; x.met = x.met || {}; SAVE.liftClass(x, Date.now(), LIFT); x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
-const KEY = 'ielts-reading-adventure:v1';
-try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
+/* The save of this version has names of its own; the one from before the upgrade (v1) is only read, see save.js and docs/KHOI-PHUC.md. held: why nothing can be written here */
+const KEYS = { old: 'ielts-reading-adventure:v1', now: 'ielts-reading-adventure:v2', copy: 'ielts-reading-adventure:v1:goc' }, KEY = KEYS.now, DOCS = 'saves2/';
+const box = { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, TV = /(^#|&)tv\b/.test(location.hash);
+let held = '', heldAsked = false;
+const LIFT = { xpOf: s => xpOld(s), weaponOf: b => boss(b).w, xpNow: s => s.xp0 === undefined ? xpOld(s) : s.xp0, rankOf: x => rankOf(x) };
+/* called when everything below is defined */
+function wake() { try { const x = SAVE.boot(box, KEYS, Date.now(), LIFT); held = x.held || ''; if (x.save) S = settle(x.save); } catch (e) { held = 'Trình duyệt không cho lưu: ' + e.message; } }
+/* ---------- one window writes at a time ---------- */
+const WIN = Math.random().toString(36).slice(2, 9), LOCK = KEYS.now + ':lock'; let guest = false;
+const holder = () => { try { const x = JSON.parse(localStorage.getItem(LOCK)); return x && x.id !== WIN && Date.now() - x.t < 6000 ? x : null; } catch (e) { return null; } };
+const hold = () => { try { localStorage.setItem(LOCK, JSON.stringify({ id: WIN, t: Date.now() })); } catch (e) { } };
+if (!TV) { guest = !!holder(); if (!guest) hold(); setInterval(() => { const o = holder(); if (!guest && o) { guest = true; T.run = false; draw(); } else if (!guest) hold(); }, 2000); addEventListener('pagehide', () => { if (!guest) try { localStorage.removeItem(LOCK); } catch (e) { } }); }
 let writing = false, dirty = false, unsaved = false, againT;
 /* One document holds 256 KB at most and a full class takes about 80, so in the account every waiting class is a document of its own, saves/c-<class>, and saves/main holds the rest with `parts`, the list of them.
    The classes are written first: saves/main never names one that is not there. `sent` is what the account already has. */
-let sent = {};
+let sent = {}, seenTs = 0;
 async function pushAll() {
+  /* somebody else wrote since this window last did: stop, and let the teacher choose */
+  const there = await db.doc(DOCS + 'main').get(), y = there.exists ? there.data() : null; if (y && y.by && y.by !== WIN && y.ts > seenTs) { guest = true; draw(); return; }
   const shelf = Object.entries(S.shelf).map(([id, c]) => [id, JSON.stringify(c)]), main = JSON.stringify({ ...S, shelf: {}, parts: shelf.map(x => x[0]) }), ts = S.ts;
-  for (const [id, json] of shelf) if (sent[id] !== json) { await db.doc('saves/c-' + id).set({ json, ts }); sent[id] = json; }
-  await db.doc('saves/main').set({ json: main, ts });
-  for (const id of Object.keys(sent)) if (!S.order.includes(id)) { delete sent[id]; db.doc('saves/c-' + id).delete().catch(() => { }); }
+  for (const [id, json] of shelf) if (sent[id] !== json) { await db.doc(DOCS + 'c-' + id).set({ json, ts }); sent[id] = json; }
+  await db.doc(DOCS + 'main').set({ json: main, ts, by: WIN }); seenTs = ts;
+  for (const id of Object.keys(sent)) if (!S.order.includes(id) && !S.shelf[id]) { delete sent[id]; db.doc(DOCS + 'c-' + id).delete().catch(() => { }); }
 }
 /* a save from before this has its classes inside. A class that cannot be read stops the loading, so that nothing is ever saved over it */
-async function pullAll(d, x) {
-  const y = JSON.parse(x.json); if (y.v !== 1) return null; const parts = await Promise.all((y.parts || []).map(async id => { const c = await d.doc('saves/c-' + id).get(); if (!c.exists) throw new Error('class ' + id); return [id, c.data().json]; }));
-  parts.forEach(([id, json]) => { sent[id] = json; y.shelf = { ...y.shelf, [id]: JSON.parse(json) }; }); delete y.parts; return y;
+async function pullAll(d, x, at = DOCS) {
+  const y = JSON.parse(x.json); if (![1, 2].includes(y.v)) return null; const parts = await Promise.all((y.parts || []).map(async id => { const c = await d.doc(at + 'c-' + id).get(); if (!c.exists) throw new Error('class ' + id); return [id, c.data().json]; }));
+  parts.forEach(([id, json]) => { if (at === DOCS) sent[id] = json; y.shelf = { ...y.shelf, [id]: JSON.parse(json) }; }); delete y.parts; return y;
 }
 /* a save that fails, for instance when the classroom loses its connection, is tried again every half minute */
-async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; clearTimeout(againT); try { await pushAll(); unsaved = false; } catch (e) { if (!unsaved) toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); unsaved = true; againT = setTimeout(push, 30000); } writing = false; if (dirty) { dirty = false; push(); } }
-function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
+async function push() { if (!db || guest || TV || held) return; if (writing) { dirty = true; return; } writing = true; clearTimeout(againT); try { await pushAll(); unsaved = false; } catch (e) { if (!unsaved) toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); unsaved = true; againT = setTimeout(push, 30000); } writing = false; if (dirty) { dirty = false; push(); } }
+function save() {
+  if (TV || guest) return; S.ts = Date.now(); if (window.CAST) CAST.send();
+  if (!held && !SAVE.put(box, KEY, JSON.stringify(S))) { held = 'Bộ nhớ trình duyệt đã đầy, lần ghi vừa rồi không vào được. Bản ghi trước vẫn còn.'; } clearTimeout(saveT); saveT = setTimeout(push, 1200);
+}
 (async () => {
   if (!window.claude || !claude.use) return;
   if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r)); /* the screens load after this file */
   try {
-    const d = await claude.use('db'); if (!d) return; const snap = await d.doc('saves/main').get();
+    const d = await claude.use('db'); if (!d || TV) return; const snap = await d.doc(DOCS + 'main').get();
     if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
-    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = await pullAll(d, x); if (y) { S = settle(y); prep = null; hist = []; draw(); } } }
+    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = await pullAll(d, x); if (y) { S = settle(y); prep = null; hist = []; draw(); } } seenTs = x.ts; }
+    else { /* the save from before the upgrade is read once, moved on a copy, checked, and never written */
+      const was = await d.doc('saves/main').get(); if (was.exists && was.data().ts > (S.from ? 0 : S.ts) && !(S.from && S.from.ts >= was.data().ts)) { const old = await pullAll(d, was.data(), 'saves/'); if (old && old.v === 1) { const next = SAVE.migrate(old, Date.now(), LIFT), bad = SAVE.reconcile(old, next, LIFT); if (bad.length) { held = 'Đối soát không khớp: ' + bad.join('; '); draw(); return; } next.from.ts = was.data().ts; S = settle(next); prep = null; hist = []; draw(); } } }
     db = d; if (S.ts) push(); syncReads();
   } catch (e) { console.warn(e); toast('Chưa mở được dữ liệu trong tài khoản. Hãy tải lại trang trước khi chơi.'); }
 })();
@@ -107,8 +124,8 @@ const lane = () => S.trip ? S.trips[S.trip] = S.trips[S.trip] || { beaten: {}, o
 const home = () => S.trip ? { back: 'go:trip:' + S.trip, label: 'Về chặng' } : { back: 'go:map', label: 'Về bản đồ' };
 /* The weapon that suits a boss. Side questions unlock it for one fight (S.arms), and nothing opens the fight without it.
    S.weps is only the collection: weapons the class has held at some time. */
-const weaponOf = id => boss(id).w, hasWeapon = id => !!(lane().arms || {})[id];
-const arm = (id, on) => { const l = lane(); l.arms = { ...l.arms, [id]: on }; if (on) S.weps[weaponOf(id)] = true; };
+/* the road to a boss (learn.js): S.ways[boss] on the difficulty in play. A run made from one reading asks for no road */
+const wayOf = id => S.ways[id] = S.ways[id] || { n: {} }, weaponOf = id => boss(id).w, weaponState = id => S.trip ? 'real' : LEARN.weapon(id, S.ways[id] || {}), hasWeapon = id => !!weaponState(id);
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
@@ -116,7 +133,10 @@ const heroOf = s => s.hero || heroAt(Math.max(0, S.cls.st.indexOf(s)));
 /* Experience. A save from before it existed is given what its mastered bosses are worth, and never less than the rank it had (OLD: bosses needed then) */
 const OLD = [0, 2, 5, 8, 11, 14, 15], worth = (id, level = 4) => { const b = boss(id); return Math.round((W.xp[b.zone] + (isLord(b) && id !== 'final' ? W.xp.lord : 0)) * (W.xp.level[level] || 1)); };
 const seedBest = s => Object.fromEntries(Object.entries(s.rec).filter(x => x[1].ok && boss(x[0])).map(([id, r]) => [id, Math.round(worth(id) * r.right / r.total)]));
-const xpOf = s => s.xp ?? Math.max(Object.values(seedBest(s)).reduce((a, x) => a + x, 0), W.ranks[OLD.filter(n => mastered(s) >= n).length - 1][1]), bestOf = s => s.best || seedBest(s);
+const xpOld = s => s.xp ?? Math.max(Object.values(seedBest(s)).reduce((a, x) => a + x, 0), W.ranks[OLD.filter(n => mastered(s) >= n).length - 1][1]), bestOf = s => s.best || seedBest(s);
+/* experience = what a student had at the upgrade + every line of the ledgers, those of earlier courses and other classes included */
+let xpSum = {}, xpSig = '';
+const books = () => [S, ...Object.values(S.shelf)].map(c => c.ledger || []), xpOf = s => { const l = books(), sig = l.map(x => x.length).join() + S.id; if (sig !== xpSig) { xpSig = sig; xpSum = {}; l.forEach(x => x.forEach(e => e.ids.forEach(id => xpSum[id] = (xpSum[id] || 0) + LEARN.gainOf(e, id)))); } return Math.max(0, (s.xp0 ?? xpOld(s)) + (xpSum[s.id] || 0)); };
 /* the way to the next rank: how far, and how full the bar is */
 const climb = s => { const x = xpOf(s), nx = nextRank(x), lo = W.ranks[rankNo(s)][1]; return { x, nx, left: nx ? nx[1] - x : 0, w: nx ? (x - lo) / (nx[1] - lo) * 100 : 100 }; };
 const xpLine = s => { const c = climb(s); return `<p class="xpl"><b>${c.x} XP</b>${c.nx ? `, còn ${c.left} XP để lên rank ${c.nx[0]}` : ', rank cao nhất'}</p><div class="xp"><i style="width:${c.w}%"></i></div>`; };
@@ -150,26 +170,29 @@ setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (
 /* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
 const after = {}; let shown = '', introSeen = null;
 function draw() {
-  if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
+  if (S.battle && (S.battle.v !== 3 || S.battle.mode === 'solo')) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if (S.battle) { S.battle.rec.forEach(r => r.power = r.power || []); settled(S.battle); }
   if (['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
-  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
-  if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
+  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) ? S.battle.trip || null : S.view === 'prep' && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
+  if (S.view === 'room') room = room || { n: 0 }; if (S.view === 'prep' && !(prep && prep.gate) && !hasWeapon(S.arg)) S.view = 'route'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
-  if (S.view === 'unlock' && questOf(S.arg) && questOf(S.arg).foes.some(f => !packOf(S.arg).quests[f.q])) run(S.arg).quest = null;
-  $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
+  $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : ''; if (guest || held && !heldAsked) $('#ov').innerHTML = guest ? guestBox() : heldBox();
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
-const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = S.quick ? id : null;
-  /* quick teaching: a boss that has fallen before is met again without its monsters. They are still there from "Làm lại câu hỏi phụ" */
-  if (view === 'unlock' && S.quick && !hasWeapon(id) && !questOf(id) && lane().beaten[id]) { arm(id, true); prep = null; view = 'prep'; }
+const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'room') room = { n: 0 }; if (view === 'prep') prep = null;
   go(view, id); };
 
+/* two windows on the same data: only one writes */
+const guestBox = () => `<div class="over"><div class="panel" role="dialog" aria-modal="true"><h2>Game đang mở ở cửa sổ khác</h2><p>Cửa sổ này tạm dừng để không ghi đè kết quả.</p><div class="row">${btn('takeover', 'Dùng cửa sổ này', 'go')}</div></div></div>`;
+const heldBox = () => `<div class="over"><div class="panel" role="dialog" aria-modal="true"><h2>Chưa lưu được dữ liệu</h2><p>${esc(held)}</p><p>Bản lưu cũ vẫn nguyên. Hãy tải bản sao lưu về máy trước khi chơi tiếp.</p><div class="row">${btn('heldgo', 'Chơi tiếp, chưa lưu')}${btn('retry', 'Thử lưu lại')}${btn('backup', 'Tải bản sao lưu', 'go')}</div></div></div>`;
 /* teacher actions */
 Object.assign(D, {
+  async takeover() { guest = false; hold(); try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 2 && x.ts > S.ts) { S = settle(x); hist = []; prep = null; } } catch (e) { } if (db) try { const y = (await db.doc(DOCS + 'main').get()).data(); if (y) { if (y.ts > S.ts) { const z = await pullAll(db, y); if (z) S = settle(z); } seenTs = y.ts; } } catch (e) { toast('Chưa đọc được dữ liệu trong tài khoản.'); } draw(); },
+  heldgo() { heldAsked = true; draw(); },
+  retry() { held = ''; save(); heldAsked = false; draw(); if (!held) toast('Đã lưu lại được.'); },
   go: (v, id) => enter(v, id || null),
   mute() { S.mute = !S.mute; save(); draw(); },
   full() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen().catch(() => toast('Trình duyệt không cho phóng to ở đây. Bấm F11.')); } catch (x) { toast('Trình duyệt không cho phóng to ở đây. Bấm F11.'); } },
@@ -178,3 +201,4 @@ Object.assign(D, {
   toff() { T.run = false; T.off = true; frozen = false; paintT(); },
   close() { clearInterval(spinT); ov = null; armed = null; draw(); }
 });
+wake();

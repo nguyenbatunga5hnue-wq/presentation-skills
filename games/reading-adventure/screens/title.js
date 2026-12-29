@@ -9,8 +9,8 @@ Object.assign(V, {
     const n = nextBoss();
     const back = A.has('scene/title') ? A.scene('title') : `<div class="panmap">${A.pic('map/painting')}</div>`;
     return `${back}<div class="title"><h1>IELTS Reading Adventure</h1>${classPick()}<p>${S.level ? `Độ khó ${levelName()}, đã hạ` : 'Đã hạ'} ${ORDER.filter(b => inPlay(b.id) && S.beaten[b.id]).length}/${ORDER.filter(b => inPlay(b.id)).length} boss${n ? `. Tiếp theo: ${n.type}` : ''}</p>
-      <div class="row">${S.battle ? btn('resume', 'Đánh tiếp trận đang dở', 'go') : ''}${btn('begin', 'Bắt đầu', S.battle ? '' : 'go')}${btn('newtrip', 'Nhập bài đọc')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Lớp học')}</div>
-      <div class="row">${btn('edit', NAMES)}${S.told ? btn('go:story:open', 'Xem lại mở đầu') : ''}${finished() ? btn('go:story:end', 'Xem đoạn kết') : ''}</div></div>`;
+      <div class="row">${S.battle && !S.battle.saved || S.last ? btn('cont', 'Tiếp tục', 'go') : ''}${btn('begin', 'Bắt đầu', S.battle && !S.battle.saved || S.last ? '' : 'go')}${btn('go:reads', 'Bài đọc')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Lớp học')}</div>
+      <div class="row">${btn('edit', NAMES)}${btn('sandbox', 'Lớp chơi thử')}${btn('backup', 'Sao lưu')}${S.told ? btn('go:story:open', 'Xem lại mở đầu') : ''}${finished() ? btn('go:story:end', 'Xem đoạn kết') : ''}</div></div>`;
   },
   assets(tab) {
     const g = ASSETS.groups[tab] ? tab : 'boss', all = Object.values(ASSETS.list);

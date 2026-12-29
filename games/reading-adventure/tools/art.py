@@ -13,7 +13,7 @@ def fit(src, k):
     a = A[k]; im = Image.open(src).convert('RGBA' if a['alpha'] else 'RGB')
     if a['alpha'] and im.getextrema()[3][0] > 0: return f'{k}: the background is not transparent'
     # the empty margin round a predator goes, so that every animal is shown as large as its body
-    if a['group'] == 'predator': im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    if a['group'] in ('predator', 'monster', 'guard', 'tool'): im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     s = min(1, a['w'] / im.width if im.width / im.height >= a['w'] / a['h'] else a['h'] / im.height)
     if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     out = os.path.join(art, k + '.webp'); os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=90, method=4)

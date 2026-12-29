@@ -1,15 +1,20 @@
 /* World map, class and student view, and the progress card picture. */
 /* progress card to send to a student or parent */
 async function exportCard(s) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; const m = mastered(s);
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; 
   x.fillStyle = '#2c1522'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#421d30'; x.fillRect(0, 0, 1080, 380);
   const pic = async (id, X, Y, w, h) => { try { if (!A.has(id)) throw 0; const im = new Image(); im.src = A.url(id); await im.decode(); const k = Math.min(w / im.width, h / im.height); x.drawImage(im, X + (w - im.width * k) / 2, Y + h - im.height * k, im.width * k, im.height * k); } catch (e) { x.strokeStyle = '#9c8791'; x.lineWidth = 3; x.setLineDash([10, 8]); x.strokeRect(X + 4, Y + 4, w - 8, h - 8); x.setLineDash([]); x.fillStyle = '#9c8791'; x.textAlign = 'center'; x.font = `600 ${h > 200 ? 30 : 17}px "Be Vietnam Pro",sans-serif`; x.fillText('Chờ tranh', X + w / 2, Y + h / 2 + 6); } };
   await pic(A.heroId(heroOf(s), rankOf(xpOf(s))), 50, 20, 290, 350);
   const t = (s, X, Y, f, c = '#f6ead3', al = 'left') => { x.font = f; x.fillStyle = c; x.textAlign = al; x.fillText(s, X, Y); };
-  t(s.name, 370, 150, '700 92px "Grenze Gotisch",serif'); t(S.cls.name + ', IELTS Reading Adventure', 372, 205, '500 32px "Be Vietnam Pro",sans-serif', '#cdb6b0');
-  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(xpOf(s)), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${xpOf(s)} XP, ${m}/${ORDER.length} boss đã nắm`, 525, 304, '600 34px "Be Vietnam Pro",sans-serif');
-  for (const [i, b] of W.bosses.entries()) { const y = 440 + i * 88, r = s.rec[b.id]; x.fillStyle = i % 2 ? '#2c1522' : '#381b2b'; x.fillRect(40, y - 44, 1000, 84); await pic('boss/' + b.id, 50, y - 42, 100, 80); if (!r) { x.fillStyle = 'rgba(44,21,34,.6)'; x.fillRect(50, y - 42, 100, 80); } t(b.name, 165, y - 4, '700 32px "Be Vietnam Pro",sans-serif', r ? '#f6ead3' : '#9c8791'); t(b.type, 165, y + 28, '500 23px "Be Vietnam Pro",sans-serif', '#9c8791'); t(r ? `${r.right}/${r.total}  ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh', 1010, y + 10, '700 32px "Be Vietnam Pro",sans-serif', r ? r.ok ? '#8fcf5a' : '#ff9a4d' : '#9c8791', 'right'); }
-  const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = 'ban-do-reading.png'; let dl = null; try { dl = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { }
+  const F = (z, w = 500) => `${w} ${z}px "Be Vietnam Pro",sans-serif`, cut = (v, n) => v.length > n ? v.slice(0, n - 1) + '…' : v;
+  t(s.name, 370, 150, '700 92px "Grenze Gotisch",serif'); t(`${S.cls.name}, ${S.course.name}`, 372, 205, F(32), '#cdb6b0');
+  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(xpOf(s)), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${xpOf(s)} XP trong game`, 525, 304, F(34, 600));
+  /* three kinds of facts, never mixed: what the student did alone, what the team did, how much they took part */
+  const head = (v, y, sub) => { t(v, 50, y, F(38, 700), '#ffd34d'); t(sub, 50, y + 36, F(24), '#cdb6b0'); }, ab = abilityOf(s).slice(0, 8), w = withTeam(s.id), notes = (s.tests || []).filter(z => z.note).slice(-2);
+  head('Năng lực cá nhân', 450, 'Chỉ gồm bài em làm riêng'); let y = 540; if (!ab.length) { t('Chưa có đánh giá riêng', 50, y, F(30, 600), '#9c8791'); y += 50; } ab.forEach(z => { t(cut(kindTag(z.k), 26), 50, y, F(28, 600)); t(z.t, 640, y, F(30, 700), '#8fcf5a'); t(z.src, 740, y, F(22), '#9c8791'); y += 46; }); notes.forEach(z => { t('“' + cut(z.note, 62) + '”', 50, y, F(24), '#cdb6b0'); y += 40; });
+  y = Math.max(y + 40, 900); head('Cùng đội', y, 'Kết quả chung của cả đội'); t(`${w.n} trận, ${w.win} lần thắng, đội phá ${w.broke} bẫy`, 50, y + 88, F(30, 600));
+  y += 170; head('Tham gia và khen thưởng', y, 'XP ghi việc tham gia, không phải band điểm'); linesOf(s, 3).forEach((z, i) => t(`${z.x > 0 ? '+' : ''}${z.x} XP, ${cut(z.w, 48)}`, 50, y + 88 + i * 42, F(26)));
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = 'the-reading.png'; let dl = null; try { dl = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { }
   try { if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } } catch (e) { toast('Chưa lưu được ảnh.'); }
 }
 
@@ -31,6 +36,14 @@ const stateOf = (b, who) => doneBy(b, who) ? 'done' : !isOpen(b.id) ? 'shut' : w
 const SAY = { done: 'Đã hạ', next: 'Tiếp theo', open: 'Đang mở', redo: 'Cần ôn', shut: 'Chưa mở' };
 const whyShut = b => { const w = waitsFor(b); return !inPlay(b.id) ? `Dạng này không có ở độ khó ${levelName()}.` : S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
 
+/* the lessons of a road stand as small lights between two islands */
+const roadLine = id => { const l = roadOf(id); return l.length ? `<p class="worth">Đường tới boss: đã qua ${l.filter(x => LEARN.passed(S.ways[id] || {}, x)).length}/${l.length} ải</p>` : ''; };
+function dotsOf(b, i) {
+  if (!inPlay(b.id) || !isOpen(b.id) && !S.beaten[b.id]) return ''; const l = roadOf(b.id), a = W.bosses[i - 1], from = a ? [a.x, a.y] : ISLE.home, pts = [from, ...(a && W.route[b.id] || []), [b.x, b.y]], seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1])), all = seg.reduce((x, y) => x + y, 0), pad = Math.min(all * .28, 74);
+  const at = d => { let k = 0; while (k < seg.length - 1 && d > seg[k]) d -= seg[k++]; const t = d / (seg[k] || 1); return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; }, cur = LEARN.next(b.id, S.ways[b.id] || {});
+  return l.map((x, k) => { const p = at(pad + (all - 2 * pad) * (l.length > 1 ? k / (l.length - 1) : .5)), s = stateAt(b.id, x); return `<button class="rdot s-${s} ${x === cur ? 'cur' : ''} ${x === G ? 'gate' : ''}" style="left:${mpx(p[0])};top:${mpx(p[1])}" data-a="todot:${b.id}:${x}" title="${x === G ? 'Thủ vệ' : SK(x).vi}" aria-label="Ải ${k + 1}, ${x === G ? 'Thủ vệ' : SK(x).vi}, ${STN[s]}"></button>`; }).join('');
+}
+
 function path(who) {
   const last = Math.max(...W.bosses.map((b, i) => ['done', 'next'].includes(stateOf(b, who)) ? i : 0));
   return W.bosses.map((b, i) => { const p = i && W.route[b.id]; if (!p || i > last) return ''; const a = W.bosses[i - 1], d = 'M' + [[a.x, a.y], ...p, [b.x, b.y]].map(q => q.join(' ')).join('L'); return `<path class="pg" d="${d}"/><path class="pf" d="${d}"/>`; }).join('');
@@ -40,10 +53,10 @@ function path(who) {
 function card(who) {
   if (cam.b) {
     const b = boss(cam.b), s = stateOf(b, who), w = W.weapons[b.w], r = who && who.rec[b.id], ok = S.cls.st.filter(x => (x.rec[b.id] || {}).ok).length;
-    const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn('travel:' + b.id, s === 'done' ? 'Đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
-    return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p><p class="worth">Hạ được: tối đa ${worth(b.id, S.level)} XP</p>${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
+    const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn(s === 'done' ? 'go:route:' + b.id : 'travel:' + b.id, s === 'done' ? 'Ôn và đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
+    return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p>${who ? '' : roadLine(b.id)}${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
       ${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}
-      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok}/${S.cls.st.length} em đã nắm.`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}<div class="row">${btn('seeuse:' + b.id, 'Sửa bài')}${btn('other:' + b.id, 'Đổi bài đọc')}${btn('sheets:' + b.id, 'In bài')}</div></div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
+      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok ? `${ok}/${S.cls.st.length} em từng làm riêng đạt.` : ''}`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}<div class="row">${btn('seeuse:' + b.id, 'Sửa bài')}${btn('other:' + b.id, 'Đổi bài đọc')}${btn('sheets:' + b.id, 'In bài')}</div></div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
   }
   const l = inZone(cam.z);
   return `<h3>${zoneName(cam.z)}</h3><p>Đã hạ ${l.filter(b => doneBy(b, who)).length}/${l.length} boss</p><div class="zl">${l.map(b => { const s = stateOf(b, who); return btn('node:' + b.id, `<b>${b.type.split(',')[0]}</b><small>${b.name}</small><span class="chip ${s}">${SAY[s]}</span>`); }).join('')}</div><div class="row">${btn('wide', 'Toàn bản đồ')}</div>`;
@@ -76,13 +89,13 @@ Object.assign(V, {
     const at = !who && S.at && boss(S.at) || { x: ISLE.home[0], y: ISLE.home[1] }, dx = !who && S.at ? 52 : 0;
     const world = `${lay ? LAYERS.filter(a => a.depth === 1).map(layer).join('') : A.pic('map/painting', 'ml', 'inset:0;width:1280px;height:720px')}
       ${lay ? '' : W.zones.filter(z => !zoneOpen(z.id) || seen && !inZone(z.id).some(b => seen[b.id])).map(z => A.img('fog-' + z.id, 'fog ' + (zoneOpen(z.id) ? 'lift' : ''), `style="left:${mpx(z.fog[0])};top:${mpx(z.fog[1])};width:${mpx(z.fog[2])}"`)).join('')}
-      <svg class="route" viewBox="0 0 1672 941" aria-hidden="true">${path(who)}</svg>${W.zones.map(plaque).join('')}${W.lords.map(node).join('')}${W.bosses.map(node).join('')}
+      <svg class="route" viewBox="0 0 1672 941" aria-hidden="true">${path(who)}</svg>${who ? '' : W.bosses.map(dotsOf).join('')}${W.zones.map(plaque).join('')}${W.lords.map(node).join('')}${W.bosses.map(node).join('')}
       <button class="node hallnode" style="left:${mpx(ISLE.hall[0])};top:${mpx(ISLE.hall[1])}" data-a="go:hall"><b>Sảnh luyện tập</b></button><div class="token" style="left:${mpx(at.x - dx)};top:${mpx(at.y)}">${who ? heroImg(who, 74) : guide(64)}</div>`;
     const back = LAYERS.filter(a => a.depth < 1), front = LAYERS.filter(a => a.depth > 1);
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
-      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) })}<div id="mcard"></div>
+      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) + (S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '') })}<div id="mcard"></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
-        : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${quickBtn()}`}</div></div>`;
+        : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
   }
 });
 
@@ -96,6 +109,7 @@ after.map = () => {
 /* teacher actions */
 Object.assign(D, {
   node(id) { if (walking) return; cam.b = cam.b === id ? null : id; if (!cam.b) return D.wide(); paintCam(); },
+  todot(id, x) { pickN[id] = x; enter('route', id); },
   zone(z) { if (walking) return; cam.b = null; cam.z = z; paintCam(); },
   wide() { cam.b = cam.z = null; paintCam(); },
   unlock(id) { S.open[id] = true; save(); draw(); },
@@ -106,7 +120,7 @@ Object.assign(D, {
     if (i >= 0 && j > i && W.bosses.slice(i + 1, j + 1).every(x => W.route[x.id])) W.bosses.slice(i + 1, j + 1).forEach(x => pts.push(...W.route[x.id], [x.x, x.y]));
     else pts = [[((from || { x: ISLE.home[0] }).x + b.x) / 2, Math.min((from || { y: ISLE.home[1] }).y, b.y) - 70], [b.x, b.y]];
     S.at = id; walking = true; paintCam();
-    const end = () => { walking = false; cam = {}; if (S.view === 'map') enter('unlock', id); };
+    const end = () => { walking = false; cam = {}; if (S.view === 'map') enter('route', id); };
     pts = [[parseFloat(tk.style.left) / MK, parseFloat(tk.style.top) / MK], ...pts.slice(0, -1), [b.x - 52, b.y]];
     const len = pts.map((p, k) => k ? Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0), all = len.reduce((x, y) => x + y, 0) || 1, ms = Math.min(S.quick ? 600 : 1900, 700 + all * 1.6); let run = 0;
     tk.animate(pts.map((p, k) => ({ left: mpx(p[0]), top: mpx(p[1]), offset: Math.min(1, (run += len[k]) / all) })), { duration: ms, easing: 'ease-in-out', fill: 'forwards' });

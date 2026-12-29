@@ -78,7 +78,7 @@
   const optsOf = (g, q, secs) => KINDS[g.t].own ? q.o || {} : g.t === 'tfng' ? g.yn || /^(YES|NO)$/.test(q.a) ? YN : TF : g.info ? Object.fromEntries(Object.keys(secs || {}).map(k => [k, k])) : g.options || {};
   const need = s => { const m = /(ONE|TWO|THREE|FOUR|1|2|3|4)\b/i.exec(s || ''); return m ? { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 }[m[1].toUpperCase()] || +m[1] : 0; };
   /* A NOT GIVEN has no sentence that proves it, and the main idea of a paragraph need not stand in one: a missing or free quote does not keep these two out of a fight */
-  const unproved = (g, q) => g.t === 'headings' || q.a === 'NOT GIVEN';
+  const unproved = (g, q) => g.t === 'headings' || q.a === 'NOT GIVEN' || q.et === 'missing' || q.et === 'synthesis';
   /* the sentence that shares most words with a statement, shown beside a NOT GIVEN without a quote of its own */
   const closest = (paras, s) => { const w = bag(s); let best = '', top = 0; paras.forEach(p => sentences(p).forEach(x => { const y = bag(x); let n = 0; w.forEach(k => y.has(k) && n++); if (n > top) { top = n; best = x; } })); return best; };
   /* what is wrong with a question; hard: it is not played until it is corrected */
@@ -88,6 +88,7 @@
     if (!str(q.a)) add('Chưa có đáp án', true);
     else if (K.gap) { if (!all.some(p => locate(p, q.a, true))) add('Đáp án không có trong bài', true); const n = need(g.limit); if (n && words(q.a) > n + (/number/i.test(g.limit) ? 1 : 0)) add('Đáp án dài hơn giới hạn từ'); }
     else { const a = String(q.a).split(','); if (a.some(k => !keys.includes(k))) add('Đáp án không nằm trong các lựa chọn', true); if (K.many ? a.length < 2 : a.length > 1) add(K.many ? 'Cần ít nhất hai đáp án' : 'Chỉ được một đáp án', true); if (keys.length <= a.length) add('Cần thêm lựa chọn', true); if (Object.values(optsOf(g, q, secs)).some(x => !str(x))) add('Có lựa chọn còn trống', true); }
+    if (q.et === 'missing' && g.t === 'tfng' && !str(q.lack)) add('Chưa ghi dữ kiện nào còn thiếu'); if (q.et === 'synthesis' && !str(q.why) && !str(q.sum)) add('Chưa ghi ý chính hoặc cách các ý nối nhau'); if (list(q.hl).some(x => str(x) && here.reduce((n, p) => n + (flat(p).t.split(flat(x).t).length - 1), 0) > 1)) add('Câu dẫn chứng xuất hiện nhiều lần trong đoạn');
     const hl = list(q.hl).filter(x => str(x)); if (!hl.length || hl.some(x => !here.some(p => locate(p, x)))) add(unproved(g, q) ? 'Chưa có câu trong bài để đối chiếu' : 'Câu dẫn chứng không có trong đoạn', !unproved(g, q));
     else if (K.gap && str(q.a) && !hl.some(x => locate(x, q.a, true)) && !here.some(p => hl.some(x => { const y = locate(p, x); return y && locate(around([p], y), q.a, true); }))) add('Câu dẫn chứng không chứa đáp án');
     return out;
@@ -106,7 +107,7 @@
         if (!playable(g, q, secs)) { no[i + 1] = str(q.a); return; }
         const some = list(q.sec).filter(k => secs[k]), ks = some.length ? some : Object.keys(secs), here = ks.flatMap(k => secs[k]), quoted = list(q.hl).map(x => here.map(p => locate(p, x)).find(Boolean)).filter(Boolean), hl = quoted.length || q.a !== 'NOT GIVEN' ? quoted : [closest(here, q.q)].filter(Boolean), keys = Object.keys(optsOf(g, q, secs)), right = String(q.a).split(',');
         no[i + 1] = '{' + questions.length + '}';
-        questions.push({ ...q, t: g.t, g: gi, no: String(questions.length + 1), sec: ks, hl, all: !!g.info || !some.length, limit: K.gap ? g.limit || 'ONE WORD ONLY' : K.many ? `Chọn ${right.length} đáp án` : '', room: q.room || K.room,
+        questions.push({ ...q, t: g.t, g: gi, no: str(q.no) || String(questions.length + 1), sec: ks, hl, all: !!g.info || !some.length, limit: K.gap ? g.limit || 'ONE WORD ONLY' : K.many ? `Chọn ${right.length} đáp án` : '', room: q.room || K.room,
           para: (q.para || []).filter(x => x && x[0] && x[1]), traps: (q.traps || []).filter(x => x && x[0] && x[1]), ev: q.ev || hl.map((x, k) => `“${x}”`).join(' '),
           spots: list(q.spots).flatMap(x => here.map(p => locate(p, x))).filter(Boolean), cut: list(q.cut).filter(k => keys.includes(k) && !right.includes(k)) });
       });
@@ -118,6 +119,20 @@
     const focus = {}; Object.keys(secs).forEach(k => { const own = list((raw.focus || {})[k]).map(x => secs[k].map(p => locate(p, x)).find(Boolean)).filter(Boolean); focus[k] = own.length ? own : [...new Set(questions.filter(q => q.sec.includes(k)).flatMap(q => q.hl))].filter(x => secs[k].some(p => p.includes(x))); if (!focus[k].length && questions.some(q => q.t === 'headings' && q.sec.includes(k))) focus[k] = sentences(secs[k][0]).slice(0, 1); });
     const mine = (raw.quests || []).filter(goodQuest);
     return { groups, passage: secs, focus, questions, quests: mine.length >= 4 ? mine : [...mine, ...quests], tent, paper: title, needRate: .8, prepMin: 10 };
+  }
+  /* ---------- marking. Nothing a student wrote is shortened, corrected or guessed at ----------
+     fits: a word typed for a gap against the accepted words and the limit of the question. A hyphenated word counts as one; a number counts as a number where the limit allows one */
+  const LIMITS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 }, tidy = v => String(v || '').normalize('NFC').replace(/[’‘`]/g, "'").replace(/[–—−]/g, '-').replace(/\s+/g, ' ').replace(/^[\s"'.,;:!?]+|[\s".,;:!?]+$/g, '').toLowerCase();
+  function limitOf(text) { const t = String(text || '').toUpperCase(), n = (t.match(/ONE|TWO|THREE|FOUR|\d/) || [])[0]; return { words: /WORD/.test(t) ? LIMITS[n] || +n || 0 : /NUMBER/.test(t) ? 0 : LIMITS[n] || +n || 99, number: /NUMBER/.test(t) }; }
+  function fits(value, accepted, limit) {
+    const v = tidy(value), l = limitOf(limit); if (!v) return { ok: false, why: 'Chưa có đáp án' }; const parts = v.split(' '), num = parts.filter(x => /^[£$€]?\d[\d.,:/%]*(?:st|nd|rd|th|s)?$/.test(x)).length, w = parts.length - num;
+    if (l.number ? w > l.words || num > 1 : parts.length > l.words) return { ok: false, why: 'Quá số từ cho phép' }; return list(accepted).some(a => tidy(a) === v) ? { ok: true } : { ok: false, why: 'Khác đáp án' };
+  }
+  /* one answer of a question of a built pack. Several options: the exact set, in any order; too many, too few or the same one twice is refused */
+  function grade(p, q, value) {
+    const K = KINDS[kindOf(p, q)]; if (K.gap) return fits(value, [q.a, ...(q.also || [])], q.limit || p.limit || 'NO MORE THAN THREE WORDS AND/OR A NUMBER'); const keys = Object.keys(options(p, q)), got = String(value || '').split(/\s*[,;/+]\s*|\s+(?:and|và)\s+/i).map(x => x.trim()).filter(Boolean).map(x => keys.find(k => k.toLowerCase() === x.toLowerCase()) || x), right = String(q.a).split(',').map(x => x.trim());
+    if (!got.length) return { ok: false, why: 'Chưa có đáp án' }; const odd = got.find(x => !keys.includes(x)); if (odd) return { ok: false, why: `Không có lựa chọn ${odd}` }; if (new Set(got).size < got.length) return { ok: false, why: 'Có lựa chọn bị trùng' };
+    if (got.length !== right.length) return { ok: false, why: got.length > right.length ? 'Thừa lựa chọn' : 'Thiếu lựa chọn' }; return right.every(x => got.includes(x)) ? { ok: true } : { ok: false, why: 'Khác đáp án' };
   }
   /* options of a question of a built pack; the two older packs keep their headings on the pack itself */
   const options = (p, q) => q.t && p.groups ? optsOf(p.groups[q.g], q, p.passage) : p.headings || {};
@@ -278,6 +293,6 @@ Reply with only one JSON object: {"title":"...","secs":{"A":["paragraph"],"B":["
   /* taking a question out keeps the board in step: its gap is filled in, the later ones move up */
   function drop(g, i) { const n = i + 1, a = str(g.questions[i].a); g.questions.splice(i, 1); if (g.board) g.board = cells(g.board, s => String(s).replace(/\{(\d+)\}/g, (_, k) => +k === n ? a : +k > n ? `{${k - 1}}` : `{${k}}`)); }
 
-  const api = { KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, hasQuestions, byKind, askPlan, takePlan, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
+  const api = { fits, grade, limitOf, KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, hasQuestions, byKind, askPlan, takePlan, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
   if (typeof module !== 'undefined') module.exports = api; root.READ = api;
 })(typeof window === 'undefined' ? globalThis : window);

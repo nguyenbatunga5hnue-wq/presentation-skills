@@ -13,7 +13,7 @@ Object.assign(V, {
 function setLevel(k) {
   const keep = Object.fromEntries(LV_KEYS.map(x => [x, S[x]])), old = S.lv[k];
   /* what a class had done before it ever chose a difficulty counts for the first one it chooses */
-  if (S.level) { S.lv = { ...S.lv, [S.level]: keep }; Object.assign(S, { beaten: {}, open: {}, use: {}, at: undefined, seen: undefined, ways: {} }, old); S.run = {}; S.arms = {}; }
+  if (S.level) { S.lv = { ...S.lv, [S.level]: keep }; Object.assign(S, { beaten: {}, open: {}, use: {}, at: undefined, seen: undefined, ways: {} }, old); S.run = {}; S.last = null; }
   S.level = k; desk.rid = null;
 }
 Object.assign(D, {

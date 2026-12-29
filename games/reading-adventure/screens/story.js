@@ -21,21 +21,22 @@ const STORY = {
     { bg: A.scene(A.has('scene/heroes') ? 'heroes' : 'hall'), in: `<h1>${esc(S.cls.name)}</h1>${crowd(S.cls.st)}`, snd: 'win', last: btn('leafend', 'Lên đường', 'go') }
   ],
   end() {
-    const all = kindsIn(), foe = all[all.length - 1], types = typesIn(), top = S.level === 7, up = NEXT_LEVEL[S.level], sum = k => S.cls.st.reduce((a, s) => a + (s[k] || 0), 0);
-    const best = [...S.cls.st].sort((a, b) => xpOf(b) - xpOf(a)).slice(0, 3), hold = types.map(b => ({ b, n: S.cls.st.filter(s => (s.rec[b.id] || {}).ok).length })), solo = hold.some(x => x.n), weak = [...hold].sort((a, b) => a.n - b.n).slice(0, 3);
+    const all = kindsIn(), foe = all[all.length - 1], types = typesIn(), top = S.level === 7, up = NEXT_LEVEL[S.level], sum = () => S.cls.st.reduce((a, s) => a + xpOf(s), 0);
+    const best = [...S.cls.st].sort((a, b) => xpOf(b) - xpOf(a)).slice(0, 3), weak = weakList().filter(x => x.bad).slice(0, 3);
     return [
       { bg: top ? backdrop('ending-1', A.scene('cathedral')) : scene(foe.id), in: (top && A.has('intro/ending-1') ? '' : `<div class="fallen">${A.boss(foe.id, 420, 'defeat')}</div>`) + say(`${foe.name} đã gục.`, top ? 'Không còn đáp án nào bị giấu nữa.' : `Bóng tối của độ khó ${levelName()} đã tan.`), snd: 'fall' },
       { bg: backdrop('ending-2', A.scene('library')), in: `<div class="gang won">${types.map((b, i) => `<span style="--i:${i}">${A.weapon(b.w)}<b>${b.tag}</b></span>`).join('')}</div>` + say('Những trang sách bay về kệ.', `${esc(S.cls.name)} đã vượt qua ${types.length} dạng câu hỏi.`), snd: 'unlock' },
       { bg: A.scene(A.has('scene/victory') ? 'victory' : 'hall'), in: `<h1>${esc(S.cls.name)} phá đảo!</h1>${crowd(S.cls.st, 'ranks')}`, snd: 'win' },
       { bg: A.scene(A.has('scene/victory') ? 'victory' : 'hall'), in: `<h1>Bảng vàng</h1><div class="gold3"><div class="panel"><h3>Nhiều kinh nghiệm nhất</h3><div class="top3">${best.map(s => `<div>${A.liveHero(heroOf(s), 104, rankOf(xpOf(s)), 'cheer')}<b>${esc(short(s.name))}</b><small>Rank ${rankOf(xpOf(s))}, ${xpOf(s)} XP</small></div>`).join('')}</div></div>
-        <div class="panel"><h3>Cả lớp</h3><p><b>${all.length}</b> boss đã hạ</p><p><b>${sum('xp')}</b> XP</p>${sum('dmg') ? `<p><b>${sum('dmg')}</b> sát thương</p>` : ''}</div>
-        <div class="panel"><h3>Nên ôn thêm</h3>${solo ? weak.map(x => `<p class="wk">${A.thumb(x.b.id)}<span>${x.b.tag}<small>${x.n}/${S.cls.st.length} em đã nắm</small></span></p>`).join('') : '<p class="none">Đánh trận cá nhân để biết từng em nắm dạng nào.</p>'}</div></div>`, snd: 'loot',
+        <div class="panel"><h3>Cả lớp</h3><p><b>${all.length}</b> boss đã hạ</p><p><b>${sum()}</b> XP</p></div>
+        <div class="panel"><h3>Nên ôn thêm</h3>${weak.map(x => `<p class="wk">${monPic(x.sk)}<span>${SK(x.sk).vi}<small>sai ${x.bad}/${x.n} lượt đội</small></span></p>`).join('') || '<p class="none">Chưa thấy bẫy nào lớp hay vướng.</p>'}</div></div>`, snd: 'loot',
       last: btn('go:heroes', 'Sảnh anh hùng') + btn('leafend', 'Về bản đồ', up ? '' : 'go') + (up ? btn('upward', `Lên độ khó ${RD.LEVELS[up][0]}`, 'go') : '') }
     ];
   }
 };
 /* what a question went like in the fight: the share of the class, or of the teams, that missed it */
-const missed = (b, r) => b.mode === 'solo' ? r.wrong.length / (b.present.length || 1) : r.res.filter(x => !(x.s && x.t && x.f)).length / (r.res.length || 1);
+const counted = (b, r) => b.teams.map((_, k) => k).filter(k => b.law !== 2 || howOf(r, k) !== 'free'), missN = (b, r) => counted(b, r).filter(k => !(r.res[k].s && r.res[k].t && r.res[k].f)).length;
+const missed = (b, r) => missN(b, r) / (counted(b, r).length || 1);
 /* the way to do each kind of question, said by the class before it is shown */
 const WAYS = {
   sau: ['Đọc câu, đoán loại từ cần điền', 'Gạch keyword, nghĩ sẵn paraphrase', 'Scan tìm đoạn có keyword', 'Lấy đúng từ trong bài, đúng số từ cho phép'],
@@ -68,10 +69,10 @@ Object.assign(V, {
   },
   /* the last page of a fight: the class says the steps before they are shown, and looks again at what it missed most */
   recap() {
-    const { b, p } = cur(), id = b.boss, steps = waySteps(id), l = b.rec.map((r, i) => ({ r, q: p.questions[i], i })).filter(x => x.q && x.r.done && !x.r.skip).map(x => ({ ...x, m: missed(b, x.r) })).filter(x => x.m > 0).sort((x, y) => y.m - x.m).slice(0, 2);
+    const { b, p } = cur(), id = b.boss, steps = waySteps(id), l0 = b.rec.map((r, i) => ({ r, q: p.questions[i], i })).filter(x => x.q && x.r.done && !x.r.skip).map(x => ({ ...x, m: missed(b, x.r) })), bad = l0.filter(x => x.m > 0).sort((x, y) => y.m - x.m || x.i - y.i).slice(0, 2), l = bad.length ? bad : l0.filter(x => (x.r.help || []).length).slice(0, 2);
     const ans = q => { const k = RD.options(p, q); return Object.keys(k).length ? rightKeys(q).map(x => k[x] === x ? x : `${x}. ${k[x]}`).join(', ') : q.a; };
     return `${scene(id)}${bar('Chốt bài', { back: 'go:result', label: 'Kết quả' })}<div class="recap"><div class="panel"><h3>${isLord(boss(id)) ? 'Làm cả một bài đọc thế nào?' : `Các bước làm ${boss(id).tag}?`}</h3><div class="flips">${steps.map((t, i) => opened[i] ? `<div class="flip on"><i>${i + 1}</i><b>${t}</b></div>` : btn('flip:' + i, `<i>${i + 1}</i><b>?</b>`, 'flip', `aria-label="Mở bước ${i + 1}"`)).join('')}</div></div>
-      <div class="panel"><h3>${l.length ? b.mode === 'solo' ? 'Câu nhiều em sai nhất' : 'Câu nhiều đội sai nhất' : 'Cả lớp đúng hết!'}</h3>${l.map(({ q, i, m, r }) => `<div class="miss"><p><i>Câu ${i + 1}, ${b.mode === 'solo' ? `${r.wrong.length} em` : `${Math.round(m * b.teams.length)} đội`} sai</i>${q.q ? esc(q.q) : `Đoạn ${[].concat(q.sec).join(', ')}`}</p>${q.ev ? `<p class="ev"><small>${q.a === 'NOT GIVEN' ? 'Gần nhất trong bài' : 'Dẫn chứng'}</small>${esc(q.ev)}</p>` : ''}<p><small>Đáp án</small><b>${esc(ans(q))}</b></p>${q.para && q.para.length ? `<p><small>Paraphrase</small>${esc(q.para[0][0])} = ${esc(q.para[0][1])}</p>` : ''}</div>`).join('') || `<div class="yay">${A.liveHero({ sp: 0, c: 0 }, 200, 'A', 'cheer')}</div>`}</div></div>
+      <div class="panel"><h3>${bad.length ? 'Câu nhiều đội sai nhất' : l.length ? 'Đúng hết. Xem lại câu đã cần gợi ý' : 'Cả lớp đúng hết!'}</h3>${l.map(({ q, i, m, r }) => `<div class="miss"><p><i>Câu ${i + 1}${m ? `, ${missN(b, r)}/${counted(b, r).length} đội sai` : ''}</i>${q.q ? esc(q.q) : `Đoạn ${[].concat(q.sec).join(', ')}`}</p>${q.ev ? `<p class="ev"><small>${q.a === 'NOT GIVEN' ? 'Gần nhất trong bài' : 'Dẫn chứng'}</small>${esc(q.ev)}</p>` : ''}<p><small>Đáp án</small><b>${esc(ans(q))}</b></p>${q.para && q.para.length ? `<p><small>Paraphrase</small>${esc(q.para[0][0])} = ${esc(q.para[0][1])}</p>` : ''}</div>`).join('') || `<div class="yay">${A.liveHero({ sp: 0, c: 0 }, 200, 'A', 'cheer')}</div>`}</div></div>
       <div class="foot">${Object.keys(opened).length < steps.length ? btn('flip:all', 'Mở hết các bước') : ''}${btn('probe', b.probe && b.probe.saved ? 'Xem bài tự làm' : 'Tự làm đoạn mới')}${btn('leave', home().label, 'go')}</div>`;
   }
 });

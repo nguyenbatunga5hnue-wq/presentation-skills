@@ -1,10 +1,10 @@
 /* Clicks, keys, fitting the stage to the screen. Loaded last. */
-document.addEventListener('click', e => { const q = $('#stage').getBoundingClientRect(); $('#view').style.setProperty('--ox', (e.clientX - q.left) / q.width * 100 + '%'); $('#view').style.setProperty('--oy', (e.clientY - q.top) / q.height * 100 + '%'); const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const [k, ...a] = t.dataset.a.split(':'); if (!D[k]) return; if (!['strike', 'start', 'reveal', 'ans', 'side', 'nextside', 'who', 'power', 'late', 'final', 'open', 'jump', 'next', 'finish', 'travel', 'head'].includes(k)) SFX.tap(); D[k](...a); });
-document.addEventListener('input', e => { const k = e.target.dataset.ans; if (k !== undefined) D.typed(k, e.target.value); });
+document.addEventListener('click', e => { const q = $('#stage').getBoundingClientRect(); $('#view').style.setProperty('--ox', (e.clientX - q.left) / q.width * 100 + '%'); $('#view').style.setProperty('--oy', (e.clientY - q.top) / q.height * 100 + '%'); if (TV) return; const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const [k, ...a] = t.dataset.a.split(':'); if (!D[k]) return; if (!['strike', 'start', 'reveal', 'ans', 'side', 'nextside', 'who', 'power', 'late', 'final', 'open', 'jump', 'next', 'finish', 'travel', 'head', 'lk', 'llock', 'ldone', 'lmark', 'lopen', 'gate', 'rise', 'wall', 'lgroup', 'xpgive', 'dopen'].includes(k)) SFX.tap(); D[k](...a); });
+document.addEventListener('input', e => { const l = e.target.dataset.les; if (l) { const [p, k] = l.split(':'), r = runOf().r; if (r) { r[p].ans[k] = e.target.value; save(); } return; } const k = e.target.dataset.ans; if (k !== undefined) D.typed(k, e.target.value); });
 document.addEventListener('keydown', e => {
   /* Enter goes to the next team's answer; the teacher opens the answer with the button */
   if (e.key === 'Enter' && e.target.classList.contains('ansin')) { const a = [...document.querySelectorAll('.ansin')], n = a[a.indexOf(e.target) + 1]; return n ? n.focus() : e.target.blur(); }
-  if (e.target.closest('input,textarea') || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase();
+  if (e.target.closest('input,textarea') || e.ctrlKey || e.metaKey) return; if (TV) return; const k = e.key.toLowerCase();
   if (k === 'escape' && ov) return D.close(); if (k === 'escape' && S.view === 'map') return D.wide(); if (!ov && k === 'f') return D.full(); if (!ov && k === 'm' && S.view !== 'battle') return D.go('map'); if (S.view === 'story' && !ov && [' ', 'arrowright', 'arrowleft'].includes(k)) { e.preventDefault(); return D.leaf(k === 'arrowleft' ? -1 : 1); } if (S.view !== 'battle' || ov) return;
   const m = { ' ': 'pp', arrowleft: 'L', arrowright: 'R', g: 'explain', z: 'undo' }[k]; if (!m) return; e.preventDefault();
   m === 'L' ? D.jump(S.battle.i - 1) : m === 'R' ? D.jump(S.battle.i + 1) : D[m]();
@@ -12,4 +12,4 @@ document.addEventListener('keydown', e => {
 function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${k}) translate(-50%,-50%)`; }
 addEventListener('resize', fit);
 fit();
-draw();
+TV ? CAST.boot() : draw();

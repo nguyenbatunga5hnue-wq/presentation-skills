@@ -17,6 +17,9 @@ const G = {
   diagram: { name: 'Sơ đồ', where: 'Câu hỏi diagram, cạnh bài đọc; số và nhãn do game đặt lên', w: 1536, h: 1024, alpha: false },
   vfx: { name: 'Hiệu ứng chiêu', where: 'Trận đấu, khi trúng đòn và khi boss đánh', w: 1536, h: 768, alpha: true },
   prop: { name: 'Đồ vật', where: 'Đường tới boss', w: 1024, h: 1024, alpha: true },
+  monster: { name: 'Quái kỹ năng', where: 'Các ải trên đường tới boss, Bách khoa', w: 640, h: 640, alpha: true },
+  guard: { name: 'Thủ vệ', where: 'Ải cuối trước boss', w: 1024, h: 1024, alpha: true },
+  tool: { name: 'Vũ khí chiến lược', where: 'Sổ chiến lược, lúc mở vũ khí', w: 640, h: 640, alpha: true },
   part: { name: 'Bộ phận nhân vật', where: 'Boss và anh hùng cử động từng phần, xem rig.js và puppet.js', w: 512, h: 512, alpha: true },
   bonus: { name: 'Bonus', where: 'Trận đấu, khi tặng và khi dùng bonus', w: 512, h: 512, alpha: true }
 };
@@ -125,6 +128,12 @@ add('intro/shrine', 'Đền khai mở vũ khí', 'ruined gothic shrine with an e
 
 [['tent', 'Lều học', 'small red canvas tent with a lantern and open books'], ['chest', 'Rương đóng', 'closed wooden treasure chest with iron bands'], ['chest-open', 'Rương mở', 'same chest as prop/chest, open, golden light inside']
 ].forEach(([k, t, d]) => add('prop/' + k, t, d));
+
+/* the upgrade: 24 skill monsters (content/curriculum.js), the guardian of each zone, the strategy weapon of each route */
+const C = typeof window !== 'undefined' && window.CURR || (typeof require !== 'undefined' ? require('./content/curriculum.js') : null);
+Object.entries(C.skills).forEach(([k, m]) => add('monster/' + k.toLowerCase(), m.name, `small chibi monster, the animal and trick of "${m.name}"`, { w: 640, h: 640, alpha: true, optional: true }));
+[['rung', 'Rừng Rậm'], ['dao', 'Đảo Sương Mù'], ['hang', 'Hang Đá'], ['vuc', 'Vực Sâu']].forEach(([k, t]) => add('guard/' + k, 'Thủ vệ ' + t, 'gate keeper of the zone', { w: 1024, h: 1024, alpha: true, optional: true }));
+Object.entries(C.routes).forEach(([k, r]) => add('tool/' + k.toLowerCase(), r.weapon, `strategy weapon "${r.weapon}"`, { w: 640, h: 640, alpha: true, optional: true }));
 
 window.ASSETS = { groups: G, list, ranks: RANK.map(r => r[0]), style: 'Original gothic-organic dark-cute 2D game art, like the attached reference picture: bold clean black ink outlines, angular cut-paper shapes, flat cel shading with light paper grain, occult diamond and single-eye motifs, restrained palette of charcoal, plum purple, blood red, moss green, bone and a little old gold. Menacing but cute. Same line weight and palette as the reference. Original design. No text, no letters, no watermark.' };
 if (typeof module !== 'undefined') module.exports = window.ASSETS;

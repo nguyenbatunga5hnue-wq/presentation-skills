@@ -3240,5 +3240,205 @@ window.ART_FILES = {
 "prop/chest-open.webp",
 768,
 768
+],
+"monster/m01": [
+"monster/m01.webp",
+630,
+640
+],
+"monster/m02": [
+"monster/m02.webp",
+519,
+640
+],
+"monster/m03": [
+"monster/m03.webp",
+421,
+640
+],
+"monster/m04": [
+"monster/m04.webp",
+468,
+640
+],
+"monster/m05": [
+"monster/m05.webp",
+578,
+640
+],
+"monster/m06": [
+"monster/m06.webp",
+445,
+640
+],
+"monster/m07": [
+"monster/m07.webp",
+531,
+640
+],
+"monster/m08": [
+"monster/m08.webp",
+590,
+640
+],
+"monster/m09": [
+"monster/m09.webp",
+640,
+639
+],
+"monster/m10": [
+"monster/m10.webp",
+640,
+555
+],
+"monster/m11": [
+"monster/m11.webp",
+511,
+640
+],
+"monster/m12": [
+"monster/m12.webp",
+640,
+582
+],
+"monster/m13": [
+"monster/m13.webp",
+640,
+587
+],
+"monster/m14": [
+"monster/m14.webp",
+640,
+590
+],
+"monster/m15": [
+"monster/m15.webp",
+640,
+631
+],
+"monster/m16": [
+"monster/m16.webp",
+507,
+640
+],
+"monster/m17": [
+"monster/m17.webp",
+584,
+640
+],
+"monster/m18": [
+"monster/m18.webp",
+590,
+640
+],
+"monster/m19": [
+"monster/m19.webp",
+640,
+631
+],
+"monster/m20": [
+"monster/m20.webp",
+532,
+640
+],
+"monster/m21": [
+"monster/m21.webp",
+615,
+640
+],
+"monster/m22": [
+"monster/m22.webp",
+503,
+640
+],
+"monster/m23": [
+"monster/m23.webp",
+578,
+640
+],
+"monster/m24": [
+"monster/m24.webp",
+626,
+640
+],
+"guard/rung": [
+"guard/rung.webp",
+911,
+1024
+],
+"guard/dao": [
+"guard/dao.webp",
+1007,
+1024
+],
+"guard/hang": [
+"guard/hang.webp",
+1017,
+1024
+],
+"guard/vuc": [
+"guard/vuc.webp",
+860,
+1024
+],
+"tool/sc": [
+"tool/sc.webp",
+551,
+640
+],
+"tool/sum": [
+"tool/sum.webp",
+640,
+533
+],
+"tool/note": [
+"tool/note.webp",
+484,
+640
+],
+"tool/flow": [
+"tool/flow.webp",
+604,
+640
+],
+"tool/dia": [
+"tool/dia.webp",
+401,
+640
+],
+"tool/sa": [
+"tool/sa.webp",
+529,
+640
+],
+"tool/tfng": [
+"tool/tfng.webp",
+420,
+640
+],
+"tool/ynng": [
+"tool/ynng.webp",
+629,
+640
+],
+"tool/mf": [
+"tool/mf.webp",
+550,
+640
+],
+"tool/mi": [
+"tool/mi.webp",
+252,
+640
+],
+"tool/mse": [
+"tool/mse.webp",
+640,
+638
+],
+"tool/mc1": [
+"tool/mc1.webp",
+525,
+640
 ]
 };

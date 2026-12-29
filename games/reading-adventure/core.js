@@ -22,11 +22,12 @@ function stockOf(id, lv = S.level) {
   if (!s) return built[key] = dress(id, P[boss(id).pack]);
   const first = at && stockOf(id, 0), quests = first ? first.quests : s.quests || ZONE(id).flatMap(b => stockOf(b.id, 0).quests); return built[key] = dress(id, Object.assign(RD.build(s, s.secs, { title: s.title, quests, tent: first ? first.tent : s.tent }), { sample: true }));
 }
-const ownOf = (id, rid, least = 3) => { const r = READS[rid], raw = r && !r.gone && r.packs[id]; if (!raw) return null; const k = rid + '~' + id, at = r.ts; if (!built[k] || built[k].at !== at) built[k] = dress(id, Object.assign(RD.build(raw, r.secs, { title: r.title, quests: stockOf(id).quests, tent: stockOf(id).tent }), { at, own: rid })); return built[k].questions.length >= least ? built[k] : null; };
+/* a set that is not published yet is played by the invented class only; a real class goes on with the version it had (screens/keep.js) */
+const ownOf = (id, rid, least = 3, any) => { const r = READS[rid]; let raw = r && !r.gone && r.packs[id], secs = r && r.secs; if (!raw) return null; if (raw.st && raw.st !== 'published' && !S.sand && !any) { if (!raw.live) return null; raw = raw.live; secs = raw.secs; } const k = rid + '~' + id + (raw === r.packs[id] ? '' : '~cu'), at = r.ts; if (!built[k] || built[k].at !== at) built[k] = dress(id, Object.assign(RD.build(raw, secs, { title: r.title, quests: stockOf(id).quests, tent: stockOf(id).tent }), { at, own: rid })); return built[k].questions.length >= least ? built[k] : null; };
 /* the reading chosen for this boss; without a choice, the newest one of the class's difficulty that has already been given to a class; 'stock' is a choice for the built-in one */
 const forLevel = id => S.level && Object.values(READS).filter(r => !r.gone && !r.draft && r.level === S.level && (r.given || {})[id]).sort((a, b) => b.ts - a.ts).map(r => ownOf(id, r.id)).find(Boolean);
 /* in a run of its own (S.trip, screens/trip.js) the run's reading is played */
-const packOf = id => { const t = S.trip && ownOf(id, S.trip, 1); if (t) return t; const u = (S.use || {})[id]; return ownOf(id, u) || (u !== 'stock' && forLevel(id)) || stockOf(id); };
+const packOf = id => { const t = S.trip && ownOf(id, S.trip, 1, true); if (t) return t; const u = (S.use || {})[id]; return ownOf(id, u) || (u !== 'stock' && forLevel(id)) || stockOf(id); };
 /* ---------- sound, synthesised ---------- */
 const SFX = (() => {
   let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
@@ -61,10 +62,10 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, probed: {}, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {}, ways: {}, sess: null, ledger: [], course: { id: 'k1', name: 'Khoá đang học', start: Date.now() }, past: [], legacy: [], seenSk: [], met: {}, sand: false });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, probed: {}, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {}, ways: {}, sess: null, ledger: [], course: { id: 'k1', name: 'Khoá đang học', start: Date.now() }, past: [], legacy: [], seenSk: [], met: {}, sand: false, last: null, days: [], tune: null, drill: null });
 const fresh = () => ({ v: 2, review: {}, mixes: [], show: 'one', attic: [], ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false, quick: false /* quick teaching, for every class */ });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.probed = x.probed || {}; x.level = x.level || null; x.review = x.review || {}; x.mixes = x.mixes || []; x.show = x.show || 'one'; x.attic = x.attic || []; x.met = x.met || {}; SAVE.liftClass(x, Date.now(), LIFT); x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.probed = x.probed || {}; x.level = x.level || null; x.review = x.review || {}; x.mixes = x.mixes || []; x.show = x.show || 'one'; x.attic = x.attic || []; { const f = freshClass('', []), full = c => { for (const k in f) if (c[k] === undefined && k !== 'seen' && k !== 'at') c[k] = SAVE.copy(f[k]); }; full(x); Object.values(x.shelf).forEach(full); } SAVE.liftClass(x, Date.now(), LIFT); x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 /* The save of this version has names of its own; the one from before the upgrade (v1) is only read, see save.js and docs/KHOI-PHUC.md. held: why nothing can be written here */
 const KEYS = { old: 'ielts-reading-adventure:v1', now: 'ielts-reading-adventure:v2', copy: 'ielts-reading-adventure:v1:goc' }, KEY = KEYS.now, DOCS = 'saves2/';
@@ -164,17 +165,18 @@ const setT = s => { T.left = s; T.full = s; T.run = false; T.off = false; frozen
 function paintT() {
   document.querySelectorAll('.clock').forEach(e => { const s = Math.max(0, Math.ceil(T.left)); e.textContent = T.off ? '–:––' : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; e.classList.toggle('zero', !T.off && s === 0); });
   document.querySelectorAll('.dial').forEach(e => e.style.setProperty('--p', T.off ? 0 : Math.min(1, T.left / (T.full || 60))));
-  document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen); $('#stage').classList.toggle('timeup', !T.off && T.left <= 0);
+  document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen); $('#stage').classList.toggle('timeup', !T.off && T.left <= 0); $('#stage').classList.toggle('think', S.view === 'battle' && !!S.battle && !!S.battle.cfg && S.battle.phase === 'ask' && !T.off && T.left > S.battle.cfg.secs - S.battle.cfg.think); if (window.CAST) CAST.clock();
 }
 setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);
 /* after[view] runs once the screen is on the page. A new screen opens from the point that was pressed. */
 const after = {}; let shown = '', introSeen = null;
 function draw() {
+  if (window.CAST) CAST.send(fx);
   if (S.battle && (S.battle.v !== 3 || S.battle.mode === 'solo')) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if (S.battle) { S.battle.rec.forEach(r => r.power = r.power || []); settled(S.battle); }
   if (['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) ? S.battle.trip || null : S.view === 'prep' && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
-  if (S.view === 'room') room = room || { n: 0 }; if (S.view === 'prep' && !(prep && prep.gate) && !hasWeapon(S.arg)) S.view = 'route'; if (S.view === 'prep' && !prep) openPrep();
+  if (['lesson', 'route', 'book', 'unlock', 'tent'].includes(S.view) && !boss(split2(S.arg)[0])) { S.view = 'map'; S.arg = null; } if (S.view === 'room') room = room || { n: 0 }; if (S.view === 'prep' && !(prep && prep.gate) && !hasWeapon(S.arg)) S.view = 'route'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : ''; if (guest || held && !heldAsked) $('#ov').innerHTML = guest ? guestBox() : heldBox();
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';

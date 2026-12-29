@@ -29,7 +29,7 @@ const zoneOpen = z => inZone(z).some(b => isOpen(b.id));
 /* done, next, open, redo (one student's map) or shut */
 const stateOf = (b, who) => doneBy(b, who) ? 'done' : !isOpen(b.id) ? 'shut' : who && who.rec[b.id] ? 'redo' : b === nextBoss(who) ? 'next' : 'open';
 const SAY = { done: 'Đã hạ', next: 'Tiếp theo', open: 'Đang mở', redo: 'Cần ôn', shut: 'Chưa mở' };
-const whyShut = b => { const w = waitsFor(b); return S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
+const whyShut = b => { const w = waitsFor(b); return !inPlay(b.id) ? `Dạng này không có ở độ khó ${levelName()}.` : S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
 
 function path(who) {
   const last = Math.max(...W.bosses.map((b, i) => ['done', 'next'].includes(stateOf(b, who)) ? i : 0));
@@ -72,7 +72,7 @@ Object.assign(V, {
       const s = stateOf(b, who), news = seen && seen[b.id] !== (s === 'done' ? 'd' : s === 'shut' ? undefined : 'o') && s !== 'shut' ? (s === 'done' ? 'won' : 'fresh') : '';
       return `<button class="node ${s} ${isLord(b) ? 'lord' : ''} ${b.label || ''} ${news}" style="left:${mpx(b.x)};top:${mpx(b.y)}" data-a="node:${b.id}" aria-label="${esc(b.type)}, ${b.name}, ${SAY[s]}">${isLord(b) ? '' : A.img('u-ring', 'ring')}${isLord(b) && !lay ? '' : A.thumb(b.id)}${s === 'shut' || news === 'fresh' ? A.lock : ''}${s === 'done' ? '<span class="tick"><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></span>' : ''}${s === 'redo' ? '<span class="chip redo">Cần ôn</span>' : ''}<b>${b.tag || b.name}</b></button>`;
     };
-    const plaque = z => { const l = inZone(z.id), k = l.filter(b => doneBy(b, who)).length, p = ISLE.plaque[z.id]; return p ? `<button class="zone ${zoneOpen(z.id) ? '' : 'shut'}" style="left:${mpx(p[0])};top:${mpx(p[1])}" data-a="zone:${z.id}">${z.name}<em>${k}/${l.length}</em></button>` : ''; };
+    const plaque = z => { const l = inZone(z.id).filter(b => inPlay(b.id)), k = l.filter(b => doneBy(b, who)).length, p = ISLE.plaque[z.id]; return p ? `<button class="zone ${zoneOpen(z.id) ? '' : 'shut'}" style="left:${mpx(p[0])};top:${mpx(p[1])}" data-a="zone:${z.id}">${z.name}${l.length ? `<em>${k}/${l.length}</em>` : ''}</button>` : ''; };
     const at = !who && S.at && boss(S.at) || { x: ISLE.home[0], y: ISLE.home[1] }, dx = !who && S.at ? 52 : 0;
     const world = `${lay ? LAYERS.filter(a => a.depth === 1).map(layer).join('') : A.pic('map/painting', 'ml', 'inset:0;width:1280px;height:720px')}
       ${lay ? '' : W.zones.filter(z => !zoneOpen(z.id) || seen && !inZone(z.id).some(b => seen[b.id])).map(z => A.img('fog-' + z.id, 'fog ' + (zoneOpen(z.id) ? 'lift' : ''), `style="left:${mpx(z.fog[0])};top:${mpx(z.fog[1])};width:${mpx(z.fog[2])}"`)).join('')}
@@ -80,7 +80,7 @@ Object.assign(V, {
       <button class="node hallnode" style="left:${mpx(ISLE.hall[0])};top:${mpx(ISLE.hall[1])}" data-a="go:hall"><b>Sảnh luyện tập</b></button><div class="token" style="left:${mpx(at.x - dx)};top:${mpx(at.y)}">${who ? heroImg(who, 74) : guide(64)}</div>`;
     const back = LAYERS.filter(a => a.depth < 1), front = LAYERS.filter(a => a.depth > 1);
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
-      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map' })}<div id="mcard"></div>
+      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) })}<div id="mcard"></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(m)}</span><div class="wr"><b>${nx ? `${m}/${nx[1]} boss để lên rank ${nx[0]}` : 'Rank cao nhất'}</b><div class="xp"><i style="width:${nx ? m / nx[1] * 100 : 100}%"></i></div><small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
         : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : '<b>Đã hạ hết các chặng đang có bài.</b>'}`}</div></div>`;
   }

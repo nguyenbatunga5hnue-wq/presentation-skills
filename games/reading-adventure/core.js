@@ -20,7 +20,9 @@ function stockOf(id) {
   const quests = s.quests || ZONE(id).flatMap(b => stockOf(b.id).quests); return built[id] = dress(id, Object.assign(RD.build(s, s.secs, { title: s.title, quests, tent: s.tent }), { sample: true }));
 }
 const ownOf = (id, rid) => { const r = READS[rid], raw = r && !r.gone && r.packs[id]; if (!raw) return null; const k = rid + '~' + id, at = r.ts; if (!built[k] || built[k].at !== at) built[k] = dress(id, Object.assign(RD.build(raw, r.secs, { title: r.title, quests: stockOf(id).quests, tent: stockOf(id).tent }), { at, own: rid })); return built[k].questions.length >= 3 ? built[k] : null; };
-const packOf = id => ownOf(id, (S.use || {})[id]) || stockOf(id);
+/* the reading chosen for this boss; without a choice, the newest one of the class's difficulty that has already been given to a class; 'stock' is a choice for the built-in one */
+const forLevel = id => S.level && Object.values(READS).filter(r => !r.gone && !r.draft && r.level === S.level && (r.given || {})[id]).sort((a, b) => b.ts - a.ts).map(r => ownOf(id, r.id)).find(Boolean);
+const packOf = id => { const u = (S.use || {})[id]; return ownOf(id, u) || (u !== 'stock' && forLevel(id)) || stockOf(id); };
 /* ---------- sound, synthesised ---------- */
 const SFX = (() => {
   let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
@@ -55,10 +57,10 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null, level: null, lv: {} });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
@@ -94,11 +96,13 @@ const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), g
 /* where the class stands. S.open: true = opened by the teacher, false = kept locked by the teacher, unset = follows the order.
    A type boss opens once every earlier boss that has a reading is beaten; a lord opens once its zone is cleared. */
 const isLord = b => W.lords.includes(b);
-const waitsFor = b => isLord(b) ? (b.id === 'final' ? W.lords.filter(x => x !== b) : W.bosses.filter(x => x.zone === b.zone)).filter(x => !S.beaten[x.id]) : W.bosses.slice(0, W.bosses.indexOf(b)).filter(x => x.pack && !S.beaten[x.id]);
-const isOpen = id => { const b = boss(id); return S.beaten[id] || (S.open[id] ?? !!((b.pack || isLord(b)) && !waitsFor(b).length)); };
+/* the difficulty decides which bosses are met; the teacher can still open any of them by hand */
+const inPlay = id => RD.inLevel(id, S.level), levelName = () => (RD.LEVELS[S.level] || ['Chọn độ khó'])[0];
+const waitsFor = b => (isLord(b) ? (b.id === 'final' ? W.lords.filter(x => x !== b) : W.bosses.filter(x => x.zone === b.zone)) : W.bosses.slice(0, W.bosses.indexOf(b)).filter(x => x.pack)).filter(x => inPlay(x.id) && !S.beaten[x.id]);
+const isOpen = id => { const b = boss(id); return S.beaten[id] || (S.open[id] ?? !!((b.pack || isLord(b)) && inPlay(id) && !waitsFor(b).length)); };
 /* the order of play: the bosses of a zone, then its lord; the final boss comes last */
 const ORDER = W.zones.flatMap(z => [...W.bosses.filter(b => b.zone === z.id), ...W.lords.filter(b => b.zone === z.id)]);
-const nextBoss = s => ORDER.find(b => b.pack && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
+const nextBoss = s => ORDER.find(b => b.pack && inPlay(b.id) && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
 
 /* ---------- frame: the same top bar on every screen outside a battle ---------- */
 const ICON = { reads: 'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5', map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
@@ -130,7 +134,7 @@ function draw() {
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
-const enter = (view, id) => { if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = null; go(view, id); };
+const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'tent' || view === 'room') room = { n: 0 }; if (view === 'prep') prep = null; if (view === 'unlock') introSeen = null; go(view, id); };
 
 /* teacher actions */
 Object.assign(D, {

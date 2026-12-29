@@ -14,9 +14,16 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `screens/*.js` | One file per screen, each adding to `V`, `O` and `D` |
 | `start.js` | Clicks, keys, fitting to the screen |
 | `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html`. `css/tv.css` comes last: sizes for a TV or projector with a class of 20 to 30 |
+| `lib/` | pdf.js 3.11.174 (Apache 2.0, licence beside it), loaded only when a PDF is opened |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
 
+## Difficulty
+
+The class chooses Dễ, Vừa or Khó before the map (`screens/level.js`, `LEVELS` and `inLevel` in `readings.js`). It decides which bosses, that is which kinds of question, are in play, and the band Claude writes for. Beaten bosses and chosen readings are kept apart per difficulty in `S.lv`. The built-in readings are the same at every difficulty; a teacher's own reading is used when its `level` is the class's.
+
 ## Readings
+
+`screens/import.js` opens a PDF or Markdown file (button or drop). `passages` in `readings.js` finds the passages of a test or book with their question numbers and answer key, and the teacher picks one. Claude separates the text from the questions (`askText`) and copies the questions as they are, up to 13, of any kind (`askKeep`); the pack is marked `whole` and can be moved to any boss. Without Claude only the text is split. Pages without a text layer are sent as pictures, at most 12, which needs `sample: { images: true }` in the artifact's declaration.
 
 The teacher's own readings live in `screens/reading.js` (menu "Bài đọc"): paste a text, pick bosses, level and number of questions, let Claude write, then check and correct. The page calls Claude through the artifact's `sample` capability, only on a press and never again by itself; each boss takes two calls, the questions first and the side questions after, and the questions are kept even if the second fails. "Soạn ở nơi khác" gives the same prompt to copy and a box for the answer, for when the page cannot call Claude.
 
@@ -52,7 +59,7 @@ After the marking the right answers land first, then the boss strikes back by it
 
 In the team modes the right answers strike one team after another, each hero with the move of its animal (`skills` in `world.js`, `MOVE` in `anim.js`); in the solo mode the class leaps in together. "The show" in `battle.js` only acts out what `rules.js` has already worked out, so the teacher can skip it at any moment.
 
-A team (or the class) with no hearts left is knocked out and stands up at the next question with one heart. Missing that question puts it out of the fight. The teacher can bring it back with a chosen number of hearts (`revive` on the question's record); teams that are out do not weigh on the others.
+In solo every student has hearts of their own, 3, or 5 from ten questions on, and the boss strikes every student who was wrong. In the other modes the team has the hearts. With no hearts left a student or team is taken down by tentacles (`takedown` in `battle.js`; `scene/takedown`, `prop/tentacle-front`, `prop/tentacle-back`) and stands up at the next question with one heart. Missing that one puts them out. The teacher can bring back one, or all, with a chosen number of hearts (`revive` on the question's record). Teams that are out do not weigh on the others; a student who is out counts as wrong until revived. The class loses at once only when everybody is out.
 
 `screens/battle.js` opens with the steps of one question; `rules.js` opens with the rule for the boss's HP. At 0:00 the game only rings and offers a button.
 
@@ -84,4 +91,4 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.

@@ -19,7 +19,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
   const url = `http://127.0.0.1:${web.address().port}/index.html`; await pg.goto(url); await pg.waitForTimeout(300);
   const ev = (f, a) => pg.evaluate(f, a), click = a => pg.click(`[data-a="${a}"]`), shot = async n => { if (out) { await pg.waitForTimeout(650); await pg.screenshot({ path: path.join(out, n + '.png') }); } const o = await ev(() => [...document.querySelectorAll('.foot button,.top button,.readin .row button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.right > 1281 || r.bottom > 721 || r.left < 0); }).length); assert.equal(o, 0, n + ': outside the screen'); };
   const field = (f, v) => pg.fill(`[data-rf="${f}"]`, v);
-  await ev(() => D.go('map')); await click('go:reads'); await shot('reads-0'); assert.equal(await ev(() => document.querySelectorAll('.urow').length), 15);
+  await ev(() => D.go('map')); await click('diff:7'); await click('go:reads'); await shot('reads-0'); assert.equal(await ev(() => document.querySelectorAll('.urow').length), 15);
   await click('newread'); assert(await ev(() => document.querySelector('[data-a=ai]').disabled));
   await field('text', await ev(() => 'Sleeping <i>rough</i>\n\n' + Object.entries(SAMPLES.coc.secs).map(([k, p]) => k + '  ' + p[0]).join('\n\n'))); assert.equal(await ev(() => document.querySelector('#rtitle').value), 'Sleeping <i>rough</i>'); assert.equal(await ev(() => Object.keys(READS[S.arg].secs).join('')), 'ABC');
   await ev(() => { desk.picks = []; draw(); }); await click('pickboss:coc'); await click('rlevel:7'); await shot('read-1'); await click('ai'); await pg.waitForFunction(() => desk.job && !desk.job.on); await shot('read-2');

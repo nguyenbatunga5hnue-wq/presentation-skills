@@ -62,3 +62,10 @@
 .tw p{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;font-size:30px;animation:fade .4s 2.1s both}.tw p .flag{width:auto;height:auto;padding:4px 16px;font:700 32px/1 var(--head)}.tw small{font-size:20px;color:var(--bone);animation:fade .4s 2.3s both}.tw .lose{font-size:22px}.tw .lose span{color:#ff9aa4}
 .take .hero:before,.take .pup:before{display:none}
 @media (prefers-reduced-motion:reduce){.take .art,.grab,.prey,.tw>*,.take .scene{animation:none}}
+/* ---------- choosing the difficulty ---------- */
+.lvs{position:absolute;inset:0;background:rgba(18,6,14,.55)}.lvg{position:absolute;inset:92px 34px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.lvc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 18px 16px;text-align:center;border-width:14px;font-size:18px;color:var(--bone)}.lvc h2{font-size:58px;line-height:1;color:var(--lc,#b8ff8f)}.lvc.l5{--lc:var(--gold)}.lvc.l7{--lc:#ff5a6a}.lvc.on{outline:5px solid var(--gold);outline-offset:-4px;border-radius:18px}
+.lvb{height:196px;display:grid;place-items:end center}.lvc p{font-size:23px;font-weight:800;color:#fff}.lvc ul{list-style:none;padding:0;margin:0;font-weight:600}.lvt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}.lvt span{font-size:16px;font-weight:700;background:rgba(0,0,0,.42);border-radius:8px;padding:3px 9px}.lvc em{margin-top:auto;font-style:normal;font-weight:700;color:var(--dim)}
+/* ---------- a reading from a file ---------- */
+.fileb{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}#fsay{font-weight:700;color:var(--gold);font-size:17px}.jrow select{font:700 16px var(--body);padding:3px 6px;border-radius:8px;border:2px solid var(--ink);background:var(--panel2);color:var(--bone);max-width:210px}
+.partsl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:480px;width:820px}.partsl button{display:grid;gap:3px;text-align:left}.partsl small{font-weight:600;color:var(--dim)}

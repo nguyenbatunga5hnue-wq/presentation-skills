@@ -45,3 +45,15 @@ test('a diagram with a picture: every question of the board has a pin on it', ()
   const g0 = global.window; global.window = {}; const list = require('./assets.js').list; global.window = g0; let n = 0;
   Object.values(SAMPLES).forEach(s => (s.groups || []).forEach(g => { if (!g.board || !g.board.pic) return; n++; const a = list[g.board.pic]; assert(a); g.questions.forEach(q => { assert.equal(q.pin.length, 4); q.pin.forEach((v, i) => assert(v > 0 && v < (i % 2 ? a.h : a.w))); }); }));
   assert.equal(n, 1); });
+
+test('a file: Markdown becomes plain text, and every passage is found with its numbers and its answers', () => {
+  const book = [1, 2].map(t => `# Test ${t}\n\n${[1, 2].map(p => `| **READING PASSAGE** | **${p}** |\n| --- | --- |\n\n_You should spend about 20 minutes on_ **Questions ${p * 13 - 12}-${p * 13},** _which are based on Reading Passage ${p} below._\n\nText ${t}${p} ![](data:image/png;base64,AA==)\n\nTest ${t}\n\n**1** The end ______ of it`).join('\n\n')}\n\nWRITING\n\nTask`).join('\n\n') + '\n\n# Answer keys\n\n## TEST 1\n\n` 1 ` one\n\n## TEST 2\n\n1 two';
+  const t = R.plainMd(book); assert(!/[*|`#]|base64/.test(t)); assert(t.includes('______')); const l = R.passages(t);
+  assert.deepEqual(l.map(p => [p.label, p.from, p.to]), [['Test 1, Passage 1', 1, 13], ['Test 1, Passage 2', 14, 26], ['Test 2, Passage 1', 1, 13], ['Test 2, Passage 2', 14, 26]]);
+  assert(l[1].text.includes('Text 12') && l[1].text.includes('The end') && !l[1].text.includes('Task') && !l[1].text.includes('Text 21')); assert(l[1].key.includes('one') && !l[1].key.includes('two')); assert(l[3].key.includes('two'));
+  assert.equal(R.passages('Just a text.\nQuestions 1-13').length, 1); assert.deepEqual(R.passages(''), []); });
+test('questions from a file keep their own kinds, whatever the boss', () => {
+  const secs = { A: ['Bees dance to show where food is. They live in hives.'] }, q = { q: 'x', sec: 'A', hl: 'Bees dance to show where food is' };
+  const raw = R.take({ groups: [{ t: 'sentence', questions: [{ ...q, q: 'Bees ______', a: 'dance' }] }, { t: 'tfng', questions: [{ ...q, a: 'NG' }] }, { t: 'other', questions: [q] }] }, secs, null); assert.deepEqual(raw.groups.map(g => g.t), ['sentence', 'tfng']); assert.equal(raw.groups[1].questions[0].a, 'NOT GIVEN'); assert.equal(R.build(raw, secs).questions.length, 2);
+  assert.deepEqual(R.takeText({ title: 'T', secs: { a: 'one', B: ['two', ''], 9: 'x' } }), { title: 'T', secs: { A: ['one'], B: ['two'] } }); });
+test('the difficulty decides the kinds of question', () => { const at = l => ['sau', 'coc', 'muc', 'kynhong', 'bachtuoc', 'rung', 'dao', 'vuc', 'final'].filter(b => R.inLevel(b, l)); assert.deepEqual(at(4), ['sau', 'coc', 'muc', 'rung']); assert.deepEqual(at(5), ['sau', 'coc', 'muc', 'kynhong', 'rung', 'dao']); assert.equal(at(7).length, 9); assert.equal(at(null).length, 9); });

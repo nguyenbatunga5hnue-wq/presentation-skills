@@ -1125,6 +1125,11 @@ window.ART_FILES = {
 1672,
 941
 ],
+"scene/heroes": [
+"scene/heroes.webp",
+1672,
+941
+],
 "scene/library": [
 "scene/library.webp",
 1672,

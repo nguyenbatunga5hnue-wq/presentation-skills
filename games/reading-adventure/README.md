@@ -1,5 +1,7 @@
 # IELTS Reading Adventure (trial)
 
+The upgrade of 30 December 2026 follows the ReadingAdventure specification: [progress, decisions and evidence](docs/TIEN-DO.md), [restoring and going back](docs/KHOI-PHUC.md) (both in Vietnamese). Where an older section below differs from "The road and the new rules", the new rules hold.
+
 A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS and JavaScript, no build step: open `index.html`.
 
 | File | Holds |
@@ -10,6 +12,11 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `content/samples-easy.js`, `content/samples-hard.js` | `SAMPLES_BY[4]`, `[5]`, `[7]`: the sample readings of one difficulty, used before the ones above. Safe to commit |
 | `readings.js` | The ten kinds of question: how a pasted reading is split, the prompts for the AI, the checks on what comes back, and `build`, which turns a raw pack into the pack a fight is played with. No page code, tested by `node --test` |
 | `rules.js` | Damage, hearts, bonuses, results. No page code, tested by `node --test` |
+| `learn.js` | The road: nodes, guardian, weapon pieces, verdicts, the ledger of experience, weak skills. No page code |
+| `save.js` | Moving the old save, backup files, checks before switching. No page code |
+| `exam.js` | A paper kept as it is: questions, limits, key, what is missing. No page code |
+| `content/curriculum.js`, `content/spells.js` | 24 monsters and which road each stands on; roles, boss spells, tools, revival tasks |
+| `content/lessons-4.js`, `-5`, `-7`, `content/gates.js` | The lessons, extra texts and guardian tests. All drafts by Claude |
 | `content/sounds.js` | Which recording plays at which moment, how loud, and what still has none |
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |
 | `screens/*.js` | One file per screen, each adding to `V`, `O` and `D` |
@@ -17,6 +24,16 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `style.css`, `css/*.css` | Base look, then one file per part of the game, loaded in the order in `index.html`. `css/tv.css` comes last: sizes for a TV or projector with a class of 20 to 30 |
 | `lib/` | pdf.js 3.11.174 (Apache 2.0, licence beside it), loaded only when a PDF is opened |
 | `assets.js`, `art/files.js`, `art.js`, `anim.js` | Pictures, see below |
+
+## The road and the new rules
+
+Each boss has a road (`screens/route.js`): lessons, a guardian, then the boss. A lesson has five steps: meet, try, analyse, counterattack, close. A passed node gives a piece of the weapon; the guardian passes from 70% of the team answers, a boss from 80%, or from 70% with at most ten points from attack bonuses. `match` in `rules.js` works out a fight under these rules (`law: 2`), `screens/guard.js` plays it; a fight begun under the older rules still opens. There are no fights of single students any more.
+
+Experience is a ledger (`S.ledger`): one entry per intention, the first win of a node only, undone by an opposite entry. `tune()` gives the settings a teacher may change.
+
+Content has a state (`S.review`): draft, reviewed, published. A real class plays only what is published; the practice class (`sand: true`) plays drafts too and is kept apart from every real class. `screens/cast.js` is the TV window (`#tv`): it shows what the class may see and takes no presses.
+
+The save is `ielts-reading-adventure:v2` and `saves2/` in the account. Everything from before the upgrade is read, never written. Two windows cannot both write (`WIN`, `LOCK` in `core.js`).
 
 ## Difficulty
 
@@ -33,7 +50,7 @@ There are two ways in, both on the screen "Bài đọc":
 
 The teacher's own readings live in `screens/reading.js` (menu "Bài đọc"): paste a text, pick bosses, level and number of questions, let Claude write, then check and correct. The page calls Claude through the artifact's `sample` capability, only on a press and never again by itself; each boss takes two calls, the questions first and the side questions after, and the questions are kept even if the second fails. "Soạn ở nơi khác" gives the same prompt to copy and a box for the answer, for when the page cannot call Claude.
 
-A reading is `{ id, title, text, secs, level, packs: { boss: raw pack }, ts }`, kept in the browser and as its own document `saves/r-...` in `db`. `S.use = { boss: reading id }` says what each class plays; `packOf(id)` gives that pack, or the built-in one when there is none or fewer than three of its questions can be played. The first change to a built-in reading makes a copy of the teacher's own. A fight keeps the pack it began with (`S.pack`).
+A reading is `{ id, title, text, secs, level, packs: { boss: raw pack }, ts }`, kept in the browser and as its own document `saves2/r-...` in `db`. `S.use = { boss: reading id }` says what each class plays; `packOf(id)` gives that pack, or the built-in one when there is none or fewer than three of its questions can be played. The first change to a built-in reading makes a copy of the teacher's own. A fight keeps the pack it began with (`S.pack`).
 
 A raw pack is `{ groups: [{ t, options, board, limit, info, yn, questions }], quests, focus }`; the top of `readings.js` explains it. In every question `sec` is the paragraph and `hl` the exact words that prove the answer. A NOT GIVEN and a heading are also played without such words (`unproved`), because no sentence need prove them; a NOT GIVEN then shows the nearest sentence. Nothing the AI returns is trusted: `take` drops unknown fields and looks every quote up in the passage, `faults` lists what is wrong with a question, and a question with a hard fault is never played.
 
@@ -41,7 +58,7 @@ Lords mix the kinds of their zone and the final boss mixes them all (`MIX` in `r
 
 To change a built-in reading, edit its file: `samples.js`, `lords.js` and the `samples-*` files use the raw shape plus `title`, `secs` and `tent` (the optional lesson).
 
-Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
+Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves2/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 
 ## Classes and teams
 
@@ -116,6 +133,6 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke-class-round.js` for the steps of a team question, quick teaching, "Tự làm" and the printed passage, `node smoke-story.js` for the opening, the endings, the recap and several classes kept in a stand-in for the account, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+All commands and what each covers are in [docs/TIEN-DO.md](docs/TIEN-DO.md). The browser checks take a folder for pictures, or `-`, and can run side by side.
 
 Speed: `anim.js` measures the screen. A crowd (more than 9 figures) is painted in turns, nothing is painted behind the reading sheet or the take-down, and a slow computer gets more turns, smaller canvases and no glows (`.slow` on `<html>`). Reading text never goes below 20 to 22px (`LEAST` in `screens/battle.js`); a longer reading scrolls.

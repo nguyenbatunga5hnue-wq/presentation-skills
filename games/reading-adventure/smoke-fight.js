@@ -1,5 +1,5 @@
 /* What can go wrong during a fight or a lesson, one part per case of the acceptance table.
-   Usage: node smoke-fight.js [folder|-] [part ...]   parts: tv lessontv vs roles absent rise hand clock skip change tools */
+   Usage: node smoke-fight.js [folder|-] [part ...]   parts: tv lessontv vs roles absent rise hand clock skip change tools recap */
 const lib = require('./smoke-lib'), assert = require('assert'), only = process.argv.slice(3);
 const setup = async ({ ev }, n = 25, lv = 5) => { await ev(([n, lv]) => { sandbox(lv); S.cls.st = S.cls.st.slice(0, n); S.squads = null; splitTeams(Math.round(n / 5), 'even'); D.go('map'); S.open.kynhong = true; S.ways.kynhong = { n: Object.fromEntries(CURR.nodesOf('kynhong').map(x => [x, { s: 'ok' }])), gate: { s: 'ok', tries: 1, used: [] } }; save(); }, [n, lv]); };
 const boss = async ({ ev }, mode = 'team', n = 5, plan = null) => ev(([mode, n, plan]) => { prep = null; go('prep', 'kynhong'); prep.mode = mode; const p = { ...packOf('kynhong') }; p.questions = p.questions.slice(0, n); begin2({ id: 'kynhong', kind: 'boss', mode, pack: p }); S.pack = { ...p, quests: [], tent: null }; if (plan) S.battle.plan = plan; save(); draw(); }, [mode, n, plan]);
@@ -33,6 +33,15 @@ const PARTS = {
     }
     /* one screen: the teacher is told that the hint becomes everybody's */
     await ev(() => D.showmode('one')); await boss(h, 'versus', 4); assert(await ev(() => { S.battle.items[0] = ['torch', 'lens']; D.open(); D.tools(0); return /trợ giúp chung/.test(document.querySelector('#ov').innerText) && [...document.querySelectorAll('#ov [data-a^="tool:"]')].every(b => b.dataset.a.endsWith(':1')); }));
+  },
+  async recap(h) { /* P1-10: won, lost, a question left out, nobody wrong, teams level */
+    const { ev, look, click } = h; await setup(h); const text = () => ev(() => document.querySelector('#view').innerText);
+    const play = async (mode, rows, skip) => { await boss(h, mode, rows.length); await ev(() => { S.battle.cfg.dodge = 0; S.battle.plan = []; S.battle.sp = Object.fromEntries(S.battle.teams.map((_, k) => [k, 0])); /* the same animal, so talents do not separate equal teams */ }); for (let i = 0; i < rows.length; i++) { if (skip === i) await ev(() => { D.skip(); }); else await turn(h, rows[i]); if (i < rows.length - 1) await ev(j => { if (S.battle.i < j) D.next(); }, i + 1); } await end(h); await ev(() => S.view !== 'result' && D.go('result')); const res = await text(); await click('commit'); await click('go:recap'); const flips = await ev(() => document.querySelectorAll('div.flip').length); assert.equal(flips, 0, 'nothing is turned over by itself'); await click('flip:0'); assert.equal(await ev(() => document.querySelectorAll('div.flip').length), 1); return [res, await text()]; }, all = [1, 1, 1, 1, 1], no = [0, 0, 0, 0, 0];
+    let [r, c] = await play('team', [all, all, all, all]); await look('recap-clean'); assert(/20\/20/.test(r) && /Hạ được boss/.test(r)); assert(/không.*sai|đúng hết/i.test(c), c); await ev(() => D.leave());
+    [r, c] = await play('team', [all, no, no, no]); await look('recap-lost'); assert(/đứng vững/.test(r) && /5\/20/.test(r) && /Còn thiếu 11/.test(r), r); await ev(() => D.leave()); console.log('  after a loss:', await ev(() => S.view));
+    [r, c] = await play('team', [all, all, all, [1, 1, 1, 1, 0], all], 1); await look('recap-skip'); assert(/19\/20/.test(r), r); await ev(() => D.leave());
+    await ev(() => { Math.random = () => .99; }); /* no lucky blows, so equal answers are level */
+    [r] = await play('versus', [all, all, all, [1, 1, 0, 0, 0], all]); assert(/Đồng hạng nhất/.test(r), r.slice(-260) + await ev(() => JSON.stringify(S.battle.sp))); await ev(() => D.leave());
   },
   async roles(h) { /* P0-18: a sealed fighter and swapped parts, a reload in the middle, back to normal afterwards */
     const { ev, look, pg } = h; await setup(h); const spells = await ev(() => Object.entries(SPELL.spells).map(([k, s]) => [k, s.name, !!s.swap])); await boss(h, 'team', 4, spells.filter(s => s[2]).slice(0, 2).map((s, n) => ({ i: n, k: n, s: s[0] }))); await look('role-spell');

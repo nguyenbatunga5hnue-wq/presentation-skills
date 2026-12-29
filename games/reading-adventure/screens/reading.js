@@ -1,18 +1,18 @@
 /* The teacher's own readings: the list, one reading (paste, pick the bosses, let the AI write), and the questions to check and correct.
    READS (core.js) holds { id, title, text, secs, level, packs: { boss: raw pack }, ts }; a deleted one stays as { id, gone, ts } so that other machines hear of it.
-   Each is kept in the browser and as one document, saves/<id>, in the artifact's db. S.use = { boss: reading } says what a class plays. */
-const RKEY = 'ielts-reading-adventure:readings:v1', own = () => Object.values(READS).filter(r => !r.gone && !r.draft).sort((a, b) => b.ts - a.ts);
-try { Object.assign(READS, JSON.parse(localStorage.getItem(RKEY)) || {}); } catch (e) { }
+   Each is kept in the browser and as one document, saves2/<id>, in the artifact's db. The readings from before the upgrade (saves/<id>, RKEY1) are only read. S.use = { boss: reading } says what a class plays. */
+const RKEY1 = 'ielts-reading-adventure:readings:v1', RKEY = 'ielts-reading-adventure:readings:v2', own = () => Object.values(READS).filter(r => !r.gone && !r.draft).sort((a, b) => b.ts - a.ts);
+try { Object.assign(READS, JSON.parse(localStorage.getItem(RKEY) || localStorage.getItem(RKEY1)) || {}); } catch (e) { }
 let desk = { rid: null, picks: [], n: 8, sel: null, job: null }, rsaveT, rwriting = false; const rdirty = new Set();
 const keepReads = () => { try { localStorage.setItem(RKEY, JSON.stringify(Object.fromEntries(Object.entries(READS).filter(x => !x[1].draft)))); } catch (e) { toast('Máy này hết chỗ lưu. Hãy xoá bớt bài đọc cũ.'); } };
-async function pushReads() { if (!db || rwriting) return; rwriting = true; while (rdirty.size && db) { const id = [...rdirty][0]; rdirty.delete(id); try { await db.doc('saves/' + id).set({ json: JSON.stringify(READS[id]), ts: READS[id].ts }); } catch (e) { rdirty.add(id); toast('Chưa lưu được bài đọc vào tài khoản. Bài vẫn được giữ trên máy này.'); break; } } rwriting = false; }
+async function pushReads() { if (!db || rwriting) return; rwriting = true; while (rdirty.size && db) { const id = [...rdirty][0]; rdirty.delete(id); try { await db.doc(DOCS + id).set({ json: JSON.stringify(READS[id]), ts: READS[id].ts }); } catch (e) { rdirty.add(id); toast('Chưa lưu được bài đọc vào tài khoản. Bài vẫn được giữ trên máy này.'); break; } } rwriting = false; }
 function saveRead(r) { delete r.draft; r.ts = Math.max(Date.now(), (r.ts || 0) + 1); rdirty.add(r.id); clearTimeout(rsaveT); rsaveT = setTimeout(() => { keepReads(); pushReads(); }, 700); }
 addEventListener('pagehide', () => { if (rdirty.size) keepReads(); });
 /* called by core.js once the account's storage answers: the newer copy of each reading wins */
 async function syncReads() {
   try {
-    const snap = await db.collection('saves').get(), there = {};
-    snap.docs.forEach(d => { try { const x = d.data(), r = JSON.parse(x.json); if (!r || typeof r.id !== 'string' || !/^r-/.test(r.id)) return; there[r.id] = 1; if (!READS[r.id] || READS[r.id].ts < r.ts) READS[r.id] = r; else if (READS[r.id].ts > r.ts) rdirty.add(r.id); } catch (e) { } });
+    const [snap, old] = await Promise.all(['saves2', 'saves'].map(c => db.collection(c).get())), there = {};
+    [...snap.docs, ...old.docs].forEach((d, i) => { const isOld = i >= snap.docs.length; try { const x = d.data(), r = JSON.parse(x.json); if (!r || typeof r.id !== 'string' || !/^r-/.test(r.id)) return; if (!isOld) there[r.id] = 1; if (!READS[r.id] || READS[r.id].ts < r.ts) READS[r.id] = r; else if (!isOld && READS[r.id].ts > r.ts) rdirty.add(r.id); } catch (e) { } });
     if (!(snap.metadata && snap.metadata.fromCache)) Object.values(READS).forEach(r => !there[r.id] && !r.draft && rdirty.add(r.id));
     keepReads(); pushReads(); if (S.view !== 'battle' && !(document.activeElement && document.activeElement.dataset.rf)) draw();
   } catch (e) { }

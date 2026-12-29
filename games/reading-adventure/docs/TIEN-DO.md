@@ -1,0 +1,133 @@
+# Nâng cấp theo bộ ReadingAdventure: tiến độ và bằng chứng
+
+Nguồn yêu cầu: `00-START.md` và các tệp đi kèm trong ReadingAdventure-ClaudeCode.zip. Nhánh: `claude/project-thread-x968zk`.
+Cập nhật: 30/12/2026, giờ Việt Nam. Tất cả kết quả dưới đây là **mô phỏng bằng máy với lớp giả lập**. Chưa có tiết dạy thật nào.
+
+## Trạng thái
+
+- Năm mốc đã viết xong và chạy trong game hiện tại, dùng tiếp HTML/CSS/JavaScript, không thêm bước build.
+- Bản demo đang dùng và dữ liệu `saves/*` của nó **chưa bị đụng tới**. Chưa có dữ liệu thật nào được chuyển.
+- Mọi bài mới ở trạng thái **bản nháp**: chỉ mở được trong Lớp chơi thử cho đến khi người dạy duyệt và xuất bản.
+
+## Bản đồ yêu cầu và mô-đun
+
+| Yêu cầu | Mô-đun thật | Giữ / đổi / thêm | Kiểm tra |
+|---|---|---|---|
+| Chuyển save cũ, sao lưu, phục hồi | `save.js`, `core.js`, `screens/record.js` | Thêm. Save v1 chỉ được đọc | `save.test.js`, `smoke-data.js` |
+| Đường đi: ải, thủ vệ, boss, mảnh vũ khí | `learn.js`, `content/curriculum.js`, `screens/route.js` | Thêm, thay màn 4 quái cũ | `learn.test.js`, `smoke-road.js` |
+| Bài học năm bước | `screens/route.js`, `content/lessons-4/5/7.js` | Thêm | `content.test.js`, `smoke-every.js` |
+| Đề thủ vệ | `content/gates.js` | Thêm | `content.test.js` |
+| Luật trận mới | `rules.js` (`match`), `screens/guard.js` | Thêm cạnh luật cũ. Trận dở kiểu cũ vẫn mở được | `match.test.js`, `rules.test.js`, `smoke-fight.js` |
+| Vai trò, phép boss, đồ dùng | `content/spells.js`, `screens/guard.js` | Thêm | `smoke-fight.js` |
+| XP, sổ thưởng, hoàn tác | `learn.js` (sổ cái), `screens/record.js` | Đổi cách phát XP, giữ XP cũ | `learn.test.js`, `smoke-data.js` |
+| Màn TV riêng | `screens/cast.js` | Thêm | `smoke-fight.js tv lessontv tools` |
+| Sảnh năm khu, Bách khoa, kỹ năng yếu, thẻ phụ huynh | `screens/hall.js`, `screens/wiki.js`, `screens/record.js` | Đổi, giữ sảnh anh hùng và bộ sưu tập | `smoke-data.js hall profile` |
+| Quản lý nội dung: nháp, đã xem, xuất bản, phiên bản | `screens/content.js`, `screens/keep.js` | Thêm | `smoke-paper.js states` |
+| Bài đọc cũ | `screens/reading.js` | Sao sang tên mới, bản cũ chỉ được đọc | `smoke-data.js account` |
+| Nhập đề giữ nguyên | `exam.js`, `screens/keep.js`, `screens/import.js` | Thêm, giữ hai đường nhập cũ | `exam.test.js`, `smoke-paper.js` |
+| Chuỗi chặng từ một bài đọc | `screens/trip.js` | Giữ, thêm bước duyệt | `smoke-trip.js` |
+| In bài và in lời giải | `screens/print.js` | Đổi, tách hai bản | xem ảnh bản in |
+
+Kết quả gốc trước khi sửa: `node --test` 63/63, mọi kiểm tra trình duyệt cũ đều đạt, `verify.py` PASS.
+
+## Bảng nghiệm thu
+
+| ID | Kết quả | Bằng chứng |
+|---|---|---|
+| P0-01 | Pass | `save.test.js` "moving twice…", `smoke-data.js migrate` |
+| P0-02 | Pass | `save.test.js` "P0-02", `smoke-data.js full` |
+| P0-03 | Pass | `smoke-data.js apart` |
+| P0-04 | Pass | `smoke-data.js url` |
+| P0-05 | Pass | `smoke-road.js` (không gọi dịch vụ, chưa chọn passage) |
+| P0-06 | Pass | `smoke-fight.js`, `smoke-road.js` (tải lại ở M16) |
+| P0-07 | Pass | `smoke-fight.js skip`, `learn.test.js` |
+| P0-08 | Pass | `smoke-fight.js change` |
+| P0-09 | Pass | `smoke-every.js` ở cả ba mức, `content.test.js` "no text is used twice" |
+| P0-10 | Pass | `smoke-fight.js tv lessontv` (hai cửa sổ thật trong trình duyệt) |
+| P0-11 | Pass | `smoke-fight.js clock` |
+| P0-12 | Pass | `learn.test.js` "P0-12" |
+| P0-13 | Pass | `match.test.js` "P0-13", "dodging" |
+| P0-14 | Pass | `smoke-fight.js vs` |
+| P0-15 | Pass | `learn.test.js` "P0-15", `smoke-fight.js hand` |
+| P0-16 | Pass | `smoke-road.js`: thủ vệ 11/15, boss 20/25, XP 180 và 198, lớp thật không đổi. Mức 205 (thêm thưởng riêng) ở `learn.test.js` |
+| P0-17 | Pass | `smoke-fight.js absent` |
+| P0-18 | Pass | `smoke-fight.js roles` |
+| P0-19 | Pass | `smoke-fight.js rise`, `match.test.js` "P0-19" |
+| P0-20 | Pass | `smoke-data.js profile` |
+| P0-21 | Pass, AI giả lập | `smoke-paper.js ai`, `exam.test.js` |
+| P0-22 | Pass | `exam.test.js` "P0-22" |
+| P0-23 | Pass | `smoke-paper.js states` |
+| P0-24 | Pass | `smoke-data.js backup hall` |
+| P1-01 | Pass | `smoke-every.js` 4, 5, 7: 7, 12 và 15 boss đều mở được |
+| P1-02 | Pass | `smoke-paper.js md pdf`, `exam.test.js` |
+| P1-03 | Pass | `exam.test.js` "P1-03" |
+| P1-04 | Pass | `exam.test.js` "P1-04" |
+| P1-05 | Pass | `smoke-fight.js absent` (đội 3, 4, 5, 6) |
+| P1-06 | Pass | `smoke-fight.js tools` |
+| P1-07 | Pass | `smoke-data.js hall` |
+| P1-08 | Pass | `smoke-size.js` 1366x768, 1920x1080, 1024x576 (bằng zoom 125% trên 1280x720), `keys` |
+| P1-09 | Pass | `screens/print.js`, xem bằng mắt bản học sinh và bản lời giải |
+| P1-10 | Pass | `smoke-fight.js recap` (thắng, thua, bỏ câu, không ai sai, đồng hạng) |
+| P1-11 | Pass | `smoke-story.js`, `smoke-trip.js` |
+| P1-12 | **Chưa chạy** | Cần người dạy thử ở lớp: nhìn từ bàn cuối, âm lượng, thời gian 120 phút |
+
+## Chạy kiểm tra
+
+Cần `content/packs.js`, `art/`, `img/fog-*`, `sound/` từ thư mục dự án (không có trong repo công khai).
+
+```
+node --test                      # luật, dữ liệu, nội dung: 112 kiểm tra
+node smoke-every.js - 4          # và 5, 7: mọi đường, bài, thủ vệ, boss
+node smoke-road.js               # chặng Matching Headings trọn vẹn
+node smoke-fight.js - [phần]     # tv lessontv vs roles absent rise hand clock skip change tools recap
+node smoke-data.js - [phần]      # migrate account full url apart backup windows hall profile end
+node smoke-paper.js - [md|pdf|ai|states|none]
+node smoke-size.js - [1366x768|1920x1080|1024x576|keys]
+node smoke-class.js; node smoke-reading.js; node smoke-trip.js; node smoke-story.js; node smoke.js
+```
+
+Thay `-` bằng một thư mục để lưu ảnh chụp từng màn. `smoke-import.js` và `smoke-class-round.js` đã bỏ, phần việc của chúng nằm trong `smoke-paper.js` và `smoke-fight.js`.
+
+## Nội dung
+
+| Nhóm | Dễ | Vừa | Khó | Trạng thái |
+|---|---|---|---|---|
+| 24 kỹ năng, mỗi mức một bài học | 24 | 24 | 24 | Nháp |
+| Bài luyện thêm, hai bài mỗi kỹ năng | 48 | 48 | 48 | Nháp |
+| Thủ vệ, mỗi thủ vệ hai đề | | | | 25 thủ vệ, đều là nháp |
+| Bài mẫu boss có sẵn từ trước | 7 | 12 | 15 | Vẫn chơi được, ghi "bài cũ, chưa ghi người duyệt" |
+
+Không ô nào trống. Không ô nào được đánh dấu "đã duyệt": việc đó chỉ người dạy làm, trong Sảnh, Quản lý nội dung. Bài tự nhập từ trước được coi là đã xuất bản vì người dạy đã dùng.
+
+## Tham số
+
+Theo `defaults.json`: 60 giây gồm 25 giây tự nghĩ, thủ vệ 70%, boss 80% (hoặc 70% cộng bonus tối đa 10 điểm), né tối đa 25%, XP 10 / 30 / 100 / 200 / 300, đội trưởng +10%. Người dạy đổi được giờ và trần né. XP "elite" 150 chưa dùng vì game không có boss loại này.
+
+## Các quyết định đã tự chọn
+
+- Dữ liệu cũ được **sao sang tên mới** (`…:v2`, `saves2/`), bản v1 giữ nguyên, kể cả bài đọc. Nếu chuyển lỗi, game báo và cho tải bản cũ, không ghi gì.
+- "Khoá mới" cất kết quả cũ và giữ học sinh. Có thể chép lộ trình sang lớp mới, không kèm học sinh.
+- Chỉ một cửa sổ được ghi. Cửa sổ thứ hai chỉ xem, và có nút giành quyền ghi.
+- Lớp thật chỉ chơi bài đã xuất bản. Bài nháp chỉ mở trong Lớp chơi thử.
+- Sửa một đề đã xuất bản tạo bản nháp mới, lớp vẫn chơi bản cũ cho tới khi duyệt. Sửa đoạn văn làm mọi bộ câu của bài đó phải duyệt lại.
+- Mỗi trận lưu bản sao đề của nó, nên đổi bài không làm hỏng trận dở.
+- Chúa vùng và boss cuối không có ải riêng.
+- Không còn đánh cá nhân. "Tự làm đoạn mới" vẫn có và là nơi duy nhất nói về từng em.
+- Bỏ "hết giờ boss ra đòn". Hết giờ chỉ reo một lần.
+- "Cho qua" ghi đúng kết quả thật và không phát XP. Ôn lại không phát XP.
+- Ngôi sao hi vọng chỉ có ở boss, chỉ tăng rủi ro về tim, không đổi điều kiện thắng.
+- Một màn hình: TV chỉ báo đội nào đã chốt, thầy cô bấm Đúng/Sai sau khi lật. Hai cửa sổ: nhập đáp án ở máy giáo viên, game tự chấm.
+- Ngưỡng rank giữ như trước.
+- Bản sao lưu mở lại mặc định thêm thành lớp riêng. "Thay toàn bộ" tải dữ liệu hiện tại xuống trước.
+
+## Giới hạn
+
+- Lời gọi Claude thật (đọc đề, soạn câu) chưa được thử, chỉ thử bằng bản giả lập, gồm cả lúc lỗi và trả sai.
+- Màn TV không hiện đáp án, nhưng dữ liệu bài có sẵn vẫn nằm trong bộ nhớ của cửa sổ đó. Đừng để học sinh mở công cụ lập trình trên máy chiếu.
+- Toàn bộ 72 bài, 144 bài luyện và 50 đề thủ vệ do Claude soạn, chưa có giáo viên đọc.
+- Người soạn cũng là người rà lại mã, chưa có người thứ hai xem.
+
+## Còn lại
+
+- Vũ khí `tool-mh` và `tool-mcn` đang là khung giữ chỗ có nhãn. Kiến (`monster-m16`) và ong (`monster-m19`) chờ bản vẽ lại. Khi có tệp: `python3 tools/art.py THƯ_MỤC`.
+- Người dạy duyệt nội dung, thử ở lớp (P1-12), rồi quyết định có đưa lên bản đang dùng hay không.

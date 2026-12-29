@@ -178,10 +178,13 @@ function draw() {
   S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap', 'probe'].includes(S.view) ? S.battle.trip || null : S.view === 'prep' && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
   if (['lesson', 'route', 'book', 'unlock', 'tent'].includes(S.view) && !boss(split2(S.arg)[0])) { S.view = 'map'; S.arg = null; } if (S.view === 'room') room = room || { n: 0 }; if (S.view === 'prep' && !(prep && prep.gate) && !hasWeapon(S.arg)) S.view = 'route'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
+  const at = document.activeElement, was = at && at.matches(':focus-visible') && at.dataset.a; /* a redraw keeps the place of somebody who works by keyboard */
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : ''; if (guest || held && !heldAsked) $('#ov').innerHTML = guest ? guestBox() : heldBox();
+  const pop = !!$('#ov').firstChild; $('#view').inert = $('#ctl').inert = pop; /* a pop-up holds the keyboard */
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
+  if (was && document.activeElement === document.body) { const e = document.querySelector(`[data-a="${was}"]:not([disabled])`); if (e) e.focus(); }
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }
 const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /* the difficulty comes first */ if (view === 'room') room = { n: 0 }; if (view === 'prep') prep = null;

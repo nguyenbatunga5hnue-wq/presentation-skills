@@ -76,3 +76,7 @@ button:focus-visible,[data-a]:focus-visible{outline:4px solid var(--gold);outlin
 .aren .aset{display:flex;flex-direction:column;padding:12px 16px}.aset .orow{margin:4px 0;flex-wrap:wrap}.aset .orow>span{width:76px;flex:none}.aset .orow button{padding:4px 9px;font-size:16px}.aset>.row{position:sticky;bottom:-12px;background:var(--panel,#2c1a2c);padding:8px 0;margin-top:auto;z-index:2}
 .lcols .panel p.src{flex:none;max-height:none}
 .lbody.wide .lcols{grid-template-columns:1fr 1.25fr}.lbody.wide .panel .src{font-size:20px;padding:10px 14px}
+.cq .src,.cbody .src,.lcols .src{display:block}.cmhd{display:flex;gap:12px;align-items:center}.cman{bottom:78px}.mk2>h3{min-height:46px;display:flex;align-items:center}
+.ract{gap:8px}.ract button{padding:6px 11px;font-size:16px;white-space:nowrap}.tabs:has(+ .ract){gap:7px}.tabs:has(+ .ract) button{padding:6px 13px}
+.tbar button,.tcount button{white-space:nowrap}
+.prep .tset{gap:5px}.prep .tset button{padding:6px 9px;font-size:15.5px}

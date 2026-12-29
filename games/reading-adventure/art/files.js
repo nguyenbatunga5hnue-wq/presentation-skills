@@ -1200,6 +1200,381 @@ window.ART_FILES = {
 126,
 350
 ],
+"part/tho-head": [
+"part/tho-head.webp",
+420,
+512
+],
+"part/tho-head-blink": [
+"part/tho-head-blink.webp",
+420,
+512
+],
+"part/tho-head-shout": [
+"part/tho-head-shout.webp",
+420,
+512
+],
+"part/tho-head-hurt": [
+"part/tho-head-hurt.webp",
+420,
+512
+],
+"part/tho-tail": [
+"part/tho-tail.webp",
+217,
+200
+],
+"part/gau-head": [
+"part/gau-head.webp",
+512,
+434
+],
+"part/gau-head-blink": [
+"part/gau-head-blink.webp",
+512,
+434
+],
+"part/gau-head-shout": [
+"part/gau-head-shout.webp",
+512,
+434
+],
+"part/gau-head-hurt": [
+"part/gau-head-hurt.webp",
+512,
+434
+],
+"part/gau-tail": [
+"part/gau-tail.webp",
+220,
+192
+],
+"part/huou-head": [
+"part/huou-head.webp",
+512,
+438
+],
+"part/huou-head-blink": [
+"part/huou-head-blink.webp",
+512,
+438
+],
+"part/huou-head-shout": [
+"part/huou-head-shout.webp",
+512,
+438
+],
+"part/huou-head-hurt": [
+"part/huou-head-hurt.webp",
+512,
+438
+],
+"part/huou-tail": [
+"part/huou-tail.webp",
+195,
+295
+],
+"part/cuh-head": [
+"part/cuh-head.webp",
+512,
+466
+],
+"part/cuh-head-blink": [
+"part/cuh-head-blink.webp",
+512,
+466
+],
+"part/cuh-head-shout": [
+"part/cuh-head-shout.webp",
+512,
+466
+],
+"part/cuh-head-hurt": [
+"part/cuh-head-hurt.webp",
+512,
+466
+],
+"part/cuh-tail": [
+"part/cuh-tail.webp",
+281,
+325
+],
+"part/cho-head": [
+"part/cho-head.webp",
+509,
+512
+],
+"part/cho-head-blink": [
+"part/cho-head-blink.webp",
+509,
+512
+],
+"part/cho-head-shout": [
+"part/cho-head-shout.webp",
+509,
+512
+],
+"part/cho-head-hurt": [
+"part/cho-head-hurt.webp",
+509,
+512
+],
+"part/cho-tail": [
+"part/cho-tail.webp",
+278,
+443
+],
+"part/ech-head": [
+"part/ech-head.webp",
+512,
+394
+],
+"part/ech-head-blink": [
+"part/ech-head-blink.webp",
+512,
+394
+],
+"part/ech-head-shout": [
+"part/ech-head-shout.webp",
+512,
+394
+],
+"part/ech-head-hurt": [
+"part/ech-head-hurt.webp",
+512,
+394
+],
+"part/chuot-head": [
+"part/chuot-head.webp",
+512,
+410
+],
+"part/chuot-head-blink": [
+"part/chuot-head-blink.webp",
+512,
+410
+],
+"part/chuot-head-shout": [
+"part/chuot-head-shout.webp",
+512,
+410
+],
+"part/chuot-head-hurt": [
+"part/chuot-head-hurt.webp",
+512,
+410
+],
+"part/chuot-tail": [
+"part/chuot-tail.webp",
+126,
+458
+],
+"part/c-torso": [
+"part/c-torso.webp",
+418,
+510
+],
+"part/c-arm-near": [
+"part/c-arm-near.webp",
+197,
+421
+],
+"part/c-arm-far": [
+"part/c-arm-far.webp",
+183,
+425
+],
+"part/c-cape": [
+"part/c-cape.webp",
+488,
+498
+],
+"part/c-leg-near": [
+"part/c-leg-near.webp",
+212,
+399
+],
+"part/c-leg-far": [
+"part/c-leg-far.webp",
+213,
+398
+],
+"part/c-book": [
+"part/c-book.webp",
+271,
+332
+],
+"part/c1-torso": [
+"part/c1-torso.webp",
+337,
+481
+],
+"part/c1-arm-near": [
+"part/c1-arm-near.webp",
+166,
+394
+],
+"part/c1-arm-far": [
+"part/c1-arm-far.webp",
+163,
+396
+],
+"part/c1-cape": [
+"part/c1-cape.webp",
+431,
+466
+],
+"part/c1-band": [
+"part/c1-band.webp",
+455,
+352
+],
+"part/c1-leg-near": [
+"part/c1-leg-near.webp",
+216,
+405
+],
+"part/c1-leg-far": [
+"part/c1-leg-far.webp",
+224,
+404
+],
+"part/c1-sword": [
+"part/c1-sword.webp",
+168,
+442
+],
+"part/b-torso": [
+"part/b-torso.webp",
+286,
+398
+],
+"part/b-arm-near": [
+"part/b-arm-near.webp",
+128,
+312
+],
+"part/b-arm-far": [
+"part/b-arm-far.webp",
+128,
+314
+],
+"part/b-cape": [
+"part/b-cape.webp",
+317,
+395
+],
+"part/b-hat": [
+"part/b-hat.webp",
+438,
+301
+],
+"part/b-leg-near": [
+"part/b-leg-near.webp",
+170,
+340
+],
+"part/b-leg-far": [
+"part/b-leg-far.webp",
+176,
+337
+],
+"part/b-bow": [
+"part/b-bow.webp",
+103,
+440
+],
+"part/b-quiver": [
+"part/b-quiver.webp",
+149,
+375
+],
+"part/b1-torso": [
+"part/b1-torso.webp",
+360,
+434
+],
+"part/b1-arm-near": [
+"part/b1-arm-near.webp",
+193,
+348
+],
+"part/b1-arm-far": [
+"part/b1-arm-far.webp",
+187,
+349
+],
+"part/b1-cape": [
+"part/b1-cape.webp",
+414,
+405
+],
+"part/b1-helm": [
+"part/b1-helm.webp",
+413,
+349
+],
+"part/b1-leg-near": [
+"part/b1-leg-near.webp",
+176,
+338
+],
+"part/b1-leg-far": [
+"part/b1-leg-far.webp",
+186,
+339
+],
+"part/b1-staff": [
+"part/b1-staff.webp",
+143,
+512
+],
+"part/a1-torso": [
+"part/a1-torso.webp",
+339,
+411
+],
+"part/a1-arm-near": [
+"part/a1-arm-near.webp",
+184,
+352
+],
+"part/a1-arm-far": [
+"part/a1-arm-far.webp",
+188,
+348
+],
+"part/a1-cape": [
+"part/a1-cape.webp",
+376,
+405
+],
+"part/a1-crown": [
+"part/a1-crown.webp",
+318,
+236
+],
+"part/a1-leg-near": [
+"part/a1-leg-near.webp",
+167,
+337
+],
+"part/a1-leg-far": [
+"part/a1-leg-far.webp",
+185,
+336
+],
+"part/a1-staff": [
+"part/a1-staff.webp",
+154,
+487
+],
+"part/a1-book": [
+"part/a1-book.webp",
+411,
+280
+],
 "part/a-torso": [
 "part/a-torso.webp",
 297,
@@ -1307,33 +1682,33 @@ window.ART_FILES = {
 ],
 "hero/meo-c": [
 "hero/meo-c.webp",
-260,
-333
+293,
+338
 ],
 "hero/meo-c1": [
 "hero/meo-c1.webp",
-371,
-372
+319,
+358
 ],
 "hero/meo-b": [
 "hero/meo-b.webp",
-335,
-421
+306,
+448
 ],
 "hero/meo-b1": [
 "hero/meo-b1.webp",
-402,
-440
+367,
+487
 ],
 "hero/meo-a": [
 "hero/meo-a.webp",
-388,
-464
+321,
+433
 ],
 "hero/meo-a1": [
 "hero/meo-a1.webp",
-423,
-507
+444,
+488
 ],
 "hero/meo-s": [
 "hero/meo-s.webp",
@@ -1342,33 +1717,33 @@ window.ART_FILES = {
 ],
 "hero/tho-c": [
 "hero/tho-c.webp",
-215,
-432
+267,
+340
 ],
 "hero/tho-c1": [
 "hero/tho-c1.webp",
-371,
-438
+282,
+360
 ],
 "hero/tho-b": [
 "hero/tho-b.webp",
-318,
-440
+258,
+387
 ],
 "hero/tho-b1": [
 "hero/tho-b1.webp",
-366,
-441
+344,
+425
 ],
 "hero/tho-a": [
 "hero/tho-a.webp",
-406,
-534
+288,
+435
 ],
 "hero/tho-a1": [
 "hero/tho-a1.webp",
-414,
-533
+444,
+458
 ],
 "hero/tho-s": [
 "hero/tho-s.webp",
@@ -1377,33 +1752,33 @@ window.ART_FILES = {
 ],
 "hero/gau-c": [
 "hero/gau-c.webp",
-252,
-352
+267,
+327
 ],
 "hero/gau-c1": [
 "hero/gau-c1.webp",
-391,
-370
+315,
+346
 ],
 "hero/gau-b": [
 "hero/gau-b.webp",
-352,
-430
+296,
+459
 ],
 "hero/gau-b1": [
 "hero/gau-b1.webp",
-413,
-442
+344,
+494
 ],
 "hero/gau-a": [
 "hero/gau-a.webp",
-430,
-492
+288,
+428
 ],
 "hero/gau-a1": [
 "hero/gau-a1.webp",
-428,
-522
+444,
+498
 ],
 "hero/gau-s": [
 "hero/gau-s.webp",
@@ -1412,33 +1787,33 @@ window.ART_FILES = {
 ],
 "hero/huou-c": [
 "hero/huou-c.webp",
-225,
-405
+267,
+332
 ],
 "hero/huou-c1": [
 "hero/huou-c1.webp",
-353,
-419
+282,
+352
 ],
 "hero/huou-b": [
 "hero/huou-b.webp",
-331,
-428
+261,
+383
 ],
 "hero/huou-b1": [
 "hero/huou-b1.webp",
-386,
-438
+344,
+415
 ],
 "hero/huou-a": [
 "hero/huou-a.webp",
-405,
-512
+293,
+425
 ],
 "hero/huou-a1": [
 "hero/huou-a1.webp",
-432,
-560
+444,
+447
 ],
 "hero/huou-s": [
 "hero/huou-s.webp",
@@ -1447,33 +1822,33 @@ window.ART_FILES = {
 ],
 "hero/cu-c": [
 "hero/cu-c.webp",
-241,
-340
+270,
+335
 ],
 "hero/cu-c1": [
 "hero/cu-c1.webp",
-392,
-349
+316,
+355
 ],
 "hero/cu-b": [
 "hero/cu-b.webp",
-355,
-434
+297,
+464
 ],
 "hero/cu-b1": [
 "hero/cu-b1.webp",
-419,
-438
+344,
+494
 ],
 "hero/cu-a": [
 "hero/cu-a.webp",
-426,
-482
+291,
+438
 ],
 "hero/cu-a1": [
 "hero/cu-a1.webp",
-426,
-517
+444,
+509
 ],
 "hero/cu-s": [
 "hero/cu-s.webp",
@@ -1482,33 +1857,33 @@ window.ART_FILES = {
 ],
 "hero/cho-c": [
 "hero/cho-c.webp",
-271,
-374
+288,
+340
 ],
 "hero/cho-c1": [
 "hero/cho-c1.webp",
-375,
-386
+313,
+360
 ],
 "hero/cho-b": [
 "hero/cho-b.webp",
-349,
-433
+300,
+441
 ],
 "hero/cho-b1": [
 "hero/cho-b1.webp",
-397,
-448
+360,
+478
 ],
 "hero/cho-a": [
 "hero/cho-a.webp",
-422,
-488
+315,
+435
 ],
 "hero/cho-a1": [
 "hero/cho-a1.webp",
-434,
-534
+444,
+484
 ],
 "hero/cho-s": [
 "hero/cho-s.webp",
@@ -1517,33 +1892,33 @@ window.ART_FILES = {
 ],
 "hero/ech-c": [
 "hero/ech-c.webp",
-229,
-341
+267,
+322
 ],
 "hero/ech-c1": [
 "hero/ech-c1.webp",
-390,
-351
+288,
+341
 ],
 "hero/ech-b": [
 "hero/ech-b.webp",
-343,
-431
+271,
+443
 ],
 "hero/ech-b1": [
 "hero/ech-b1.webp",
-424,
-442
+344,
+478
 ],
 "hero/ech-a": [
 "hero/ech-a.webp",
-419,
-482
+288,
+414
 ],
 "hero/ech-a1": [
 "hero/ech-a1.webp",
-453,
-528
+444,
+468
 ],
 "hero/ech-s": [
 "hero/ech-s.webp",
@@ -1552,33 +1927,33 @@ window.ART_FILES = {
 ],
 "hero/chuot-c": [
 "hero/chuot-c.webp",
-263,
-346
+329,
+323
 ],
 "hero/chuot-c1": [
 "hero/chuot-c1.webp",
-371,
-370
+357,
+342
 ],
 "hero/chuot-b": [
 "hero/chuot-b.webp",
-329,
-415
+347,
+385
 ],
 "hero/chuot-b1": [
 "hero/chuot-b1.webp",
-399,
-424
+410,
+421
 ],
 "hero/chuot-a": [
 "hero/chuot-a.webp",
-398,
-457
+368,
+413
 ],
 "hero/chuot-a1": [
 "hero/chuot-a1.webp",
-437,
-501
+447,
+435
 ],
 "hero/chuot-s": [
 "hero/chuot-s.webp",

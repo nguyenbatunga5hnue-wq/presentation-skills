@@ -1,14 +1,44 @@
 /* Where the parts of each two-legged character sit; see puppet.js for the columns. Drawing order is the order of the lines, back to front. */
 {
-/* clothes of a rank: they fit every animal, so only head and tail change */
-const KNIGHT = k => ({
-  tail: [k + '-tail', 455, 872, .95, .6, .95], cape: ['a-cape', 560, 520, 1.12, .5, .07, 'torso'],
-  'leg-far': ['a-leg-far', 668, 800, .68, .42, .14], 'arm-far': ['a-arm-far', 706, 548, .86, .48, .24, 'torso'], 'leg-near': ['a-leg-near', 505, 800, .68, .42, .14],
-  torso: ['a-torso', 596, 762, .96, .5, .75], shield: ['a-shield', 706, 730, .88, .5, .45, 'arm-far'],
-  head: [k + '-head', 600, 505, 1.16, .55, .97, 'torso'], hat: ['a-crown', 604, 196, .98, .5, .95, 'head'],
-  weapon: ['a-sword', 452, 738, .92, .5, .86, 'arm-near'], 'arm-near': ['a-arm-near', 462, 548, .9, .55, .24, 'torso']
-});
-PUPPET.add('hero/meo-a', 1, KNIGHT('meo'), { heads: PUPPET.heads('meo'), fit: [1, -72, 0], tall: 1004, stride: 10, rest: { weapon: 122, tail: -48, 'arm-near': 16, 'arm-far': -22, shield: 0, cape: 16 }, showing: .36 });
+const { sin, cos, abs, max, min, PI } = Math;
+/* Heroes. A hero is an animal (four heads and a tail) in the clothes of a rank; all share one skeleton: neck at (600, 505), shoulders at y 560, hips at y 745.
+   ANIMAL: [size of the head, joint in its picture x, y, forehead x, y (where hats sit), width of the forehead against the cat's, tail: [size, x, y, turn]] */
+const ANIMAL = {
+  meo: [1.16, .55, .97, .56, .37, 1, [.95, 455, 872, -48]], tho: [1.02, .45, .97, .54, .52, .74, [.6, 440, 850, -62]], gau: [1.12, .52, .96, .55, .31, 1.06, [.5, 440, 845, -62]], huou: [1.14, .42, .97, .545, .46, .68, [.62, 445, 850, -52]],
+  cuh: [1.1, .52, .96, .54, .29, 1.05, [.66, 445, 845, -112]], ech: [1.2, .5, .96, .57, .24, .72], chuot: [1.16, .52, .96, .6, .4, .66, [.95, 450, 862, -58]], cho: [1.04, .48, .95, .57, .335, .9, [.74, 450, 858, -46]]
+};
+/* how a weapon is held. arm and tilt: degrees at rest, added when it is drawn back, added at the blow; the arm counts forward from hanging down, the weapon clockwise from upright */
+const grip = (arm, tilt, off) => (c, F) => {
+  const swing = 14 * c.walk * sin(c.step), lie = c.lie || 0, a = arm[0] + 4 * c.breath + 16 * c.show + arm[1] * c.wind + arm[2] * c.strike - swing + 26 * c.shock + (56 + 9 * sin((c.beat || 0) * PI * 4)) * c.joy - 30 * lie, t = tilt[0] + 3 * c.sway + tilt[1] * c.wind + tilt[2] * c.strike + 24 * c.shock + 10 * c.walk - 14 * c.joy - (tilt[0] + 4) * lie;
+  return { 'arm-near': { r: -F * a }, weapon: { r: F * (t + a) }, ...(off ? off(c, F) : {}) };
+};
+/* RANK: size: picture pixels of the still per unit of the skeleton, so higher ranks stand taller; hat: [picture, size, joint x, y, moved x, y, turn] */
+const RANK = {
+  c: { size: .338, torso: ['c-torso', 590, 772, .88, .52, .7], cape: ['c-cape', 540, 505, .86, .5, .06], arm: [.7, .5, .1], leg: [.72, .42, .1], weapon: ['c-book', .78, .5, .7], move: grip([64, 66, 16], [10, -26, 44]) },
+  c1: { size: .36, torso: ['c1-torso', 594, 772, .93, .5, .7], cape: ['c1-cape', 560, 515, .95, .5, .06], arm: [.7, .47, .12], leg: [.71, .42, .12], hat: ['c1-band', 1.3, .665, .29, 0, 0, 0], weapon: ['c1-sword', .98, .5, .81], move: grip([62, 80, -10], [26, -60, 74]) },
+  b: { size: .385, torso: ['b-torso', 592, 772, 1.14, .5, .7], cape: ['b-cape', 560, 515, 1.16, .5, .06], arm: [.92, .5, .1], leg: [.845, .42, .1], hat: ['b-hat', 1.62, .52, .74, -10, 6, 0], weapon: ['b-bow', 1.26, .7, .5], back: ['b-quiver', 440, 640, .98, .5, .5, -24], move: grip([66, 26, 22], [4, -4, -2], (c, F) => ({ 'arm-far': { r: -F * (8 - 4 * c.breath + 13 * c.walk * sin(c.step) + 84 * c.wind + 20 * c.strike + 40 * c.shock + 120 * c.joy) } })) },
+  b1: { size: .41, torso: ['b1-torso', 594, 772, 1.04, .5, .7], cape: ['b1-cape', 555, 512, 1.12, .52, .07], arm: [.84, .47, .1], leg: [.85, .42, .1], hat: ['b1-helm', 1.26, .5, .86, 0, 0, 0], weapon: ['b1-staff', 1.5, .47, .62], move: grip([74, 50, 0], [5, -20, 30]) },
+  a: { size: .435, knight: true },
+  a1: { size: .455, torso: ['a1-torso', 592, 772, 1.1, .52, .7], cape: ['a1-cape', 555, 512, 1.16, .5, .06], arm: [.84, .47, .1], leg: [.855, .42, .1], hat: ['a1-crown', 1.36, .52, .82, 0, 0, 0], weapon: ['a1-staff', 1.42, .52, .62], float: ['a1-book', 230, 560, .72, .5, .6], move: grip([72, 54, 0], [5, -20, 32], c => ({ float: { x: 10 * sin(c.t * 1.1) + 60 * c.wind + 150 * (c.lie || 0), y: 16 * sin(c.t * 1.8) - 60 * c.wind, r: -6 + 5 * c.sway2 + 10 * c.wind + 30 * c.shock } })) }
+};
+const KNIGHT = { cape: ['a-cape', 560, 520, 1.12, .5, .07, 'torso'],
+  'leg-far': ['a-leg-far', 668, 800, .68, .42, .14], 'arm-far': ['a-arm-far', 706, 548, .86, .48, .24, 'torso'], 'leg-near': ['a-leg-near', 505, 800, .68, .42, .14], torso: ['a-torso', 596, 762, .96, .5, .75], shield: ['a-shield', 706, 730, .88, .5, .45, 'arm-far'], head: 0, hat: 0,
+  weapon: ['a-sword', 452, 738, .92, .5, .86, 'arm-near'], 'arm-near': ['a-arm-near', 462, 548, .9, .55, .24, 'torso'] };
+/* hats that need their own place on an animal: [size, moved x, y, turn, behind the head] on top of the usual. The frog's eyes stand on top of its head, in front of its hats */
+const FITTING = { ech: { c1: [1.3, 0, 16, 0, true], b: [1.3, -10, 22, 0, true], b1: [1.35, 0, 40, 0, true] }, tho: { b1: [1.1, 4, 6, 0] }, chuot: { b1: [1.05, 0, 0, 0] } };
+for (const [k, [hs, hx, hy, fx, fy, wide, tail]] of Object.entries(ANIMAL)) for (const [r, R] of Object.entries(RANK)) {
+  const id = `hero/${k === 'cuh' ? 'cu' : k}-${r}`, h = ART_FILES[`part/${k}-head`]; if (!h) continue;
+  const at = (a, s, i) => { const f = ART_FILES['part/' + a], q = i || [.5, .5]; return f ? [f[1] * s * q[0], f[2] * s * q[1]] : [0, 0]; }, brow = [600 + (fx - hx) * h[1] * hs, 505 + (fy - hy) * h[2] * hs], fix = (FITTING[k] || {})[r] || [1, 0, 0, 0], spec = R.knight ? ['a-crown', .98, .5, .95, 0, 0, 0] : R.hat;
+  const head = [k + '-head', 600, 505, hs, hx, hy, 'torso'], hat = spec && [spec[0], brow[0] + spec[4] * wide + fix[1], brow[1] + spec[5] * wide + fix[2], spec[1] * wide * fix[0], spec[2], spec[3], 'head'], T = tail && { tail: [k + '-tail', tail[1], tail[2], tail[0], .5, .95] }; let P;
+  if (R.knight) P = { ...T, ...KNIGHT, head, hat };
+  else {
+    const [as, ax, ay] = R.arm, [ls, lx, ly] = R.leg, low = at(r + '-arm-far', as, [0, .88 - ay])[1], hand = [722, 560 + low], w = R.weapon, B = R.back, L = R.float;
+    /* the arm with the weapon is the one in front of the hero (its far arm); the caps of the arms hide behind the clothes */
+    P = { ...(L ? { float: L } : {}), ...T, ...(B ? { back: [B[0], B[1], B[2], B[3], B[4], B[5], 'torso'] } : {}), cape: [...R.cape, 'torso'], 'leg-far': [r + '-leg-far', 655, 745, ls, lx, ly], 'leg-near': [r + '-leg-near', 480, 745, ls, lx, ly], 'arm-far': [r + '-arm-near', 462, 560, as, 1 - ax, ay, 'torso'],
+      weapon: [w[0], ...hand, w[1], w[2], w[3], 'arm-near'], 'arm-near': [r + '-arm-far', 722, 560, as, ax, ay, 'torso'], torso: [...R.torso], ...(hat && fix[4] ? { hat, head } : hat ? { head, hat } : { head }) };
+  }
+  PUPPET.add(id, 1, P, { heads: PUPPET.heads(k), fit: [1, -72, 0], size: R.size, stride: 10, rest: R.knight ? { weapon: 122, tail: tail && tail[3], 'arm-near': 16, 'arm-far': -22, shield: 0, cape: 16, hat: fix[3] } : { tail: tail && tail[3], cape: 14, hat: fix[3], back: R.back ? R.back[6] : 0 }, showing: .36, ...(R.move ? { extra: R.move } : {}) });
+}
 
 /* Cáo Đổi Tên hides behind its mask: when it has nothing to do, when it dodges, and it peers over the mask before a blow */
 PUPPET.add('cao', -1, {
@@ -26,7 +56,6 @@ PUPPET.add('cao', -1, {
 });
 
 /* Sâu: an inchworm; a hump travels from the tail to the head, the paws step under it, and it rears up before it bites */
-const { sin, cos, abs, max, min, PI } = Math;
 PUPPET.add('sau', -1, {
   p3: ['sau-leg-far', 872, 872, .85, .6, .1], p2: ['sau-leg-near', 655, 872, .85, .6, .1], p1: ['sau-leg-near', 440, 872, .85, .6, .1], p0: ['sau-leg-far', 262, 872, .85, .6, .1],
   rear: ['sau-rear', 868, 912, 1, .45, .94], middle: ['sau-middle', 652, 918, 1.1, .5, .94], book: ['sau-book', 680, 690, .98, .5, .62, 'middle'], front: ['sau-front', 380, 900, 1.12, .53, .93],

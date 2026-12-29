@@ -45,7 +45,7 @@ const pose = rig => c => {
     weapon: { r: fwd(-28 * c.wind + 34 * c.strike - 18 * c.shock - 100 * c.joy) }, shield: { r: fwd(-shield * .75), sx: 1 },
     'leg-near': leg(0), 'leg-far': leg(PI),
     cape: { curl: F * (6 + drag * 2.2), wave: [7 + 9 * c.walk, c.t * (2.4 + 5 * c.walk), .55], r: F * drag * .4 },
-    tail: { curl: -F * (18 * c.sway2 + 24 * c.wind - 30 * c.shock + 20 * c.joy), wave: [13 + 9 * c.walk, c.t * (2.2 + 5 * c.walk), .7], r: -F * (6 * c.sway - 14 * c.strike) },
+    tail: { curl: -F * (18 * c.sway2 + 24 * c.wind - 30 * c.shock + 20 * c.joy), wave: [13 + 9 * c.walk, c.t * (2.2 + 5 * c.walk), .7], r: -F * (6 * c.sway - 14 * c.strike - 64 * lie) },
     hat: { r: lean(-10 * c.shock), y: -20 * max(0, c.shock) }, ...(rig.extra ? rig.extra(c, F) : {})
   };
 };
@@ -54,7 +54,7 @@ const pose = rig => c => {
 const add = (id, F, places, o) => {
   const parts = Object.entries(places).map(([n, [pic, ax, ay, s, px, py, on]]) => { const f = ART_FILES['part/' + pic]; return f && [n, ax - px * f[1] * s, ay - py * f[2] * s, s, ax, ay, on, 'part/' + pic]; });
   if (!parts.every(Boolean) || !Object.values(o.heads).every(h => ART_FILES[h])) return;
-  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; const move = o.move ? c => o.move(c, F, o.heads[c.head]) : pose(rig), rest = Object.entries(o.rest || {}); rig.pose = c => { const m = move(c); rest.forEach(([n, r]) => { m[n] = { ...m[n], r: (m[n].r || 0) + r }; }); return m; }; RIG.add(id, rig);
+  const rig = { fit: [1, 0, 0], F, parts, channels, more: Object.values(o.heads), moreSize: places.head[3], ...o }; const move = o.move ? c => o.move(c, F, o.heads[c.head]) : pose(rig), rest = Object.entries(o.rest || {}); rig.pose = c => { const m = move(c); rest.forEach(([n, r]) => { if (r) m[n] = { ...m[n], r: ((m[n] || {}).r || 0) + r }; }); return m; }; RIG.add(id, rig);
 };
 window.PUPPET = { add, heads: k => Object.fromEntries(['calm', 'blink', 'shout', 'hurt'].map(h => [h, `part/${k}-head${h === 'calm' ? '' : '-' + h}`])) };
 }

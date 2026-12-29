@@ -69,7 +69,7 @@ const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf 
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 /* The save of this version has names of its own; the one from before the upgrade (v1) is only read, see save.js and docs/KHOI-PHUC.md. held: why nothing can be written here */
 const KEYS = { old: 'ielts-reading-adventure:v1', now: 'ielts-reading-adventure:v2', copy: 'ielts-reading-adventure:v1:goc' }, KEY = KEYS.now, DOCS = 'saves2/';
-const box = { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, TV = /(^#|&)tv\b/.test(location.hash);
+const box = { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, TV = /(^#|&)tv\b/.test(location.hash) || (() => { try { return sessionStorage.getItem('reading-tv') === '1'; } catch (e) { return false; } })();
 let held = '', heldAsked = false;
 const LIFT = { xpOf: s => xpOld(s), weaponOf: b => boss(b).w, xpNow: s => s.xp0 === undefined ? xpOld(s) : s.xp0, rankOf: x => rankOf(x) };
 /* called when everything below is defined */
@@ -191,10 +191,11 @@ const enter = (view, id) => { if (view === 'map' && !S.level) view = 'level'; /*
   go(view, id); };
 
 /* two windows on the same data: only one writes */
-const guestBox = () => `<div class="over"><div class="panel" role="dialog" aria-modal="true"><h2>Game đang mở ở cửa sổ khác</h2><p>Cửa sổ này tạm dừng để không ghi đè kết quả.</p><div class="row">${btn('takeover', 'Dùng cửa sổ này', 'go')}</div></div></div>`;
+const guestBox = () => `<div class="over"><div class="panel" role="dialog" aria-modal="true"><h2>Game đang mở ở cửa sổ khác</h2><p>Cửa sổ này tạm dừng để không ghi đè kết quả.</p><div class="row">${btn('betv', 'Dùng làm màn TV')}${btn('takeover', 'Dùng cửa sổ này', 'go')}</div></div></div>`;
 const heldBox = () => `<div class="over"><div class="panel" role="dialog" aria-modal="true"><h2>Chưa lưu được dữ liệu</h2><p>${esc(held)}</p><p>Bản lưu cũ vẫn nguyên. Hãy tải bản sao lưu về máy trước khi chơi tiếp.</p><div class="row">${btn('heldgo', 'Chơi tiếp, chưa lưu')}${btn('retry', 'Thử lưu lại')}${btn('backup', 'Tải bản sao lưu', 'go')}</div></div></div>`;
 /* teacher actions */
 Object.assign(D, {
+  betv() { try { sessionStorage.setItem('reading-tv', '1'); location.reload(); } catch (e) { toast('Trình duyệt không cho mở màn TV ở đây.'); } }, /* this tab only; a new tab is an ordinary window again */
   async takeover() { guest = false; hold(); try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 2 && x.ts > S.ts) { S = settle(x); hist = []; prep = null; } } catch (e) { } if (db) try { const y = (await db.doc(DOCS + 'main').get()).data(); if (y) { if (y.ts > S.ts) { const z = await pullAll(db, y); if (z) S = settle(z); } seenTs = y.ts; } } catch (e) { toast('Chưa đọc được dữ liệu trong tài khoản.'); } draw(); },
   heldgo() { heldAsked = true; draw(); },
   retry() { held = ''; save(); heldAsked = false; draw(); if (!held) toast('Đã lưu lại được.'); },

@@ -25,7 +25,7 @@ window.CAST = (() => {
   const alive = () => !!(win && !win.closed) || Date.now() - seen < 9000;
   function heard(m) {
     if (!m || !m.k) return;
-    if (!TV) { if (m.k === 'hello') { const was = alive(); seen = Date.now(); last = null; send(); if (!was) toast('Màn TV đã nối.'); } if (m.k === 'here') { const was = alive(); seen = Date.now(); if (!was) { last = null; send(); } } return; }
+    if (!TV) { if (m.k === 'hello') { const was = alive(); seen = Date.now(); last = null; send(); if (!was) { S.show = 'two'; if (ov && ov.t === 'tvhow') ov = null; save(); draw(); toast('Màn TV đã nối.'); } } if (m.k === 'here') { const was = alive(); seen = Date.now(); if (!was) { last = null; send(); } } return; }
     if (m.k === 'clock') return tick(m.t); if (m.k !== 'show') return; seen = Date.now();
     tick(m.t, true); if (m.wait) { $('#view').innerHTML = wait('Thầy cô đang chuẩn bị'); $('#ov').innerHTML = ''; ov = null; S.view = 'none'; shown = 'none'; return; }
     if (m.read) READS[m.read.id] = m.read; const mute = true; S = { ...fresh(), ...m.s, mute }; ov = m.ov; fx = m.fx; room = m.ui.room; look = m.ui.look; pickN = m.ui.pickN; leaf = m.ui.leaf; opened = m.ui.opened; stage = m.ui.stage; mon.open = m.ui.open; mon.at = S.arg; mon.tab = 'learn'; arS = m.ui.arS; prep = null; draw(); clean(); tick(m.t, true);
@@ -38,7 +38,7 @@ window.CAST = (() => {
   return {
     send, alive, clean, filter,
     clock: () => { if (!TV && alive()) post({ k: 'clock', t: clock() }); },
-    open() { win = window.open(location.href.split('#')[0] + '#tv', 'reading-tv', 'width=1280,height=720'); if (!win) return toast('Trình duyệt chặn cửa sổ mới. Hãy cho phép, rồi bấm lại.'); seen = 0; last = null; S.show = 'two'; save(); draw(); toast('Kéo cửa sổ mới sang TV, rồi phóng to.'); },
+    open() { win = window.open(location.href.split('#')[0] + '#tv', 'reading-tv', 'width=1280,height=720'); seen = 0; last = null; if (!win) { ov = { t: 'tvhow' }; return draw(); } setTimeout(() => { if (!seen && !ov) { ov = { t: 'tvhow' }; draw(); } }, 7000); /* a blocked or empty window: say how to do it by hand */ S.show = 'two'; save(); draw(); toast('Kéo cửa sổ mới sang TV, rồi phóng to.'); },
     boot() { document.body.classList.add('tv'); S.mute = true; $('#view').innerHTML = wait('Đang chờ máy của thầy cô'); const say = k => chan ? chan.postMessage({ k }) : opener && opener.postMessage({ k }, '*'); say('hello'); setInterval(() => say('here'), 3000); }
   };
 })();
@@ -46,5 +46,6 @@ Object.assign(D, {
   tvopen() { CAST.open(); },
   showmode(m) { if (m === 'two' && !CAST.alive()) return CAST.open(); S.show = m; save(); draw(); }
 });
+O.tvhow = () => `<h2>Mở màn TV</h2><p class="big2">1. Mở lại đường link của game ở một cửa sổ mới, trên cùng máy này.</p><p class="big2">2. Ở cửa sổ đó, bấm <b>Dùng làm màn TV</b>, rồi kéo sang TV.</p><p>Khi hai cửa sổ nối được với nhau, ở đây sẽ báo “Màn TV đã nối”.</p><div class="row">${btn('close', 'Đã hiểu', 'go')}</div>`;
 /* one screen or two: said wherever a class is prepared */
 const showPick = () => `<div class="showp"><span>Màn hình</span>${btn('showmode:one', 'Một màn hình', S.show === 'one' ? 'on' : '', `aria-pressed="${S.show === 'one'}"`)}${btn('showmode:two', 'Có TV riêng', S.show === 'two' ? 'on' : '', `aria-pressed="${S.show === 'two'}"`)}${S.show === 'two' && !CAST.alive() ? btn('tvopen', 'Mở lại màn TV', 'gold') : ''}</div>`;

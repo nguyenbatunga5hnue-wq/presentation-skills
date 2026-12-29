@@ -20,7 +20,7 @@ Cập nhật: 30/12/2026, giờ Việt Nam. Tất cả kết quả dưới đây
 | Luật trận mới | `rules.js` (`match`), `screens/guard.js` | Thêm cạnh luật cũ. Trận dở kiểu cũ vẫn mở được | `match.test.js`, `rules.test.js`, `smoke-fight.js` |
 | Vai trò, phép boss, đồ dùng | `content/spells.js`, `screens/guard.js` | Thêm | `smoke-fight.js` |
 | XP, sổ thưởng, hoàn tác | `learn.js` (sổ cái), `screens/record.js` | Đổi cách phát XP, giữ XP cũ | `learn.test.js`, `smoke-data.js` |
-| Màn TV riêng | `screens/cast.js` | Thêm | `smoke-fight.js tv lessontv tools` |
+| Màn TV riêng | `screens/cast.js` | Thêm. Trình duyệt chặn cửa sổ mới thì mở tay cửa sổ thứ hai rồi bấm "Dùng làm màn TV" | `smoke-fight.js tv lessontv tools`, `smoke-data.js tvtab` |
 | Sảnh năm khu, Bách khoa, kỹ năng yếu, thẻ phụ huynh | `screens/hall.js`, `screens/wiki.js`, `screens/record.js` | Đổi, giữ sảnh anh hùng và bộ sưu tập | `smoke-data.js hall profile` |
 | Quản lý nội dung: nháp, đã xem, xuất bản, phiên bản | `screens/content.js`, `screens/keep.js` | Thêm | `smoke-paper.js states` |
 | Bài đọc cũ | `screens/reading.js` | Sao sang tên mới, bản cũ chỉ được đọc | `smoke-data.js account` |
@@ -80,7 +80,7 @@ node --test                      # luật, dữ liệu, nội dung: 112 kiểm t
 node smoke-every.js - 4          # và 5, 7: mọi đường, bài, thủ vệ, boss
 node smoke-road.js               # chặng Matching Headings trọn vẹn
 node smoke-fight.js - [phần]     # tv lessontv vs roles absent rise hand clock skip change tools recap
-node smoke-data.js - [phần]      # migrate account full url apart backup windows hall profile end
+node smoke-data.js - [phần]      # migrate account full url apart backup tvtab windows hall profile end
 node smoke-paper.js - [md|pdf|ai|states|none]
 node smoke-size.js - [1366x768|1920x1080|1024x576|keys]
 node smoke-class.js; node smoke-reading.js; node smoke-trip.js; node smoke-story.js; node smoke.js

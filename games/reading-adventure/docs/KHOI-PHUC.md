@@ -34,3 +34,9 @@ Không có công tắc riêng cho từng tính năng. Cách tắt an toàn là m
 ## Bật lại việc chuyển dữ liệu
 
 Muốn chuyển lại từ đầu trên một máy: tải bản sao lưu, rồi xoá riêng khoá `ielts-reading-adventure:v2` trong trình duyệt. Lần mở sau game đọc lại v1. Nếu đang dùng tài khoản, `saves2/` cũng cần được xoá, nên chỉ làm khi đã chắc chắn.
+
+## Khi đưa lên bản đang dùng (chỉ khi thầy cô đồng ý)
+
+1. Khai báo `db` của trang cần thêm luật cho `saves2`: chỉ chủ trang được đọc và ghi, giống `saves`. Thiếu luật này thì người có đường link đọc được tên học sinh.
+2. Tải một bản sao lưu từ bản đang dùng trước khi đăng.
+3. Mở game một lần, xem số lớp, số học sinh và XP có khớp không, rồi mới dạy.

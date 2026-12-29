@@ -154,8 +154,8 @@ window.WORLD = {
     { name: 'Lưỡi Gió Đêm', fx: 'slash', glow: '#7f9be0', fly: 1 }, { name: 'Cuồng Phong Nanh', fx: 'mongoose-claw', glow: '#d8d8e0' },
     { name: 'Sóng Đầm Lầy', fx: 'water', glow: '#4fc0b0', fly: 1 }, { name: 'Tia Chớp Nhỏ', fx: 'critical', glow: '#ffd34d' }
   ],
-  /* experience: what a boss is worth when every answer is right. By zone; a lord is worth `lord` more; a harder reading multiplies it (S.level) */
-  xp: { rung: 100, dao: 150, hang: 200, vuc: 250, final: 600, lord: 200, level: { 4: 1, 5: 1.2, 7: 1.5 } },
+  /* experience: what a boss is worth when every answer is right. By zone; a lord is worth `lord` more; a harder reading multiplies it (S.level). A team divides it, and `captain` is how many shares the captain takes */
+  xp: { rung: 100, dao: 150, hang: 200, vuc: 250, final: 600, lord: 200, captain: 1.5, level: { 4: 1, 5: 1.2, 7: 1.5 } },
   /* experience needed for each rank */
   ranks: [['C', 0], ['C+', 150], ['B', 450], ['B+', 900], ['A', 1500], ['A+', 2200], ['S', 3000]],
   sample: { name: 'Lớp mẫu', students: ['An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hà', 'Huy', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Minh', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Thảo', 'Trang', 'Vy'] }

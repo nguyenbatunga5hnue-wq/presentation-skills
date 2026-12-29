@@ -202,5 +202,7 @@
   const api = { TRAITS, trait, traitOf, hand, give, defends, boosted, ROLES, soloHearts, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, carried, bonusPool, specialsLeft, starAt, nextMove, defence, review };
   /* experience for a boss that fell: its worth times the share of right answers. A boss beaten before gives half, or the difference when the student does better by more than that */
   api.gain = (worth, rate, best = 0) => { const e = Math.round(worth * Math.max(0, Math.min(1, rate))); return best ? Math.max(Math.round(e / 2), e - best) : e; };
+  /* how a team of n divides what it earned: equal shares, the first one, the captain, takes `cap` of them */
+  api.shares = (n, cap) => Array.from({ length: n }, (_, i) => (i || n < 2 ? 1 : cap) / (n < 2 ? 1 : n - 1 + cap));
   if (typeof module !== 'undefined') module.exports = api; root.RULES = api;
 })(typeof window === 'undefined' ? globalThis : window);

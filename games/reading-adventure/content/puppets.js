@@ -19,11 +19,22 @@ const RANK = {
   b: { size: .385, torso: ['b-torso', 592, 772, 1.14, .5, .7], cape: ['b-cape', 560, 515, 1.16, .5, .06], arm: [.92, .5, .1], leg: [.845, .42, .1], hat: ['b-hat', 1.62, .52, .74, -10, 6, 0], weapon: ['b-bow', 1.26, .7, .5], back: ['b-quiver', 440, 640, .98, .5, .5, -24], move: grip([66, 26, 22], [4, -4, -2], (c, F) => ({ 'arm-far': { r: -F * (8 - 4 * c.breath + 13 * c.walk * sin(c.step) + 84 * c.wind + 20 * c.strike + 40 * c.shock + 120 * c.joy) } })) },
   b1: { size: .41, torso: ['b1-torso', 594, 772, 1.04, .5, .7], cape: ['b1-cape', 555, 512, 1.12, .52, .07], arm: [.84, .47, .1], leg: [.85, .42, .1], hat: ['b1-helm', 1.26, .5, .86, 0, 0, 0], weapon: ['b1-staff', 1.5, .47, .62], move: grip([74, 50, 0], [5, -20, 30]) },
   a: { size: .435, knight: true },
+  s: { size: .48, angel: true, hat: ['s-crown', 1.4, .52, .72, 0, 0, 0] },
   a1: { size: .455, torso: ['a1-torso', 592, 772, 1.1, .52, .7], cape: ['a1-cape', 555, 512, 1.16, .5, .06], arm: [.84, .47, .1], leg: [.855, .42, .1], hat: ['a1-crown', 1.36, .52, .82, 0, 0, 0], weapon: ['a1-staff', 1.42, .52, .62], float: ['a1-book', 230, 560, .72, .5, .6], move: grip([72, 54, 0], [5, -20, 32], c => ({ float: { x: 10 * sin(c.t * 1.1) + 60 * c.wind + 150 * (c.lie || 0), y: 16 * sin(c.t * 1.8) - 60 * c.wind, r: -6 + 5 * c.sway2 + 10 * c.wind + 30 * c.shock } })) }
 };
 const KNIGHT = { cape: ['a-cape', 560, 520, 1.12, .5, .07, 'torso'],
   'leg-far': ['a-leg-far', 668, 800, .68, .42, .14], 'arm-far': ['a-arm-far', 706, 548, .86, .48, .24, 'torso'], 'leg-near': ['a-leg-near', 505, 800, .68, .42, .14], torso: ['a-torso', 596, 762, .96, .5, .75], shield: ['a-shield', 706, 730, .88, .5, .45, 'arm-far'], head: 0, hat: 0,
   weapon: ['a-sword', 452, 738, .92, .5, .86, 'arm-near'], 'arm-near': ['a-arm-near', 462, 548, .9, .55, .24, 'torso'] };
+/* rank S: wings and a ring behind the head; the sceptre in the near hand, swung over the head, the open book on the far one. shoulder: the cape's edge once more, over the end of the near arm */
+const ANGEL = {
+  'wing-far': ['s-wing-far', 690, 590, 1.12, .09, .4, 'torso'], 'wing-near': ['s-wing-near', 505, 590, 1.12, .91, .4, 'torso'],
+  'leg-far': ['s-leg-far', 655, 745, .93, .42, .1], 'leg-near': ['s-leg-near', 500, 745, .93, .42, .1], 'arm-far': ['s-arm-far', 706, 560, .84, .47, .1, 'torso'], torso: ['s-torso', 594, 772, 1.04, .5, .7], ring: 0, head: 0, hat: 0,
+  book: ['s-book', 706, 790, .8, .5, .8, 'arm-far'], weapon: ['s-staff', 462, 790, 1.12, .5, .6, 'arm-near'], 'arm-near': ['s-arm-near', 462, 566, .84, .53, .1, 'torso'], shoulder: ['s-shoulder', 594, 772, 1.04, .5, .7, 'torso'] };
+const angel = (c, F) => {
+  const swing = 14 * c.walk * sin(c.step), lie = c.lie || 0, joy = c.joy * (56 + 9 * sin((c.beat || 0) * PI * 4)), a = -20 - 4 * c.breath - 30 * c.show - 105 * c.wind - 258 * c.strike + swing - 40 * c.shock - 2.1 * joy + 12 * lie, t = -8 + 3 * c.sway - 30 * c.wind + 78 * c.strike - 20 * c.shock - 6 * c.joy + 4 * lie, b = 62 + 5 * c.breath - swing + 30 * c.wind - 44 * c.strike + 30 * c.shock + .5 * joy - 40 * lie;
+  const flap = 5 * sin(c.t * 1.7) + 13 * c.fly * sin(c.t * 17) + 26 * c.wind - 20 * c.strike + 14 * c.shock + 20 * c.joy - 14 * lie;
+  return { 'arm-near': { r: -F * a }, weapon: { r: F * (a + t) }, 'arm-far': { r: -F * b }, book: { r: F * (b + 6 * c.sway2 - 8 + 20 * c.shock) }, 'wing-near': { r: F * flap }, 'wing-far': { r: -F * flap }, ring: { y: -6 * sin(c.t * 1.8) - 26 * max(0, c.shock), r: -F * 12 * c.shock } };
+};
 /* hats that need their own place on an animal: [size, moved x, y, turn, behind the head] on top of the usual. The frog's eyes stand on top of its head, in front of its hats */
 const FITTING = { ech: { c1: [1.3, 0, 16, 0, true], b: [1.3, -10, 22, 0, true], b1: [1.35, 0, 40, 0, true] }, tho: { b1: [1.1, 4, 6, 0] }, chuot: { b1: [1.05, 0, 0, 0] } };
 for (const [k, [hs, hx, hy, fx, fy, wide, tail]] of Object.entries(ANIMAL)) for (const [r, R] of Object.entries(RANK)) {
@@ -31,13 +42,14 @@ for (const [k, [hs, hx, hy, fx, fy, wide, tail]] of Object.entries(ANIMAL)) for 
   const at = (a, s, i) => { const f = ART_FILES['part/' + a], q = i || [.5, .5]; return f ? [f[1] * s * q[0], f[2] * s * q[1]] : [0, 0]; }, brow = [600 + (fx - hx) * h[1] * hs, 505 + (fy - hy) * h[2] * hs], fix = (FITTING[k] || {})[r] || [1, 0, 0, 0], spec = R.knight ? ['a-crown', .98, .5, .95, 0, 0, 0] : R.hat;
   const head = [k + '-head', 600, 505, hs, hx, hy, 'torso'], hat = spec && [spec[0], brow[0] + spec[4] * wide + fix[1], brow[1] + spec[5] * wide + fix[2], spec[1] * wide * fix[0], spec[2], spec[3], 'head'], T = tail && { tail: [k + '-tail', tail[1], tail[2], tail[0], .5, .95] }; let P;
   if (R.knight) P = { ...T, ...KNIGHT, head, hat };
+  else if (R.angel) { const f = at('s-crown', hat[3]), ring = ['s-ring', hat[1], hat[2] + f[1] * .1, 1.4 * Math.sqrt(wide), hat[4], .98, 'head']; P = { 'wing-far': 0, 'wing-near': 0, ...T, ...ANGEL, ring, head, hat }; }
   else {
     const [as, ax, ay] = R.arm, [ls, lx, ly] = R.leg, low = at(r + '-arm-far', as, [0, .88 - ay])[1], hand = [722, 560 + low], w = R.weapon, B = R.back, L = R.float;
     /* the arm with the weapon is the one in front of the hero (its far arm); the caps of the arms hide behind the clothes */
     P = { ...(L ? { float: L } : {}), ...T, ...(B ? { back: [B[0], B[1], B[2], B[3], B[4], B[5], 'torso'] } : {}), cape: [...R.cape, 'torso'], 'leg-far': [r + '-leg-far', 655, 745, ls, lx, ly], 'leg-near': [r + '-leg-near', 480, 745, ls, lx, ly], 'arm-far': [r + '-arm-near', 462, 560, as, 1 - ax, ay, 'torso'],
       weapon: [w[0], ...hand, w[1], w[2], w[3], 'arm-near'], 'arm-near': [r + '-arm-far', 722, 560, as, ax, ay, 'torso'], torso: [...R.torso], ...(hat && fix[4] ? { hat, head } : hat ? { head, hat } : { head }) };
   }
-  PUPPET.add(id, 1, P, { heads: PUPPET.heads(k), fit: [1, -72, 0], size: R.size, stride: 10, rest: R.knight ? { weapon: 122, tail: tail && tail[3], 'arm-near': 16, 'arm-far': -22, shield: 0, cape: 16, hat: fix[3] } : { tail: tail && tail[3], cape: 14, hat: fix[3], back: R.back ? R.back[6] : 0 }, showing: .36, ...(R.move ? { extra: R.move } : {}) });
+  PUPPET.add(id, 1, P, { heads: PUPPET.heads(k), fit: [1, -72, 0], size: R.size, stride: 10, rest: R.knight ? { weapon: 122, tail: tail && tail[3], 'arm-near': 16, 'arm-far': -22, shield: 0, cape: 16, hat: fix[3] } : { tail: tail && tail[3], cape: 14, hat: fix[3], back: R.back ? R.back[6] : 0 }, showing: .36, ...(R.move ? { extra: R.move } : R.angel ? { extra: angel } : {}) });
 }
 
 /* Cáo Đổi Tên hides behind its mask: when it has nothing to do, when it dodges, and it peers over the mask before a blow */

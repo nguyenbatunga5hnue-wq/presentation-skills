@@ -297,8 +297,8 @@ window.ART_FILES = {
 ],
 "predator/chimsau": [
 "predator/chimsau.webp",
-1024,
-1010
+945,
+1024
 ],
 "predator/kim": [
 "predator/kim.webp",
@@ -332,8 +332,8 @@ window.ART_FILES = {
 ],
 "predator/dieuhau": [
 "predator/dieuhau.webp",
-1024,
-1012
+999,
+1024
 ],
 "predator/caheo": [
 "predator/caheo.webp",
@@ -2385,6 +2385,102 @@ window.ART_FILES = {
 2,
 431
 ],
+"part/s-torso": [
+"sheet/s.webp",
+394,
+451,
+0,
+400,
+2
+],
+"part/s-shoulder": [
+"sheet/s.webp",
+394,
+451,
+0,
+2,
+2
+],
+"part/s-arm-near": [
+"sheet/s.webp",
+184,
+343,
+0,
+198,
+898
+],
+"part/s-arm-far": [
+"sheet/s.webp",
+192,
+345,
+0,
+2,
+898
+],
+"part/s-wing-near": [
+"sheet/s.webp",
+328,
+430,
+0,
+518,
+457
+],
+"part/s-wing-far": [
+"sheet/s.webp",
+301,
+437,
+0,
+2,
+457
+],
+"part/s-crown": [
+"sheet/s.webp",
+253,
+163,
+0,
+685,
+1247
+],
+"part/s-ring": [
+"sheet/s.webp",
+333,
+247,
+0,
+348,
+1247
+],
+"part/s-leg-near": [
+"sheet/s.webp",
+177,
+314,
+0,
+386,
+898
+],
+"part/s-leg-far": [
+"sheet/s.webp",
+176,
+313,
+0,
+567,
+898
+],
+"part/s-staff": [
+"sheet/s.webp",
+207,
+431,
+0,
+307,
+457
+],
+"part/s-book": [
+"sheet/s.webp",
+342,
+264,
+0,
+2,
+1247
+],
 "bonus/crit": [
 "bonus/crit.webp",
 412,
@@ -2477,8 +2573,8 @@ window.ART_FILES = {
 ],
 "hero/meo-s": [
 "hero/meo-s.webp",
-664,
-563
+414,
+549
 ],
 "hero/tho-c": [
 "hero/tho-c.webp",
@@ -2512,8 +2608,8 @@ window.ART_FILES = {
 ],
 "hero/tho-s": [
 "hero/tho-s.webp",
-622,
-560
+414,
+492
 ],
 "hero/gau-c": [
 "hero/gau-c.webp",
@@ -2547,7 +2643,7 @@ window.ART_FILES = {
 ],
 "hero/gau-s": [
 "hero/gau-s.webp",
-642,
+414,
 556
 ],
 "hero/huou-c": [
@@ -2582,8 +2678,8 @@ window.ART_FILES = {
 ],
 "hero/huou-s": [
 "hero/huou-s.webp",
-694,
-567
+414,
+495
 ],
 "hero/cu-c": [
 "hero/cu-c.webp",
@@ -2617,8 +2713,8 @@ window.ART_FILES = {
 ],
 "hero/cu-s": [
 "hero/cu-s.webp",
-648,
-549
+414,
+569
 ],
 "hero/cho-c": [
 "hero/cho-c.webp",
@@ -2652,8 +2748,8 @@ window.ART_FILES = {
 ],
 "hero/cho-s": [
 "hero/cho-s.webp",
-627,
-564
+414,
+550
 ],
 "hero/ech-c": [
 "hero/ech-c.webp",
@@ -2687,8 +2783,8 @@ window.ART_FILES = {
 ],
 "hero/ech-s": [
 "hero/ech-s.webp",
-687,
-552
+414,
+540
 ],
 "hero/chuot-c": [
 "hero/chuot-c.webp",
@@ -2722,8 +2818,8 @@ window.ART_FILES = {
 ],
 "hero/chuot-s": [
 "hero/chuot-s.webp",
-670,
-547
+453,
+499
 ],
 "hero/meo-c-wind": [
 "hero/meo-c-wind.webp",
@@ -2997,12 +3093,12 @@ window.ART_FILES = {
 ],
 "intro/chimsau": [
 "intro/chimsau.webp",
-1600,
+1421,
 800
 ],
 "intro/dieuhau": [
 "intro/dieuhau.webp",
-1600,
+1421,
 800
 ],
 "intro/kim": [

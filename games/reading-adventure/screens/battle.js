@@ -275,7 +275,7 @@ function takedown(list) {
 }
 D.untake = () => { const e = $('.take'); if (e) e.remove(); };
 
-/* after a fight between or with teams, the team with the most damage is celebrated first. In versus an equal score is settled by the hearts left, as in the result */
+/* after a fight between or with teams, the team with the most damage is celebrated first. In versus the teams that beat their boss come first, then damage, then the hearts left, as in the result */
 const topTeams = ({ d, vs }) => { if (vs && d.best.length) return d.best; const top = Math.max(...d.T.map(t => t.score)); return top > 0 ? d.T.map((_, k) => k).filter(k => d.T[k].score === top) : []; };
 const ending = () => { const c = cur(); return c.grp && c.d.over && topTeams(c).length ? 'cheer' : 'result'; };
 function cheer() {
@@ -287,7 +287,7 @@ function cheer() {
     const side = a => `<div class="flank">${a.map(s => `<div>${body(s, w)}${tag(s)}</div>`).join('')}</div>`;
     return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210, capHero(b, k))}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
   };
-  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${n > 1 ? `${n} đội cùng gây nhiều sát thương nhất` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
+  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${n > 1 ? most ? `${n} đội cùng gây nhiều sát thương nhất` : `${n} đội cùng thắng` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
 }
 /* the damage counts up once, unless the computer asks for less motion */
 after.cheer = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('.cdmg b').forEach(e => { const to = +e.dataset.to, t0 = performance.now(); const f = t => { if (!e.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - 400) / 1300)); e.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); };
@@ -306,7 +306,7 @@ const xpTag = (b, g, id) => { const x = (b.xp || g)[id]; return x ? `<em class="
 function result() {
   const { b, p, d, grp, vs } = cur(), win = d.over === 'win', rooms = R.review(p, b, W.rooms).map(id => W.rooms.find(r => r.id === id)), done = !!d.over, g = b.xp || gains();
   const champs = vs ? d.best.map(k => b.teams[k].name) : [], title = d.fell && vs ? 'Tất cả các đội đã gục' : !done ? 'Dừng giữa trận' : vs ? champs.length === 1 ? champs[0] + ' thắng!' : champs.length ? 'Hoà nhau!' : 'Chưa đội nào ghi điểm' : win ? 'Hạ được boss!' : 'Boss vẫn đứng vững', good = win || vs && champs.length;
-  const right = grp ? `<div class="lb tm">${b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? x.out - y.out : 0) || y.score - x.score || y.hearts - x.hearts).map((x, i) => `<div><span>${i + 1}</span><b class="${vs ? d.best.includes(x.k) ? 'm' : '' : i ? '' : 'm'}">${x.t.name}${x.out ? ' <small>thua cuộc</small>' : ''}${teamXp(g, Object.values(x.t.ids).flat().filter(st))}</b><span>${x.score} sát thương</span>${vs ? hearts(x.hearts, x.most) : ''}<span>${x.right / 3}/${b.rec.filter(r => r.done).length} câu đúng</span></div>`).join('')}</div>`
+  const right = grp ? `<div class="lb tm">${b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? x.out - y.out || y.win - x.win : 0) || y.score - x.score || y.hearts - x.hearts).map((x, i) => `<div><span>${i + 1}</span><b class="${vs ? d.best.includes(x.k) ? 'm' : '' : i ? '' : 'm'}">${x.t.name}${x.out ? ' <small>thua cuộc</small>' : vs && x.win ? ' <small class="won">hạ boss</small>' : ''}${teamXp(g, Object.values(x.t.ids).flat().filter(st))}</b><span>${x.score} sát thương</span>${vs ? hearts(x.hearts, x.most) : ''}<span>${x.right / 3}/${b.rec.filter(r => r.done).length} câu đúng</span></div>`).join('')}</div>`
     : `<div class="lb" style="grid-template-rows:repeat(${Math.ceil(d.totals.length / 2)},auto)">${d.totals.map((x, i) => { const s = st(x.id), ok = x.total && x.right >= Math.ceil(p.needRate * x.total - 1e-9); return `<div><span>${i + 1}</span><b class="${d.mvp.includes(x.id) ? 'm' : ''}">${esc(s ? s.name : '?')}${xpTag(b, g, x.id)}</b><span>${x.score}</span><span class="pill ${ok ? '' : 're'}">${x.right}/${x.total} ${ok ? 'Đã nắm' : 'Cần ôn'}</span></div>`; }).join('')}</div>`;
   const names = d.mvp ? d.mvp.map(i => st(i) ? st(i).name : '?') : [], lead = vs && champs.length ? st(Object.values(b.teams[d.best[0]].ids).flat()[0]) : d.mvp && st(d.mvp[0]);
   return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(vs ? capHero(b, d.best[0]) : heroIn(b, lead.id, lead), 170, rankOf(xpOf(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}

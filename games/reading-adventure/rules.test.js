@@ -66,7 +66,11 @@ test('the teacher revives a team, straight away or before a later question', () 
 test('a team that is out no longer weighs on the others, and cannot win a contest', () => {
   const y = { s: 1, t: 1, f: 1 }, n = { s: 0, t: 0, f: 0 }, two = (a, b, o = {}) => ({ res: [a, b], done: true, bonus: [], move: 'atk', shield: 'fail', ...o }), rec = [two(y, n, { star: [false, true] }), two(y, n), ...ids(6).map(() => two(y, y))];
   const both = m => tm(rec, { mode: m, w: ['dao', 'dao'], teams: [{}, {}], i: 7 }), d = both('team'); assert.equal(d.rate, 8 / 10); assert.equal(d.over, 'win'); assert.deepEqual(both('versus').best, [0]); });
-test('versus: one boss each, most damage wins, then hearts', () => {
+test('versus: a team that beat its boss comes before one with more damage that did not', () => {
+  const y = { s: 1, t: 1, f: 1 }, n = { s: 0, t: 0, f: 0 }, two = (a, b, o = {}) => ({ res: [a, b], done: true, bonus: [], move: 'atk', shield: 'ok', ...o });
+  const d = tm([two(y, y, { bonus: [{ k: 'crit', who: 1 }, ...ids(6).map(() => ({ k: 'treasure', who: 1 }))] }), two(y, y), two(y, n), two(y, n)], { mode: 'versus', w: ['dao', 'dao'], teams: [{}, {}] });
+  assert.ok(d.T[1].score > d.T[0].score); assert.deepEqual([d.T[0].win, d.T[1].win, d.best], [true, false, [0]]); });
+test('versus: one boss each, most damage wins among equals, then hearts', () => {
   const two = (a, b, o = {}) => ({ res: [a, b], done: true, bonus: [], move: 'atk', ...o }), y = { s: 1, t: 1, f: 1 }, f = { s: 1, t: 1, f: 0 }, t0 = { s: 1, t: 0, f: 1 };
   const vs = rec => tm(rec, { mode: 'versus', w: ['dao', 'dao'], teams: [{}, {}] });
   let d = vs([two(y, f), two(y, y)]); assert.deepEqual(d.best, [0]); assert.equal(d.over, 'done'); assert.equal(d.T[0].hp, 0); assert.equal(d.T[0].max, 90);

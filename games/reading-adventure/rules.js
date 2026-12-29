@@ -115,7 +115,7 @@
     return { max: F.max, part: F.part, hp: e.hp, maxHearts: max, dead, out, up: b.present.filter(id => !st[id].out && !st[id].ko), rate, per, st, totals, mvp: best ? totals.filter(t => t.score === best).map(t => t.id) : [], win, left, pending, over: dead ? 'lose' : left || pending || !act.length ? null : win ? 'win' : 'lose' };
   }
 
-  /* 'team': all teams against one boss. 'versus': one boss per team, most damage wins, then hearts. */
+  /* 'team': all teams against one boss. 'versus': one boss per team; a team that beat its boss comes before one that did not, then damage, then hearts. */
   function team(pack, b) {
     const act = activeIdx(b), n = b.teams.length, vs = b.mode === 'versus', one = vs ? null : foe(PART * n, act.length);
     const T = b.teams.map((_, k) => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS + traitOf(b, k).hearts, max: TEAM_HEARTS + traitOf(b, k).hearts, armor: 0, streak: 0, ko: false, last: false, out: false, outAt: -1, missed: 0, block: [], right: 0, foe: one || foe(PART, act.length) })), per = [];
@@ -151,8 +151,8 @@
     const out = T.map(({ foe: f, max: most, ...t }) => ({ ...t, most, score: t.dmg - (vs ? t.healed : 0), rate: t.base / full, ...(vs ? { max: f.max, part: f.part, ...f.end(left, t.base / full, b.fin) } : {}) }));
     const base = { per, T: out, left, pending, max: 0, hp: 0, part: 0 }, fell = out.every(t => t.out), over = !left && !pending && act.length > 0;
     if (vs) {
-      const best = out.filter(t => !t.out).reduce((a, t) => !a || t.score > a.score || t.score === a.score && t.hearts > a.hearts ? t : a, null);
-      return { ...base, win: out.some(t => t.win), best: out.map((t, k) => k).filter(k => best && !out[k].out && out[k].score > 0 && out[k].score === best.score && out[k].hearts === best.hearts), fell, over: over || fell ? 'done' : null };
+      const best = out.filter(t => !t.out).reduce((a, t) => !a || (t.win - a.win || t.score - a.score || t.hearts - a.hearts) > 0 ? t : a, null);
+      return { ...base, win: out.some(t => t.win), best: out.map((t, k) => k).filter(k => best && !out[k].out && out[k].score > 0 && out[k].win === best.win && out[k].score === best.score && out[k].hearts === best.hearts), fell, over: over || fell ? 'done' : null };
     }
     /* questions a team missed while it was out do not count against the others */
     const share = PART * (act.length * n - T.reduce((a, t) => a + t.missed, 0)), rate = share ? T.reduce((a, t) => a + t.base, 0) / share : 0, e = one.end(left, rate, b.fin);

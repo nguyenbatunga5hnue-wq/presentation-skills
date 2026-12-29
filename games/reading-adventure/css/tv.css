@@ -130,3 +130,4 @@
 .prep .tboard[style*="--n:4"][style*="--c:2"] .tmem span{white-space:normal;line-height:1}
 .squad.crowd .koed{font-size:20px;top:-26px;-webkit-text-stroke-width:5px}.whos:has(>:nth-child(13)){max-width:1120px;max-height:460px;gap:5px}.whos:has(>:nth-child(13)) button{width:104px;padding:2px;gap:0;font-size:15.5px;line-height:1.05}.whos:has(>:nth-child(13)) .hero{zoom:.6}
 #view:has(>.tripmap) .top h2{font-size:23px;line-height:1.05;white-space:normal;max-height:50px;min-width:150px}
+.result .lb.tm small{white-space:nowrap}.result .lb.tm small.won{color:var(--ok)}

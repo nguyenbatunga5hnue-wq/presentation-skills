@@ -4,7 +4,7 @@ Object.assign(V, {
     const s = id && st(id), room = A.scene(A.has('scene/heroes') ? 'heroes' : 'hall'); if (s) return room + oneHero(s);
     const by = look.by === 'list' ? 'list' : 'xp', l = [...S.cls.st]; if (by === 'xp') l.sort((a, b) => xpOf(b) - xpOf(a));
     return `${room}${bar('Sảnh anh hùng', { on: 'heroes' })}<div class="tabs">${btn('hby:xp', 'Theo kinh nghiệm', by === 'xp' ? 'go' : '')}${btn('hby:list', 'Theo danh sách', by === 'list' ? 'go' : '')}</div>
-      <div class="roster heroes" style="--cols:${l.length > 25 ? 6 : 5}">${l.map(s => { const c = climb(s); return `<button data-a="go:heroes:${s.id}">${heroImg(s, 62)}<b>${esc(s.name)}</b><span class="rank">${rankOf(c.x)}</span><div class="xp"><i style="width:${c.w}%"></i></div><small>${c.x}${c.nx ? '/' + c.nx[1] : ''} XP</small></button>`; }).join('')}</div>`;
+      <div class="roster heroes ${l.length > 25 ? 'packed' : ''}" style="--cols:5">${l.map(s => { const c = climb(s); return `<button data-a="go:heroes:${s.id}">${heroImg(s, l.length > 25 ? 54 : 62)}<b>${esc(s.name)}</b><span class="rank">${rankOf(c.x)}</span><div class="xp"><i style="width:${c.w}%"></i></div><small>${c.x}${c.nx ? '/' + c.nx[1] : ''} XP</small></button>`; }).join('')}</div>`;
   }
 });
 /* one hero: the seven ranks, what the next one brings, where experience came from and where more is to be had */

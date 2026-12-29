@@ -126,7 +126,7 @@ const burst = (m, big) => {
 const dust = (m, s = 1) => { m.rings.push({ age: 0, y: .02, flat: .28, len: .55, c: '#f6ead3' }); puff(m, 18, i => ({ x: (i % 2 ? 1 : -1) * rnd(.1, .35), y: .02, vx: (i % 2 ? 1 : -1) * rnd(.3, 1.1) * s, vy: rnd(.05, .4), g: -.1, drag: 3, len: rnd(.5, 1.1), r: rnd(.05, .11), c: '#cdb7a8', k: 'fog' })); };
 const souls = (m, c) => puff(m, 34, () => ({ x: rnd(-.38, .38), y: rnd(.05, .6), vx: rnd(-.1, .1), vy: rnd(.35, .9), g: -.2, len: rnd(.8, 1.7), r: rnd(.008, .02), c, k: 'dot' }));
 const paintBits = (m, dt) => {
-  const g = m.sp.getContext('2d'), W = m.sp.width, H = m.sp.height, R = m.R; if (!m.bits.length && !m.rings.length && m.clean) return; g.clearRect(0, 0, W, H); m.clean = !m.bits.length && !m.rings.length;
+  const g = m.sp.getContext('2d'), W = m.sp.width, H = m.sp.height, R = m.R; const none = !m.bits.length && !m.rings.length; if (none && m.clean) return; m.sp.style.display = none ? 'none' : ''; g.clearRect(0, 0, W, H); m.clean = !m.bits.length && !m.rings.length;
   const X = x => W / 2 + x * R, Y = y => H * .82 - y * R;
   m.rings = m.rings.filter(r => (r.age += dt) < r.len); m.rings.forEach(r => { const p = r.age / r.len, q = 1 - (1 - p) ** 3; g.globalAlpha = (1 - p) * .9; g.strokeStyle = r.c; g.lineWidth = R * .035 * (1 - p); g.beginPath(); g.ellipse(X(0), Y(r.y), R * (.12 + .55 * q), R * (.12 + .55 * q) * r.flat, 0, 0, 7); g.stroke(); });
   m.bits = m.bits.filter(b => (b.age += dt) < b.len);
@@ -172,10 +172,18 @@ const paint = (m, t, dt) => {
   paintBits(m, dt); return true;
 };
 
-const live = new Set(); let clock = 0, last = 0, on = false;
+/* A whole class on a slow computer: what is hidden behind the reading sheet or the take-down is not painted, heroes that only stand in a crowd are painted in turns,
+   and the slower the screen runs, the more turns there are (`share`). Whoever acts, and the boss, is painted in every frame unless it runs very slowly. */
+const live = new Set(), CROWD = 9; let clock = 0, last = 0, on = false, frame0 = 0, share = 2, lag = 17, calmFor = 0;
+const pace = ms => { lag += (min(ms, 200) - lag) * .08; calmFor = lag < 18.5 ? calmFor + 1 : 0; const was = share; if (lag > 27 && share < 6) { share++; lag = 22; } else if (calmFor > 240 && share > 2) { share--; calmFor = 0; } if (was !== share) document.documentElement.classList.toggle('slow', share > 3); };
 const tick = now => {
-  const dt = min(.05, (now - last) / 1000); last = now; const paused = document.querySelector('.paused'); if (!paused) clock += dt;
-  for (const m of live) { if (!m.el.isConnected) { live.delete(m); continue; } if (!paused || !m.drawn) m.drawn = paint(m, clock, paused ? 0 : dt) || m.drawn; }
+  const ms = now - last, dt = min(.05, ms / 1000); last = now; frame0++; if (ms < 1000) pace(ms); const paused = document.querySelector('.paused'), top = document.querySelector('.take') || document.querySelector('.duel.up'), inside = top && top.matches('.take'), many = live.size > CROWD; if (!paused) clock += dt; let i = 0;
+  for (const m of live) {
+    if (!m.el.isConnected) { live.delete(m); continue; } i++; m.owed = (m.owed || 0) + (paused ? 0 : dt); if (m.drawn) {
+      if (paused || top && top.contains(m.el) !== inside) continue;
+      if (many && m.h < 260) { const n = !m.act ? share : share > 2 ? 2 : 1; if ((frame0 + i) % n) continue; } }
+    m.drawn = paint(m, clock, m.owed) || m.drawn; m.owed = 0;
+  }
   if (live.size) requestAnimationFrame(tick); else on = false;
 };
 const jolt = (m, px) => { const a = m.el.closest('.arena,.ped,.hunt'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
@@ -192,9 +200,9 @@ const start = (m, what) => {
   if (what === 'die') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 7); }], [1.25, () => { burst(m); souls(m, '#ffd98a'); }]];
 };
 const mountOne = el => {
-  if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;
+  if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (share > 3 && h < 260 ? .7 : 1) * (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;
   cv.width = R * (1 + SIDE * 2); cv.height = R * (TOP + 1.05); cv.style.cssText = `width:${h * (1 + SIDE * 2)}px;height:${h * (TOP + 1.05)}px;left:${-h * SIDE}px;top:${-h * TOP}px;transform-origin:50% ${(TOP + FOOT) / (TOP + 1.05) * 100}%`;
-  sp.width = R * 2.2; sp.height = R * 1.7; sp.style.cssText = `width:${h * 2.2}px;height:${h * 1.7}px;left:${-h * .6}px;top:${h * FOOT - h * 1.7 * .82}px`;
+  sp.width = R * 2.2; sp.height = R * 1.7; sp.style.cssText = `width:${h * 2.2}px;height:${h * 1.7}px;left:${-h * .6}px;top:${h * FOOT - h * 1.7 * .82}px;display:none`;
   const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: lifeOf(id), px: +el.dataset.k * R / h || 0, seed: [...(id + (el.dataset.k ? [...document.querySelectorAll('.pup')].indexOf(el) : ''))].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
   (heroOf(id) ? ['wind', 'attack', 'hit', 'ko', 'win'] : ['hit', 'attack', 'defeat']).forEach(p => has(`${key(id)}-${p}`) && load(`${key(id)}-${p}`)); if (el.dataset.state !== 'idle') start(m, el.dataset.state);
   m.drawn = paint(m, clock, 0); if (still) { const again = n => { if (!m.drawn && n) setTimeout(() => { m.drawn = paint(m, 0, 0); again(n - 1); }, 120); }; again(80); return; } live.add(m); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); }

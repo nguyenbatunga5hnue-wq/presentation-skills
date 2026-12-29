@@ -1,5 +1,5 @@
 /* What can go wrong during a fight or a lesson, one part per case of the acceptance table.
-   Usage: node smoke-fight.js [folder|-] [part ...]   parts: tv lessontv vs roles absent rise hand clock skip change */
+   Usage: node smoke-fight.js [folder|-] [part ...]   parts: tv lessontv vs roles absent rise hand clock skip change tools */
 const lib = require('./smoke-lib'), assert = require('assert'), only = process.argv.slice(3);
 const setup = async ({ ev }, n = 25, lv = 5) => { await ev(([n, lv]) => { sandbox(lv); S.cls.st = S.cls.st.slice(0, n); S.squads = null; splitTeams(Math.round(n / 5), 'even'); D.go('map'); S.open.kynhong = true; S.ways.kynhong = { n: Object.fromEntries(CURR.nodesOf('kynhong').map(x => [x, { s: 'ok' }])), gate: { s: 'ok', tries: 1, used: [] } }; save(); }, [n, lv]); };
 const boss = async ({ ev }, mode = 'team', n = 5, plan = null) => ev(([mode, n, plan]) => { prep = null; go('prep', 'kynhong'); prep.mode = mode; const p = { ...packOf('kynhong') }; p.questions = p.questions.slice(0, n); begin2({ id: 'kynhong', kind: 'boss', mode, pack: p }); S.pack = { ...p, quests: [], tent: null }; if (plan) S.battle.plan = plan; save(); draw(); }, [mode, n, plan]);
@@ -23,6 +23,16 @@ const PARTS = {
     const { ev, look, rush } = h; await setup(h, 24); await boss(h, 'versus', 5); await look('vs-start'); const max = await ev(() => cur().d.T.map(t => t.max)); console.log('  boss HP', max.join(' ')); 
     for (let i = 0; i < 5; i++) { await turn(h, [1, i < 3 ? 1 : 0, 0, i < 2 ? 1 : 0, i < 1 ? 1 : 0]); if (!i) await look('vs-hit'); if (i < 4) await ev(() => D.next()); }
     const d = await ev(() => cur().d.T.map(t => [t.c, t.n, !!t.win])); console.log('  ', JSON.stringify(d)); assert.deepEqual(d.map(x => x[2]), [true, false, false, false, false]); await end(h); await look('vs-result'); await ev(() => D.commit()); const x = await ev(() => S.battle.teams.map((t, k) => Object.values(t.ids).flat().map(id => (S.battle.xp[id] || [0])[0]))); assert.deepEqual(x[0].slice(0, 2), [110, 100]); assert(x.slice(1).flat().every(v => v === 0), 'others unpaid ' + JSON.stringify(x)); const n = await ev(() => S.ledger.length); await ev(() => D.commit()); assert.equal(await ev(() => S.ledger.length), n, 'a second press pays nothing'); await ev(() => D.leave()); await look('vs-recap');
+  },
+  async tools(h) { /* P1-06: a hint in a joint fight is for everybody; in a contest only the asking team, and the TV shows nothing */
+    const { ev, ctx, url, wrap, pg, look } = h; await setup(h); const tv = wrap(await ctx.newPage()); await tv.pg.goto(url + '#tv'); await pg.waitForTimeout(500); await ev(() => D.showmode('two'));
+    for (const mode of ['team', 'versus']) {
+      await boss(h, mode, 4); await ev(() => { S.battle.items = Object.fromEntries(S.battle.teams.map((_, k) => [k, ['torch', 'lens', 'compass', 'dict']])); D.open(); D.tools(1); }); const vs = mode === 'versus', go = await ev(() => [...document.querySelectorAll('#ov [data-a^="tool:"]:not([disabled])')].map(b => b.dataset.a)); assert(go.length, 'this question has a hint'); assert(go.every(a => a.endsWith(vs ? ':0' : ':1')));
+      await look('tools-' + mode); await ev(a => { const [, x, o] = a.split(':'); D.tool(x, o); }, go[0]); await pg.waitForTimeout(300); const r = await ev(() => ({ t: cur().r.hints[0].t.replace(/<[^>]*>/g, ''), help: cur().r.help, a: cur().q.a, left: S.battle.items[1].length })); assert.equal(r.left, 3); assert.deepEqual([...r.help].sort(), vs ? [1] : [0, 1, 2, 3, 4]);
+      const shown = await tv.ev(t => document.body.innerText.includes(t), r.t); assert.equal(shown, !vs, mode + ': on the TV'); assert(!new RegExp('(đáp án|answer)\\W+' + r.a, 'i').test(r.t)); await tv.look('tools-tv-' + mode); await ev(() => { ov = null; S.battle = null; });
+    }
+    /* one screen: the teacher is told that the hint becomes everybody's */
+    await ev(() => D.showmode('one')); await boss(h, 'versus', 4); assert(await ev(() => { S.battle.items[0] = ['torch', 'lens']; D.open(); D.tools(0); return /trợ giúp chung/.test(document.querySelector('#ov').innerText) && [...document.querySelectorAll('#ov [data-a^="tool:"]')].every(b => b.dataset.a.endsWith(':1')); }));
   },
   async roles(h) { /* P0-18: a sealed fighter and swapped parts, a reload in the middle, back to normal afterwards */
     const { ev, look, pg } = h; await setup(h); const spells = await ev(() => Object.entries(SPELL.spells).map(([k, s]) => [k, s.name, !!s.swap])); await boss(h, 'team', 4, spells.filter(s => s[2]).slice(0, 2).map((s, n) => ({ i: n, k: n, s: s[0] }))); await look('role-spell');

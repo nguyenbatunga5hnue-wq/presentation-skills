@@ -80,3 +80,5 @@ button:focus-visible,[data-a]:focus-visible{outline:4px solid var(--gold);outlin
 .ract{gap:8px}.ract button{padding:6px 11px;font-size:16px;white-space:nowrap}.tabs:has(+ .ract){gap:7px}.tabs:has(+ .ract) button{padding:6px 13px}
 .tbar button,.tcount button{white-space:nowrap}
 .prep .tset{gap:5px}.prep .tset button{padding:6px 9px;font-size:15.5px}
+/* the class table with 15 columns leaves room for its close button */
+.sheet:has(.tb) .scroll,.over:has(.tb) .scroll{max-height:min(400px,56vh)}

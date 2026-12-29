@@ -7,6 +7,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `content/world.js` | Map, bosses, weapons, training rooms, ranks, sample class |
 | `content/packs.js` | The packs of `sau` and `kynhong`, in the older shape. **Not committed**: this repository is public and packs hold test questions. The live copy is in the project files, `reading-adventure/content/packs.js` |
 | `content/samples.js`, `content/lords.js` | Sample readings written for this game, one per boss, shown with the label "Bài mẫu". Safe to commit |
+| `content/samples-easy.js`, `content/samples-hard.js` | `SAMPLES_BY[4]`, `[5]`, `[7]`: the sample readings of one difficulty, used before the ones above. Safe to commit |
 | `readings.js` | The ten kinds of question: how a pasted reading is split, the prompts for the AI, the checks on what comes back, and `build`, which turns a raw pack into the pack a fight is played with. No page code, tested by `node --test` |
 | `rules.js` | Damage, hearts, bonuses, results. No page code, tested by `node --test` |
 | `content/sounds.js` | Which recording plays at which moment, how loud, and what still has none |
@@ -19,7 +20,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 
 ## Difficulty
 
-The class chooses Dễ, Vừa or Khó before the map (`screens/level.js`, `LEVELS` and `inLevel` in `readings.js`). It decides which bosses, that is which kinds of question, are in play, and the band Claude writes for. Beaten bosses and chosen readings are kept apart per difficulty in `S.lv`. The built-in readings are the same at every difficulty; a teacher's own reading is used when its `level` is the class's.
+The class chooses Dễ, Vừa or Khó before the map (`screens/level.js`, `LEVELS` and `inLevel` in `readings.js`). It decides which bosses, that is which kinds of question, are in play, and the band Claude writes for. Beaten bosses and chosen readings are kept apart per difficulty in `S.lv`. Each difficulty has its own built-in readings: `stockOf(id, level)` takes `SAMPLES_BY[level][id]`, else the boss's first reading (`samples.js` and `lords.js` fit Vừa; the two in `packs.js` serve Khó; the lords in `lords.js` other than `rung`, `dao` and `hang` are kept only for saved fights). Side questions and the lesson come from the first reading at every difficulty. A fight keeps its difficulty in `lv`. A teacher's own reading is used when its `level` is the class's.
 
 ## Readings
 
@@ -38,7 +39,7 @@ A raw pack is `{ groups: [{ t, options, board, limit, info, yn, questions }], qu
 
 Lords mix the kinds of their zone and the final boss mixes them all (`MIX` in `readings.js`). A lord's weapon has the power that suits the question on the sheet, `power` in `KINDS`.
 
-To change a built-in reading, edit its file: `samples.js` and `lords.js` use the raw shape plus `title`, `secs` and `tent` (the optional lesson).
+To change a built-in reading, edit its file: `samples.js`, `lords.js` and the `samples-*` files use the raw shape plus `title`, `secs` and `tent` (the optional lesson).
 
 Progress is one JSON object: browser storage always, plus the artifact's `db` (`saves/main`) when published. A website would replace only `push()` and the loader above it in `core.js`.
 

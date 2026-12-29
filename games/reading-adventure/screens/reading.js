@@ -28,7 +28,7 @@ const inUse = id => { const p = packOf(id); return { title: p.paper, own: !!p.ow
 const nameUse = id => { const u = inUse(id); return `<span class="ruse">${esc(u.title)}${u.sample ? '<i class="chip">Bài mẫu</i>' : ''}</span>`; };
 /* a built-in reading in the shape that is edited */
 function rawOf(id) {
-  const s = (window.SAMPLES || {})[id], copy = x => JSON.parse(JSON.stringify(x)); if (s) {
+  const s = sampleOf(id) || (window.SAMPLES || {})[id], copy = x => JSON.parse(JSON.stringify(x)); if (s) {
     /* the sections of the final boss's three readings become A to F */
     const ks = Object.keys(s.secs), to = k => 'ABCDEFGHIJKL'[ks.indexOf(k)], keyed = o => Object.fromEntries(Object.entries(o || {}).map(([k, x]) => [to(k), x])), raw = copy({ groups: s.groups, quests: s.quests || [], focus: keyed(s.focus) }); raw.groups.forEach(g => g.questions.forEach(q => q.sec = [].concat(q.sec).map(to)));
     return { title: s.title, secs: copy(keyed(s.secs)), raw };

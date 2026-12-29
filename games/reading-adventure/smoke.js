@@ -1,10 +1,10 @@
 /* Plays through every screen in a real browser and fails on any page error.
-   Usage: node smoke.js [folder for pictures, or -] [part]. Parts can run side by side: screens, and a boss (sau, cu ... rung, final) with -solo, -team or -versus; without one, everything runs. Needs content/packs.js, art/map/painting.webp and img/fog-*.webp from the project files. */
+   Usage: node smoke.js [folder for pictures, or -] [part] [difficulty: 4, 5 or 7, else 7]. Parts can run side by side: screens, and a boss (sau, cu ... rung, final) with -solo, -team or -versus; without one, everything runs. Needs content/packs.js, art/map/painting.webp and img/fog-*.webp from the project files. */
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], part = process.argv[3];
 (async () => {
   const br = await chromium.launch(), page = await br.newPage({ viewport: { width: 1280, height: 720 } }), bad = [];
   page.on('pageerror', e => bad.push(e.message)); page.on('requestfailed', r => /^file/.test(r.url()) && bad.push('missing ' + r.url()));
-  await page.goto('file://' + path.join(__dirname, 'index.html'), { waitUntil: 'load' }); await page.evaluate(() => { S.level = 7; });
+  await page.goto('file://' + path.join(__dirname, 'index.html'), { waitUntil: 'load' }); await page.evaluate(l => { S.level = l; }, +process.argv[4] || 7);
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
   const act = a => page.evaluate(a => { const [k, ...x] = a.split(':'); D[k](...x); }, a);
   const see = async (name, ...acts) => {
@@ -20,7 +20,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   await see('roster', 'go:roster'); await see('table', 'table'); await see('edit', 'edit'); await act('close');
   }
   /* every boss with a reading, in every mode it offers: a full fight with right, wrong, late, starred and skipped questions */
-  for (const b of await page.evaluate(() => ORDER.map(b => b.id))) {
+  for (const b of await page.evaluate(() => ORDER.filter(b => inPlay(b.id)).map(b => b.id))) {
     if (part && part !== 'screens' && part.split('-')[0] !== b) continue;
     /* the weapon: no way in without it, a failed try brings other questions, three right unlock it */
     const answer = right => page.evaluate(right => { const id = S.arg, z = questOf(id), a = packOf(id).quests[z.foes[z.n].q].a; D.side(right ? a : a ? 0 : 1); }, right), left = () => page.evaluate(id => (questOf(id) || { foes: [] }).foes.filter(x => !x.down).length, b);

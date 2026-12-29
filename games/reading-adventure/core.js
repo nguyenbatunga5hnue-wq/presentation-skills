@@ -14,10 +14,13 @@ const boss = id => W.bosses.find(b => b.id === id) || W.lords.find(b => b.id ===
    A pack is built once per change of its reading. The weapon always belongs to the boss, and the teacher's readings borrow the lesson and spare side questions of the built-in one. */
 const RD = window.READ, built = {}, READS = {}, ZONE = z => W.bosses.filter(b => z === 'final' || b.zone === z);
 const dress = (id, p) => Object.assign(p, { predator: boss(id).w, good: p.good || [boss(id).w] });
-function stockOf(id) {
-  if (built[id]) return built[id]; const s = (window.SAMPLES || {})[id];
-  if (!s) return built[id] = dress(id, P[boss(id).pack]);
-  const quests = s.quests || ZONE(id).flatMap(b => stockOf(b.id).quests); return built[id] = dress(id, Object.assign(RD.build(s, s.secs, { title: s.title, quests, tent: s.tent }), { sample: true }));
+/* the built-in reading of a boss at a difficulty (content/samples-easy.js, -hard.js); a boss without one there, and lv 0, give its first reading (samples.js, lords.js, packs.js).
+   Side questions and the lesson always come from the first reading */
+const sampleOf = (id, lv = S.level) => ((window.SAMPLES_BY || {})[lv] || {})[id];
+function stockOf(id, lv = S.level) {
+  const at = sampleOf(id, lv), key = at ? id + '@' + lv : id; if (built[key]) return built[key]; const s = at || (window.SAMPLES || {})[id];
+  if (!s) return built[key] = dress(id, P[boss(id).pack]);
+  const first = at && stockOf(id, 0), quests = first ? first.quests : s.quests || ZONE(id).flatMap(b => stockOf(b.id, 0).quests); return built[key] = dress(id, Object.assign(RD.build(s, s.secs, { title: s.title, quests, tent: first ? first.tent : s.tent }), { sample: true }));
 }
 const ownOf = (id, rid, least = 3) => { const r = READS[rid], raw = r && !r.gone && r.packs[id]; if (!raw) return null; const k = rid + '~' + id, at = r.ts; if (!built[k] || built[k].at !== at) built[k] = dress(id, Object.assign(RD.build(raw, r.secs, { title: r.title, quests: stockOf(id).quests, tent: stockOf(id).tent }), { at, own: rid })); return built[k].questions.length >= least ? built[k] : null; };
 /* the reading chosen for this boss; without a choice, the newest one of the class's difficulty that has already been given to a class; 'stock' is a choice for the built-in one */

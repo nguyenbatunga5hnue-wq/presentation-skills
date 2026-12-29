@@ -1,15 +1,21 @@
 const test = require('node:test'), assert = require('node:assert/strict'), R = require('./readings.js');
-global.window = {}; require('./content/samples.js'); require('./content/lords.js'); const SAMPLES = global.window.SAMPLES; delete global.window;
+global.window = {}; require('./content/samples.js'); require('./content/lords.js'); require('./content/samples-easy.js'); require('./content/samples-hard.js'); const { SAMPLES, SAMPLES_BY } = global.window; delete global.window;
 
 test('every sample question is sound: evidence and answers stand in the passage', () => {
   assert.equal(Object.keys(SAMPLES).length, 13);
-  for (const [id, s] of Object.entries(SAMPLES)) {
+  const sets = [SAMPLES, ...Object.values(SAMPLES_BY)].flatMap(x => Object.entries(x)); assert.equal(sets.length, 35);
+  for (const [id, s] of sets) {
     const all = s.groups.flatMap(g => g.questions); assert(all.length >= 4, id);
     s.groups.forEach(g => { assert(R.kindsOf(id).includes(g.t), id + ' ' + g.t); g.questions.forEach((q, i) => { assert.deepEqual(R.faults(g, q, s.secs), [], `${id} ${g.t} ${i + 1}`); [].concat(q.spots || []).forEach(x => assert([].concat(q.sec).some(k => s.secs[k].some(p => p.includes(x))), `${id} ${g.t} ${i + 1}: ${x}`)); (q.cut || []).forEach(k => assert(!q.a.split(',').includes(k) && R.optsOf(g, q, s.secs)[k], `${id} cut ${k}`)); if (g.board) assert(R.boardHas(g.board, i + 1), id + ' board'); if (['mcq', 'multi', 'headings', 'features', 'endings'].includes(g.t) && !g.info) q.traps.forEach(t => assert(R.optsOf(g, q, s.secs)[t[0]] && !q.a.split(',').includes(t[0]), `${id} trap ${t[0]}`)); }); });
     const p = R.build(s, s.secs, s); assert.equal(p.questions.length, all.length, id); assert(!JSON.stringify(p.groups).match(/\{\D/) || true);
     Object.entries(s.focus || {}).forEach(([k, l]) => l.forEach(x => assert(s.secs[k][0].includes(x), id + ' focus ' + x))); if (s.quests) { assert(s.quests.length >= 8); assert(s.quests.every(R.goodQuest)); }
   }
 });
+test('every boss of a difficulty has a reading of its own band, and no two bosses share one', () => {
+  const at = l => ['sau', 'nhen', 'cu', 'qua', 'rung', 'coc', 'cao', 'dao', 'ran', 'kynhong', 'hang', 'muc', 'bachtuoc', 'vuc', 'final'].filter(b => R.inLevel(b, l)), has = l => Object.keys(SAMPLES_BY[l]).sort();
+  assert.deepEqual(has(4), at(4).sort()); assert.deepEqual(has(5), ['kynhong', 'sau']); /* the others at Vừa are in SAMPLES */ assert.deepEqual(has(7), at(7).filter(b => b !== 'sau' && b !== 'kynhong').sort());
+  const titles = [SAMPLES, ...Object.values(SAMPLES_BY)].flatMap(x => Object.values(x).map(s => s.title)); assert.equal(new Set(titles).size, titles.length);
+  const long = s => { const t = Object.values(s.secs).flat(), n = t.flatMap(R.sentences).length; return t.reduce((k, p) => k + R.words(p), 0) / n; }, mean = l => l.reduce((a, b) => a + b, 0) / l.length; const e = Object.values(SAMPLES_BY[4]).map(long), h = Object.values(SAMPLES_BY[7]).map(long), m = Object.values(SAMPLES).map(long); assert(Math.max(...e) < 13, String(e)); assert(mean(e) < mean(m) && mean(m) < mean(h)); assert(Math.min(...h) > 16, String(h)); });
 test('answers vary in the samples', () => { for (const id of ['muc', 'vuc']) { const a = SAMPLES[id].groups[0].questions.map(q => q.a); assert(new Set(a).size >= 3, id); } });
 test('a pasted text is split into paragraphs', () => {
   assert.deepEqual(R.split('Bees at work\n\nA  Bees fly.\n\nMore of A.\n\nB  Wasps too.'), { title: 'Bees at work', secs: { A: ['Bees fly.', 'More of A.'], B: ['Wasps too.'] } });

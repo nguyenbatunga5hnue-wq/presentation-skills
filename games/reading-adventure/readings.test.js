@@ -50,7 +50,7 @@ test('requests name every kind of the boss, and answers are read out of any wrap
 test('a diagram with a picture: every question of the board has a pin on it', () => {
   const g0 = global.window; global.window = {}; const list = require('./assets.js').list; global.window = g0; let n = 0;
   Object.values(SAMPLES).forEach(s => (s.groups || []).forEach(g => { if (!g.board || !g.board.pic) return; n++; const a = list[g.board.pic]; assert(a); g.questions.forEach(q => { assert.equal(q.pin.length, 4); q.pin.forEach((v, i) => assert(v > 0 && v < (i % 2 ? a.h : a.w))); }); }));
-  assert.equal(n, 1); });
+  assert.equal(n, 2); });
 
 test('a file: Markdown becomes plain text, and every passage is found with its numbers and its answers', () => {
   const book = [1, 2].map(t => `# Test ${t}\n\n${[1, 2].map(p => `| **READING PASSAGE** | **${p}** |\n| --- | --- |\n\n_You should spend about 20 minutes on_ **Questions ${p * 13 - 12}-${p * 13},** _which are based on Reading Passage ${p} below._\n\nText ${t}${p} ![](data:image/png;base64,AA==)\n\nTest ${t}\n\n**1** The end ______ of it`).join('\n\n')}\n\nWRITING\n\nTask`).join('\n\n') + '\n\n# Answer keys\n\n## TEST 1\n\n` 1 ` one\n\n## TEST 2\n\n1 two';

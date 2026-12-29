@@ -3146,6 +3146,11 @@ window.ART_FILES = {
 1536,
 1024
 ],
+"diagram/lighthouse": [
+"diagram/lighthouse.webp",
+1536,
+1024
+],
 "scene/victory": [
 "scene/victory.webp",
 1672,

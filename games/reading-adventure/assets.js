@@ -101,6 +101,7 @@ const MOVES = [['wind', 'lấy đà', 'gathering strength before the attack'], [
 /* Diagrams for questions: a clean cutaway without words. A question's `pin` says where its number stands and what it points at. */
 add('diagram/windcatcher', 'Sơ đồ nhà có tháp đón gió', 'cutaway of an old desert house in Yazd: wind tower with openings and a dividing wall, domed living room, basement with clay jars, underground water channel. Plain cream background, empty margins left and right for the numbers. No text, no numbers', { optional: true });
 add('scene/victory', 'Màn chúc mừng đội dẫn đầu', 'ruined gothic cathedral square at night, crimson and gold banners at both sides, a beam of golden light on an empty round dais', { optional: true });
+add('scene/heroes', 'Sảnh anh hùng', 'hall of heroes in a ruined gothic cathedral at night, empty stone alcoves and torn crimson banners at both sides, worn crimson carpet to an empty dais, one glowing red window', { optional: true });
 add('scene/library', 'Thư viện sau trang bài đọc', 'dark gothic library at night, bookshelves and candles at both sides, middle almost black', { optional: true });
 add('scene/takedown', 'Nơi boss hạ gục nhân vật', 'dark ritual stone hall, low empty stone altar in the lower middle with a red glow behind it, candles at both sides', { optional: true });
 add('prop/tentacle-front', 'Xúc tu cuốn phía trước', 'one thick bone-grey and plum tentacle rising from the bottom centre edge, wound twice round an empty place in the middle, tip to the upper right', { w: 1254, h: 1254, optional: true });

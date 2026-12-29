@@ -96,7 +96,15 @@ const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
 const heroOf = s => s.hero || heroAt(Math.max(0, S.cls.st.indexOf(s)));
-const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(mastered(s)), cls), guide = (w, rank = 'C', cls) => A.hero({ sp: 0, c: 0 }, w, rank, cls);
+/* Experience. A save from before it existed is given what its mastered bosses are worth, and never less than the rank it had (OLD: bosses needed then) */
+const OLD = [0, 2, 5, 8, 11, 14, 15], worth = (id, level = 4) => { const b = boss(id); return Math.round((W.xp[b.zone] + (isLord(b) && id !== 'final' ? W.xp.lord : 0)) * (W.xp.level[level] || 1)); };
+const seedBest = s => Object.fromEntries(Object.entries(s.rec).filter(x => x[1].ok && boss(x[0])).map(([id, r]) => [id, Math.round(worth(id) * r.right / r.total)]));
+const xpOf = s => s.xp ?? Math.max(Object.values(seedBest(s)).reduce((a, x) => a + x, 0), W.ranks[OLD.filter(n => mastered(s) >= n).length - 1][1]), bestOf = s => s.best || seedBest(s);
+/* the way to the next rank: how far, and how full the bar is */
+const climb = s => { const x = xpOf(s), nx = nextRank(x), lo = W.ranks[rankNo(s)][1]; return { x, nx, left: nx ? nx[1] - x : 0, w: nx ? (x - lo) / (nx[1] - lo) * 100 : 100 }; };
+const xpLine = s => { const c = climb(s); return `<p class="xpl"><b>${c.x} XP</b>${c.nx ? `, còn ${c.left} XP để lên rank ${c.nx[0]}` : ', rank cao nhất'}</p><div class="xp"><i style="width:${c.w}%"></i></div>`; };
+const rankNo = s => W.ranks.findIndex(r => r[0] === rankOf(xpOf(s))); /* 0 for C to 6 for S: the animals' talents grow with it */
+const heroImg = (s, w, cls) => A.hero(heroOf(s), w, rankOf(xpOf(s)), cls), guide = (w, rank = 'C', cls) => A.hero({ sp: 0, c: 0 }, w, rank, cls);
 /* where the class stands. S.open: true = opened by the teacher, false = kept locked by the teacher, unset = follows the order.
    A type boss opens once every earlier boss that has a reading is beaten; a lord opens once its zone is cleared. */
 const isLord = b => W.lords.includes(b);
@@ -109,9 +117,9 @@ const ORDER = W.zones.flatMap(z => [...W.bosses.filter(b => b.zone === z.id), ..
 const nextBoss = s => ORDER.find(b => b.pack && inPlay(b.id) && isOpen(b.id) && !(s ? (s.rec[b.id] || {}).ok : S.beaten[b.id]));
 
 /* ---------- frame: the same top bar on every screen outside a battle ---------- */
-const ICON = { reads: 'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5', map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
+const ICON = { heroes: 'M3 8l4.500 4L12 4l4.500 8L21 8l-2 11H5z', reads: 'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5', map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', hall: 'M4 21V9l8-6 8 6v12M9 21v-6a3 3 0 016 0v6M2 21h20', codex: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', roster: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 010 7M18 14.5c2.500.8 4 3.300 4 6.500', on: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12', off: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5', full: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', back: 'M15 4l-8 8 8 8' };
 const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-const NAV = [['map', 'go:map', 'Bản đồ'], ['reads', 'go:reads', 'Bài đọc'], ['hall', 'go:hall', 'Sảnh'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
+const NAV = [['map', 'go:map', 'Bản đồ'], ['reads', 'go:reads', 'Bài đọc'], ['hall', 'go:hall', 'Sảnh'], ['heroes', 'go:heroes', 'Anh hùng'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
 const bar = (title, { back, label = 'Quay lại', extra = '', on } = {}) => `<div class="top">${back ? btn(back, icon('back') + label, 'bk') : ''}<h2>${title}</h2>${extra}<nav>${NAV.map(([k, a, t]) => btn(a, icon(k) + `<span>${t}</span>`, k === on ? 'on' : '', `aria-label="${t}" ${k === on ? 'aria-current="page"' : ''}`)).join('')}${btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`)}${btn('full', icon('full'), 'sq', 'aria-label="Toàn màn hình"')}</nav></div>`;
 /* ---------- timer: rings at zero, then waits ---------- */
 let wasFrozen = false;
@@ -131,7 +139,7 @@ function draw() {
   if (['battle', 'cheer', 'result'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
   S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
-  if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
+  if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   if (S.view === 'unlock' && questOf(S.arg) && questOf(S.arg).foes.some(f => !packOf(S.arg).quests[f.q])) run(S.arg).quest = null;
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : '';
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';

@@ -1,5 +1,5 @@
 /* One reading, a run of its own. The teacher gives a reading (file, pasted text, or one Claude writes); Claude finds the kinds of question in it, or plans them when it has none,
-   and every kind becomes a stage with the boss of that kind. Apart from the islands: progress lies in S.trips[reading] (lane() in core.js) and never opens a level or counts for rank.
+   and every kind becomes a stage with the boss of that kind. Apart from the islands: progress lies in S.trips[reading] (lane() in core.js) and never opens a level; experience is earned as on the map.
    A reading of this sort has { trip: true, stages: [boss, ...], plan: { boss: number of questions }, src: { text, key, name } until the run is built }. */
 const won = r => (r.stages || []).filter(id => ((S.trips[r.id] || {}).beaten || {})[id]).length;
 const stageOpen = (r, id) => { const l = lane(), i = r.stages.indexOf(id); return !!(l.beaten[id] || (l.open || {})[id] || r.stages.slice(0, i).every(k => l.beaten[k])); };
@@ -36,12 +36,20 @@ async function buildTrip(r) {
   } catch (e) { stop(e && e.code === 'cancelled' ? 'Đã dừng.' : AIERR[e && e.code] || 'Mất kết nối giữa chừng. Bấm lại để thử.'); }
 }
 
+/* a reading that was entered for a level, or with bosses picked by hand: a run is made from it, and the reading itself stays where it is used */
+function aiPick(r) {
+  if (desk.job && desk.job.on) return; const raws = Object.values(r.packs), t = newRead({ trip: true, level: r.level, title: r.title, text: r.text }), file = src && src.rid === r.id && src.text; stage = null;
+  /* questions that are already there are only told apart, without asking Claude */
+  if (raws.length) { const copy = JSON.parse(JSON.stringify(raws)); t.secs = JSON.parse(JSON.stringify(r.secs)); RD.byKind({ groups: copy.flatMap(x => x.groups), focus: Object.assign({}, ...copy.map(x => x.focus || {})) }).forEach(x => { x.raw.quests = copy.filter(c => c.groups.some(g => g.t === x.t) && new Set(c.groups.map(g => g.t)).size === 1).flatMap(c => c.quests || []); packIn(t, x.boss, x.raw); }); saveRead(t); SFX.unlock(); return go('trip', t.id); }
+  if (file) t.src = { text: src.text, key: src.key, name: src.name }; go('trip', t.id); buildTrip(t);
+}
+
 /* screens */
 Object.assign(V, {
   trip(rid) {
     const r = READS[rid]; if (!r || r.gone || !r.trip) { S.view = 'reads'; S.arg = S.trip = null; return V.reads(); }
     const job = desk.job && desk.job.rid === rid ? desk.job : null, busy = !!(job && job.on), other = !!(desk.job && desk.job.on);
-    if (busy || !(r.stages || []).length) return `${A.scene('hall')}${bar(busy ? 'AI đang dựng chặng' : 'Chặng riêng từ một bài đọc', { back: 'go:reads', label: 'Bài đọc' })}<div class="readin"><div class="panel src"><div class="fileb">${btn('pickfile', 'Chọn file PDF hoặc MD', 'go', other ? 'disabled' : '')}${btn('aipassage', 'AI viết bài đọc', '', other ? 'disabled' : '')}<input type="file" id="rfile" accept=".pdf,.md,.markdown,.txt" hidden><span id="fsay">${esc(desk.say || '')}</span></div><input data-rf="title" id="rtitle" value="${esc(r.title)}" placeholder="Tên bài đọc" autocomplete="off" spellcheck="false" ${busy ? 'readonly' : ''}><textarea data-rf="text" id="rtext" placeholder="Hoặc dán bài đọc vào đây, có câu hỏi hay không đều được." spellcheck="false" ${busy ? 'readonly' : ''}>${esc(r.text)}</textarea></div>
+    if (busy || !(r.stages || []).length) return `${A.scene('hall')}${bar(busy ? 'AI đang dựng chặng' : 'Nhập bài đọc, AI chọn boss', { back: 'go:reads', label: 'Bài đọc' })}<div class="readin"><div class="panel src"><div class="fileb">${btn('pickfile', 'Chọn file PDF hoặc MD', 'go', other ? 'disabled' : '')}${btn('aipassage', 'AI viết bài đọc', '', other ? 'disabled' : '')}<input type="file" id="rfile" accept=".pdf,.md,.markdown,.txt" hidden><span id="fsay">${esc(desk.say || '')}</span></div><input data-rf="title" id="rtitle" value="${esc(r.title)}" placeholder="Tên bài đọc" autocomplete="off" spellcheck="false" ${busy ? 'readonly' : ''}><textarea data-rf="text" id="rtext" placeholder="Hoặc dán bài đọc vào đây, có câu hỏi hay không đều được." spellcheck="false" ${busy ? 'readonly' : ''}>${esc(r.text)}</textarea></div>
       <div class="panel plan"><div class="two"><div class="fld"><b>Độ khó</b><div class="keys">${Object.entries(RD.LEVELS).map(([k, x]) => btn('rlevel:' + k, x[0], +r.level === +k ? 'on' : '', busy ? 'disabled' : '')).join('')}</div></div><div class="fld"><b>Số câu nếu AI soạn</b><div class="keys">${[8, 10, 13].map(k => btn('total:' + k, k, (desk.total || 13) === k ? 'on' : '', busy ? 'disabled' : '')).join('')}</div></div></div>
       <div class="row">${busy ? btn('aistop', 'Dừng') : btn('build', 'AI dựng chặng', 'go', RD.size(r.secs) < 30 && !r.src || other ? 'disabled' : '')}${r.draft || busy ? '' : btn('delread', 'Xoá bài', 'quiet')}</div><p id="tsay" class="${job && job.bad ? 'bad' : ''}">${esc(job && job.say || '')}</p><div id="jobs">${jobList(r)}</div></div></div>`;
     const l = lane(), all = r.stages, next = all.find(id => !l.beaten[id]), at = all.includes(stage) ? stage : next || all[all.length - 1], n = all.length, open = stageOpen(r, at), good = sound(r.packs[at], r.secs), X = i => 1280 * (i + .5) / n, Y = i => i % 2 ? 400 : 480, w = Math.min(240, 1180 / n);
@@ -63,6 +71,7 @@ Object.assign(O, {
 /* teacher actions */
 Object.assign(D, {
   newtrip() { stage = null; desk = { ...desk, rid: null, say: '' }; go('trip', newTrip().id); },
+  aipick() { aiPick(READS[S.arg]); },
   build() { buildTrip(READS[S.arg]); },
   total(n) { desk.total = +n; draw(); },
   stop(id) { stage = id; draw(); },

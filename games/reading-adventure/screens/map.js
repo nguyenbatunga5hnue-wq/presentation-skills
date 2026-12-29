@@ -4,10 +4,10 @@ async function exportCard(s) {
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; const m = mastered(s);
   x.fillStyle = '#2c1522'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#421d30'; x.fillRect(0, 0, 1080, 380);
   const pic = async (id, X, Y, w, h) => { try { if (!A.has(id)) throw 0; const im = new Image(); im.src = A.url(id); await im.decode(); const k = Math.min(w / im.width, h / im.height); x.drawImage(im, X + (w - im.width * k) / 2, Y + h - im.height * k, im.width * k, im.height * k); } catch (e) { x.strokeStyle = '#9c8791'; x.lineWidth = 3; x.setLineDash([10, 8]); x.strokeRect(X + 4, Y + 4, w - 8, h - 8); x.setLineDash([]); x.fillStyle = '#9c8791'; x.textAlign = 'center'; x.font = `600 ${h > 200 ? 30 : 17}px "Be Vietnam Pro",sans-serif`; x.fillText('Chờ tranh', X + w / 2, Y + h / 2 + 6); } };
-  await pic(A.heroId(heroOf(s), rankOf(m)), 50, 20, 290, 350);
+  await pic(A.heroId(heroOf(s), rankOf(xpOf(s))), 50, 20, 290, 350);
   const t = (s, X, Y, f, c = '#f6ead3', al = 'left') => { x.font = f; x.fillStyle = c; x.textAlign = al; x.fillText(s, X, Y); };
   t(s.name, 370, 150, '700 92px "Grenze Gotisch",serif'); t(S.cls.name + ', IELTS Reading Adventure', 372, 205, '500 32px "Be Vietnam Pro",sans-serif', '#cdb6b0');
-  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(m), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${m}/${ORDER.length} boss đã nắm, ${s.mvp} lần MVP`, 525, 304, '600 34px "Be Vietnam Pro",sans-serif');
+  x.fillStyle = '#ffd34d'; x.fillRect(370, 240, 130, 100); t(rankOf(xpOf(s)), 435, 318, '700 84px "Grenze Gotisch",serif', '#1b0c14', 'center'); t(`${xpOf(s)} XP, ${m}/${ORDER.length} boss đã nắm`, 525, 304, '600 34px "Be Vietnam Pro",sans-serif');
   for (const [i, b] of W.bosses.entries()) { const y = 440 + i * 88, r = s.rec[b.id]; x.fillStyle = i % 2 ? '#2c1522' : '#381b2b'; x.fillRect(40, y - 44, 1000, 84); await pic('boss/' + b.id, 50, y - 42, 100, 80); if (!r) { x.fillStyle = 'rgba(44,21,34,.6)'; x.fillRect(50, y - 42, 100, 80); } t(b.name, 165, y - 4, '700 32px "Be Vietnam Pro",sans-serif', r ? '#f6ead3' : '#9c8791'); t(b.type, 165, y + 28, '500 23px "Be Vietnam Pro",sans-serif', '#9c8791'); t(r ? `${r.right}/${r.total}  ${r.ok ? 'Đã nắm' : 'Cần ôn'}` : 'Chưa đánh', 1010, y + 10, '700 32px "Be Vietnam Pro",sans-serif', r ? r.ok ? '#8fcf5a' : '#ff9a4d' : '#9c8791', 'right'); }
   const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = 'ban-do-reading.png'; let dl = null; try { dl = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { }
   try { if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } } catch (e) { toast('Chưa lưu được ảnh.'); }
@@ -41,7 +41,7 @@ function card(who) {
   if (cam.b) {
     const b = boss(cam.b), s = stateOf(b, who), w = W.weapons[b.w], r = who && who.rec[b.id], ok = S.cls.st.filter(x => (x.rec[b.id] || {}).ok).length;
     const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn('travel:' + b.id, s === 'done' ? 'Đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
-    return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p>${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
+    return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p><p class="worth">Hạ được: tối đa ${worth(b.id, S.level)} XP</p>${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
       ${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}
       <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok}/${S.cls.st.length} em đã nắm.`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}<div class="row">${btn('seeuse:' + b.id, 'Sửa bài')}${btn('other:' + b.id, 'Đổi bài đọc')}</div></div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
   }
@@ -63,7 +63,7 @@ function paintCam() {
 /* screens */
 Object.assign(V, {
   map(sid) {
-    const who = sid && st(sid), lay = layered(), seen = who ? null : S.seen, m = who && mastered(who), nx = who && nextRank(m), n = nextBoss(who), i = who ? S.cls.st.indexOf(who) : 0, N = S.cls.st.length;
+    const who = sid && st(sid), lay = layered(), seen = who ? null : S.seen, n = nextBoss(who), i = who ? S.cls.st.indexOf(who) : 0, N = S.cls.st.length;
     if (cam.who !== sid) cam = { who: sid };
     const place = a => `left:${mpx(a.rect[0])};top:${mpx(a.rect[1])};width:${mpx(a.rect[2])};height:${mpx(a.rect[3])}`;
     const layer = a => A.has(a.id) ? A.pic(a.id, `ml ${a.zone && a.zone !== 'hall' && !zoneOpen(a.zone) ? 'dark' : ''}`, place(a)) : '';
@@ -81,7 +81,7 @@ Object.assign(V, {
     const back = LAYERS.filter(a => a.depth < 1), front = LAYERS.filter(a => a.depth > 1);
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) })}<div id="mcard"></div>
-      <div class="mbar">${who ? `<span class="rank">${rankOf(m)}</span><div class="wr"><b>${nx ? `${m}/${nx[1]} boss để lên rank ${nx[0]}` : 'Rank cao nhất'}</b><div class="xp"><i style="width:${nx ? m / nx[1] * 100 : 100}%"></i></div><small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
+      <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
         : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : '<b>Đã hạ hết các chặng đang có bài.</b>'}`}</div></div>`;
   }
 });

@@ -8,22 +8,26 @@
    Weapons are chosen before the fight: b.w (one for the class, or one per team). */
 (function (root) {
   const ROLES = { s: { name: 'Hỗ trợ', dmg: 10 }, t: { name: 'Đỡ đòn', dmg: 15 }, f: { name: 'Đấu sĩ', dmg: 20 } };
-  const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, DEFEND = .3, HEAL = .25, E = 1e-9;
-  const COMBO = 1.5, GIFT = 20, BACK = 20, BONUS = { solo: 10, one: 2, team: 3 };
-  const POWER = 1.5, POWER_FOR = 2, ARMOR = 2, RAGE = 1.5, CHAIN = .2, CHAIN_MAX = 3, SCRATCH = 2;
-  /* What each animal is good at, in the order of ART.SPECIES. dodge and crit are chances, hearts are extra ones, x the chance of its own talent.
-     A fight notes who plays which animal in b.sp ({ student id or team number: animal }) and the dice of a question in r.luck ({ same key: [crit, dodge, talent] }), so correcting a mark never rolls again. */
+  const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, GUARD = { from: .1, to: .4 }, HEAL = .25, E = 1e-9;
+  const COMBO = 1.5, GIFT = 20, BACK = 20;
+  const POWER = 1.5, POWER_FOR = 2, ARMOR = 2, CHAIN_MAX = 3, SCRATCH = 2;
+  /* What each animal is good at, in the order of ART.SPECIES, as [at rank C, at rank S]; the ranks between grow evenly (hearts and choices only when a whole one is reached).
+     dodge and crit are chances, hearts are extra ones, x belongs to its own talent.
+     A fight notes who plays which animal in b.sp and at what rank in b.rk ({ student id or team number: 0 to 6 }), and the dice of a question in r.luck ({ same key: [crit, dodge, talent] }), so correcting a mark never rolls again. */
+  const TOP = 6, pc = v => Math.round(v * 100) + '%', num = v => String(Math.round(v * 100) / 100).replace('.', ',');
   const TRAITS = [
-    { k: 'claw', name: 'Móng phản đòn', t: 'Bị đánh trúng thì có 40% cào trả boss', hearts: 0, dodge: .1, crit: .15, x: .4 },
-    { k: 'dodge', name: 'Né như gió', t: 'Có 35% né được đòn của boss', hearts: 0, dodge: .35, crit: .05 },
-    { k: 'tough', name: 'Da dày', t: 'Thêm 1 tim, nhưng không né được đòn nào', hearts: 1, dodge: 0, crit: .1 },
-    { k: 'mend', name: 'Hồi phục', t: 'Trả lời đúng thì có 35% hồi 1 tim', hearts: 0, dodge: .1, crit: .05, x: .35 },
-    { k: 'wise', name: 'Mắt tinh', t: 'Được tặng bonus thì chọn 1 trong 2', hearts: 0, dodge: .15, crit: .1 },
-    { k: 'rage', name: 'Càng đau càng hăng', t: 'Đang mất tim thì sát thương x1,5', hearts: 0, dodge: .05, crit: .1 },
-    { k: 'crit', name: 'Đòn hiểm', t: 'Có 35% đánh chí mạng, sát thương x2', hearts: 0, dodge: .05, crit: .35 },
-    { k: 'chain', name: 'Chuỗi thắng', t: 'Mỗi câu đúng liên tiếp thêm 20% sát thương, tối đa 60%', hearts: 0, dodge: .15, crit: .1 }
+    { k: 'claw', name: 'Móng phản đòn', t: v => `Bị đánh trúng thì có ${pc(v.x)} cào trả boss`, hearts: [0, 0], dodge: [.1, .2], crit: [.15, .25], x: [.4, .65] },
+    { k: 'dodge', name: 'Né như gió', t: v => `Có ${pc(v.dodge)} né được đòn của boss`, hearts: [0, 0], dodge: [.35, .55], crit: [.05, .15], x: [0, 0] },
+    { k: 'tough', name: 'Da dày', t: v => `Thêm ${v.hearts} tim, nhưng không né được đòn nào`, hearts: [1, 2], dodge: [0, 0], crit: [.1, .25], x: [0, 0] },
+    { k: 'mend', name: 'Hồi phục', t: v => `Trả lời đúng thì có ${pc(v.x)} hồi 1 tim`, hearts: [0, 0], dodge: [.1, .2], crit: [.05, .15], x: [.35, .6] },
+    { k: 'wise', name: 'Mắt tinh', t: v => `Được tặng bonus thì chọn 1 trong ${v.x}`, hearts: [0, 0], dodge: [.15, .25], crit: [.1, .2], x: [2, 3], whole: 1 },
+    { k: 'rage', name: 'Càng đau càng hăng', t: v => `Đang mất tim thì sát thương x${num(v.x)}`, hearts: [0, 0], dodge: [.05, .15], crit: [.1, .2], x: [1.5, 2] },
+    { k: 'crit', name: 'Đòn hiểm', t: v => `Có ${pc(v.crit)} đánh chí mạng, sát thương x2`, hearts: [0, 0], dodge: [.05, .15], crit: [.35, .55], x: [0, 0] },
+    { k: 'chain', name: 'Chuỗi thắng', t: v => `Mỗi câu đúng liên tiếp thêm ${pc(v.x)} sát thương, tối đa ${pc(v.x * CHAIN_MAX)}`, hearts: [0, 0], dodge: [.15, .25], crit: [.1, .2], x: [.2, .3] }
   ];
-  const NONE = { k: '', hearts: 0, dodge: 0, crit: 0, x: 0 }, traitOf = (b, k) => b.sp && TRAITS[b.sp[k]] || NONE;
+  /* the numbers of one animal at one rank */
+  const trait = (sp, rank = 0) => { const t = TRAITS[sp], g = Math.max(0, Math.min(1, rank / TOP)), at = ([c, s]) => Math.round((c + (s - c) * g) * 1000) / 1000, v = { k: t.k, name: t.name, hearts: Math.floor(at(t.hearts)), dodge: at(t.dodge), crit: at(t.crit), x: t.whole ? Math.floor(at(t.x)) : at(t.x) }; v.t = t.t(v); return v; };
+  const NONE = { k: '', hearts: 0, dodge: 0, crit: 0, x: 0 }, traitOf = (b, k) => b.sp && TRAITS[b.sp[k]] ? trait(b.sp[k], (b.rk || {})[k]) : NONE;
   const lucky = (r, k, j, p) => !!(r.luck && r.luck[k]) && r.luck[k][j] < p;
   /* Out of hearts means knocked out for the rest of that question. At the next one the hero gets up with one heart and a last chance:
      wrong again, or no answer, and it is out of the fight until the teacher revives it (r.revive: [{ k: team or student, h: hearts, after: pressed once this question was over, safe: pressed after time ran out, so that blow is past }]).
@@ -43,10 +47,19 @@
   /* how one hero's right answer is multiplied; row notes why, for the screen */
   function blow(b, r, i, k, u, mine, star, row) {
     const t = traitOf(b, k); row.crit = mine.some(x => x.k === 'crit') || lucky(r, k, 0, t.crit); row.combo = carried(b, i, k).some(x => x.k === 'combo'); row.power = boosted(b, i, k); row.rage = t.k === 'rage' && row.wounded; row.chain = t.k === 'chain' ? Math.min(CHAIN_MAX, u.streak) : 0;
-    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * (row.rage ? RAGE : 1) * (1 + CHAIN * row.chain) * (star ? STAR.deal : 1);
+    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * (row.rage ? t.x : 1) * (1 + (row.chain ? t.x * row.chain : 0)) * (star ? STAR.deal : 1);
   }
   const mend = (b, r, k, u, row, max) => { const t = traitOf(b, k); if (t.k === 'mend' && u.hearts < max && !u.last && lucky(r, k, 2, t.x)) { u.hearts++; row.mend = true; } };
   const scratches = (b, r, k) => { const t = traitOf(b, k); return t.k === 'claw' && lucky(r, k, 2, t.x); };
+
+  /* The boss against a blow that is on its way: d is what its dice said (defence). A critical hit always lands, and a stunned boss does nothing, which uses the stun up. */
+  const DEF = { dodge: 0, counter: .5, shield: .5 };
+  const meets = (d, u, row) => { if (!d || row.crit) return ''; const j = u.block.indexOf('stun'); if (j >= 0 && d !== 'shield') { u.block.splice(j, 1); row.stunned = true; return ''; } return d; };
+  /* a counter takes one heart from a hero who was right. It never knocks out, and a dodge or a bonus in hand stops it. back: what a mirror returns */
+  const riposte = (b, r, k, u, row) => { if (lucky(r, k, 1, traitOf(b, k).dodge)) row.slip = true; else if (u.block.length) { row.ward = u.block.shift(); if (row.ward === 'mirror') return BACK; } else if (u.hearts > 1) { u.hearts--; row.rip = 1; } return 0; };
+  /* a bonus given away from the hand reaches its new owner at the start of question x.at; what is used at once stays with its question */
+  const KEEP = [...BLOCKS, 'armor'], put = (u, x) => { if (x.k === 'armor') u.armor++; if (BLOCKS.includes(x.k)) u.block.push(x.k); };
+  const gifts = (b, i, of) => b.rec.forEach(r => (r.bonus || []).forEach(x => { if (x.at === i && KEEP.includes(x.k) && of(x.who)) put(of(x.who), x); }));
 
   /* one boss: HP goes down with damage, up with healing, never above full */
   const foe = (part, count) => {
@@ -66,7 +79,7 @@
     b.present.forEach(id => { const m = max + traitOf(b, id).hearts; st[id] = { dmg: 0, right: 0, total: 0, evid: 0, hearts: m, max: m, ko: false, last: false, out: false, outAt: -1, block: [], armor: 0, streak: 0 }; });
     let hits = 0, tries = 0; const per = [];
     b.rec.forEach((r, i) => {
-      if (r.skip) { per[i] = null; return; }
+      gifts(b, i, id => st[id]); if (r.skip) { per[i] = null; return; }
       const k = r.star ? STAR.take : 1, out = { star: !!r.star, late: '', counter: 'none', lost: 0, healed: 0, back: 0, dmg: 0, right: 0, count: 0, who: {} };
       b.present.forEach(id => { out.who[id] = { lost: 0, dmg: 0 }; if (r.done || r.late || i === b.i) begin(st[id], r, id, out.who[id], st[id].max); out.who[id].wounded = st[id].hearts < st[id].max; });
       /* one move of the boss against these students */
@@ -87,9 +100,9 @@
       const bonus = r.bonus || []; out.count = here.length; tries += n;
       here.forEach(id => {
         const u = st[id], w = out.who[id], mine = bonus.filter(x => x.who === id); u.total++;
-        if (!r.wrong.includes(id)) { w.dmg = Math.round((good ? 10 : 10 * OFF) * blow(b, r, i, id, u, mine, r.star, w)); out.right++; hits++; u.right++; u.streak++; mend(b, r, id, u, w, u.max); } else u.streak = 0;
+        if (!r.wrong.includes(id)) { const times = blow(b, r, i, id, u, mine, r.star, w); w.def = meets((r.def || {})[id], u, w); w.dmg = Math.round((good ? 10 : 10 * OFF) * times * (DEF[w.def] ?? 1)); out.right++; hits++; u.right++; u.streak++; mend(b, r, id, u, w, u.max); } else u.streak = 0;
         if ((r.evid || []).includes(id)) u.evid += 5;
-        mine.forEach(x => { if (x.k === 'heal') u.hearts = Math.min(u.max, u.hearts + 1); if (x.k === 'armor') u.armor++; if (BLOCKS.includes(x.k)) u.block.push(x.k); if (x.k === 'treasure') w.dmg += GIFT; }); u.dmg += w.dmg; out.dmg += w.dmg;
+        mine.forEach(x => { if (x.k === 'heal') u.hearts = Math.min(u.max, u.hearts + 1); if (x.at === undefined) put(u, x); if (x.k === 'treasure') w.dmg += GIFT; }); if (w.def === 'counter') w.dmg += riposte(b, r, id, u, w); u.dmg += w.dmg; out.dmg += w.dmg;
       });
       F.hurt(out.dmg);
       const miss = here.filter(id => r.wrong.includes(id) && !out.who[id].late);
@@ -107,7 +120,7 @@
     const act = activeIdx(b), n = b.teams.length, vs = b.mode === 'versus', one = vs ? null : foe(PART * n, act.length);
     const T = b.teams.map((_, k) => ({ dmg: 0, base: 0, healed: 0, hearts: TEAM_HEARTS + traitOf(b, k).hearts, max: TEAM_HEARTS + traitOf(b, k).hearts, armor: 0, streak: 0, ko: false, last: false, out: false, outAt: -1, missed: 0, block: [], right: 0, foe: one || foe(PART, act.length) })), per = [];
     b.rec.forEach((r, i) => {
-      if (r.skip) { per[i] = null; return; }
+      gifts(b, i, k => T[k]); if (r.skip) { per[i] = null; return; }
       const row = per[i] = T.map((t, k) => ({ dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, back: 0 }));
       if (r.done || r.late || i === b.i) T.forEach((t, k) => { begin(t, r, k, row[k], t.max); row[k].wounded = t.hearts < t.max; if (row[k].gone) t.missed++; });
       const strike = (t, out, k) => {
@@ -124,11 +137,12 @@
         const out = row[k], res = r.res[k], mine = (r.bonus || []).filter(x => x.who === k);
         if (out.gone) { out.note = 'Đã thua cuộc'; revive(t, r, k, true, out, t.max); return; }
         const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; const times = blow(b, r, i, k, t, mine, out.star, out); if (!base) out.times = 0, out.crit = out.combo = out.power = out.rage = false, out.chain = 0; t.streak = res.t ? t.streak + 1 : 0;
-        out.def = base ? (r.def || [])[k] || '' : ''; out.note = { dodge: 'Boss né đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
-        out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * times * ({ dodge: 0, shield: .5 }[out.def] ?? 1));
+        out.def = base ? meets((r.def || [])[k], t, out) : ''; out.note = out.stunned ? 'Boss choáng, không kịp đỡ' : { dodge: 'Boss né đòn', counter: 'Boss phản đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
+        out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * times * (DEF[out.def] ?? 1));
         const gift = GIFT * mine.filter(x => x.k === 'treasure').length; if (gift) { out.dmg += gift; if (out.def === 'dodge') out.def = ''; out.note = 'Rương báu +' + gift; } t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.t) mend(b, r, k, t, out, t.max);
-        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(t.max, t.hearts + 1); if (x.k === 'armor') t.armor++; if (BLOCKS.includes(x.k)) t.block.push(x.k); });
+        mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(t.max, t.hearts + 1); if (x.at === undefined) put(t, x); });
+        if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất 1 tim' : ''; }
         if (!res.t && (!r.late || t.last || out.safe)) out.counter = r.shield === 'fail' || t.block.length && !t.last ? strike(t, out, k) : 'pending';
         end(t, r, k, out, t.max, i, !!res.t); if (out.armor) out.note = 'Giáp hồi sinh cứu cả đội!';
       });
@@ -147,12 +161,21 @@
 
   const derive = (pack, b) => b.mode === 'solo' ? solo(pack, b) : team(pack, b);
 
-  /* What may still be drawn: 3 per team; for students 10 in the whole fight and 2 each. One critical hit, one damage bonus and one armour each. Bonuses for the next question are left out when there is none to come. */
-  function bonusPool(b, who) {
-    const grp = b.mode !== 'solo', all = b.rec.flatMap(r => r.bonus || []), mine = all.filter(x => x.who === who), i = b.i || 0;
-    if (!grp && all.length >= BONUS.solo || mine.length >= (grp ? BONUS.team : BONUS.one)) return [];
-    const next = b.rec.find((r, j) => j > i && !r.skip), here = b.rec[i].bonus || [];
-    return ['crit', 'heal', 'guard', 'stun', 'recharge', 'mirror', 'treasure', 'armor', ...(next && !next.done ? ['power', ...LATER] : [])].filter(k => ['crit', 'power', 'armor'].includes(k) ? !mine.some(x => x.k === k) : !LATER.includes(k) || !here.some(x => x.k === k && (!grp && k !== 'combo' || x.who === who)));
+  /* What may be drawn. There is no limit to how many bonuses a fight or an owner may have; only what would be wasted is left out: a second one of the same kind on the same question where it does not add up,
+     a heart for someone who has them all (full), and bonuses for the next question when there is none to come. */
+  function bonusPool(b, who, full) {
+    const grp = b.mode !== 'solo', i = b.i || 0, next = b.rec.find((r, j) => j > i && !r.skip), here = b.rec[i].bonus || [];
+    return ['crit', ...(full ? [] : ['heal']), 'guard', 'stun', 'recharge', 'mirror', 'treasure', 'armor', ...(next && !next.done ? ['power', ...LATER] : [])].filter(k => !['crit', 'power', ...LATER].includes(k) || !here.some(x => x.k === k && (['hint', 'time'].includes(k) && !grp || x.who === who)));
+  }
+  /* What an owner could give away before a question: unused bonuses that work for one hero or team. A damage bonus only while both of its questions are still to come. */
+  function hand(b, d, k) {
+    const grp = b.mode !== 'solo', u = grp ? d.T[k] : d.st[k]; if (!u || u.out) return []; let j = b.i - 1; while (j >= 0 && b.rec[j].skip) j--; const last = j >= 0 && b.rec[j].done ? (b.rec[j].bonus || []).filter(x => x.who === k).map(x => x.k) : [];
+    return [...new Set([...u.block, ...(u.armor ? ['armor'] : []), ...last.filter(x => x === 'combo' || x === 'power'), ...(grp && specialsLeft(b, k) > 0 && b.rec.some(r => (r.bonus || []).some(x => x.k === 'recharge' && x.who === k)) ? ['recharge'] : [])])];
+  }
+  /* the newest one of that kind changes hands */
+  function give(b, k, from, to) {
+    let best = null, when = -1; b.rec.forEach((r, j) => (r.bonus || []).forEach(x => { const t = x.at ?? j; if (x.k === k && x.who === from && t >= when) { best = x; when = t; } })); if (!best) return false;
+    best.from = from; best.who = to; if (KEEP.includes(k)) best.at = b.i; return true;
   }
   /* The weapon's power: once per fight for the class, or for each team (k); every recharge bonus gives one more. r.power lists who used it on a question. */
   const specialsLeft = (b, k = 0) => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge' && (b.mode === 'solo' || x.who === k)).length - b.rec.flatMap(r => r.power || []).filter(x => x === k).length;
@@ -161,9 +184,10 @@
   /* The boss answers with a strike or by healing; healing makes no sense while it is still at full HP. */
   const nextMove = (canHeal, rnd) => canHeal && rnd < .4 ? 'heal' : 'atk';
 
-  /* Against teams the boss defends itself in 30% of the blows: half of those it dodges (no damage), half it raises a shield (half damage).
+  /* The boss defends itself against every blow by itself, more often the less HP it has: from 10% at full HP to 40% near the end. Half of that it dodges (no damage), half it counters (half the damage, and one heart back).
      Winning still follows the share of right answers, so luck never costs the class the fight. */
-  const defence = rnd => rnd < DEFEND / 2 ? 'dodge' : rnd < DEFEND ? 'shield' : '';
+  const defends = (hp, max) => GUARD.from + (GUARD.to - GUARD.from) * (1 - Math.max(0, Math.min(1, max ? hp / max : 1)));
+  const defence = (rnd, hp, max) => { const c = defends(hp, max); return rnd < c / 2 ? 'dodge' : rnd < c ? 'counter' : ''; };
 
   /* Rooms to review after a loss: rooms of the questions most often missed, plus the room of a weapon that fits. */
   function review(pack, b, rooms) {
@@ -175,6 +199,8 @@
     if ([].concat(b.w).some(w => !isGood(pack, w))) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + 1; }
     return Object.entries(score).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  const api = { TRAITS, traitOf, boosted, ROLES, soloHearts, HEARTS, TEAM_HEARTS, PART, STAR, BONUS, isGood, derive, carried, bonusPool, specialsLeft, starAt, nextMove, defence, review };
+  const api = { TRAITS, trait, traitOf, hand, give, defends, boosted, ROLES, soloHearts, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, carried, bonusPool, specialsLeft, starAt, nextMove, defence, review };
+  /* experience for a boss that fell: its worth times the share of right answers. A boss beaten before gives half, or the difference when the student does better by more than that */
+  api.gain = (worth, rate, best = 0) => { const e = Math.round(worth * Math.max(0, Math.min(1, rate))); return best ? Math.max(Math.round(e / 2), e - best) : e; };
   if (typeof module !== 'undefined') module.exports = api; root.RULES = api;
 })(typeof window === 'undefined' ? globalThis : window);

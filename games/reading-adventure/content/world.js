@@ -133,14 +133,14 @@ window.WORLD = {
   ],
   /* a bonus belongs to the student or team that earned it. all: it helps the whole class in an individual fight; use: when it works */
   bonuses: {
-    crit: { name: 'Chí mạng', t: 'Sát thương câu này nhân đôi', use: 'Ngay câu này' },
+    crit: { name: 'Chí mạng', t: 'Sát thương câu này x2, boss không né và không phản được', use: 'Ngay câu này' },
     power: { name: 'Tăng sát thương', t: 'Hai câu tới gây sát thương x1,5', use: 'Hai câu tới' },
     combo: { name: 'Liên hoàn', t: 'Câu sau gây sát thương x1,5', use: 'Câu sau' },
     treasure: { name: 'Rương báu', t: 'Thêm ngay 20 sát thương', use: 'Ngay câu này' },
     armor: { name: 'Giáp hồi sinh', t: 'Hết tim thì tự đứng dậy với 2 tim, một lần', use: 'Giữ tới khi cần' },
     heal: { name: 'Hồi máu', t: 'Hồi 1 tim', use: 'Ngay câu này' },
-    guard: { name: 'Khiên thần', t: 'Chặn một đòn của boss', use: 'Giữ tới khi cần' },
-    stun: { name: 'Choáng', t: 'Boss choáng, đánh hụt một đòn', use: 'Giữ tới khi cần' },
+    guard: { name: 'Khiên thần', t: 'Chặn một đòn của boss, kể cả phản đòn', use: 'Giữ tới khi cần' },
+    stun: { name: 'Choáng', t: 'Boss mất một lượt: đánh hụt, hoặc không né, không phản được', use: 'Giữ tới khi cần' },
     mirror: { name: 'Gương phản đòn', t: 'Chặn một đòn, trả boss 20 sát thương', use: 'Giữ tới khi cần' },
     recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí', use: 'Giữ tới khi cần', all: 1 },
     hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý', use: 'Câu sau', all: 1 },
@@ -154,7 +154,9 @@ window.WORLD = {
     { name: 'Lưỡi Gió Đêm', fx: 'slash', glow: '#7f9be0', fly: 1 }, { name: 'Cuồng Phong Nanh', fx: 'mongoose-claw', glow: '#d8d8e0' },
     { name: 'Sóng Đầm Lầy', fx: 'water', glow: '#4fc0b0', fly: 1 }, { name: 'Tia Chớp Nhỏ', fx: 'critical', glow: '#ffd34d' }
   ],
-  /* bosses mastered, out of fifteen: ten question types, four lords, the final boss */
-  ranks: [['C', 0], ['C+', 2], ['B', 5], ['B+', 8], ['A', 11], ['A+', 14], ['S', 15]],
+  /* experience: what a boss is worth when every answer is right. By zone; a lord is worth `lord` more; a harder reading multiplies it (S.level) */
+  xp: { rung: 100, dao: 150, hang: 200, vuc: 250, final: 600, lord: 200, level: { 4: 1, 5: 1.2, 7: 1.5 } },
+  /* experience needed for each rank */
+  ranks: [['C', 0], ['C+', 150], ['B', 450], ['B+', 900], ['A', 1500], ['A+', 2200], ['S', 3000]],
   sample: { name: 'Lớp mẫu', students: ['An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hà', 'Huy', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Minh', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Thảo', 'Trang', 'Vy'] }
 };

@@ -6,7 +6,7 @@ Object.assign(V, {
     const n = nextBoss();
     const back = A.has('scene/title') ? A.scene('title') : `<div class="panmap">${A.pic('map/painting')}</div>`;
     return `${back}<div class="title"><h1>IELTS Reading Adventure</h1><p>${esc(S.cls.name)}, ${S.level ? `độ khó ${levelName()}, ` : ''}đã hạ ${ORDER.filter(b => inPlay(b.id) && S.beaten[b.id]).length}/${ORDER.filter(b => inPlay(b.id)).length} boss${n ? `. Tiếp theo: ${n.type}` : ''}</p>
-      <div class="row">${S.battle ? btn('resume', 'Đánh tiếp trận đang dở', 'go') : ''}${btn('go:level', 'Bắt đầu', S.battle ? '' : 'go')}${btn('go:reads', 'Bài đọc')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Lớp học')}</div>
+      <div class="row">${S.battle ? btn('resume', 'Đánh tiếp trận đang dở', 'go') : ''}${btn('go:level', 'Bắt đầu', S.battle ? '' : 'go')}${btn('newtrip', 'Nhập bài đọc')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Lớp học')}</div>
       <div class="row">${btn('edit', NAMES)}${S.order.length > 1 ? btn('classes', 'Đổi lớp') : ''}</div></div>`;
   },
   assets(tab) {

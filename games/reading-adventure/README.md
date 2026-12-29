@@ -103,3 +103,5 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 ## Checks
 
 `node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+
+Speed: `anim.js` measures the screen. A crowd (more than 9 figures) is painted in turns, nothing is painted behind the reading sheet or the take-down, and a slow computer gets more turns, smaller canvases and no glows (`.slow` on `<html>`). Reading text never goes below 20 to 22px (`LEAST` in `screens/battle.js`); a longer reading scrolls.

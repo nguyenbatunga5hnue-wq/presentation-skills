@@ -3318,7 +3318,7 @@ window.ART_FILES = {
 ],
 "monster/m16": [
 "monster/m16.webp",
-507,
+501,
 640
 ],
 "monster/m17": [
@@ -3333,8 +3333,8 @@ window.ART_FILES = {
 ],
 "monster/m19": [
 "monster/m19.webp",
-640,
-631
+625,
+640
 ],
 "monster/m20": [
 "monster/m20.webp",
@@ -3436,9 +3436,19 @@ window.ART_FILES = {
 640,
 638
 ],
+"tool/mh": [
+"tool/mh.webp",
+640,
+366
+],
 "tool/mc1": [
 "tool/mc1.webp",
 525,
+640
+],
+"tool/mcn": [
+"tool/mcn.webp",
+575,
 640
 ]
 };

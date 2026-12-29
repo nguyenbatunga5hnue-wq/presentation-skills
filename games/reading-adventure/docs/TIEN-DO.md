@@ -129,5 +129,5 @@ Theo `defaults.json`: 60 giây gồm 25 giây tự nghĩ, thủ vệ 70%, boss 8
 
 ## Còn lại
 
-- Vũ khí `tool-mh` và `tool-mcn` đang là khung giữ chỗ có nhãn. Kiến (`monster-m16`) và ong (`monster-m19`) chờ bản vẽ lại. Khi có tệp: `python3 tools/art.py THƯ_MỤC`.
+- Đủ tranh 14 vũ khí, 24 quái và 4 thủ vệ (04:41 ngày 30/12/2026, giờ Việt Nam).
 - Người dạy duyệt nội dung, thử ở lớp (P1-12), rồi quyết định có đưa lên bản đang dùng hay không.

@@ -313,7 +313,7 @@ window.ART_FILES = {
 "predator/vuot": [
 "predator/vuot.webp",
 1024,
-883
+1005
 ],
 "predator/nanhran": [
 "predator/nanhran.webp",

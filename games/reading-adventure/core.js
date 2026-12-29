@@ -122,12 +122,11 @@ const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path 
 const NAV = [['map', 'go:map', 'Bản đồ'], ['reads', 'go:reads', 'Bài đọc'], ['hall', 'go:hall', 'Sảnh'], ['heroes', 'go:heroes', 'Anh hùng'], ['codex', 'go:codex:boss', 'Bộ sưu tập'], ['roster', 'go:roster', 'Lớp']];
 const bar = (title, { back, label = 'Quay lại', extra = '', on } = {}) => `<div class="top">${back ? btn(back, icon('back') + label, 'bk') : ''}<h2>${title}</h2>${extra}<nav>${NAV.map(([k, a, t]) => btn(a, icon(k) + `<span>${t}</span>`, k === on ? 'on' : '', `aria-label="${t}" ${k === on ? 'aria-current="page"' : ''}`)).join('')}${btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`)}${btn('full', icon('full'), 'sq', 'aria-label="Toàn màn hình"')}</nav></div>`;
 /* ---------- timer: rings at zero, then waits ---------- */
-let wasFrozen = false;
 const T = { left: 60, full: 60, run: false, last: 0, off: false };
 const setT = s => { T.left = s; T.full = s; T.run = false; T.off = false; frozen = false; paintT(); };
 function paintT() {
   document.querySelectorAll('.clock').forEach(e => { const s = Math.max(0, Math.ceil(T.left)); e.textContent = T.off ? '–:––' : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; e.classList.toggle('zero', !T.off && s === 0); });
-  document.querySelectorAll('.dial').forEach(e => e.style.setProperty('--p', T.off ? 0 : Math.min(1, T.left / (T.full || 60)))); if (frozen !== wasFrozen) { wasFrozen = frozen; ANIM.freeze($('#view'), frozen); }
+  document.querySelectorAll('.dial').forEach(e => e.style.setProperty('--p', T.off ? 0 : Math.min(1, T.left / (T.full || 60))));
   document.querySelectorAll('.pp').forEach(e => e.textContent = T.run ? 'Tạm dừng' : 'Chạy giờ'); $('#stage').classList.toggle('paused', frozen); $('#stage').classList.toggle('timeup', !T.off && T.left <= 0);
 }
 setInterval(() => { if (!T.run) return; const n = performance.now(); T.left -= (n - T.last) / 1000; T.last = n; if (T.left <= 0) { T.left = 0; T.run = false; SFX.bell(); } paintT(); }, 200);

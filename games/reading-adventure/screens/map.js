@@ -82,7 +82,7 @@ Object.assign(V, {
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) })}<div id="mcard"></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
-        : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : '<b>Đã hạ hết các chặng đang có bài.</b>'}`}</div></div>`;
+        : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${n ? btn('node:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}`}</div></div>`;
   }
 });
 

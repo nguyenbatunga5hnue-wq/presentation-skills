@@ -61,6 +61,12 @@ Rank comes from experience (`gains` in `screens/battle.js`, `gain` in `rules.js`
 
 Twelve bonuses, with no limit on how many a fight gives; the collection lists them. A bonus still in hand can be given to another team or student (`give` in `rules.js`), right after the wheel or before a question. A bonus works for the student or team that earned it and is shown on that hero only (`holding` in `battle.js`); a hint, more time and a recharge help the whole class. `power` lasts two questions, `armor` stands its owner up again once. `flare` is the banner that calls out a critical hit, a dodge, a shield or a revival. `combo`, `hint` and `time` work on the next question that is not skipped (`carried`) and are not drawn when there is none; `mirror` stops a blow like `guard` and `stun` and sends damage back; `treasure` adds 20 damage at once.
 
+The opening screen shows the classes; "+ Thêm lớp" opens an empty list, and "Lưu, thêm lớp nữa" goes on with the next one (12 classes at most). When most names saved over a class are not in it, the game asks whether they are another class (`which`). The untouched sample class (`isSample`) makes room for the first real one. In the account a document holds 256 KB at most, so each waiting class is a document of its own, `saves/c-<class>`, and `saves/main` lists them in `parts` (`pushAll`, `pullAll` in `core.js`); older saves with every class inside `saves/main` still open.
+
+## Opening and ending
+
+`screens/story.js`: the opening, once per class (`S.told`); the ending when every boss of a difficulty has fallen (`finished`, `S.ended`); `tripend`, the summary of a run made from one reading; and `recap`, "Chốt bài", after a recorded fight: the class says the steps of the kind of question (`WAYS`) before they are turned over, and sees the two questions it missed most with evidence and paraphrase. Pages turn only when the teacher presses. Pictures: `intro/story-1` to `-4`, `intro/ending-1`, `-2`; without them a background of the game stands in.
+
 "Nhập danh sách học sinh" (opening screen, hall, class list, preparation of an individual fight) shows one box per student. A changed name keeps that student's progress; a list pasted into the first box replaces the class, and students are recognised by name.
 
 In solo everyone present stands on the field with their name (`CROWD` in `screens/battle.js` sets the rows); with teams, each team's captain stands under the team's name. A finished team fight goes to `cheer`, which celebrates the team with the most damage, before the result.
@@ -102,6 +108,6 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke-story.js` for the opening, the endings, the recap and several classes kept in a stand-in for the account, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
 
 Speed: `anim.js` measures the screen. A crowd (more than 9 figures) is painted in turns, nothing is painted behind the reading sheet or the take-down, and a slow computer gets more turns, smaller canvases and no glows (`.slow` on `<html>`). Reading text never goes below 20 to 22px (`LEAST` in `screens/battle.js`); a longer reading scrolls.

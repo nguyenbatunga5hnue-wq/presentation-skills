@@ -61,16 +61,30 @@ const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roa
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
 /* Everything that belongs to one class. The class on screen has these keys directly in S; the other classes wait in S.shelf, and S.order lists all ids. */
-const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {} });
+const freshClass = (name, names) => ({ cls: { name, st: names.map(newStudent) }, weps: {}, arms: {}, beaten: {}, open: {}, run: {}, battle: null, seen: undefined, at: undefined, away: null, squads: null, log: [], use: {}, pack: null, level: null, lv: {}, trip: null, trips: {}, told: false, ended: {} });
 const fresh = () => ({ v: 1, ts: 0, view: 'title', arg: null, id: 'c1', order: ['c1'], shelf: {}, ...freshClass(W.sample.name, W.sample.students), mute: false });
 /* saves from before there were several classes, and heroes that used to follow the place in the list */
-const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
+const settle = x => { x.id = x.id || 'c1'; x.order = x.order || [x.id]; x.shelf = x.shelf || {}; x.log = x.log || []; x.use = x.use || {}; x.lv = x.lv || {}; x.trips = x.trips || {}; x.ended = x.ended || {}; x.level = x.level || null; x.cls.st.forEach((s, i) => s.hero = s.hero || heroAt(i)); return x; };
 let S = fresh(), hist = [], ov = null, fx = null, armed = null, pick = null, frozen = false, prep = null, room = null, look = { boss: 'sau', weapon: 'chimsau', hero: { sp: 0, c: 0 } }, db = null, saveT, toastT, spinT;
 const KEY = 'ielts-reading-adventure:v1';
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = settle(x); } catch (e) { }
 let writing = false, dirty = false, unsaved = false, againT;
+/* One document holds 256 KB at most and a full class takes about 80, so in the account every waiting class is a document of its own, saves/c-<class>, and saves/main holds the rest with `parts`, the list of them.
+   The classes are written first: saves/main never names one that is not there. `sent` is what the account already has. */
+let sent = {};
+async function pushAll() {
+  const shelf = Object.entries(S.shelf).map(([id, c]) => [id, JSON.stringify(c)]), main = JSON.stringify({ ...S, shelf: {}, parts: shelf.map(x => x[0]) }), ts = S.ts;
+  for (const [id, json] of shelf) if (sent[id] !== json) { await db.doc('saves/c-' + id).set({ json, ts }); sent[id] = json; }
+  await db.doc('saves/main').set({ json: main, ts });
+  for (const id of Object.keys(sent)) if (!S.order.includes(id)) { delete sent[id]; db.doc('saves/c-' + id).delete().catch(() => { }); }
+}
+/* a save from before this has its classes inside. A class that cannot be read stops the loading, so that nothing is ever saved over it */
+async function pullAll(d, x) {
+  const y = JSON.parse(x.json); if (y.v !== 1) return null; const parts = await Promise.all((y.parts || []).map(async id => { const c = await d.doc('saves/c-' + id).get(); if (!c.exists) throw new Error('class ' + id); return [id, c.data().json]; }));
+  parts.forEach(([id, json]) => { sent[id] = json; y.shelf = { ...y.shelf, [id]: JSON.parse(json) }; }); delete y.parts; return y;
+}
 /* a save that fails, for instance when the classroom loses its connection, is tried again every half minute */
-async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; clearTimeout(againT); try { await db.doc('saves/main').set({ json: JSON.stringify(S), ts: S.ts }); unsaved = false; } catch (e) { if (!unsaved) toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); unsaved = true; againT = setTimeout(push, 30000); } writing = false; if (dirty) { dirty = false; push(); } }
+async function push() { if (!db) return; if (writing) { dirty = true; return; } writing = true; clearTimeout(againT); try { await pushAll(); unsaved = false; } catch (e) { if (!unsaved) toast('Chưa lưu được vào tài khoản. Tiến độ vẫn được giữ trên máy này.'); unsaved = true; againT = setTimeout(push, 30000); } writing = false; if (dirty) { dirty = false; push(); } }
 function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } clearTimeout(saveT); saveT = setTimeout(push, 1200); }
 (async () => {
   if (!window.claude || !claude.use) return;
@@ -78,9 +92,9 @@ function save() { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.string
   try {
     const d = await claude.use('db'); if (!d) return; const snap = await d.doc('saves/main').get();
     if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
-    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = JSON.parse(x.json); if (y.v === 1) { S = settle(y); prep = null; hist = []; draw(); } } }
+    if (snap.exists) { const x = snap.data(); if (x.ts > S.ts) { const y = await pullAll(d, x); if (y) { S = settle(y); prep = null; hist = []; draw(); } } }
     db = d; if (S.ts) push(); syncReads();
-  } catch (e) { }
+  } catch (e) { console.warn(e); toast('Chưa mở được dữ liệu trong tài khoản. Hãy tải lại trang trước khi chơi.'); }
 })();
 const V = {}; const O = {}; const D = {};
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
@@ -138,8 +152,8 @@ const after = {}; let shown = '', introSeen = null;
 function draw() {
   if (S.battle && S.battle.v !== 3) { S.battle = null; hist = []; } /* fights saved under the older rules */
   if (S.battle) { S.battle.rec.forEach(r => r.power = r.power || []); settled(S.battle); }
-  if (['battle', 'cheer', 'result'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
-  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
+  if (['battle', 'cheer', 'result', 'recap'].includes(S.view) && !S.battle || !V[S.view]) { S.view = 'map'; S.arg = null; }
+  S.trip = S.view === 'trip' ? S.arg : ['battle', 'cheer', 'result', 'recap'].includes(S.view) ? S.battle.trip || null : ['unlock', 'tent', 'prep'].includes(S.view) && READS[S.trip] && !READS[S.trip].gone ? S.trip : null;
   if (S.view === 'room' || S.view === 'tent') room = room || { n: 0 }; if (S.view === 'prep' && !hasWeapon(S.arg)) S.view = 'unlock'; if (S.view === 'prep' && !prep) openPrep();
   if (S.view === 'codex' && !['boss', 'weapon', 'bonus', 'hero'].includes(S.arg)) S.arg = 'boss'; if (S.view === 'map' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'heroes' && S.arg && !st(S.arg)) S.arg = null; if (S.view === 'student' && !st(S.arg)) { S.view = 'roster'; S.arg = null; }
   if (S.view === 'unlock' && questOf(S.arg) && questOf(S.arg).foes.some(f => !packOf(S.arg).quests[f.q])) run(S.arg).quest = null;

@@ -19,6 +19,23 @@ const hasProgress = s => xpOf(s) > 0 || s.dmg > 0 || s.mvp > 0 || Object.keys(s.
 const inFight = id => !!S.battle && S.battle.present.includes(id);
 function forget(ids) { if (S.battle && ids.some(inFight)) { S.battle = null; hist = []; } if (S.squads) S.squads.teams.forEach(t => t.ids = t.ids.filter(x => !ids.includes(x))); if (S.away) S.away.ids = S.away.ids.filter(x => !ids.includes(x)); prep = null; sel = null; }
 
+const freeName = () => { let n = S.order.length + 1; while (S.order.some(id => classAt(id).cls.name === 'Lớp ' + n)) n++; return 'Lớp ' + n; };
+/* the invented class a new game starts with, as long as nobody has played with it or changed it */
+const isSample = () => S.order.length === 1 && S.cls.st.map(s => s.name).join() === W.sample.students.join() && !S.cls.st.some(hasProgress) && !S.log.length && !S.battle && !Object.keys(S.beaten).length && !Object.keys(S.lv).length && !Object.keys(S.trips).length;
+/* the new class opens at once; the untouched invented class makes room for it */
+function addClass(name, names) { const id = 'c' + Date.now().toString(36), old = isSample() && S.id; S.shelf[id] = freshClass(name.trim() || freeName(), names); S.order.push(id); openClass(id); if (old) { delete S.shelf[old]; S.order = [id]; } }
+/* rows: { name, old: the student who stood in that box, pasted } */
+function saveRows(rows, cname) {
+    const used = new Set(), take = (r, s) => { r.s = s; used.add(s); }, full = rows.filter(r => r.name); rows.forEach(r => delete r.s);
+    full.forEach(r => r.old && r.old.name === r.name && take(r, r.old));
+    full.forEach(r => { const s = !r.s && S.cls.st.find(s => s.name === r.name && !used.has(s)); if (s) take(r, s); });
+    full.forEach(r => { if (!r.s && r.old && !used.has(r.old) && !(r.pasted && hasProgress(r.old))) take(r, r.old); });
+    const pool = S.cls.st.filter(s => !used.has(s)), gone = pool.map(s => s.id), lose = pool.filter(hasProgress), cut = gone.some(inFight), mode = prep && prep.mode;
+    if ((lose.length || cut) && !sure('list' + gone, `${lose.length ? `Xoá tiến độ của ${listNames(lose.map(s => s.id))}?` : ''}${cut ? ' Trận đang dở sẽ bị bỏ.' : ''}`)) return;
+    const list = full.map((r, i) => Object.assign(r.s || newStudent(r.name, i), { name: r.name })); if (gone.length) forget(gone);
+    S.cls = { name: cname || 'Lớp', st: list }; if (S.view === 'prep') prep = { mode }; ov = null; save(); draw(); toast(`Đã lưu ${list.length} em.`);
+}
+
 /* ---------- attendance ---------- */
 const today = () => new Date().toDateString();
 const awayIds = () => S.away && S.away.day === today() ? S.away.ids : [];
@@ -116,10 +133,11 @@ Object.assign(V, {
 
 /* ---------- pop-ups ---------- */
 Object.assign(O, {
-  classes: () => `<h2>Các lớp</h2><div class="clist scroll">${S.order.map(id => { const c = classAt(id); return btn('class:' + id, `<b>${esc(c.cls.name)}</b><small>${c.cls.st.length} em, đã hạ ${W.bosses.filter(b => c.beaten[b.id]).length}/${W.bosses.length} boss${c.battle ? ', có trận đang dở' : ''}</small>${id === S.id ? '<span class="chip next">Đang mở</span>' : ''}`); }).join('')}</div><div class="row">${btn('close', 'Đóng')}${btn('newclass', 'Thêm lớp', 'go')}</div>`,
+  classes: () => `<h2>Các lớp</h2><div class="clist scroll">${S.order.map(id => { const c = classAt(id); return btn('class:' + id, `<b>${esc(c.cls.name)}</b><small>${c.cls.st.length} em, đã hạ ${W.bosses.filter(b => c.beaten[b.id]).length}/${W.bosses.length} boss${c.battle ? ', có trận đang dở' : ''}</small>${id === S.id ? '<span class="chip next">Đang mở</span>' : ''}`); }).join('')}</div><div class="row">${btn('close', 'Đóng')}${btn('newclass', '+ Thêm lớp', 'go')}</div>`,
   /* a new class is pasted in; the open class is edited name by name */
-  edit: () => ov.add ? `<h2>Lớp mới</h2><input id="cname" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"><textarea id="cnames" rows="11" placeholder="Mỗi dòng một em" aria-label="Tên học sinh, mỗi dòng một em"></textarea><div class="row">${btn('close', 'Huỷ')}${btn('savecls', 'Lưu', 'go')}</div>`
-    : `<div class="nhead"><h2>Danh sách học sinh</h2><input id="cname" value="${esc(S.cls.name)}" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"></div><div class="ngrid">${Array.from({ length: 30 }, (_, i) => `<label><span>${i + 1}</span><input data-nm="${i}" value="${esc((S.cls.st[i] || { name: '' }).name)}" aria-label="Tên học sinh ${i + 1}" maxlength="30" autocomplete="off" spellcheck="false"></label>`).join('')}</div><div class="row"><p>Dán cả danh sách vào ô số 1 cũng được.</p>${btn('reset', 'Xoá hết tiến độ', 'ghost')}${S.order.length > 1 ? btn('dropclass', 'Xoá lớp này', 'ghost') : ''}${btn('close', 'Huỷ')}${btn('savelist', 'Lưu', 'go')}</div>`,
+  edit: () => `<div class="nhead"><h2>${ov.add ? 'Lớp mới' : 'Danh sách học sinh'}</h2><input id="cname" value="${ov.add ? '' : esc(S.cls.name)}" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"></div><div class="ngrid">${Array.from({ length: 30 }, (_, i) => `<label><span>${i + 1}</span><input data-nm="${i}" value="${ov.add ? '' : esc((S.cls.st[i] || { name: '' }).name)}" aria-label="Tên học sinh ${i + 1}" maxlength="30" autocomplete="off" spellcheck="false"></label>`).join('')}</div><div class="row"><p>Dán cả danh sách vào ô số 1 cũng được.</p>${ov.add ? '' : btn('reset', 'Xoá hết tiến độ', 'ghost') + (S.order.length > 1 ? btn('dropclass', 'Xoá lớp này', 'ghost') : '')}${btn('close', 'Huỷ')}${ov.add ? btn('savecls:more', 'Lưu, thêm lớp nữa') + btn('savecls', 'Lưu lớp', 'go') : btn('savelist', 'Lưu', 'go')}</div>`,
+  /* another class's names were put over the open class */
+  which: () => `<h2>${ov.names.length} tên này là của lớp nào?</h2><p>${esc(S.cls.name)} đang có ${S.cls.st.length} em, hầu hết không có trong danh sách vừa nhập.</p><div class="which"><div><h3>Một lớp khác</h3><p>${esc(S.cls.name)} giữ nguyên.</p><input id="cname" value="${esc(ov.name)}" aria-label="Tên lớp mới" maxlength="40">${btn('asnew', 'Tạo lớp mới', 'go')}</div><div><h3>Vẫn là ${esc(S.cls.name)}</h3><p>Danh sách cũ được thay bằng danh sách này.</p>${btn('aslist', 'Thay danh sách')}</div></div><div class="row">${btn('close', 'Huỷ')}</div>`,
   pupil: () => { const s = ov.id && st(ov.id), others = S.order.filter(x => x !== S.id); return `<h2>${s ? 'Sửa học sinh' : 'Thêm học sinh'}</h2><input id="pname" value="${esc(ov.name)}" placeholder="Họ và tên" aria-label="Họ và tên" maxlength="30"><p>Sức đọc, dùng khi chia đội</p><div class="row lv">${LEVEL.map((l, i) => btn('level:' + (i + 1), l[0], ov.lv === i + 1 ? 'cur' : '')).join('')}</div>${s && others.length ? `<p>Chuyển sang lớp khác, mang theo tiến độ</p><div class="row lv">${others.map(id => btn('moveto:' + id, esc(classAt(id).cls.name))).join('')}</div>` : ''}<div class="row">${s ? btn('droppupil', 'Xoá khỏi lớp', 'ghost') : ''}${btn('close', 'Huỷ')}${btn('savepupil', 'Lưu', 'go')}</div>`; },
   tname: () => `<h2>Tên và nhân vật của đội</h2><input id="tn" value="${esc(ov.name ?? squads()[ov.k].name)}" aria-label="Tên đội" maxlength="12">${animals(ov.sp ?? teamSps()[ov.k], 'tsp', 0, teamRank(squads()[ov.k].ids), 'Trung bình đội')}<div class="row">${btn('close', 'Huỷ')}${btn('savetn', 'Lưu', 'go')}</div>`,
   heroes: () => `<h2>Chọn nhân vật</h2><div class="whos">${here().map(s => btn('look:' + s.id + ':1', `${heroImg(s, 64)}<span>${esc(brief(s.name))}</span><small>${A.speciesName[heroOf(s).sp]}: ${R.TRAITS[heroOf(s).sp].name}</small>`)).join('')}</div><div class="row">${btn('close', 'Xong', 'go')}</div>`,
@@ -154,22 +172,19 @@ Object.assign(D, {
   newclass() { if (S.order.length >= 12) return toast('Tối đa 12 lớp.'); ov = { t: 'edit', add: true }; draw(); $('#cname').focus(); },
   table() { ov = { t: 'table' }; draw(); },
   edit() { ov = { t: 'edit' }; draw(); },
-  savecls() {
-    const names = cleanNames($('#cnames').value), id = 'c' + Date.now().toString(36); if (!names.length) return toast('Danh sách đang trống.');
-    S.shelf[id] = freshClass($('#cname').value.trim() || 'Lớp mới', names); S.order.push(id); openClass(id); go('roster');
+  savecls(more) {
+    const names = [...document.querySelectorAll('[data-nm]')].map(e => e.value.trim()).filter(Boolean); if (!names.length) return toast('Danh sách đang trống.');
+    addClass($('#cname').value, names); if (!more) return go(S.view === 'title' ? 'title' : 'roster'); save(); draw(); D.newclass(); if (ov) toast(`Đã lưu ${S.cls.name}, ${names.length} em.`);
   },
+  asnew() { if (S.order.length >= 12) return toast('Tối đa 12 lớp.'); addClass($('#cname').value, ov.names); go(S.view === 'title' ? 'title' : 'roster'); toast(`Đã thêm ${S.cls.name}, ${S.cls.st.length} em.`); },
+  aslist() { saveRows(ov.rows, ov.cname); },
   /* A name changed in its own box is the same student, who keeps all progress. A name that is already in the class stays with that student wherever it now stands.
      Only a pasted name never takes over the progress of whoever stood in that box. */
   savelist() {
-    const rows = [...document.querySelectorAll('[data-nm]')].map((e, i) => ({ name: e.value.trim(), old: S.cls.st[i], pasted: !!e.dataset.pasted })), used = new Set(), take = (r, s) => { r.s = s; used.add(s); }, full = rows.filter(r => r.name);
-    if (!full.length) return toast('Danh sách đang trống.');
-    full.forEach(r => r.old && r.old.name === r.name && take(r, r.old));
-    full.forEach(r => { const s = !r.s && S.cls.st.find(s => s.name === r.name && !used.has(s)); if (s) take(r, s); });
-    full.forEach(r => { if (!r.s && r.old && !used.has(r.old) && !(r.pasted && hasProgress(r.old))) take(r, r.old); });
-    const pool = S.cls.st.filter(s => !used.has(s)), gone = pool.map(s => s.id), lose = pool.filter(hasProgress), cut = gone.some(inFight), mode = prep && prep.mode;
-    if ((lose.length || cut) && !sure('list' + gone, `${lose.length ? `Xoá tiến độ của ${listNames(lose.map(s => s.id))}?` : ''}${cut ? ' Trận đang dở sẽ bị bỏ.' : ''}`)) return;
-    const list = full.map((r, i) => Object.assign(r.s || newStudent(r.name, i), { name: r.name })); if (gone.length) forget(gone);
-    S.cls = { name: $('#cname').value.trim() || 'Lớp', st: list }; if (S.view === 'prep') prep = { mode }; ov = null; save(); draw(); toast(`Đã lưu ${list.length} em.`);
+    const cname = $('#cname').value.trim(), rows = [...document.querySelectorAll('[data-nm]')].map((e, i) => ({ name: e.value.trim(), old: S.cls.st[i], pasted: !!e.dataset.pasted })), names = rows.map(r => r.name).filter(Boolean), had = new Set(S.cls.st.map(s => s.name));
+    if (!names.length) return toast('Danh sách đang trống.');
+    if (!isSample() && names.length > 2 && had.size > 2 && names.filter(n => had.has(n)).length < names.length / 2) { ov = { t: 'which', rows, names, cname, name: cname && cname !== S.cls.name ? cname : freeName() }; return draw(); }
+    saveRows(rows, cname);
   },
   reset() { if (!sure('reset', 'Xoá tiến độ của cả lớp?')) return; const c = S.cls, { squads, away } = S; Object.assign(S, freshClass(c.name, []), { squads, away, cls: { name: c.name, st: c.st.map(s => ({ ...s, rec: {}, dmg: 0, mvp: 0, xp: 0, best: {} })) } }); hist = []; prep = null; go('map'); },
   dropclass() { if (S.order.length < 2 || !sure('dropclass', `Xoá lớp ${S.cls.name} cùng toàn bộ tiến độ?`)) return; const old = S.id; openClass(S.order.find(x => x !== old)); delete S.shelf[old]; S.order = S.order.filter(x => x !== old); go('roster'); },
@@ -186,6 +201,6 @@ Object.assign(D, {
 
 /* a list pasted into one box fills the boxes after it; pasted into the first one it replaces the whole list */
 document.addEventListener('paste', e => {
-  const at = e.target.dataset && e.target.dataset.nm; if (at === undefined) return; const names = cleanNames(e.clipboardData.getData('text')); if (names.length < 2) return; e.preventDefault();
+  const at = e.target.dataset && e.target.dataset.nm; if (at === undefined) return; const raw = e.clipboardData.getData('text'), names = cleanNames(raw); if (names.length < 2) return; e.preventDefault(); if (raw.split('\n').filter(x => x.trim()).length > 30) toast('Mỗi lớp tối đa 30 em, các tên sau đó không được lấy.');
   document.querySelectorAll('[data-nm]').forEach((x, i) => { const n = names[i - at]; if (n !== undefined || +at === 0) { x.value = n || ''; x.dataset.pasted = 1; } });
 });

@@ -303,12 +303,12 @@ window.ART_FILES = {
 "predator/kim": [
 "predator/kim.webp",
 1024,
-881
+977
 ],
 "predator/daibang": [
 "predator/daibang.webp",
 1024,
-966
+923
 ],
 "predator/vuot": [
 "predator/vuot.webp",
@@ -318,17 +318,17 @@ window.ART_FILES = {
 "predator/nanhran": [
 "predator/nanhran.webp",
 1024,
-289
+633
 ],
 "predator/muicho": [
 "predator/muicho.webp",
 1024,
-701
+827
 ],
 "predator/mangut": [
 "predator/mangut.webp",
 1024,
-751
+470
 ],
 "predator/dieuhau": [
 "predator/dieuhau.webp",
@@ -338,12 +338,12 @@ window.ART_FILES = {
 "predator/caheo": [
 "predator/caheo.webp",
 1024,
-963
+983
 ],
 "predator/cavoi": [
 "predator/cavoi.webp",
 1024,
-787
+547
 ],
 "part/sau-head": [
 "part/sau-head.webp",

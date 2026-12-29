@@ -6,6 +6,8 @@ const solo = (rec, o = {}) => R.derive(pack, { mode: 'solo', w: 'dao', present: 
 const r = (s, t, f, o = {}) => ({ res: [{ s, t, f }], done: true, bonus: [], move: 'atk', ...o });
 const tm = (rec, o = {}) => R.derive(pack, { mode: 'team', w: ['dao'], teams: [{}], rec, ...o });
 
+const low = (n, o) => miss(n, { shield: 'fail', ...o }), down = [low(2), low(2), low(2)], is = (d, i) => { const { hearts, ko, last, out } = d.st[i]; return [hearts, ko, last, out]; };
+
 test('HP is one part per question', () => { const d = solo(ids(5).map(() => q(todo))); assert.equal(d.max, 1000); assert.equal(d.part, 200); assert.equal(d.over, null); });
 test('a perfect class empties the bar on the last question, not before', () => {
   const four = solo([q(), q(), q(), q(), q(todo)]); assert.equal(four.hp, 200); assert.equal(four.over, null);
@@ -30,22 +32,21 @@ test('the boss strikes every student who was wrong, and only them', () => {
 test('three hearts each, five in a fight of ten questions or more', () => { assert.equal(solo(ids(9).map(() => q(todo))).st[0].hearts, 3); assert.equal(solo(ids(13).map(() => q(todo))).st[0].hearts, 5); });
 test('time up: the boss strikes everybody once, and not again for the same question', () => {
   assert.equal(solo([q({ done: false, late: true }), q(todo)]).st[4].hearts, 2); const d = solo([miss(20, { late: true }), q(todo)]); assert.equal(d.st[0].hearts, 2); assert.equal(d.per[0].counter, 'none'); });
-test('a guard bonus blocks one counterattack', () => {
-  const d = solo([miss(15, { bonus: [{ k: 'guard' }] }), miss(15), q(todo)]); assert.equal(d.per[0].counter, 'blocked'); assert.equal(d.per[1].counter, 'pending'); });
-const low = (n, o) => miss(n, { shield: 'fail', ...o }), down = [low(2), low(2), low(2)], is = (d, i) => { const { hearts, ko, last, out } = d.st[i]; return [hearts, ko, last, out]; };
+test('a guard bonus blocks one blow, for the student who has it', () => {
+  const d = solo([low(2, { bonus: [{ k: 'guard', who: 0 }] }), low(2), q(todo)]); assert.equal(d.per[0].who[0].by, 'guard'); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [2, 1]); assert.equal(solo([low(1, { bonus: [{ k: 'stun', who: 0 }] }), q(todo)]).per[0].counter, 'blocked'); });
 test('student: no hearts left is a knock-out, one more miss is out, the others play on', () => {
   let d = solo([...down, q(todo), q(todo)], { i: 2 }); assert.deepEqual(is(d, 0), [0, true, false, false]); assert.equal(d.per[2].who[0].ko, true); assert.deepEqual(is(d, 5), [3, false, false, false]); assert.equal(d.over, null); assert.equal(d.up.length, 18);
   d = solo([...down, q(todo), q(todo)], { i: 3 }); assert.deepEqual(is(d, 0), [1, false, true, false]); assert.equal(d.per[3].who[0].risen, true);
   d = solo([...down, miss(1), q(todo)], { i: 3 }); assert.equal(d.pending, true);
   d = solo([...down, low(1), q(todo)], { i: 3 }); assert.deepEqual(is(d, 0), [0, false, false, true]); assert.equal(d.per[3].who[1].held, true); assert.deepEqual(is(d, 1), [1, false, false, false]); assert.deepEqual(d.out, [0]); assert.equal(d.over, null);
   d = solo([...down, low(1), q()], { i: 4 }); assert.equal(d.per[4].who[0].gone, true); assert.equal(d.per[4].count, 19); assert.equal(d.st[0].total, 4); assert.equal(d.st[0].dmg, 0); });
-test('student: no guard on a last chance, and the guard still covers the rest', () => { const d = solo([...down, low(4, { bonus: [{ k: 'guard' }] }), q(todo)], { i: 3 }); assert.equal(d.st[0].out, true); assert.equal(d.st[3].hearts, 3); assert.equal(d.per[3].who[3].by, 'guard'); });
+test('student: no guard on a last chance', () => { const d = solo([...down, low(4, { bonus: [{ k: 'guard', who: 0 }, { k: 'guard', who: 3 }] }), q(todo)], { i: 3 }); assert.equal(d.st[0].out, true); assert.equal(d.st[3].hearts, 3); assert.equal(d.per[3].who[3].by, 'guard'); });
 test('student: on a last chance time running out waits for the marking', () => { assert.equal(solo([...down, q({ late: true, done: false })], { i: 3 }).st[0].hearts, 1); assert.equal(solo([...down, q({ late: true })], { i: 3 }).per[3].who[0].held, true); assert.equal(solo([...down, low(1, { late: true })], { i: 3 }).st[0].out, true); });
 test('the teacher revives one student', () => {
   let d = solo([...down, low(2, { revive: [{ k: 1, h: 2, after: true }] }), q(todo)], { i: 3 }); assert.equal(d.st[0].out, true); assert.deepEqual(is(d, 1), [2, false, false, false]);
   d = solo([...down, low(2), q({ done: false, revive: [{ k: 0, h: 3 }] })], { i: 4 }); assert.equal(d.st[0].hearts, 3); assert.equal(d.st[1].out, true); });
 test('the class loses only when nobody is left', () => { const all = ids(4).map(() => low(20)); assert.equal(solo([...all.slice(0, 3), q(todo)], { i: 2 }).over, null); assert.equal(solo([...all, q(todo)], { i: 3 }).over, 'lose'); });
-test('a heart bonus gives every wounded student one back', () => { const d = solo([low(5), low(1, { bonus: [{ k: 'heal' }] }), q(todo)]); assert.deepEqual([0, 1, 9].map(i => d.st[i].hearts), [2, 3, 3]); });
+test('a heart bonus gives its owner one back', () => { const d = solo([low(5), low(1, { bonus: [{ k: 'heal', who: 1 }] }), q(todo)]); assert.deepEqual([0, 1, 2].map(i => d.st[i].hearts), [1, 3, 2]); });
 test('evidence points count for MVP, not for the boss', () => { const d = solo([q({ evid: [3] }), q(todo)]); assert.deepEqual(d.mvp, [3]); assert.equal(d.max - d.hp, 200); });
 test('team: full round 45, star doubles, tank wrong waits for the counter', () => {
   assert.equal(tm([r(1, 1, 1)]).T[0].dmg, 45); assert.equal(tm([r(1, 1, 1, { star: [true] })]).T[0].dmg, 90); assert.equal(tm([r(1, 0, 1)]).pending, true); assert.equal(tm([r(0, 0, 1, { shield: 'fail' }), r(1, 1, 1, todo)]).T[0].hearts, 2); });
@@ -70,19 +71,19 @@ test('versus: one boss each, most damage wins, then hearts', () => {
   const vs = rec => tm(rec, { mode: 'versus', w: ['dao', 'dao'], teams: [{}, {}] });
   let d = vs([two(y, f), two(y, y)]); assert.deepEqual(d.best, [0]); assert.equal(d.over, 'done'); assert.equal(d.T[0].hp, 0); assert.equal(d.T[0].max, 90);
   d = vs([two(y, y), two(y, y)]); assert.deepEqual(d.best, [0, 1]); d = vs([two(t0, y, { shield: 'fail' }), two(y, t0, { shield: 'ok' })]); assert.equal(d.pending, true); });
-test('bonus limits: 5 for the class, 3 for a team', () => {
-  assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: [{ k: 'crit' }] })] }).includes('crit'), false);
+test('bonus limits: 10 for the class and 2 for a student, 3 for a team', () => {
+  assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: [{ k: 'crit', who: 0 }] })] }, 0).includes('crit'), false); assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: [{ k: 'crit', who: 0 }, { k: 'heal', who: 0 }] })] }, 0).length, 0);
   assert.equal(R.bonusPool({ mode: 'versus', rec: [r(1, 1, 1, { bonus: [{ k: 'heal', who: 0 }, { k: 'stun', who: 0 }, { k: 'guard', who: 0 }] })] }, 0).length, 0);
-  assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: ids(5).map(() => ({ k: 'heal' })) })] }).length, 0); });
+  assert.equal(R.bonusPool({ mode: 'solo', rec: [q({ bonus: ids(10).map(i => ({ k: 'heal', who: i })) })] }, 11).length, 0); });
 test('bonuses for the next question are only drawn while there is one to come', () => {
-  const pool = (rec, i) => R.bonusPool({ mode: 'solo', rec, i }).filter(k => ['combo', 'hint', 'time'].includes(k)).length;
-  assert.equal(pool([q(), q(todo)], 0), 3); assert.equal(pool([q(), q()], 0), 0); assert.equal(pool([q(), q({ done: false, skip: true })], 0), 0); assert.equal(pool([q(), q({ done: false, skip: true }), q(todo)], 0), 3); assert.equal(pool([q(), q(todo)], 1), 0); });
-test('combo: the next question that counts deals 1.5 times the damage, for that team only', () => {
-  const c = { bonus: [{ k: 'combo', who: 0 }] }; let d = solo([q(c), q(), q()]); assert.deepEqual(d.per.map(x => x.hit), [10, 15, 10]);
-  d = solo([q(c), { skip: true }, q()]); assert.equal(d.per[2].hit, 15);
-  d = tm([r(1, 1, 1, { ...c, res: [{ s: 1, t: 1, f: 1 }, { s: 1, t: 1, f: 1 }] }), r(1, 1, 1, { res: [{ s: 1, t: 1, f: 1 }, { s: 1, t: 1, f: 1 }] })], { teams: [{}, {}], w: ['dao', 'dao'] }); assert.deepEqual(d.per[1].map(x => x.dmg), [68, 45]); });
+  const pool = (rec, i) => R.bonusPool({ mode: 'solo', rec, i }).filter(k => ['combo', 'hint', 'time', 'power'].includes(k)).length;
+  assert.equal(pool([q(), q(todo)], 0), 4); assert.equal(pool([q(), q()], 0), 0); assert.equal(pool([q(), q({ done: false, skip: true })], 0), 0); assert.equal(pool([q(), q({ done: false, skip: true }), q(todo)], 0), 4); assert.equal(pool([q(), q(todo)], 1), 0); });
+test('combo: the next question that counts deals 1.5 times the damage, for its owner only', () => {
+  const c = { bonus: [{ k: 'combo', who: 0 }] }; let d = solo([q(c), q(), q()]); assert.deepEqual(d.per.map(x => x.who[0].dmg), [10, 15, 10]); assert.equal(d.per[1].who[1].dmg, 10);
+  d = solo([q(c), { skip: true }, q()]); assert.equal(d.per[2].who[0].dmg, 15);
+  const two = { res: [{ s: 1, t: 1, f: 1 }, { s: 1, t: 1, f: 1 }] }; d = tm([r(1, 1, 1, { ...c, ...two }), r(1, 1, 1, two)], { teams: [{}, {}], w: ['dao', 'dao'] }); assert.deepEqual(d.per[1].map(x => x.dmg), [68, 45]); });
 test('mirror: the blow is stopped and goes back to the boss', () => {
-  const m = { bonus: [{ k: 'mirror', who: 0 }] }; let d = solo([q(m), miss(20), q(todo)]); assert.equal(d.per[1].counter, 'blocked'); assert.equal(d.per[1].by, 'mirror'); assert.equal(d.per[1].back, 50); assert.equal(d.st[0].hearts, 3); assert.equal(d.hp, 600 - 200 - 50);
+  const m = { bonus: [{ k: 'mirror', who: 0 }] }; let d = solo([q(m), low(20), q(todo)]); assert.equal(d.per[1].who[0].by, 'mirror'); assert.equal(d.per[1].back, 20); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]); assert.equal(d.hp, 600 - 200 - 20);
   d = tm([r(1, 1, 1, m), r(0, 0, 0), r(1, 1, 1, todo)]); assert.equal(d.per[1][0].back, 20); assert.equal(d.T[0].dmg, 65); assert.equal(d.T[0].hearts, 3); });
 test('treasure: 20 more damage, even for a team that was wrong or whose blow was dodged', () => {
   const g = { bonus: [{ k: 'treasure', who: 0 }] }; const d = solo([q(g), q(todo)]); assert.equal(d.st[0].dmg, 30); assert.equal(d.per[0].dmg, 220);
@@ -91,3 +92,23 @@ test('the boss defends 30% of the blows, half by dodging and half with a shield'
   const n = { dodge: 0, shield: 0, '': 0 }; for (let i = 0; i < 1000; i++) n[R.defence((i + .5) / 1000)]++; assert.deepEqual(n, { dodge: 150, shield: 150, '': 700 });
   assert.equal(tm([r(1, 1, 1, { def: ['dodge'] })]).T[0].dmg, 0); assert.equal(tm([r(1, 1, 1, { def: ['shield'], star: [true] })]).T[0].dmg, 45); assert.equal(tm([r(0, 0, 0, { def: ['dodge'], shield: 'ok' })]).per[0][0].def, ''); });
 test('dodging never costs the class the fight', () => { const d = tm(ids(5).map(() => r(1, 1, 1, { def: ['dodge'] }))); assert.equal(d.over, 'win'); assert.ok(d.hp > 0); });
+
+const YES = [0, 0, 0], NO = [.99, .99, .99], sp = n => ({ sp: { 0: n } });
+test('traits: eight animals, each with a talent of its own; without dice nothing happens', () => {
+  assert.equal(new Set(R.TRAITS.map(t => t.k)).size, 8); assert.equal(solo([q(), q(todo)], sp(6)).st[0].dmg, 10); assert.equal(tm([r(1, 1, 1)], sp(6)).T[0].dmg, 45); });
+test('traits: frog strikes twice as hard, rabbit dodges, bear has one heart more and never dodges', () => {
+  assert.equal(solo([q({ luck: { 0: [.3, 0, 0] } }), q(todo)], sp(6)).st[0].dmg, 20); assert.equal(solo([q({ luck: { 0: [.3, 0, 0] } }), q(todo)], sp(1)).st[0].dmg, 10); assert.equal(tm([r(1, 1, 1, { luck: { 0: YES } })], sp(6)).T[0].dmg, 90);
+  let d = solo([low(2, { luck: { 0: [.9, .3, .9] } }), q(todo)], sp(1)); assert.equal(d.per[0].who[0].dodged, true); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]);
+  d = tm([bad({ luck: { 0: [.9, .3, .9] } }), open], sp(1)); assert.equal(d.per[0][0].dodged, true); assert.equal(d.T[0].hearts, 3);
+  d = solo([low(1, { luck: { 0: YES } }), q(todo)], sp(2)); assert.deepEqual([d.st[0].hearts, d.st[0].max], [3, 4]); assert.equal(tm([bad({ luck: { 0: YES } }), open], sp(2)).T[0].hearts, 3); });
+test('traits: cat scratches back, deer heals, dog rages when hurt, mouse builds a chain', () => {
+  let d = solo([low(1, { luck: { 0: [.9, .9, .1] } }), q(todo)], sp(0)); assert.equal(d.per[0].who[0].claw, 20); assert.equal(d.per[0].back, 20); assert.equal(d.st[0].dmg, 20); assert.equal(d.st[0].hearts, 2);
+  d = solo([low(2), q({ luck: { 0: YES } }), q(todo)], sp(3)); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]); assert.equal(solo([low(1), q({ luck: { 0: NO } }), q(todo)], sp(3)).st[0].hearts, 2);
+  d = solo([q(), low(1), q(), q(todo)], sp(5)); assert.deepEqual([0, 2].map(i => d.per[i].who[0].dmg), [10, 15]);
+  d = solo([q(), q(), q(), q(), q(), low(1), q()], sp(7)); assert.deepEqual([0, 1, 2, 3, 4, 6].map(i => d.per[i].who[0].dmg), [10, 12, 14, 16, 16, 10]);
+  assert.equal(tm([r(1, 1, 1), r(1, 1, 1)], sp(7)).T[0].dmg, 99); });
+test('the dice of a question are kept when a mark is corrected', () => { const l = { luck: { 0: [.3, .9, .9] } }; assert.equal(solo([low(1, l), q(todo)], sp(6)).st[0].dmg, 0); assert.equal(solo([q(l), q(todo)], sp(6)).st[0].dmg, 20); });
+test('power: 1.5 times the damage on the next two questions', () => { const p = { bonus: [{ k: 'power', who: 0 }] }; assert.deepEqual(solo([q(p), { skip: true }, q(), q(), q()]).per.map(x => x && x.who[0].dmg), [10, null, 15, 15, 10]); assert.deepEqual(tm([r(1, 1, 1, p), r(1, 1, 1), r(1, 1, 1), r(1, 1, 1)]).per.map(x => x[0].dmg), [45, 68, 68, 45]); });
+test('armour: one free revival, also on a last chance, and only once', () => {
+  const a = { bonus: [{ k: 'armor', who: 0 }] }; let d = solo([low(2, a), low(2), low(2), q(todo), q(todo)], { i: 2 }); assert.equal(d.per[2].who[0].armor, true); assert.deepEqual(is(d, 0), [2, false, false, false]); assert.equal(d.st[1].ko, true); assert.equal(d.st[0].armor, 0);
+  d = tm([ko, bad(a), open], { i: 1 }); assert.deepEqual([d.per[1][0].armor, d.T[0].out, d.T[0].hearts, d.T[0].last, d.over], [true, false, 2, false, null]); });

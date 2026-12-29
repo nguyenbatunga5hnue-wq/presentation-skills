@@ -18,7 +18,7 @@ const starOn = (b, k) => { const r = b.rec[b.i]; return !!(b.mode === 'solo' ? r
 function foeView(b, p, h, f, size, w) {
   const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w);
   return `<div class="arena" style="--size:${size}px"><div class="bossbox">${A.boss(b.boss, size, state, { rage: h.hp > 0 && h.hp <= h.max * .35 })}</div>
-    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : ''}${f.by ? `${A.vfx(f.by === 'stun' ? 'stun' : 'shield', (f.by === 'stun' ? 'head ' : '') + 'now')}<div class="ward">${A.pic('bonus/' + f.by)}<b>${WARD[f.by]}</b></div>` : ''}${f.back ? dmgTag({ dmg: f.back }, 'Phản đòn') : ''}
+    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : ''}${f.back ? dmgTag({ dmg: f.back }, 'Phản đòn') : ''}
     ${f.hit ? dmgTag({ dmg: f.dmg, crit: 1 }, 'Đòn kết liễu') : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield ? '<div class="claws"></div>' : ''}</div>`;
 }
 const dmgTag = (y, note) => `<div class="dmg ${y.crit || y.star ? 'crit' : ''}">${A.img('u-splat')}<span>${note ? `<small>${note}</small>` : ''}${y.dmg}</span></div>`;
@@ -33,16 +33,27 @@ const pupOf = i => $(`.fighter[data-f="${i}"] .pup`), foeEl = k => $(S.battle.mo
 function wayTo(pup, foe) { const a = pup.getBoundingClientRect(), b = foe.querySelector('.bossbox .pup').getBoundingClientRect(), right = !!pup.closest('.squad.r'), x = right ? b.right - b.width * .22 : b.left + b.width * .22; return { x: Math.abs(x - a.left - a.width / 2) / a.width, y: (b.bottom - b.height * .06 - a.bottom) / a.height }; }
 const setHp = (el, from, to, max) => { if (!el) return; el.querySelectorAll('.tr i,.tr u').forEach(e => { e.style.setProperty('--a', from / max); e.style.setProperty('--b', to / max); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; e.style.animationDelay = e.tagName === 'I' ? '0s' : '.5s'; }); const t = el.querySelector('b:last-child'); if (t) t.textContent = `${to} / ${max}`; };
 /* one hero's attack reaching the boss: it lands half a second after it is put on the page */
-const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && (y.crit || y.star) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${y.def === 'dodge' ? '<div class="dodged">Né đòn!</div>' : dmgTag(y, y.def === 'shield' ? 'Khiên đỡ một nửa' : y.crit ? 'Chí mạng' : y.combo ? 'Liên hoàn' : y.star ? 'Ngôi sao' : '')}`}</div>`; };
+const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && big(y) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${told(y) ? '' : dmgTag({ dmg: y.dmg, crit: big(y) }, why(y)[0] || '')}`}</div>`; };
 function cast(i, k, y, { small, last, fall, mute } = {}) {
   const pup = pupOf(i), foe = foeEl(k); if (!pup || !foe) return; const f = pup.closest('.fighter'), sp = +f.dataset.sp, right = !!pup.closest('.squad.r'), to = wayTo(pup, foe), way = Math.abs(to.x) * pup.offsetWidth;
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
-    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = !!(y.crit || y.star); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit'); }
-    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : y.crit || y.star ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
+    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit'); }
+    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : big(y) ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
   });
 }
+/* why a blow is stronger than usual, the main reason first */
+const why = y => [y.crit && 'Chí mạng', y.star && 'Ngôi sao', y.power && 'Tăng sát thương', y.rage && 'Càng đau càng hăng', y.combo && 'Liên hoàn', y.chain && 'Chuỗi thắng'].filter(Boolean), big = y => !!(y.crit || y.star || y.times >= 2), times = n => 'x' + String(Math.round(n * 10) / 10).replace('.', ',');
+/* a team's blow that gets a highlight needs no number over the boss as well */
+const told = y => S.battle.mode !== 'solo' && !!(y.def || y.times >= 1.4);
+/* the highlight: who did it and what, across the arena. kind sets the colour; art: a picture beside it */
+function flare(kind, who, what, extra = '', art = '') {
+  const d = $('.duel'); if (!d) return; document.querySelectorAll('.flare,.call').forEach(x => x.remove()); d.insertAdjacentHTML('beforeend', `<div class="flare f-${kind}">${art}<div><b>${who}</b><h2>${what}</h2></div>${extra ? `<em>${extra}</em>` : ''}</div>`);
+  if (kind === 'crit') { d.classList.remove('quake'); void d.offsetWidth; d.classList.add('quake'); } const e = $('.flare'); at(2.1, () => e.remove());
+}
+const fewNames = ids => { const a = ids.map(id => esc(brief((st(id) || { name: '?' }).name))); return a.length > 4 ? `${a.slice(0, 3).join(', ')} và ${a.length - 3} em` : a.join(', '); };
+const perk = (i, t, cls = '') => { const q = pupOf(i), f = q && q.closest('.fighter'); if (!f) return; f.classList.add('shine'); f.insertAdjacentHTML('beforeend', `<b class="perk ${cls}">${t}</b>`); const e = f.lastElementChild; at(2.4, () => { e.remove(); f.classList.remove('shine'); }); };
 const callOut = (cls, who, what) => { const old = $('.call'); if (old) old.remove(); $('.duel').insertAdjacentHTML('beforeend', `<div class="call ${cls}"><b>${who}</b><span>${what}</span></div>`); };
 function runShow(p) {
   const { b, d } = cur();
@@ -56,17 +67,32 @@ function runShow(p) {
         else { const f = $(`.fighter[data-f="${x.k}"]`); callOut('t' + x.k + (f && f.closest('.squad.r') ? ' right' : ''), b.teams[x.k].name, f ? W.skills[+f.dataset.sp].name : ''); cast(x.k, x.k, x.y, { fall: x.fall }); }
       });
       at(land, () => { setHp($(b.mode === 'versus' ? `.lane[data-l="${x.k}"] .hp` : '.duel>.bar .hp'), x.from, x.to, x.max); const c = $(`.tc[data-t="${x.k}"]`); if (c && !x.movers) { c.classList.remove('soon'); const e = c.querySelector('h3 em'); e.textContent = e.dataset.n; } });
+      /* the special blows are called out as they land */
+      if (x.movers) {
+        const lift = x.movers.map(i => ({ i, id: b.present[i], y: d.per[b.i].who[b.present[i]] })).filter(z => z.y.times > 1 && (!x.y.star || z.y.times > 2)), crits = lift.filter(z => z.y.crit), rest = lift.filter(z => !z.y.crit);
+        lift.forEach(z => at(land - .5, () => perk(z.i, times(z.y.times), z.y.crit ? 'c' : '')));
+        if (crits.length) at(land + .1, () => { flare('crit', fewNames(crits.map(z => z.id)), 'Chí mạng!', times(2)); cue('crit'); }); else if (rest.length) at(land + .1, () => flare('power', fewNames(rest.map(z => z.id)), why(rest[0].y).filter(w => w !== 'Ngôi sao')[0] + '!', times(Math.max(...rest.map(z => z.y.times)))));
+        if (lift.length) t += .7;
+      } else {
+        const y = x.y, name = b.teams[x.k].name;
+        at(land, () => y.def === 'dodge' ? flare('dodge', name, 'Boss né đòn!') : y.def === 'shield' ? flare('shield', name, 'Khiên boss đỡ một nửa', '+' + y.dmg) : y.times >= 1.4 && (flare(big(y) ? 'crit' : 'power', name, why(y).slice(0, 2).join(', ') + '!', `${times(y.times)}<small>+${y.dmg}</small>`), perk(x.k, times(y.times), big(y) ? 'c' : '')));
+      }
       t += late + TURN;
     });
     return at(t + .1, endShow);
   }
   if (p.final) document.querySelectorAll('.fighter').forEach((e, i) => { const q = e.querySelector('.pup'), k = +e.dataset.f; if (q && !['out', 'down'].includes(q.dataset.state) && (b.mode !== 'versus' || p.final.includes(k))) at(i * .05, () => ANIM.play(q, 'cast', wayTo(q, foeEl(k)))); });
-  const fell = []; let last = 0;
+  const fell = [], dodged = [], saved = []; let last = 0;
   (p.hits || []).forEach((x, k) => {
-    if (!x) return; const s = x.i * GAP; last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack'));
+    if (!x) return; const s = x.i * GAP; last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), h: heroIn(b, b.present[k], st(b.present[k])), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], h: capHero(b, k), out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (x.dodged) dodged.push(k); if (x.armor) saved.push(k);
+    if (x.dodged) at(s + .55, () => { const q = pupOf(k); if (q) ANIM.play(q, 'dodge'); perk(k, 'Né!', 'n'); cue('dodge', .2); if (!p.all) flare('hdodge', b.teams[k].name, 'Né được đòn của boss!'); });
+    if (x.claw) at(s + 1, () => { perk(k, `Cào trả ${x.claw}`, 'c'); if (!p.all) flare('power', b.teams[k].name, 'Cào trả boss!', '+' + x.claw); });
+    if (x.armor) at(s + 1.2, () => { const q = pupOf(k); if (q) ANIM.play(q, 'rise'); SFX.heal(); if (!p.all) flare('armor', b.teams[k].name, 'Giáp hồi sinh!', '', A.pic('bonus/armor')); });
+    if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack'));
     if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', `<b class="koed">${x.fall === 'out' ? 'Thua cuộc!' : 'Hạ gục!'}</b>`); cue('earth'); } });
   });
-  if (fell.length) at(last + 2.1, () => takedown(fell));
+  if (p.all && saved.length) at(last + 1.3, () => flare('armor', fewNames(saved.map(k => b.present[k])), 'Giáp hồi sinh!', '', A.pic('bonus/armor'))); else if (p.all && dodged.length) at(last + .9, () => flare('hdodge', fewNames(dodged.map(k => b.present[k])), 'Né được đòn của boss!'));
+  if (fell.length) at(last + (p.all && saved.length ? 3.2 : 2.1), () => takedown(fell));
 }
 /* the blows are over: a counterattack that a bonus had already stopped is shown now, the others follow from strikeBack */
 function endShow() { stopShow(); struck = performance.now() - 1700; const { b, d, grp } = cur(), x = d.per[b.i]; if (b.phase === 'hit' && !d.pending && (grp ? x.some(y => y.counter === 'blocked') : x.counter === 'blocked')) { fx = bossTurn(d, 'counter'); noise(fx, true); } draw(); }
@@ -104,15 +130,12 @@ const powBtn = (b, p, r, k = 0, short) => { const w = { name: W.weapons[p.predat
 let lens = true; /* the teacher can switch between what the power leaves and the whole text */
 const starBtn = (b, k = 0, short) => { const on = starOn(b, k), gone = starGone(b, k); return btn('star:' + k, `${short ? 'Ngôi sao' : 'Ngôi sao hi vọng'}<small>${gone ? 'đã dùng' : on ? 'đang bật' : 'gây x2, nhận x3'}</small>`, 'star ' + (on ? 'on' : ''), gone ? 'disabled' : ''); };
 
+const BSOUND = { crit: 'crit', heal: 'heal', guard: 'shield', mirror: 'shield', stun: 'curse', combo: 'fire', power: 'fire', armor: 'heal', treasure: 'chest' };
 /* the effect sheet that goes with a bonus */
-const BFX = { crit: 'critical', guard: 'shield', mirror: 'shield', combo: 'critical', treasure: 'recharge', hint: 'recharge', time: 'recharge' }, bfx = k => BFX[k] || k;
-const WARD = { guard: 'Khiên chặn đòn', stun: 'Boss bị choáng', mirror: 'Gương phản đòn' };
+const BFX = { crit: 'critical', guard: 'shield', mirror: 'shield', combo: 'critical', power: 'critical', armor: 'heal', treasure: 'recharge', hint: 'recharge', time: 'recharge' }, bfx = k => BFX[k] || k;
 /* Mắt thần: the first letter of the word to fill in, or half of the wrong options crossed out. The same ones every time the screen is drawn */
 const hinted = b => R.carried(b).some(x => x.k === 'hint');
 const cutOut = (b, p, q) => { const wrong = Object.keys(RD.options(p, q)).filter(k => !rightKeys(q).includes(k) && !usedHeads(b, p).includes(k)); return new Set(wrong.map((k, i) => [(i * 7 + b.i * 3) % 11, k]).sort((x, y) => x[0] - y[0]).slice(0, Math.ceil(wrong.length / 2)).map(x => x[1])); };
-/* bonuses given for this question, shown one after another once the blow has landed */
-const boons = a => a && a.length ? `<div class="boons">${a.map((x, i) => `<div style="--i:${i}">${A.vfx(bfx(x.k), 'boon')}${A.pic('bonus/' + x.k)}<b>${W.bonuses[x.k].name}</b><small>${esc(x.name)}</small></div>`).join('')}</div>` : '';
-
 /* a few words under the boss, only for what the picture does not show by itself */
 function news({ b, r, d, grp, vs }) {
   const x = d.per[b.i], all = 'Tất cả các đội đã thua cuộc.', tired = !d.left && !vs && !b.fin && !d.pending ? d.win ? 'Boss đã kiệt sức!' : 'Boss vẫn đứng vững.' : '';
@@ -122,7 +145,7 @@ function news({ b, r, d, grp, vs }) {
   if (d.dead) return 'Cả lớp đã thua cuộc.'; if (b.phase === 'boss') return say(who(y => y.last), 'chỉ còn cơ hội cuối!');
   if (b.phase === 'late') return 'Hết giờ!' + (x.healed ? ` Boss hồi ${x.healed} máu.` : ''); if (!x) return '';
   if (x.counter === 'pending') return `Boss nhắm vào ${say(x.aim.map(id => brief((st(id) || { name: '?' }).name)), 'trả lời sai')}!`;
-  return tired || [say(who(y => y.out), 'thua cuộc!'), say(who(y => y.ko), 'bị hạ gục!'), say(who(y => y.held), 'đã trụ lại!'), x.healed ? `Boss hồi ${x.healed} máu.` : ''].filter(Boolean).join(' ');
+  return tired || [say(who(y => y.out), 'thua cuộc!'), say(who(y => y.ko), 'bị hạ gục!'), say(who(y => y.armor), 'được giáp hồi sinh cứu!'), say(who(y => y.held), 'đã trụ lại!'), b.phase === 'hit' ? say(who(y => y.dodged), 'né được đòn!') : '', x.healed ? `Boss hồi ${x.healed} máu.` : ''].filter(Boolean).join(' ');
 }
 
 /* the reading and its question. The text is set as large as fits, see after.battle */
@@ -176,20 +199,22 @@ function teamRoll({ b, r, d }) {
 function roll({ b, r, d }) {
   const gone = id => ((d.per[b.i] || { who: {} }).who[id] || {}).gone, on = b.present.filter(id => !gone(id));
   const cols = b.present.length > 20 ? 3 : 2, rows = Math.ceil(b.present.length / cols), rh = Math.min(44, Math.floor(500 / rows) - 5), note = pick === 'evid' ? 'Ai chỉ đúng dẫn chứng?' : pick === 'bonus' ? 'Ai giải thích hay?' : answered(r) && on.every(id => r.wrong.includes(id)) ? 'Ai trả lời đúng?' : 'Ai trả lời sai?';
-  return `<div class="side"><h3>${on.filter(id => !r.wrong.includes(id)).length}/${on.length} em đúng ${relics((r.bonus || []).map(x => x.k))}</h3><p class="hintl">${note}</p><div class="roll ${pick ? 'pick' : ''}" style="--rh:${rh}px;--cols:${cols}">${b.present.map(id => { const s = st(id); return btn('who:' + id, `<span>${esc(s ? brief(s.name) : '?')}</span><em>${gone(id) ? 'thua' : (r.evid || []).includes(id) ? '+5' : ''}</em>`, gone(id) ? 'gone' : r.wrong.includes(id) ? 'bad' : 'good', gone(id) ? 'disabled' : ''); }).join('')}</div></div>`;
+  return `<div class="side"><h3>${on.filter(id => !r.wrong.includes(id)).length}/${on.length} em đúng</h3><p class="hintl">${note}</p><div class="roll ${pick ? 'pick' : ''}" style="--rh:${rh}px;--cols:${cols}">${b.present.map(id => { const s = st(id); return btn('who:' + id, `<span>${esc(s ? brief(s.name) : '?')}</span><em>${relics((r.bonus || []).filter(x => x.who === id).map(x => x.k))}${gone(id) ? 'thua' : (r.evid || []).includes(id) ? '+5' : ''}</em>`, gone(id) ? 'gone' : r.wrong.includes(id) ? 'bad' : 'good', gone(id) ? 'disabled' : ''); }).join('')}</div></div>`;
 }
 /* team cards: star before the question, what happened afterwards, and the way back for a team that is out */
 const cards = ({ b, r, d, vs }, hitOf, f) => `<div class="teams" style="--n:${b.teams.length}">${b.teams.map((t, k) => {
   const x = d.T[k], row = (d.per[b.i] || [])[k] || {}, soon = f.seq && f.seq.some(y => y.k === k), hit = b.phase === 'hit';
   const note = x.out ? `<span class="note bad">${row.out ? 'Sai lần nữa, thua cuộc!' : 'Đã thua cuộc'}</span>${b.phase === 'late' || f.seq ? '' : btn('revive:' + k, 'Hồi sinh', 'gold rev')}`
     : b.phase === 'boss' ? (x.last ? '<span class="note bad">Cơ hội cuối: sai là thua cuộc</span>' : '') + starBtn(b, k, true)
-    : `<span class="note ${x.ko || row.late === 'wait' ? 'bad' : ''}">${hit && row.dmg ? `<b>+${row.dmg} sát thương.</b> ` : ''}${row.counter === 'pending' ? 'Boss đang nhắm vào đội này!' : row.revived ? 'Đã hồi sinh!' : hit && x.ko ? 'Hạ gục! Câu sau còn 1 tim' : hit && row.held ? 'Đã trụ lại!' : row.late === 'wait' && !hit ? 'Cơ hội cuối, chờ chấm đáp án' : row.note || ''}</span>`;
-  const own = [...x.block, ...(b.phase === 'boss' ? R.carried(b, b.i, k).map(y => y.k) : [])], row2 = own.length > 1 || own.some(y => !A.has('bonus/' + y)); /* more than one needs a line of its own */
-  return `<div class="tc t${k} ${x.out ? 'rest' : ''} ${x.last && !hit ? 'edge' : ''} ${soon ? 'soon' : ''} ${starOn(b, k) ? 'starred' : ''}" data-t="${k}"><h3><span class="an ${b.teams.length > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}</span><em data-n="${x.dmg}">${soon ? x.dmg - row.dmg : x.dmg}</em>${row2 ? '' : relics(own)}${hearts(x.hearts, R.TEAM_HEARTS, hitOf(k).lost, hitOf(k).i)}</h3>${row2 ? `<div class="rn">${relics(own)}</div>` : ''}${note}</div>`;
+    : `<span class="note ${x.ko || row.late === 'wait' ? 'bad' : ''}">${hit && row.dmg ? `<b>+${row.dmg} sát thương.</b> ` : ''}${row.counter === 'pending' || f.seq && row.counter === 'blocked' ? 'Boss đang nhắm vào đội này!' : row.revived ? 'Đã hồi sinh!' : hit && x.ko ? 'Hạ gục! Câu sau còn 1 tim' : hit && row.held ? 'Đã trụ lại!' : row.late === 'wait' && !hit ? 'Cơ hội cuối, chờ chấm đáp án' : row.note || ''}</span>`;
+  const own = holding({ b, d, grp: true }, k), row2 = own.length > 1 || own.some(y => !A.has('bonus/' + y)); /* more than one needs a line of its own */
+  return `<div class="tc t${k} ${x.out ? 'rest' : ''} ${x.last && !hit ? 'edge' : ''} ${soon ? 'soon' : ''} ${starOn(b, k) ? 'starred' : ''}" data-t="${k}"><h3><span class="an ${b.teams.length > 3 && t.name.length > 7 ? 'long' : ''}">${t.name}</span><em data-n="${x.dmg}">${soon ? x.dmg - row.dmg : x.dmg}</em>${row2 ? '' : relics(own)}${hearts(x.hearts, x.most, hitOf(k).lost, hitOf(k).i)}</h3>${row2 ? `<div class="rn">${relics(own)}</div>` : ''}${note}</div>`;
 }).join('')}</div>`;
 
 /* whose hero fights for a team */
 const captain = t => st(Object.values(t.ids).flat()[0]);
+/* the animal chosen before the fight stays for the whole fight */
+const heroIn = (b, k, s) => ({ ...heroOf(s), ...(b.sp && b.sp[k] !== undefined ? { sp: b.sp[k] } : {}) }), capHero = (b, k) => heroIn(b, k, captain(b.teams[k]) || S.cls.st[0]);
 /* Where everybody stands: on the ground of the painting, in rows from back to front, the front ones larger. The scene is moved up a little (css) so that its ground begins at 375.
    n heroes on one side: [heroes in a full row, size and feet of each row]. Feet and x are in the 1280 x 662 field, x from the outer edge */
 const FIELD = { solo: [[2, 2, [[128, 600]]], [5, 3, [[100, 492], [116, 624]]], [8, 4, [[84, 474], [98, 628]]], [12, 4, [[68, 410], [78, 518], [88, 632]]], [15, 5, [[62, 410], [69, 518], [76, 628]]], [99, 7, [[52, 410], [58, 518], [64, 628]]]],
@@ -199,22 +224,27 @@ function spots(n, kind) {
   for (let i = rows.length - 1; i >= 0 && left; i--) { const m = i ? Math.min(left, Math.ceil(left / (i + 1))) : left, [size, feet] = rows[i], pad = (full - m) * w / 2 + (kind === 'team' && n === 2 ? i ? -80 : 80 : i % 2 ? 4 : 20); left -= m; out.unshift(...Array.from({ length: m }, (_, j) => ({ x: Math.round(pad + w * (j + .5)), feet, size, w: Math.round(w) }))); }
   return out;
 }
-const pips = (h, max, lost = 0) => `<span class="hpm" style="--n:${max}"><i style="--a:${(h + lost) / max};--b:${h / max}"></i></span>`;
+const pips = (h, max, lost = 0) => `<span class="hpm" style="--n:${max}"><i style="--a:${Math.min(1, (h + lost) / max)};--b:${h / max}"></i></span>`;
+/* the bonuses a team or student still has in hand, shown next to that hero only */
+function holding({ b, d, grp }, k) {
+  const u = grp ? d.T[k] : d.st[k]; if (u.out) return []; const left = R.specialsLeft(b, grp ? k : 0) - 1, own = b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge' && (!grp || x.who === k)).slice(0, Math.max(0, left));
+  return [...u.block, ...Array(u.armor).fill('armor'), ...own.filter(x => x.who === k).map(x => x.k), ...(b.phase === 'boss' ? [...R.carried(b, b.i, k).map(x => x.k), ...(R.boosted(b, b.i, k) ? ['power'] : [])] : [])];
+}
 function fight() {
   const c = cur(), { b, p, r, d, grp, vs } = c, f = fx || {}, up = b.phase === 'ask' || b.phase === 'mark', fk = k => f.T ? f.T[k] || {} : vs ? {} : f, n = vs ? b.teams.length : 1, tops = grp || f.seq ? [] : d.totals.filter(t => t.score).slice(0, 3);
   play = f.seq || f.hits || f.final ? { seq: f.seq, hits: f.hits, all: !grp, boons: (f.boons || []).length, final: f.final && (vs ? d.T.map((t, k) => t.win ? k : -1) : [0]) } : null;
-  const squad = grp ? b.teams.map(t => captain(t) || S.cls.st[0]) : b.present.map(st).filter(Boolean), half = Math.ceil(squad.length / 2), max = grp ? R.TEAM_HEARTS : d.maxHearts, row = d.per[b.i],
+  const squad = grp ? b.teams.map(t => captain(t) || S.cls.st[0]) : b.present.map(st).filter(Boolean), half = Math.ceil(squad.length / 2), row = d.per[b.i],
     hitOf = k => f.hits && f.hits[k] || {}, rise = f.rise || [], aimed = !grp && row && row.counter === 'pending' ? row.aim : [], bolts = (f.hits || []).filter(Boolean).length,
     /* one hero on the field: its health, and the boss's attack flying into it */
     fighter = (s, i, size, at = '') => {
-      const u = grp ? d.T[i] : d.st[s.id], x = hitOf(i), h = u.hearts, hero = heroOf(s), low = u.ko || b.phase !== 'boss' && !h, up = rise.includes(i);
-      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''} ${aimed.includes(s.id) ? 'aimed' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0};${at}">${u.out ? '' : pips(h, max, x.lost)}${A.liveHero(hero, size, rankOf(mastered(s)), x.fall ? 'idle' : up ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${up ? A.vfx('heal', 'up') : ''}${up && (grp || rise.length < 4) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${(x.lost || x.by) && (bolts < 9 || i % 3 === 0) ? A.vfx(W.bossFx[b.boss], 'bolt') : ''}${x.lost ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by && grp ? `<span class="saved">${A.pic('bonus/' + x.by)}</span>` : ''}${grp ? `<b class="nm t${i}">${b.teams[i].name}<small>${esc(short(s.name))}</small></b>` : `<b class="nm">${esc(brief(s.name))}</b>`}</div>`; },
+      const u = grp ? d.T[i] : d.st[s.id], x = hitOf(i), h = u.hearts, max = grp ? u.most : u.max, hero = heroIn(b, grp ? i : s.id, s), own = vs ? [] : holding(c, grp ? i : s.id), won = (f.boons || []).map((y, j) => ({ ...y, j })).filter(y => y.i === i), low = u.ko || b.phase !== 'boss' && !h, up = rise.includes(i);
+      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''} ${aimed.includes(s.id) ? 'aimed' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0};${at}">${u.out ? '' : pips(h, max, x.lost)}${A.liveHero(hero, size, rankOf(mastered(s)), x.fall ? 'idle' : up ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${up ? A.vfx('heal', 'up') : ''}${up && (grp || rise.length < 4) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${(x.lost || x.by || x.dodged) && (bolts < 9 || i % 3 === 0) ? A.vfx(W.bossFx[b.boss], 'bolt') : ''}${x.lost ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by || x.armor ? `<span class="saved ${x.armor ? 'armor' : ''}">${A.pic('bonus/' + (x.armor ? 'armor' : x.by))}</span>` : ''}${own.length ? `<span class="own">${relics(own)}</span>` : ''}${won.map(y => `<span class="fboon" style="--i:${y.j}">${A.vfx(bfx(y.k), 'boon')}${A.pic('bonus/' + y.k)}<b>${W.bonuses[y.k].name}</b></span>`).join('')}${grp ? `<b class="nm t${i}">${b.teams[i].name}<small>${esc(short(s.name))}${b.sp && !vs ? `, ${R.traitOf(b, i).name.toLowerCase()}` : ''}</small></b>` : `<b class="nm">${esc(brief(s.name))}</b>`}</div>`; },
     side = (a, k) => { const P = spots(a.length, grp ? 'team' : 'solo'); return `<div class="squad field ${k} ${grp ? '' : 'crowd'}">${a.map((s, j) => fighter(s, squad.indexOf(s), P[j].size, `--x:${P[j].x - P[j].size / 2}px;--y:${662 - P[j].feet}px;--w:${P[j].w}px`)).join('')}</div>`; }, first = f.seq && f.seq[0];
   const stage = vs ? `<div class="lanes" style="--n:${n}">${d.T.map((t, k) => { const y = f.seq && f.seq.find(z => z.k === k), h = y ? { ...t, hp: y.from } : t; return `<div class="lane t${k} ${starOn(b, k) ? 'starred' : ''}" data-l="${k}">${hpbar(h, fk(k).was, b.boss, true)}${foeView(b, p, h, fk(k), Math.min(280, 1180 / n - 10), b.w[k])}${up ? '' : `<div class="squad l">${fighter(squad[k], k, 100)}</div>`}</div>`; }).join('')}</div>`
     : `${foeView(b, p, first ? { ...d, hp: first.from } : d, f, up ? 430 : grp ? 370 : squad.length > 16 ? 400 : 440, [].concat(b.w).find(w => w === p.predator) || [].concat(b.w)[0])}${side(squad.slice(0, half), 'l')}${side(squad.slice(half), 'r')}`;
-  const msg = up ? '' : news(c), held = grp ? [] : [...d.block, ...Array(Math.max(0, R.specialsLeft(b) - 1)).fill('recharge'), ...(b.phase === 'boss' ? R.carried(b).map(x => x.k) : [])];
+  const msg = up ? '' : news(c);
   return `<div class="ground g-${W.zones.find(z => z.id === boss(b.boss).zone).scene}">${scene(b.boss)}</div><div class="duel ${b.mode} ${up ? 'up' : ''} ${f.open ? 'opening' : ''} ${!grp && starOn(b) ? 'starred' : ''} ${f.lost && !grp ? 'ouch' : ''}">${stage}
-    <div class="bar ${b.rec.length > 9 ? 'many' : ''}"><h2>${boss(b.boss).name}</h2>${vs ? `<span class="gap">${msg ? `<p class="news">${msg}</p>` : ''}</span>` : hpbar(first ? { ...d, hp: first.from } : d, f.was, b.boss)}${grp ? '' : `<span class="alive" title="Số em còn đứng vững">${A.heart(true)}<b>${d.up.length}</b>/${b.present.length} em</span>`}${dots(b, p)}</div>${held.length && !up ? `<div class="held"><small>Đang giữ</small>${relics(held)}</div>` : ''}${boons(f.boons)}
+    <div class="bar ${b.rec.length > 9 ? 'many' : ''}"><h2>${boss(b.boss).name}</h2>${vs ? `<span class="gap">${msg ? `<p class="news">${msg}</p>` : ''}</span>` : hpbar(first ? { ...d, hp: first.from } : d, f.was, b.boss)}${grp ? '' : `<span class="alive" title="Số em còn đứng vững">${A.heart(true)}<b>${d.up.length}</b>/${b.present.length} em</span>`}${dots(b, p)}</div>
     ${tops.length && !up && !msg ? `<div class="tops"><b>Dẫn đầu</b>${tops.map(t => `<span>${esc(short((st(t.id) || { name: '?' }).name))}<em>${t.score}</em></span>`).join('')}</div>` : ''}${grp && !up ? cards(c, hitOf, f) : ''}${msg && !vs ? `<p class="news top">${msg}</p>` : ''}
     ${up ? `<div class="veil">${A.has('scene/library') ? A.scene('library') : ''}</div>` + sheet(c) : ''}<div class="low"><div class="acts">${actions(c, f)}</div></div></div>`;
 }
@@ -224,7 +254,7 @@ const TAKE = 5.2;
 function takedown(list) {
   if (!list.length || !A.has('prop/tentacle-front')) return; const show = list.slice(0, 6), n = show.length, size = [600, 480, 420, 320, 300, 290][n - 1], out = list.every(x => x.out), some = list.some(x => x.out), k = size / 800, e = document.createElement('div');
   const tag = x => `<b class="${x.cls || ''}">${esc(x.name)}</b>`, words = a => a.length > 12 ? `<b>${a.length} em</b>` : a.map(tag).join('');
-  e.className = 'take'; e.dataset.a = 'untake'; e.innerHTML = `${A.scene('takedown')}<div class="grabs n${n}">${show.map((x, i) => `<div class="grab" style="--s:${size}px;--i:${i}">${A.pic('prop/tentacle-back', 'tb')}<div class="prey">${A.liveHero(heroOf(x.s), 390 * k, rankOf(mastered(x.s)), 'idle')}</div>${A.pic('prop/tentacle-front', 'tf')}</div>`).join('')}</div>
+  e.className = 'take'; e.dataset.a = 'untake'; e.innerHTML = `${A.scene('takedown')}<div class="grabs n${n}">${show.map((x, i) => `<div class="grab" style="--s:${size}px;--i:${i}">${A.pic('prop/tentacle-back', 'tb')}<div class="prey">${A.liveHero(x.h, 390 * k, rankOf(mastered(x.s)), 'idle')}</div>${A.pic('prop/tentacle-front', 'tf')}</div>`).join('')}</div>
     <div class="tw"><h1>${out ? 'Thua cuộc!' : 'Hạ gục!'}</h1><p>${words(some && !out ? list.filter(x => !x.out) : list)}</p><small>${out ? 'Chờ thầy cô hồi sinh' : 'Câu sau còn một cơ hội cuối'}</small>${some && !out ? `<p class="lose"><span>Thua cuộc:</span>${words(list.filter(x => x.out))}</p>` : ''}</div>`;
   const old = $('.take'); if (old) old.remove(); $('#view').append(e); ANIM.mount(e); cue('curse'); cue('earth', .9);
   const pups = [...e.querySelectorAll('.pup')]; [.75, 1.5, 2.25, 3].forEach(t => at(t, () => pups.forEach(q => q.isConnected && ANIM.play(q, 'bound')))); at(1.1, () => cue('hurt')); at(2, () => cue('fall', 1.6)); at(TAKE, D.untake);
@@ -235,13 +265,13 @@ D.untake = () => { const e = $('.take'); if (e) e.remove(); };
 const topTeams = ({ d, vs }) => { if (vs && d.best.length) return d.best; const top = Math.max(...d.T.map(t => t.score)); return top > 0 ? d.T.map((_, k) => k).filter(k => d.T[k].score === top) : []; };
 const ending = () => { const c = cur(); return c.grp && c.d.over && topTeams(c).length ? 'cheer' : 'result'; };
 function cheer() {
-  const c = cur(), { b, d } = c, ks = topTeams(c), n = ks.length, most = d.T.every(t => t.score <= d.T[ks[0]].score), body = (s, w) => A.liveHero(heroOf(s), w, rankOf(mastered(s)), 'cheer');
+  const c = cur(), { b, d } = c, ks = topTeams(c), n = ks.length, most = d.T.every(t => t.score <= d.T[ks[0]].score), body = (s, w, h = heroOf(s)) => A.liveHero(h, w, rankOf(mastered(s)), 'cheer');
   const team = k => {
     const t = b.teams[k], [cap, ...mates] = Object.values(t.ids).flat().map(st).filter(Boolean), half = Math.ceil(mates.length / 2), w = mates.length > 8 ? 66 : 84;
     const words = `<h1>${t.name}</h1><p class="cdmg"><b data-to="${d.T[k].score}">${d.T[k].score}</b> sát thương</p>`, tag = s => `<b>${esc(short(s.name))}</b>${partTag(s)}`;
-    if (n > 1) return `<div class="champ">${words}${cap ? body(cap, [0, 0, 180, 150, 120, 104][n]) : ''}<div class="mates">${cap ? `<div class="lead">${tag(cap)}<small>Đội trưởng</small></div>` : ''}${mates.map(s => `<div>${tag(s)}</div>`).join('')}</div></div>`;
+    if (n > 1) return `<div class="champ">${words}${cap ? body(cap, [0, 0, 180, 150, 120, 104][n], capHero(b, k)) : ''}<div class="mates">${cap ? `<div class="lead">${tag(cap)}<small>Đội trưởng</small></div>` : ''}${mates.map(s => `<div>${tag(s)}</div>`).join('')}</div></div>`;
     const side = a => `<div class="flank">${a.map(s => `<div>${body(s, w)}${tag(s)}</div>`).join('')}</div>`;
-    return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210)}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
+    return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210, capHero(b, k))}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
   };
   return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${n > 1 ? `${n} đội cùng gây nhiều sát thương nhất` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
 }
@@ -251,10 +281,10 @@ after.cheer = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches
 function result() {
   const { b, p, d, grp, vs } = cur(), win = d.over === 'win', rooms = R.review(p, b, W.rooms).map(id => W.rooms.find(r => r.id === id)), done = !!d.over;
   const champs = vs ? d.best.map(k => b.teams[k].name) : [], title = d.fell && vs ? 'Tất cả các đội đã gục' : !done ? 'Dừng giữa trận' : vs ? champs.length === 1 ? champs[0] + ' thắng!' : champs.length ? 'Hoà nhau!' : 'Chưa đội nào ghi điểm' : win ? 'Hạ được boss!' : 'Boss vẫn đứng vững', good = win || vs && champs.length;
-  const right = grp ? `<div class="lb tm">${b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? x.out - y.out : 0) || y.score - x.score || y.hearts - x.hearts).map((x, i) => `<div><span>${i + 1}</span><b class="${vs ? d.best.includes(x.k) ? 'm' : '' : i ? '' : 'm'}">${x.t.name}${x.out ? ' <small>thua cuộc</small>' : ''}</b><span>${x.score} sát thương</span>${vs ? hearts(x.hearts, R.TEAM_HEARTS) : ''}<span>${x.right / 3}/${b.rec.filter(r => r.done).length} câu đúng</span></div>`).join('')}</div>`
+  const right = grp ? `<div class="lb tm">${b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? x.out - y.out : 0) || y.score - x.score || y.hearts - x.hearts).map((x, i) => `<div><span>${i + 1}</span><b class="${vs ? d.best.includes(x.k) ? 'm' : '' : i ? '' : 'm'}">${x.t.name}${x.out ? ' <small>thua cuộc</small>' : ''}</b><span>${x.score} sát thương</span>${vs ? hearts(x.hearts, x.most) : ''}<span>${x.right / 3}/${b.rec.filter(r => r.done).length} câu đúng</span></div>`).join('')}</div>`
     : `<div class="lb" style="grid-template-rows:repeat(${Math.ceil(d.totals.length / 2)},auto)">${d.totals.map((x, i) => { const s = st(x.id), ok = x.total && x.right >= Math.ceil(p.needRate * x.total - 1e-9); return `<div><span>${i + 1}</span><b class="${d.mvp.includes(x.id) ? 'm' : ''}">${esc(s ? s.name : '?')}</b><span>${x.score}</span><span class="pill ${ok ? '' : 're'}">${x.right}/${x.total} ${ok ? 'Đã nắm' : 'Cần ôn'}</span></div>`; }).join('')}</div>`;
   const names = d.mvp ? d.mvp.map(i => st(i) ? st(i).name : '?') : [], lead = vs && champs.length ? st(Object.values(b.teams[d.best[0]].ids).flat()[0]) : d.mvp && st(d.mvp[0]);
-  return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(heroOf(lead), 170, rankOf(mastered(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}
+  return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(vs ? capHero(b, d.best[0]) : heroIn(b, lead.id, lead), 170, rankOf(mastered(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}
     ${!grp && names.length ? `<p>MVP</p><p class="mvp">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` và ${names.length - 3} em` : ''}</p>` : ''}${vs && champs.length > 1 ? `<p class="mvp">${champs.join(', ')}</p>` : ''}${done && !win && rooms.length ? `<p>Nên ôn lại phòng <b>${rooms.map(r => r.name).join('</b> và <b>')}</b></p>` : ''}
     <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('leave', 'Về bản đồ', 'go') : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
 }
@@ -277,30 +307,32 @@ Object.assign(V, { battle: () => fight(), cheer: () => cheer(), result: () => re
 Object.assign(O, {
   explain() { const { b, p, q } = cur(), L = layers(b, p, q); return `<h2>${/^\d/.test(q.no) ? 'Câu ' + q.no : 'Câu thêm'}${q.sec ? ', ' + secsOf(p, q).map((k, i) => i ? k : secName(k).replace('Đ', 'đ')).join(', ') : ''}</h2>${L.slice(0, ov.n).map((l, i) => `<div class="lay" style="${i < ov.n - 1 ? 'animation:none' : ''}"><b>${l[0]}</b><div>${l[1]}</div></div>`).join('')}<div class="row">${btn('close', 'Quay lại trận')}${ov.n < L.length ? btn('layer', 'Mở ' + L[ov.n][0].toLowerCase(), 'go') : ''}</div>`; },
   revive() {
-    const { b, d, grp } = cur(), m = grp ? R.TEAM_HEARTS : d.maxHearts, n = [1, Math.ceil(m / 2), m];
+    const { b, d, grp } = cur(), m = grp ? d.T[ov.k].most : ov.k && ov.k !== 'all' ? d.st[ov.k].max : d.maxHearts, n = [1, Math.ceil(m / 2), m];
     if (ov.k === null) return `<h2>Hồi sinh em nào?</h2><div class="whos">${d.out.map(id => btn('revive:' + id, `${heroImg(st(id), 70)}<span>${esc(short(st(id).name))}</span>`)).join('')}</div><div class="row">${btn('close', 'Để sau')}${d.out.length > 1 ? btn('revive:all', 'Cả nhóm', 'go') : ''}</div>`;
     const who = grp ? b.teams[ov.k].name : ov.k === 'all' ? d.out.length + ' em' : esc(st(ov.k).name);
     return `<h2>Hồi sinh ${who}</h2><div class="row">${btn('close', 'Để sau')}${n.map((h, i) => btn('revived:' + h, `<span class="hearts">${A.heart(true).repeat(h)}</span><small>${h} tim</small>`, 'hpick ' + (i === 1 ? 'go' : ''))).join('')}</div>`;
   },
-  spin() { const x = W.bonuses[ov.show]; return `<h2>${esc(ov.name)} được bonus</h2><div class="reel ${ov.end ? 'end' : ''}"><div class="rpic">${ov.end ? A.vfx(bfx(ov.show), 'loop') : ''}${A.pic('bonus/' + ov.show)}</div>${x.name}<small>${ov.end ? x.t : '&nbsp;'}</small></div><div class="row">${ov.end ? btn('close', 'Tiếp tục', 'go') : ''}</div>`; }
+  spin() { const x = W.bonuses[ov.show]; if (ov.end && ov.two) return `<h2>${esc(ov.name)} có mắt tinh, chọn 1 trong 2</h2><div class="two">${ov.two.map(k => btn('take:' + k, `${A.pic('bonus/' + k)}<b>${W.bonuses[k].name}</b><small>${W.bonuses[k].t}</small>`)).join('')}</div>`; return `<h2>${esc(ov.name)} được bonus</h2><div class="reel ${ov.end ? 'end' : ''}"><div class="rpic">${ov.end ? A.vfx(bfx(ov.show), 'loop') : ''}${A.pic('bonus/' + ov.show)}</div>${x.name}<small>${ov.end ? x.t : '&nbsp;'}</small></div><div class="row">${ov.end ? btn('close', 'Tiếp tục', 'go') : ''}</div>`; }
 });
 
 /* teacher actions */
 /* fx for the boss: its strike or its healing, as the rules worked it out. fall: what is written over a hero that goes down */
 const bossTurn = (was, key) => {
-  const { b, d, grp, vs } = cur(), x = d.per[b.i], fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'out' : 'ko';
+  const { b, d, grp, vs } = cur(), x = d.per[b.i], luck = y => ({ dodged: y.dodged, by: y.by, armor: y.armor, claw: y.claw }), fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'out' : 'ko';
   /* solo: one after another in a quick wave, all within three seconds */
-  if (!grp) { const hit = b.present.filter(id => x.who[id].lost), step = Math.min(.45, 3 / hit.length) / GAP, moved = x.healed || x.back; return { ...(x.healed ? { heal: x.healed } : { atk: 1, shield: x.by && !x.lost, by: x.by, back: x.back }), ...(moved ? { was: was.hp } : {}), lost: x.lost, hits: b.present.map(id => x.who[id].lost ? { lost: x.who[id].lost, i: hit.indexOf(id) * step, fall: fall(x.who[id], d.st[id]) } : null) }; }
-  const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), hits = x.map((y, k) => on.includes(y) && !y.healed ? { lost: y.lost, by: y.by, i: on.indexOf(y), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0), back = on.reduce((a, y) => a + y.back, 0);
+  if (!grp) { const met = y => !!y.late === (key === 'late') && !!(y.lost || y.dodged || y.by), hit = b.present.filter(id => met(x.who[id])), step = Math.min(.45, 3 / hit.length) / GAP, moved = x.healed || x.back; return { ...(x.healed ? { heal: x.healed } : { atk: 1, shield: !x.lost, back: x.back }), ...(moved ? { was: was.hp } : {}), lost: x.lost, hits: b.present.map(id => met(x.who[id]) ? { ...luck(x.who[id]), lost: x.who[id].lost, i: hit.indexOf(id) * step, fall: fall(x.who[id], d.st[id]) } : null) }; }
+  const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), hits = x.map((y, k) => on.includes(y) && !y.healed ? { ...luck(y), lost: y.lost, i: on.indexOf(y), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0), back = on.reduce((a, y) => a + y.back, 0);
   return { hits, ...(!heal && !back ? {} : vs ? { T: x.map((y, k) => y.healed || y.back ? { heal: y.healed, back: y.back, was: was.T[k].hp } : {}) } : { heal, back, was: was.hp }) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
 const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(S.battle.boss, { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { cue(x.i ? 'roar' : counter ? 'counter' : 'roar', .85 + x.i * GAP); cue(W.bossFx[S.battle.boss], .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
+/* the dice of a question: one throw for a critical hit, one for a dodge, one for the animal's own talent */
+const dice = b => Object.fromEntries((b.mode === 'solo' ? b.present : b.teams.map((_, k) => k)).map(k => [k, [0, 0, 0].map(() => Math.round(Math.random() * 999) / 1000)]));
 Object.assign(D, {
   start(id) {
     const p = packOf(id), own = p.own ? { ...p, quests: [], tent: null } : null, present = here().map(s => s.id), grp = prep.mode !== 'solo', teams = grp ? fightTeams() : []; if (!present.length) return toast('Cần ít nhất một em có mặt.'); if (prep.mode === 'versus' && teams.length < 2) return toast('Thi đấu cần ít nhất hai đội có người.'); if (!hasWeapon(id)) return enter('unlock', id); const w = weaponOf(id);
     S.pack = own; /* a fight keeps the questions it began with, whatever happens to the reading meanwhile */
-    S.battle = { v: 3, boss: id, mode: prep.mode, present, teams, w: grp ? teams.map(() => w) : w, i: 0, phase: 'boss', fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], ...(grp ? { res: teams.map(() => ({ s: 1, t: 1, f: 1 })), star: teams.map(() => false), ans: teams.map(() => ''), def: null } : { wrong: [], evid: [], star: false, ans: '' }) })) };
+    S.battle = { v: 3, boss: id, mode: prep.mode, present, teams: teams.map(({ sp, ...t }) => t), sp: Object.fromEntries(grp ? teams.map((t, k) => [k, t.sp]) : present.map(x => [x, heroOf(st(x)).sp])), w: grp ? teams.map(() => w) : w, i: 0, phase: 'boss', fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], ...(grp ? { res: teams.map(() => ({ s: 1, t: 1, f: 1 })), star: teams.map(() => false), ans: teams.map(() => ''), def: null } : { wrong: [], evid: [], star: false, ans: '' }) })) };
     hist = []; setT(60); SFX.intro(); fx = grp && prep.mode === 'versus' ? { T: teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
   },
   star(k) { const { b } = cur(); if (starGone(b, k)) return toast('Ngôi sao đã dùng ở câu trước.'); const on = !starOn(b, k); mut((b, r) => { b.rec.forEach(x => { if (b.mode === 'solo') x.star = false; else x.star[k] = false; }); if (b.mode === 'solo') r.star = on; else r.star[k] = on; }); if (on) SFX.star(); },
@@ -311,7 +343,7 @@ Object.assign(D, {
   head(k) { const { b, grp } = cur(); if (b.phase !== 'ask') return; const { d } = cur(); if (grp ? d.T[turn].out : 0) return; const { q } = cur(), n = rightKeys(q).length, put = a => { if (n < 2) return a === k ? '' : k; const l = String(a || '').split(',').filter(Boolean); return (l.includes(k) ? l.filter(x => x !== k) : [...l.slice(l.length >= n ? 1 : 0), k]).sort().join(','); }; mut((b, r) => { if (!grp) r.ans = put(r.ans); else { r.ans[turn] = put(r.ans[turn]); if (r.ans[turn].split(',').length >= n && r.ans[turn]) turn = Math.max(0, [...r.ans.keys()].map(i => (turn + i) % r.ans.length).find(i => !r.ans[i] && !d.T[i].out) ?? turn); } }); },
   shut: () => mut(b => b.phase = 'boss'),
   /* only shown at 0:00, and only the teacher sets it off */
-  late() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.late = true; r.move = move; b.phase = 'late'; fx = bossTurn(d, 'late'); noise(fx); save(); draw(); },
+  late() { const { d } = cur(), move = bossMove(d); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.late = true; r.move = move; r.luck = r.luck || dice(b); b.phase = 'late'; fx = bossTurn(d, 'late'); noise(fx); save(); draw(); },
   /* entered answers are marked at once and the teacher can still change any mark; with nothing entered everyone starts as right.
      Once some teams have an answer, a team without one counts as wrong. */
   reveal() {
@@ -329,14 +361,14 @@ Object.assign(D, {
     SFX.tap(); mut((b, r) => r.wrong = r.wrong.includes(id) ? r.wrong.filter(x => x !== id) : [...r.wrong, id]);
   },
   strike() {
-    const { p, d: was, grp, vs } = cur(); pick = null; struck = performance.now(); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.done = true; b.phase = 'hit'; frozen = false;
+    const { p, d: was, grp, vs } = cur(); pick = null; struck = performance.now(); hist.push(JSON.stringify(S.battle)); const b = S.battle, r = b.rec[b.i]; r.done = true; r.luck = r.luck || dice(b); b.phase = 'hit'; frozen = false;
     /* the boss may dodge or raise a shield: one chance per team, because each strikes on its own. A corrected mark keeps it. */
     if (grp && !r.def) r.def = b.teams.map(() => R.defence(Math.random()));
     const d = R.derive(p, b), x = d.per[b.i], seq = []; let hp = was.hp;
-    if (grp) x.forEach((y, k) => { if (!y.dmg && y.def !== 'dodge') return; const from = vs ? was.T[k].hp : hp, to = vs ? d.T[k].hp : hp = Math.max(d.hp, hp - y.dmg); seq.push({ k, y: { dmg: y.dmg, def: y.def, crit: y.crit, star: y.star, combo: y.combo }, from, to, max: vs ? d.T[k].max : d.max }); });
-    else if (x.dmg) { const movers = b.present.map((id, i) => r.wrong.includes(id) || x.who[id].gone ? -1 : i).filter(i => i >= 0); const gift = (r.bonus || []).filter(y => y.k === 'treasure').map(y => b.present.indexOf(y.who)); seq.push({ k: 0, movers: movers.length ? movers : gift, y: { dmg: x.dmg, crit: x.crit, star: x.star, combo: x.combo }, from: was.hp, to: d.hp, max: d.max }); }
+    if (grp) x.forEach((y, k) => { if (!y.dmg && y.def !== 'dodge') return; const from = vs ? was.T[k].hp : hp, to = vs ? d.T[k].hp : hp = Math.max(d.hp, hp - y.dmg); seq.push({ k, y: { ...y }, from, to, max: vs ? d.T[k].max : d.max }); });
+    else if (x.dmg) { const movers = b.present.map((id, i) => r.wrong.includes(id) || x.who[id].gone ? -1 : i).filter(i => i >= 0); const gift = (r.bonus || []).filter(y => y.k === 'treasure').map(y => b.present.indexOf(y.who)); seq.push({ k: 0, movers: movers.length ? movers : gift, y: { dmg: x.dmg, star: x.star }, from: was.hp, to: d.hp, max: d.max }); }
     if (seq.length && !vs) seq[seq.length - 1].to = d.hp; seq.forEach(z => { z.fall = z.to === 0 && z.from > 0; });
-    const names = k => grp ? b.teams[k].name : short((st(k) || { name: '' }).name), boon = (r.bonus || []).map(y => ({ k: y.k, name: names(y.who) }));
+    const boon = (r.bonus || []).map(y => ({ k: y.k, i: grp ? y.who : b.present.indexOf(y.who) }));
     if (!seq.length) { if (boon.length) { fx = { boons: boon }; save(); return draw(); } save(); return endShow(); }
     fx = { seq, boons: boon }; save(); draw();
   },
@@ -363,11 +395,14 @@ Object.assign(D, {
   },
   lens() { lens = !lens; draw(); },
   pickm(k) { pick = pick === k ? null : k; if (pick === 'bonus' && S.battle.mode === 'solo' && !R.bonusPool(S.battle).length) { pick = null; toast(`Trận này đã dùng đủ ${R.BONUS.solo} bonus.`); } draw(); },
+  /* an owl may choose between two; the first one counts until the other is taken */
   spin(who) {
-    const { b } = cur(), pool = R.bonusPool(b, who); if (!pool.length) return toast(`Đội này đã dùng đủ ${R.BONUS.team} bonus.`);
-    pick = null; const k = pool[Math.random() * pool.length | 0]; ov = { t: 'spin', show: pool[0], name: b.mode !== 'solo' ? b.teams[who].name : st(who).name }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
-    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue({ crit: 'crit', heal: 'heal', guard: 'shield', mirror: 'shield', stun: 'curse', combo: 'fire', treasure: 'chest' }[k] || 'loot'); } else { ov.show = Object.keys(W.bonuses)[n * 3 % 10]; SFX.spin(); } draw(); }, 90);
+    const { b } = cur(), grp = b.mode !== 'solo', pool = R.bonusPool(b, who); if (!pool.length) return toast(grp ? `Đội này đã dùng đủ ${R.BONUS.team} bonus.` : `Em này đã có ${R.BONUS.one} bonus.`);
+    const draw1 = l => l[Math.random() * l.length | 0], all = Object.keys(W.bonuses);
+    pick = null; const k = draw1(pool), more = pool.filter(x => x !== k), two = R.traitOf(b, who).k === 'wise' && more.length ? [k, draw1(more)] : null; ov = { t: 'spin', show: pool[0], name: grp ? b.teams[who].name : st(who).name, two, who }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
+    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > 15) { clearInterval(spinT); ov.show = k; ov.end = true; cue(two ? 'loot' : BSOUND[k] || 'loot'); } else { ov.show = all[n * 5 % all.length]; SFX.spin(); } draw(); }, 90);
   },
+  take(k) { const l = S.battle.rec[S.battle.i].bonus; if (!ov || !ov.two || !ov.two.includes(k)) return; l[l.length - 1].k = k; ov.two = null; ov.show = k; cue(BSOUND[k] || 'loot'); save(); draw(); },
   finish() { const to = ending(); to === 'result' && cur().d.over === 'lose' ? SFX.lose() : SFX.win(); go(to); },
   resume: () => go('battle'),
   rest() { T.run = false; save(); go('title'); toast('Đã lưu.'); },

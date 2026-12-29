@@ -131,17 +131,20 @@ window.WORLD = {
         { q: 'Bài viết: “Few students cycle to school.” Câu nào có dẫn chứng?', o: ['Not many students go to school by bike', 'Students dislike cycling'], a: 0, why: '“Few” = “not many”. Bài không nói thích hay ghét.' },
         { q: 'Cách giải thích nào thuyết phục?', o: ['Em thấy câu này nghe hợp lý', 'Câu thứ hai của đoạn B nói điều này'], a: 1, why: 'Chỉ được vị trí thì cả lớp kiểm tra được.' }] }
   ],
+  /* a bonus belongs to the student or team that earned it. all: it helps the whole class in an individual fight; use: when it works */
   bonuses: {
-    crit: { name: 'Chí mạng', t: 'Sát thương câu này nhân đôi' },
-    heal: { name: 'Hồi máu', t: 'Hồi 1 tim' },
-    guard: { name: 'Khiên thần', t: 'Chặn đòn phản công kế tiếp' },
-    stun: { name: 'Choáng', t: 'Boss mất lượt phản công kế tiếp' },
-    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí' },
-    combo: { name: 'Liên hoàn', t: 'Câu sau gây sát thương gấp rưỡi' },
-    mirror: { name: 'Gương phản đòn', t: 'Dội đòn kế tiếp ngược về boss' },
-    treasure: { name: 'Rương báu', t: 'Thêm ngay 20 sát thương' },
-    hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý' },
-    time: { name: 'Đồng hồ cát', t: 'Câu sau thêm 30 giây' }
+    crit: { name: 'Chí mạng', t: 'Sát thương câu này nhân đôi', use: 'Ngay câu này' },
+    power: { name: 'Tăng sát thương', t: 'Hai câu tới gây sát thương x1,5', use: 'Hai câu tới' },
+    combo: { name: 'Liên hoàn', t: 'Câu sau gây sát thương x1,5', use: 'Câu sau' },
+    treasure: { name: 'Rương báu', t: 'Thêm ngay 20 sát thương', use: 'Ngay câu này' },
+    armor: { name: 'Giáp hồi sinh', t: 'Hết tim thì tự đứng dậy với 2 tim, một lần', use: 'Giữ tới khi cần' },
+    heal: { name: 'Hồi máu', t: 'Hồi 1 tim', use: 'Ngay câu này' },
+    guard: { name: 'Khiên thần', t: 'Chặn một đòn của boss', use: 'Giữ tới khi cần' },
+    stun: { name: 'Choáng', t: 'Boss choáng, đánh hụt một đòn', use: 'Giữ tới khi cần' },
+    mirror: { name: 'Gương phản đòn', t: 'Chặn một đòn, trả boss 20 sát thương', use: 'Giữ tới khi cần' },
+    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí', use: 'Giữ tới khi cần', all: 1 },
+    hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý', use: 'Câu sau', all: 1 },
+    time: { name: 'Đồng hồ cát', t: 'Câu sau thêm 30 giây', use: 'Câu sau', all: 1 }
   },
   outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Áo choàng xanh, mũ lông vũ, cung', 'Mũ sừng và gậy đèn lồng', 'Giáp sắt, vương miện bạc, kiếm và khiên', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],
   /* each animal's own attack, in the order of ART.SPECIES. fx: effect sheet until art/skill/ has a picture; fly: the effect travels from the hero to the boss; how it moves is in anim.js */

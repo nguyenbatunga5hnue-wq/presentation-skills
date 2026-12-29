@@ -49,7 +49,9 @@ Before a boss, `screens/path.js` introduces the weapon in a 16:8 frame (`intro/<
 
 Each weapon has a power, used once per fight by the class or by each team while a question is open, and once more for every recharge bonus: for gaps and headings only the words in the pack's `focus` stay on the sheet, the other kinds have their own (`power` in `KINDS`).
 
-Ten bonuses, at most 5 per fight for the class and 3 for a team (`BONUS` in rules.js). `combo`, `hint` and `time` work on the next question that is not skipped (`carried`) and are not drawn when there is none; `mirror` stops a blow like `guard` and `stun` and sends damage back; `treasure` adds 20 damage at once.
+Each of the eight animals has a talent and its own chances to dodge and to strike a critical hit (`TRAITS` in `rules.js`, in the order of `ART.SPECIES`). A fight notes who plays which animal in `b.sp` and the dice of each question in `r.luck`, thrown once when the blow falls, so corrections keep the luck. A student's animal is `hero.sp`; a team's is `sp` in `S.squads`, or else its captain's, never the same as another team's (`teamSps`).
+
+Twelve bonuses, at most 10 per fight for the class with 2 per student, and 3 for a team (`BONUS` in rules.js); the collection lists them. A bonus works for the student or team that earned it and is shown on that hero only (`holding` in `battle.js`); a hint, more time and a recharge help the whole class. `power` lasts two questions, `armor` stands its owner up again once. `flare` is the banner that calls out a critical hit, a dodge, a shield or a revival. `combo`, `hint` and `time` work on the next question that is not skipped (`carried`) and are not drawn when there is none; `mirror` stops a blow like `guard` and `stun` and sends damage back; `treasure` adds 20 damage at once.
 
 "Nhập danh sách học sinh" (opening screen, hall, class list, preparation of an individual fight) shows one box per student. A changed name keeps that student's progress; a list pasted into the first box replaces the class, and students are recognised by name.
 

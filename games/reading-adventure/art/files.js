@@ -505,6 +505,16 @@ window.ART_FILES = {
 512,
 512
 ],
+"bonus/power": [
+"bonus/power.webp",
+512,
+512
+],
+"bonus/armor": [
+"bonus/armor.webp",
+512,
+512
+],
 "hero/meo-c": [
 "hero/meo-c.webp",
 260,

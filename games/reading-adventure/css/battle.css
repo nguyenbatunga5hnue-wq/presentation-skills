@@ -60,12 +60,8 @@
 .opening .veil{animation:fade .4s}.opening .sheet{animation:sheet .6s cubic-bezier(.2,.9,.3,1.15)}@keyframes fade{0%{opacity:0}}@keyframes sheet{0%{transform:translateY(700px) rotate(3deg)}}
 /* bonuses: the relics themselves, what is still held, and the moment they work */
 .relic1{display:inline-grid;width:38px;height:38px;vertical-align:middle}.relic1 :is(img,.ph){width:100%;height:100%;object-fit:contain}.tc .relic1{width:34px;height:34px;margin:-6px 0}
-.held{position:absolute;right:20px;top:84px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(27,12,20,.8);border:3px solid var(--ink);border-radius:12px;padding:4px 12px}.held small{font-weight:700;color:var(--dim)}.held .relic1{width:52px;height:52px}
-.boons{position:absolute;left:0;right:0;top:92px;z-index:7;display:flex;justify-content:center;gap:60px;pointer-events:none}.boons>div{position:relative;display:grid;justify-items:center;width:200px;animation:boon 2.6s calc(1.1s + var(--i)*.35s) both}.boons>div>:is(img,.ph){width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 6px 8px #000)}.boons b{font:700 38px/1 var(--head);color:var(--gold);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}.boons small{font-weight:700;text-shadow:0 1px 4px #000}
 @keyframes boon{0%{transform:scale(.2) rotate(-16deg);opacity:0}14%{transform:scale(1.18) rotate(3deg);opacity:1}22%,78%{transform:none;opacity:1}to{transform:translateY(-50px) scale(.8);opacity:0}}
 .vfx.boon{height:340px;bottom:auto;top:-85px;z-index:-1;animation-delay:calc(1.25s + var(--i)*.35s);animation-duration:1.2s}.vfx.later{animation-delay:1.45s;animation-duration:1.1s}.vfx.head{height:90%;bottom:42%}.vfx.loop{height:420px;bottom:auto;top:-105px;z-index:0;animation-delay:0s;animation-duration:1.3s;animation-iteration-count:2}
-.ward{position:absolute;left:50%;bottom:22%;z-index:5;display:grid;justify-items:center;translate:-50%;pointer-events:none;animation:boon 2.2s .1s both}.ward.later{animation-delay:1.45s}.ward :is(img,.ph){width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 6px 10px #000)}.ward b{font:700 34px/1 var(--head);color:var(--gold);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}
-.lane .ward :is(img,.ph){width:110px;height:110px}.lane .ward b{font-size:24px}
 .reel .rpic{position:relative;height:230px;display:grid;place-items:center;margin-bottom:8px}.reel .rpic>:is(img,.ph){position:relative;z-index:1;width:210px;height:210px;object-fit:contain}.reel.end .rpic>img{animation:pop .5s}
 .lb.tm div{grid-template-columns:40px 1fr auto auto auto;gap:18px}
 /* answers entered by the teacher */
@@ -76,7 +72,7 @@
 .answers button{min-height:44px;padding:2px 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px}.answers button b{min-width:2em;font-size:22px;color:var(--gold)}.answers button.on{outline:4px solid #8b2136;outline-offset:1px}
 .troll .tn small{display:block;font:600 16px/1.1 var(--body);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the boss defends itself */
-.dodged{position:absolute;left:50%;top:0;z-index:5;pointer-events:none;translate:-50%;white-space:nowrap;font:700 84px/1 var(--head);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:num 2.2s .45s both}.lane .dodged{font-size:46px}.vfx.block{animation-delay:.3s;animation-duration:1s;z-index:4}
+.vfx.block{animation-delay:.3s;animation-duration:1s;z-index:4}
 /* a weapon's power on the reading: everything else dissolves */
 .pow{display:flex;align-items:center;gap:10px;text-align:left}.pow .wicon{width:44px;height:44px}.pow small{display:block;font-size:13.5px;font-weight:600;color:var(--gold)}.pow:disabled{opacity:.4;filter:grayscale(1)}
 .answers>div{display:flex;gap:6px;min-width:0}.answers>div>:first-child{flex:1;min-width:0}.answers .pow{flex:none;width:48px;padding:2px}.answers .pow .wicon{width:36px;height:36px}.used{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:#8b2136}.used .wicon{width:44px;height:40px}

@@ -43,7 +43,7 @@ function card(who) {
     const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn('travel:' + b.id, s === 'done' ? 'Đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
     return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p>${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
       ${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}
-      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok}/${S.cls.st.length} em đã nắm.`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}</div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
+      <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok}/${S.cls.st.length} em đã nắm.`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}<div class="row">${btn('seeuse:' + b.id, 'Sửa bài')}${btn('other:' + b.id, 'Đổi bài đọc')}</div></div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
   }
   const l = inZone(cam.z);
   return `<h3>${zoneName(cam.z)}</h3><p>Đã hạ ${l.filter(b => doneBy(b, who)).length}/${l.length} boss</p><div class="zl">${l.map(b => { const s = stateOf(b, who); return btn('node:' + b.id, `<b>${b.type.split(',')[0]}</b><small>${b.name}</small><span class="chip ${s}">${SAY[s]}</span>`); }).join('')}</div><div class="row">${btn('wide', 'Toàn bản đồ')}</div>`;

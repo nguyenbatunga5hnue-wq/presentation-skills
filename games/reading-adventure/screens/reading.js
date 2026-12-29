@@ -18,6 +18,7 @@ async function syncReads() {
   } catch (e) { }
 }
 
+let from = 'reads'; /* where the back button of a level's reading leads */
 const pages = r => Object.keys(r.secs).length, tagOf = b => b.tag || b.name, countOf = id => id === 'final' ? 13 : MIXED(id) ? 8 : 6, MIXED = id => RD.kindsOf(id).length > 1;
 const bossTag = id => MIXED(id) ? boss(id).name : boss(id).type.replace('Multiple choice', 'MCQ');
 const sound = (raw, secs) => raw.groups.reduce((n, g) => n + g.questions.filter(q => RD.playable(g, q, secs)).length, 0), total = raw => raw.groups.reduce((n, g) => n + g.questions.length, 0);
@@ -41,30 +42,35 @@ const newRead = x => { const r = { id: 'r-' + Date.now().toString(36) + (Math.ra
 const AIERR = { not_granted: 'Trang chưa được phép dùng Claude. Tải lại trang rồi bấm Cho phép.', rate_limited: 'Đã dùng hết lượt lúc này. Thử lại sau ít phút.', session_expired: 'Cần đăng nhập lại.', invalid_json: 'Câu trả lời bị cắt giữa chừng. Bấm thử lại, hoặc giảm số câu.', refused: 'Claude không soạn được từ bài này.', prompt_too_large: 'Bài đọc quá dài.' };
 const jobRow = (r, id) => {
   const j = (desk.job && desk.job.rid === r.id && desk.job.rows[id]) || {}, raw = r.packs[id], ok = raw ? sound(raw, r.secs) : 0;
-  return `<div class="jrow" data-job="${id}">${A.thumb(id)}<div>${raw && raw.whole && !j.busy ? `<select data-move="${id}" aria-label="Boss cho bài này">${ORDER.map(b => `<option value="${b.id}" ${b.id === id ? 'selected' : ''}>${b.name}</option>`).join('')}</select>` : `<b>${bossTag(id)}</b>`}<small class="${j.bad ? 'bad' : ''}">${j.say ? esc(j.say) : raw ? `${ok} câu dùng được${total(raw) > ok ? `, ${total(raw) - ok} câu cần sửa` : ''}` : 'Chưa có câu hỏi'}</small></div>${j.busy ? '<i class="spin"></i>' : raw ? btn(`check:${r.id}~${id}`, 'Duyệt câu hỏi') + (playing(r.id, id) ? btn('fightit:' + id, 'Vào trận', 'go') : btn(`useit:${r.id}~${id}`, 'Dùng cho lớp', 'go', ok < 3 ? 'disabled' : '')) : j.bad ? btn('aione:' + id, 'Thử lại') : ''}</div>`;
+  return `<div class="jrow" data-job="${id}">${A.thumb(id)}<div>${raw && raw.whole && !j.busy ? `<select data-move="${id}" aria-label="Boss cho bài này">${ORDER.map(b => `<option value="${b.id}" ${b.id === id ? 'selected' : ''}>${b.name}</option>`).join('')}</select>` : `<b>${bossTag(id)}</b>`}<small class="${j.bad ? 'bad' : ''}">${j.say ? esc(j.say) : raw ? `${ok} câu dùng được${total(raw) > ok ? `, ${total(raw) - ok} câu cần sửa` : ''}` : 'Chưa có câu hỏi'}</small></div>${j.busy ? '<i class="spin"></i>' : raw ? btn(`check:${r.id}~${id}`, 'Duyệt câu hỏi') + (r.trip ? btn('dropstage:' + id, 'Bỏ', '', desk.job && desk.job.on ? 'disabled' : '') : playing(r.id, id) ? btn('fightit:' + id, 'Vào trận', 'go') : btn(`useit:${r.id}~${id}`, 'Dùng cho lớp', 'go', ok < 3 ? 'disabled' : '')) : j.bad ? btn('aione:' + id, 'Thử lại') : ''}</div>`;
 };
-const paintJobs = r => { const e = $('#jobs'); if (e && S.view === 'read' && S.arg === r.id) e.innerHTML = jobList(r); };
+const paintJobs = r => { const e = $('#jobs'); if (e && ['read', 'trip'].includes(S.view) && S.arg === r.id) e.innerHTML = jobList(r); };
 const jobList = r => [...new Set([...Object.keys(r.packs), ...(desk.job && desk.job.rid === r.id ? Object.keys(desk.job.rows) : [])])].map(id => jobRow(r, id)).join('');
-async function write(r, ids) {
+async function write(r, ids, { counts = {}, lanes = 1 } = {}) {
   if (desk.job && desk.job.on) return; const ctl = new AbortController(), job = desk.job = { rid: r.id, on: true, ctl, rows: Object.fromEntries(ids.map(id => [id, { say: 'Đang chờ', busy: true }])) }; draw();
   const set = (id, x) => { job.rows[id] = x; paintJobs(r); };
   let sample = null; try { sample = window.claude && claude.use ? await claude.use('sample') : null; } catch (e) { }
   const secs = r.secs, title = r.title;
-  for (const id of ids) {
-    if (!sample) { set(id, { say: 'Chỗ này không gọi được Claude. Dùng “Soạn ở nơi khác” bên dưới.', bad: true }); continue; } if (ctl.signal.aborted) { set(id, { say: 'Đã dừng' , bad: true }); continue; }
+  let halt = false; const one = async id => {
+    if (halt) return set(id, { say: 'Chưa soạn', bad: true }); if (!sample) { set(id, { say: 'Chỗ này không gọi được Claude. Dùng “Soạn ở nơi khác” bên dưới.', bad: true }); return; } if (ctl.signal.aborted) { set(id, { say: 'Đã dừng' , bad: true }); return; }
     try {
-      const n = MIXED(id) ? Math.max(desk.n, countOf(id)) : desk.n, req = { title, secs, boss: id, n, level: r.level }, ask = (p, onText) => sample.json(p, { cache: false, signal: ctl.signal, ...(onText && { onText }) });
+      const n = counts[id] || (r.plan || {})[id] || (MIXED(id) ? Math.max(desk.n, countOf(id)) : desk.n), req = { title, secs, boss: id, n, level: r.level }, ask = (p, onText) => sample.json(p, { cache: false, signal: ctl.signal, ...(onText && { onText }) });
       set(id, { say: 'Đang đọc bài', busy: true }); let was = -1;
       const a = await ask(RD.askQuestions(req), ({ text }) => { const k = (text.match(/"hl"/g) || []).length; if (k !== was) { was = k; set(id, { say: `Đang viết câu ${Math.max(1, k)}`, busy: true }); } }), raw = RD.take(a, secs, id);
-      if (!raw.groups.length) { set(id, { say: 'Chưa ra được câu hỏi nào. Thử lại nhé.', bad: true }); continue; }
+      if (!raw.groups.length) { set(id, { say: 'Chưa ra được câu hỏi nào. Thử lại nhé.', bad: true }); return; }
       /* kept at once, so that stopping or an error in the second half loses nothing */
-      r.packs[id] = raw; if (S.run[id]) S.run[id].quest = null; saveRead(r); set(id, { say: 'Đang tạo quái canh vũ khí', busy: true });
+      packIn(r, id, raw); saveRead(r); set(id, { say: 'Đang tạo quái canh vũ khí', busy: true });
       let late = ''; try { Object.assign(raw, RD.takeQuests(await ask(RD.askQuests({ ...req, eg: stockOf(RD.KINDS[RD.kindsOf(id)[0]].boss).quests })), secs)); saveRead(r); } catch (e) { if (e && e.code === 'cancelled') throw e; late = 'Có câu hỏi rồi. Quái canh vũ khí dùng tạm câu có sẵn.'; }
-      set(id, late ? { say: late } : {}); SFX.ding();
-    } catch (e) { set(id, e && e.code === 'cancelled' ? { say: r.packs[id] ? '' : 'Đã dừng', bad: !r.packs[id] } : { say: AIERR[e && e.code] || 'Mất kết nối giữa chừng. Bấm thử lại.', bad: true }); if (e && ['not_granted', 'rate_limited', 'session_expired', 'sampling_disabled'].includes(e.code)) { ids.slice(ids.indexOf(id) + 1).forEach(k => set(k, { say: 'Chưa soạn', bad: true })); break; } }
-  }
-  job.on = false; if (S.view === 'read' && S.arg === r.id && !ov) draw();
+      set(id, late ? { say: late } : {}); forItsLevel(r, id); SFX.ding();
+    } catch (e) { set(id, e && e.code === 'cancelled' ? { say: r.packs[id] ? '' : 'Đã dừng', bad: !r.packs[id] } : { say: AIERR[e && e.code] || 'Mất kết nối giữa chừng. Bấm thử lại.', bad: true }); if (e && ['not_granted', 'rate_limited', 'session_expired', 'sampling_disabled'].includes(e.code)) halt = true; }
+  };
+  const line = [...ids]; await Promise.all(Array.from({ length: lanes }, async () => { while (line.length) await one(line.shift()); }));
+  job.on = false; if (['read', 'trip'].includes(S.view) && S.arg === r.id && !ov) draw();
 }
+/* a finished pack: monsters drawn from the older questions go; a run gets the stage */
+function packIn(r, id, raw) { r.packs[id] = raw; [S, S.trips[r.id]].forEach(l => { if (l && l.run[id]) l.run[id].quest = null; }); if (r.trip) r.stages = ORDER.map(b => b.id).filter(k => k === id || (r.stages || []).includes(k)); }
+/* a reading entered for one level is played there at once */
+function forItsLevel(r, id) { if (r.only !== id || !r.packs[id] || sound(r.packs[id], r.secs) < 3 || playing(r.id, id)) return; r.given = { ...r.given, [id]: 1 }; saveRead(r); D.choose(id, r.id); toast(`${boss(id).name} dùng bài này.`); }
 
 /* ---------- the questions being checked ---------- */
 const at2 = arg => { const [rid, id] = String(arg || '').split('~'), r = READS[rid]; return r && !r.gone && r.packs[id] ? { r, id, raw: r.packs[id] } : null; };
@@ -91,13 +97,15 @@ const dot = (r, g, q) => { const f = RD.faults(g, q, r.secs); return f.some(x =>
 
 /* screens */
 Object.assign(V, {
-  reads: () => `${A.scene('hall')}${bar('Bài đọc', { on: 'reads' })}<div class="reads"><div class="panel"><div class="phead"><h3>Bài của thầy cô</h3>${btn('newread', 'Nhập bài đọc mới', 'go')}</div><div class="rl">${own().map(r => `<button class="rcard" data-a="go:read:${r.id}"><b>${esc(r.title || 'Chưa đặt tên')}</b><small>${RD.LEVELS[r.level] ? RD.LEVELS[r.level][0] + ', ' : ''}${pages(r)} đoạn, ${RD.size(r.secs)} từ</small><span>${Object.keys(r.packs).map(id => `<i title="${boss(id).name}">${A.thumb(id)}</i>`).join('')}</span></button>`).join('') || '<p class="none">Chưa có bài nào.</p>'}</div></div>
-    <div class="panel"><div class="phead"><h3>${esc(S.cls.name)} đang dùng</h3></div><div class="ul">${ORDER.map(b => { const l = own().filter(r => ownOf(b.id, r.id)), u = packOf(b.id).own; return `<div class="urow">${A.thumb(b.id)}<div><b>${bossTag(b.id)}</b>${l.length ? `<select data-use="${b.id}" aria-label="Bài đọc cho ${b.name}"><option value="stock">${esc(stockOf(b.id).paper)}${stockOf(b.id).sample ? ' (bài mẫu)' : ''}</option>${l.map(r => `<option value="${r.id}" ${u === r.id ? 'selected' : ''}>${esc(r.title || 'Chưa đặt tên')}</option>`).join('')}</select>` : nameUse(b.id)}</div>${btn('seeuse:' + b.id, 'Xem và sửa')}</div>`; }).join('')}</div></div></div>`,
+  /* the two ways in: one reading becomes a run of its own, or each level of the islands has its reading */
+  reads: () => { const card = r => `<button class="rcard" data-a="go:${r.trip ? 'trip' : 'read'}:${r.id}"><b>${esc(r.title || 'Chưa đặt tên')}</b><small>${r.trip && (r.stages || []).length ? `${won(r)}/${r.stages.length} chặng` : `${pages(r)} đoạn, ${RD.size(r.secs)} từ`}</small><span>${(r.trip ? r.stages || [] : Object.keys(r.packs)).map(id => `<i title="${boss(id).name}">${A.thumb(id)}</i>`).join('')}</span></button>`, trips = own().filter(r => r.trip), rest = own().filter(r => !r.trip);
+    return `${A.scene('hall')}${bar('Bài đọc', { on: 'reads' })}<div class="reads"><div class="panel"><div class="phead"><h3>Chặng riêng từ một bài đọc</h3>${btn('newtrip', 'Nhập bài đọc', 'go')}</div><div class="rl">${trips.map(card).join('') || '<p class="none">Chưa có chặng nào.</p>'}</div>${rest.length ? `<div class="phead more"><h3>Bài của các level</h3></div><div class="rl">${rest.map(card).join('')}</div>` : ''}</div>
+    <div class="panel"><div class="phead"><h3>Từng level trên đảo</h3><b>${S.level ? levelName() : ''}</b></div><div class="ul">${W.zones.map(z => `<h4>${z.name}</h4>${ORDER.filter(b => b.zone === z.id).map(b => `<div class="urow ${inPlay(b.id) ? '' : 'off'}">${A.thumb(b.id)}<div><b>${bossTag(b.id)}</b>${nameUse(b.id)}</div>${btn('seeuse:' + b.id, 'Sửa')}${btn('other:' + b.id, 'Đổi bài')}</div>`).join('')}`).join('')}</div></div></div>`; },
   read(rid) {
-    const r = READS[rid]; if (!r || r.gone) { S.view = 'reads'; S.arg = null; return V.reads(); } if (desk.rid !== rid) desk = { ...desk, rid, picks: Object.keys(r.packs).length ? [] : [nextBoss() ? nextBoss().id : 'sau'] };
+    const r = READS[rid]; if (!r || r.gone) { S.view = 'reads'; S.arg = null; return V.reads(); } if (desk.rid !== rid) desk = { ...desk, rid, say: '', picks: r.only ? [r.only] : Object.keys(r.packs).length ? [] : [nextBoss() ? nextBoss().id : 'sau'] };
     const busy = desk.job && desk.job.on;
-    return `${A.scene('hall')}${bar('Nhập bài đọc', { back: 'go:reads', label: 'Các bài đọc' })}<div class="readin"><div class="panel src"><div class="fileb">${btn('pickfile', 'Chọn file PDF hoặc MD', 'go', busy ? 'disabled' : '')}${btn('aipassage', 'AI viết bài đọc', '', busy ? 'disabled' : '')}<input type="file" id="rfile" accept=".pdf,.md,.markdown,.txt" hidden><span id="fsay">${esc(desk.say || '')}</span></div><input data-rf="title" id="rtitle" value="${esc(r.title)}" placeholder="Tên bài đọc" autocomplete="off" spellcheck="false"><textarea data-rf="text" id="rtext" placeholder="File có sẵn câu hỏi và đáp án thì game giữ nguyên.&#10;Cũng có thể dán bài đọc tiếng Anh vào đây." spellcheck="false">${esc(r.text)}</textarea><div id="secs">${secChips(r)}</div></div>
-      <div class="panel plan"><div class="fld"><b>Boss</b><div class="picks">${ORDER.map(b => btn('pickboss:' + b.id, `${A.thumb(b.id)}<span>${MIXED(b.id) ? b.name : b.tag}</span>`, desk.picks.includes(b.id) ? 'on' : '')).join('')}</div></div>
+    return `${A.scene('hall')}${r.trip ? bar('Sửa chặng', { back: 'go:trip:' + rid, label: 'Về chặng' }) : r.only ? bar(`Bài đọc cho ${boss(r.only).name}`, from === 'map' ? { back: 'go:map', label: 'Về bản đồ' } : { back: 'go:reads', label: 'Bài đọc' }) : bar('Nhập bài đọc', { back: 'go:reads', label: 'Bài đọc' })}<div class="readin"><div class="panel src ${r.trip ? 'bare' : ''}">${r.trip ? '' : `<div class="fileb">${btn('pickfile', 'Chọn file PDF hoặc MD', 'go', busy ? 'disabled' : '')}${btn('aipassage', 'AI viết bài đọc', '', busy ? 'disabled' : '')}<input type="file" id="rfile" accept=".pdf,.md,.markdown,.txt" hidden><span id="fsay">${esc(desk.say || '')}</span></div>`}<input data-rf="title" id="rtitle" value="${esc(r.title)}" placeholder="Tên bài đọc" autocomplete="off" spellcheck="false"><textarea data-rf="text" id="rtext" placeholder="File có sẵn câu hỏi và đáp án thì game giữ nguyên.&#10;Cũng có thể dán bài đọc tiếng Anh vào đây." spellcheck="false">${esc(r.text)}</textarea><div id="secs">${secChips(r)}</div></div>
+      <div class="panel plan"><div class="fld"><b>${r.trip ? 'Thêm hoặc soạn lại' : 'Boss'}</b><div class="picks ${r.only ? 'one' : ''}">${ORDER.filter(b => !r.only || b.id === r.only).map(b => btn('pickboss:' + b.id, `${A.thumb(b.id)}<span>${MIXED(b.id) ? b.name : b.tag}</span>`, desk.picks.includes(b.id) ? 'on' : '')).join('')}</div></div>
       <div class="two"><div class="fld"><b>Độ khó</b><div class="keys">${Object.entries(RD.LEVELS).map(([k, x]) => btn('rlevel:' + k, x[0], +r.level === +k ? 'on' : '')).join('')}</div></div><div class="fld"><b>Số câu mỗi boss</b><div class="keys">${[5, 8, 10, 13].map(k => btn('count:' + k, k, desk.n === k ? 'on' : '')).join('')}</div></div></div>
       <div class="row">${busy ? btn('aistop', 'Dừng') : btn('ai', 'AI soạn câu hỏi', 'go', desk.picks.length && RD.size(r.secs) > 30 ? '' : 'disabled')}${btn('elsewhere', 'Soạn ở nơi khác', 'quiet')}${r.draft ? '' : btn('delread', 'Xoá bài', 'quiet')}</div><div id="jobs">${jobList(r)}</div></div></div>`;
   },
@@ -105,9 +113,9 @@ Object.assign(V, {
     const c = at2(arg); if (!c) { S.view = 'reads'; S.arg = null; return V.reads(); } const { r, id, raw } = c, s = desk.sel, n = sound(raw, r.secs); let no = 0;
     if (!s || s.arg !== arg || !(s.quest !== undefined ? raw.quests[s.quest] : raw.groups[s.g] && (s.opts || s.board || raw.groups[s.g].questions[s.i]))) desk.sel = { arg, g: 0, i: 0 };
     const now = desk.sel, is = o => ['g', 'i', 'quest', 'opts', 'board'].every(k => now[k] === o[k]), item = (o, label, cls = '') => btn('sel:' + Object.entries(o).map(x => x.join('=')).join('&'), label, `${cls} ${is(o) ? 'on' : ''}`);
-    return `${A.scene('hall')}${bar(esc(r.title || 'Chưa đặt tên'), { back: r.draft ? 'go:reads' : 'go:read:' + r.id, label: r.draft ? 'Các bài đọc' : 'Bài đọc' })}<div class="check"><div class="panel qlist"><div class="phead">${A.thumb(id)}<h3>${raw.whole ? boss(id).name : bossTag(id)}</h3></div>${raw.groups.map((g, gi) => `${raw.groups.length > 1 ? `<h4>${RD.KINDS[g.t].name}</h4>` : ''}${g.options ? item({ g: gi, opts: 1 }, g.t === 'headings' ? 'Các heading' : 'Các lựa chọn', 'aux') : ''}${g.board ? item({ g: gi, board: 1 }, 'Bảng có chỗ trống', 'aux') : ''}${g.questions.map((q, i) => item({ g: gi, i }, `<i class="dot ${dot(r, g, q)}"></i><em>${++no}</em><span>${esc(qlabel(g, q))}</span>`)).join('')}${btn('addq:' + gi, 'Thêm câu', 'add')}`).join('')}
+    return `${A.scene('hall')}${bar(esc(r.title || 'Chưa đặt tên'), r.trip ? { back: 'go:trip:' + r.id, label: 'Về chặng' } : from === 'map' && (r.draft || playing(r.id, id)) ? { back: 'go:map', label: 'Về bản đồ' } : { back: r.draft ? 'go:reads' : 'go:read:' + r.id, label: 'Bài đọc' })}<div class="check"><div class="panel qlist"><div class="phead">${A.thumb(id)}<h3>${raw.whole ? boss(id).name : bossTag(id)}</h3></div>${raw.groups.map((g, gi) => `${raw.groups.length > 1 ? `<h4>${RD.KINDS[g.t].name}</h4>` : ''}${g.options ? item({ g: gi, opts: 1 }, g.t === 'headings' ? 'Các heading' : 'Các lựa chọn', 'aux') : ''}${g.board ? item({ g: gi, board: 1 }, 'Bảng có chỗ trống', 'aux') : ''}${g.questions.map((q, i) => item({ g: gi, i }, `<i class="dot ${dot(r, g, q)}"></i><em>${++no}</em><span>${esc(qlabel(g, q))}</span>`)).join('')}${btn('addq:' + gi, 'Thêm câu', 'add')}`).join('')}
       <h4>Quái canh vũ khí</h4>${raw.quests.map((q, i) => item({ quest: i }, `<i class="dot ${RD.goodQuest(q) ? '' : 'hard'}"></i><em>${i + 1}</em><span>${esc(q.src || q.q)}</span>`)).join('')}${btn('addquest', 'Thêm câu', 'add')}</div>
-      <div class="panel qform">${form(c)}</div></div><div class="foot"><span id="tally">${tally(n, total(raw))}</span>${now.quest !== undefined || now.i !== undefined ? btn('delq', 'Xoá câu này') : ''}${playing(r.id, id) && !r.draft ? btn('fightit:' + id, 'Vào trận', 'go') : btn('useit:' + arg, `Dùng cho ${esc(S.cls.name)}`, 'go', n < 3 ? 'disabled' : '')}</div>`;
+      <div class="panel qform">${form(c)}</div></div><div class="foot"><span id="tally">${tally(n, total(raw))}</span>${now.quest !== undefined || now.i !== undefined ? btn('delq', 'Xoá câu này') : ''}${r.trip ? '' : playing(r.id, id) && !r.draft ? btn('fightit:' + id, 'Vào trận', 'go') : btn('useit:' + arg, `Dùng cho ${esc(S.cls.name)}`, 'go', n < 3 ? 'disabled' : '')}</div>`;
   }
 });
 const tally = (n, all) => `<b>${n}</b> câu dùng được${all > n ? `, <b class="bad">${all - n}</b> câu cần sửa` : ''}`;
@@ -118,7 +126,7 @@ after.check = () => { const k = JSON.stringify(desk.sel), a = scrolls[0], b = sc
 
 /* typing: the reading is stored at once, only the parts that depend on it are redrawn */
 function typedRead(f, v) {
-  if (S.view === 'read') { const r = READS[S.arg]; if (!r) return; if (f === 'title') r.title = v; else { const x = RD.split(v); r.text = v; r.secs = x.secs; if (x.title && (!r.title || r.auto === r.title)) { r.title = r.auto = x.title; $('#rtitle').value = x.title; } $('#secs').innerHTML = secChips(r); const go = $('[data-a=ai]'); if (go) go.disabled = !(desk.picks.length && RD.size(r.secs) > 30); paintJobs(r); } return saveRead(r); }
+  if (S.view === 'read' || S.view === 'trip') { const r = READS[S.arg]; if (!r) return; if (f === 'title') r.title = v; else { const x = RD.split(v); r.text = v; r.secs = x.secs; if (x.title && (!r.title || r.auto === r.title)) { r.title = r.auto = x.title; $('#rtitle').value = x.title; } if ($('#secs')) $('#secs').innerHTML = secChips(r); if (S.view === 'trip') { r.src = null; $('[data-a=build]').disabled = RD.size(r.secs) < 30; } const go = $('[data-a=ai]'); if (go) go.disabled = !(desk.picks.length && RD.size(r.secs) > 30); paintJobs(r); } return saveRead(r); }
   const c = at2(S.arg), s = desk.sel; if (!c || !s) return; const { r, id, raw } = c, g = raw.groups[s.g], key = f.split('.')[1], lines = v.split('\n').map(x => x.trim()).filter(Boolean); claim(c);
   if (s.quest !== undefined) { const q = raw.quests[s.quest]; if (f.startsWith('o.')) q.o[+key] = v; else q[f] = v; }
   else if (s.opts) g.options[key] = v; else if (f === 'btitle') g.board.title = v; else if (f === 'brows') { const w = Array.isArray(g.board.rows[0]) ? g.board.rows[0].length : 0; g.board.rows = lines.map(l => w ? [...l.split('|').map(x => x.trim()), ...Array(w)].slice(0, w).map(x => x || '') : l); }
@@ -129,16 +137,19 @@ function typedRead(f, v) {
 /* the first change to a built-in reading makes it the teacher's own copy, and this class plays it from now on */
 const claim = ({ r, id }) => { if (r.draft) { S.use = { ...S.use, [id]: r.id }; save(); const f = $('.foot .go'); if (f) { f.dataset.a = 'fightit:' + id; f.textContent = 'Vào trận'; } } };
 document.addEventListener('input', e => { const f = e.target.dataset.rf; if (f) typedRead(f, e.target.value); });
-document.addEventListener('change', e => { const id = e.target.dataset.use; if (id) { D.choose(id, e.target.value); draw(); } });
 /* a change made with a button on the checking screen */
 const edit = fn => { const c = at2(S.arg), s = desk.sel; if (!c) return; const g = c.raw.groups[s.g]; claim(c); fn(c, g, g && s.i !== undefined ? g.questions[s.i] : null, s); saveRead(c.r); draw(); };
 
 /* teacher actions */
 Object.assign(D, {
-  newread() { go('read', newRead(S.level ? { level: S.level } : {}).id); },
-  choose(id, rid) { S.use = { ...S.use, [id]: rid || undefined }; if (S.run[id]) S.run[id] = {}; arm(id, false); save(); },
-  seeuse(id) { const p = packOf(id); if (p.own) return go('check', p.own + '~' + id); Object.values(READS).filter(r => r.draft).forEach(r => delete READS[r.id]); const x = rawOf(id), r = newRead({ title: x.title, secs: x.secs, text: textOf(x.secs), packs: { [id]: x.raw } }); go('check', r.id + '~' + id); },
-  pickboss(id) { desk.picks = desk.picks.includes(id) ? desk.picks.filter(x => x !== id) : [...desk.picks, id]; draw(); },
+  /* another reading for one level: one that is there already, or a new one */
+  other(id) { ov = { t: 'other', id }; draw(); },
+  setread(rid) { const id = ov.id; ov = null; D.choose(id, rid); SFX.ding(); draw(); },
+  lvread(id) { from = S.view === 'reads' ? 'reads' : 'map'; go('read', newRead({ level: S.level || 5, only: id }).id); },
+  dropstage(id) { const r = READS[S.arg]; if (!sure('drop' + id, `Bỏ ${boss(id).name} và các câu hỏi khỏi chặng?`)) return; r.stages = r.stages.filter(k => k !== id); delete r.packs[id]; if (r.plan) delete r.plan[id]; if (desk.job) delete desk.job.rows[id]; saveRead(r); draw(); },
+  choose(id, rid) { S.use = { ...S.use, [id]: rid || undefined }; if (S.run[id]) S.run[id] = {}; S.arms = { ...S.arms, [id]: false }; save(); },
+  seeuse(id) { from = S.view === 'map' ? 'map' : 'reads'; const p = packOf(id); if (p.own) return go('check', p.own + '~' + id); Object.values(READS).filter(r => r.draft).forEach(r => delete READS[r.id]); const x = rawOf(id), r = newRead({ title: x.title, secs: x.secs, text: textOf(x.secs), packs: { [id]: x.raw } }); go('check', r.id + '~' + id); },
+  pickboss(id) { if ((READS[S.arg] || {}).only) return; desk.picks = desk.picks.includes(id) ? desk.picks.filter(x => x !== id) : [...desk.picks, id]; draw(); },
   rlevel(k) { const r = READS[S.arg]; r.level = +k; if (!r.draft) saveRead(r); draw(); }, count(k) { desk.n = +k; draw(); },
   ai() { const r = READS[S.arg]; if (!desk.picks.length) return; const has = desk.picks.filter(id => r.packs[id]); if (has.length && !sure('ai' + has.join(), `Soạn lại sẽ thay câu hỏi cũ của ${has.map(bossTag).join(', ')}.`)) return; write(r, ORDER.map(b => b.id).filter(id => desk.picks.includes(id))); },
   aione(id) { const r = READS[S.arg]; desk.job && desk.job.file && src && src.rid === r.id ? keepFile(r, id) : write(r, [id]); }, aistop() { if (desk.job) desk.job.ctl.abort(); },
@@ -163,4 +174,4 @@ Object.assign(D, {
 });
 /* the questions stand in the file this reading came from (screens/import.js) */
 const ofFile = r => !!(src && src.rid === r.id && desk.job && desk.job.file && desk.job.rid === r.id);
-Object.assign(O, { elsewhere() { const r = READS[S.arg]; return `<h2>${ofFile(r) ? 'Câu hỏi của file' : bossTag(ov.id)}</h2><div class="twoask"><div><b>Chép yêu cầu này sang Claude hoặc ChatGPT</b><textarea id="askout" readonly rows="9">${esc(ofFile(r) ? RD.askKeep({ title: r.title, secs: r.secs, text: src.text, key: src.key }) : RD.askQuestions({ title: r.title, secs: r.secs, boss: ov.id, n: MIXED(ov.id) ? Math.max(desk.n, countOf(ov.id)) : desk.n, level: r.level }))}</textarea>${btn('copyask', 'Chép')}</div><div><b>Dán câu trả lời vào đây</b><textarea id="askin" rows="9" spellcheck="false"></textarea>${btn('pasteask', 'Nhận câu hỏi', 'go')}</div></div><div class="row">${btn('close', 'Đóng')}</div>`; } });
+Object.assign(O, { other() { const id = ov.id, u = packOf(id).own, s = stockOf(id), row = (rid, t, chip, on) => btn('setread:' + rid, `<b>${esc(t)}</b>${chip ? `<small>${chip}</small>` : ''}`, on ? 'on' : ''); return `<h2>Bài đọc cho ${boss(id).name}</h2><div class="partsl scroll">${row('stock', s.paper, s.sample ? 'Bài mẫu' : 'Có sẵn', !u)}${own().filter(r => ownOf(id, r.id)).map(r => row(r.id, r.title || 'Chưa đặt tên', `${sound(r.packs[id], r.secs)} câu`, u === r.id)).join('')}</div><div class="row">${btn('close', 'Đóng')}${btn('lvread:' + id, 'Nhập bài đọc mới', 'go')}</div>`; }, elsewhere() { const r = READS[S.arg]; return `<h2>${ofFile(r) ? 'Câu hỏi của file' : bossTag(ov.id)}</h2><div class="twoask"><div><b>Chép yêu cầu này sang Claude hoặc ChatGPT</b><textarea id="askout" readonly rows="9">${esc(ofFile(r) ? RD.askKeep({ title: r.title, secs: r.secs, text: src.text, key: src.key }) : RD.askQuestions({ title: r.title, secs: r.secs, boss: ov.id, n: MIXED(ov.id) ? Math.max(desk.n, countOf(ov.id)) : desk.n, level: r.level }))}</textarea>${btn('copyask', 'Chép')}</div><div><b>Dán câu trả lời vào đây</b><textarea id="askin" rows="9" spellcheck="false"></textarea>${btn('pasteask', 'Nhận câu hỏi', 'go')}</div></div><div class="row">${btn('close', 'Đóng')}</div>`; } });

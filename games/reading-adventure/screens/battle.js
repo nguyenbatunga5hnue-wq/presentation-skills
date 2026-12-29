@@ -286,7 +286,7 @@ function result() {
   const names = d.mvp ? d.mvp.map(i => st(i) ? st(i).name : '?') : [], lead = vs && champs.length ? st(Object.values(b.teams[d.best[0]].ids).flat()[0]) : d.mvp && st(d.mvp[0]);
   return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(vs ? capHero(b, d.best[0]) : heroIn(b, lead.id, lead), 170, rankOf(mastered(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}
     ${!grp && names.length ? `<p>MVP</p><p class="mvp">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` và ${names.length - 3} em` : ''}</p>` : ''}${vs && champs.length > 1 ? `<p class="mvp">${champs.join(', ')}</p>` : ''}${done && !win && rooms.length ? `<p>Nên ôn lại phòng <b>${rooms.map(r => r.name).join('</b> và <b>')}</b></p>` : ''}
-    <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('leave', 'Về bản đồ', 'go') : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
+    <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp || b.trip ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('leave', home().label, 'go') : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
 }
 /* ---------- overlays ---------- */
 function layers(b, p, q) {
@@ -332,7 +332,7 @@ Object.assign(D, {
   start(id) {
     const p = packOf(id), own = p.own ? { ...p, quests: [], tent: null } : null, present = here().map(s => s.id), grp = prep.mode !== 'solo', teams = grp ? fightTeams() : []; if (!present.length) return toast('Cần ít nhất một em có mặt.'); if (prep.mode === 'versus' && teams.length < 2) return toast('Thi đấu cần ít nhất hai đội có người.'); if (!hasWeapon(id)) return enter('unlock', id); const w = weaponOf(id);
     S.pack = own; /* a fight keeps the questions it began with, whatever happens to the reading meanwhile */
-    S.battle = { v: 3, boss: id, mode: prep.mode, present, teams: teams.map(({ sp, ...t }) => t), sp: Object.fromEntries(grp ? teams.map((t, k) => [k, t.sp]) : present.map(x => [x, heroOf(st(x)).sp])), w: grp ? teams.map(() => w) : w, i: 0, phase: 'boss', fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], ...(grp ? { res: teams.map(() => ({ s: 1, t: 1, f: 1 })), star: teams.map(() => false), ans: teams.map(() => ''), def: null } : { wrong: [], evid: [], star: false, ans: '' }) })) };
+    S.battle = { v: 3, boss: id, trip: S.trip || null, mode: prep.mode, present, teams: teams.map(({ sp, ...t }) => t), sp: Object.fromEntries(grp ? teams.map((t, k) => [k, t.sp]) : present.map(x => [x, heroOf(st(x)).sp])), w: grp ? teams.map(() => w) : w, i: 0, phase: 'boss', fin: false, saved: false, rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], ...(grp ? { res: teams.map(() => ({ s: 1, t: 1, f: 1 })), star: teams.map(() => false), ans: teams.map(() => ''), def: null } : { wrong: [], evid: [], star: false, ans: '' }) })) };
     hist = []; setT(60); SFX.intro(); fx = grp && prep.mode === 'versus' ? { T: teams.map(() => ({ atk: 1 })) } : { atk: 1 }; go('battle');
   },
   star(k) { const { b } = cur(); if (starGone(b, k)) return toast('Ngôi sao đã dùng ở câu trước.'); const on = !starOn(b, k); mut((b, r) => { b.rec.forEach(x => { if (b.mode === 'solo') x.star = false; else x.star[k] = false; }); if (b.mode === 'solo') r.star = on; else r.star[k] = on; }); if (on) SFX.star(); },
@@ -407,10 +407,12 @@ Object.assign(D, {
   resume: () => go('battle'),
   rest() { T.run = false; save(); go('title'); toast('Đã lưu.'); },
   commit() {
-    const { b, p, d } = cur(); if (b.saved) return; b.saved = true; if (d.over === 'win') S.beaten[b.boss] = true;
-    if (b.mode === 'solo') d.totals.forEach(x => { const s = st(x.id); if (!s) return; const old = s.rec[b.boss], ok = x.total > 0 && x.right >= Math.ceil(p.needRate * x.total - 1e-9); if (x.total && !(old && old.ok && !ok)) s.rec[b.boss] = { right: x.right, total: x.total, ok }; s.dmg += x.score; if (d.mvp.includes(x.id)) s.mvp++; });
-    logFight(b, d); save(); SFX.ding(); draw(); toast(b.mode === 'solo' ? 'Đã ghi vào bản đồ của từng em.' : 'Đã ghi kết quả của lớp.');
+    const { b, p, d } = cur(); if (b.saved) return; b.saved = true; const l = lane(); if (d.over === 'win' || b.trip && b.mode === 'versus' && d.over && d.best.length) l.beaten[b.boss] = true;
+    /* a run of its own keeps its marks to itself: no map, no rank; damage, MVP and the diary count everywhere */
+    if (b.trip && b.mode === 'solo') l.marks = { ...l.marks, [b.boss]: Object.fromEntries(d.totals.map(x => [x.id, [x.right, x.total]])) };
+    if (b.mode === 'solo') d.totals.forEach(x => { const s = st(x.id); if (!s) return; const old = s.rec[b.boss], ok = x.total > 0 && x.right >= Math.ceil(p.needRate * x.total - 1e-9); if (!b.trip && x.total && !(old && old.ok && !ok)) s.rec[b.boss] = { right: x.right, total: x.total, ok }; s.dmg += x.score; if (d.mvp.includes(x.id)) s.mvp++; });
+    logFight(b, d, p); save(); SFX.ding(); draw(); toast(b.mode === 'solo' && !b.trip ? 'Đã ghi vào bản đồ của từng em.' : 'Đã ghi kết quả của lớp.');
   },
-  leave(to) { if (!S.battle.saved && !twice('leave', 'Kết quả chưa được ghi.')) return; arm(S.battle.boss, false); run(S.battle.boss).quest = null; S.battle = null; hist = []; enter(to || 'map'); },
+  leave(to) { if (!S.battle.saved && !twice('leave', 'Kết quả chưa được ghi.')) return; arm(S.battle.boss, false); run(S.battle.boss).quest = null; S.battle = null; hist = []; to || !S.trip ? enter(to || 'map') : go('trip', S.trip); },
   again() { if (!S.battle.saved && !twice('again', 'Kết quả chưa được ghi.')) return; const id = S.battle.boss; S.battle = null; enter('prep', id); }
 });

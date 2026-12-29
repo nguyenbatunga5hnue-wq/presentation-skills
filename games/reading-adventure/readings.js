@@ -218,6 +218,21 @@ Rules:
 - Take the answers from the file when it has them, and check that they belong to this passage. Otherwise work them out from the passage; each must be proved by "hl".
 - "sec" is the letter of the paragraph that holds the answer. For NOT GIVEN, "hl" is the nearest related sentence.
 - Explanations are in plain, short Vietnamese for students. 1 or 2 pairs in "para", 1 item in "traps".`;
+  /* ---------- one reading, a run of its own (screens/trip.js) ---------- */
+  /* does the text bring questions along, or is it only a passage? */
+  const hasQuestions = s => /questions?\s*\d+\s*(?:[-–—]|to\b|and\b|&)/i.test(s) || /\bNOT GIVEN\b/.test(s) || /_{3,}|\.{6,}|…{2,}/.test(s) || (String(s).match(/^\s*\d{1,2}[.)]?\s+\S.*$/gm) || []).length > 2;
+  /* the questions of a whole passage, one pack for each kind, from the first kinds of the game to the hardest */
+  const byKind = raw => Object.keys(KINDS).map(t => ({ t, boss: KINDS[t].boss, raw: { groups: raw.groups.filter(g => g.t === t), quests: [], focus: raw.focus || {} } })).filter(x => x.raw.groups.length);
+  const WHEN = { sentence: 'facts with clear key words', summary: 'a process, a list of features or a comparison', diagram: 'an object, building, device or place whose parts are described', short: 'names, numbers, dates and places', tfng: 'claims that can be checked', features: 'several people, places or groups with their own views or facts', endings: 'causes, results and conditions in long sentences', headings: 'paragraphs that each have one clear main idea', mcq: 'explanations and reasons', multi: 'a part that lists several points' };
+  const askPlan = ({ title, secs, level = 5, n = 13 }) => `${HEAD(title, secs)}
+Plan the set of questions a class will answer on this passage. Choose the 3 to 5 kinds that suit it best, for students at ${LEVELS[level][1]}. Kinds to choose from, and what each needs in a passage:
+${(PLAY[level] || PLAY[5]).map(k => `- "${k}" (${KINDS[k].name}): ${WHEN[k]}`).join('\n')}
+Share out ${n} questions, at least 3 for each kind; no kind may ask for more than the passage can give${(PLAY[level] || []).includes('multi') ? '; "multi" counts two for each question' : ''}. Reply with only one JSON object: {"stages":[{"t":"kind","n":4}]}.`;
+  /* the plan, made safe: known kinds of this difficulty, 2 to 8 questions each, five kinds at most */
+  function takePlan(d, level, n = 13) {
+    const can = PLAY[level] || PLAY[5], got = {}; list(d && d.stages).forEach(x => { if (x && can.includes(x.t) && !got[x.t]) got[x.t] = Math.max(2, Math.min(8, Math.round(+x.n) || 3)); });
+    const l = Object.keys(KINDS).filter(k => got[k]).slice(0, 5).map(t => ({ t, boss: KINDS[t].boss, n: got[t] })); return l.length > 1 ? l : ['sentence', 'tfng', 'mcq'].map((t, i) => ({ t, boss: KINDS[t].boss, n: Math.floor(n / 3) + (i < n % 3 ? 1 : 0) }));
+  }
   const askPassage = ({ level, topic }) => `Write a new IELTS Academic Reading passage for a Vietnamese teacher's class. Topic: ${topic ? JSON.stringify(topic) : 'choose one that teenagers and adults find interesting'}. Difficulty: ${LEVELS[level][3]}.
 Reply with only one JSON object: {"title":"...","secs":{"A":["paragraph"],"B":["paragraph"]}}, one letter for each paragraph. Factual, neutral and accurate; use only facts you are sure of and name no invented people or studies. Include details that questions can be asked about: names, numbers, causes, stages, comparisons.`;
   /* the passage as the AI gave it, or {} */
@@ -259,6 +274,6 @@ Reply with only one JSON object: {"title":"...","secs":{"A":["paragraph"],"B":["
   /* taking a question out keeps the board in step: its gap is filled in, the later ones move up */
   function drop(g, i) { const n = i + 1, a = str(g.questions[i].a); g.questions.splice(i, 1); if (g.board) g.board = cells(g.board, s => String(s).replace(/\{(\d+)\}/g, (_, k) => +k === n ? a : +k > n ? `{${k - 1}}` : `{${k}}`)); }
 
-  const api = { KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
+  const api = { KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, hasQuestions, byKind, askPlan, takePlan, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
   if (typeof module !== 'undefined') module.exports = api; root.READ = api;
 })(typeof window === 'undefined' ? globalThis : window);

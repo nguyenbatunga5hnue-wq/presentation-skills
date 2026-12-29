@@ -19,14 +19,14 @@ const plate = (k, id) => A.has('intro/' + k) ? `<div class="scene" style="backgr
 /* screens */
 Object.assign(V, {
   unlock(id) {
-    const b = boss(id), p = packOf(id), k = p.predator, w = W.weapons[k], z = questOf(id), f = fx || {}, top = bar('Mở khoá vũ khí', { back: 'go:map', label: 'Về bản đồ' }), learn = p.tent ? btn('go:tent:' + id, 'Xem lại cách làm') : '';
+    const b = boss(id), p = packOf(id), k = p.predator, w = W.weapons[k], z = questOf(id), f = fx || {}, top = bar('Mở khoá vũ khí', home()), learn = p.tent ? btn('go:tent:' + id, 'Xem lại cách làm') : '';
     if (hasWeapon(id)) return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>${embers(34)}
       <div class="wake">${A.weapon(k)}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${w.name}</h2><p>${w.skill}</p><p class="pw">Chiêu một lần mỗi trận: ${w.power}</p></div><div class="flash"></div></div>
       <div class="cfoot">${btn('quest:again', 'Làm lại câu hỏi phụ')}${btn('go:prep:' + id, 'Trang bị, đi gặp boss', 'go')}</div></div>`;
     if (!z) return `<div class="cine intro ${introSeen === id ? 'still' : ''}"><div class="frame"><div class="plate p1">${scene(id)}<div class="loom">${A.boss(id, 470)}</div></div><div class="plate p2">${plate(k, id)}</div><div class="swoop">${A.has('predator/' + k) ? A.diver(k) : A.weapon(k)}</div>
       <p class="cap c1">${w.lore[0]}</p><p class="cap c2">${w.lore[1]}</p><div class="rays"></div>${embers(20)}<div class="wake">${A.weapon(k)}<span class="lk">${A.lock}</span></div><div class="flash"></div>
       <div class="title2"><h2>${w.name}</h2><p>${w.skill}</p><p class="pw">Chiêu một lần mỗi trận: ${w.power}</p></div></div>
-      <div class="cfoot late">${btn('go:map', 'Về bản đồ')}${learn}${btn('replay', 'Xem lại intro')}${btn('byhand', 'Mở bằng tay')}${btn('quest', 'Bắt đầu', 'go')}</div>${btn('skipintro', 'Bỏ qua', 'skipi')}</div>`;
+      <div class="cfoot late">${btn(home().back, home().label)}${learn}${btn('replay', 'Xem lại intro')}${btn('byhand', 'Mở bằng tay')}${btn('quest', 'Bắt đầu', 'go')}</div>${btn('skipintro', 'Bỏ qua', 'skipi')}</div>`;
     const foe = z.foes[z.n], q = p.quests[foe.q], a = z.pick, done = a !== undefined, ok = done && a === q.a, last = z.foes.filter(x => !x.down).length === 1;
     const state = f.kill ? 'die' : f.bite ? 'attack' : 'idle', row = `<div class="guards">${z.foes.map((x, i) => `<span class="${x.down || ok && i === z.n ? 'down' : i === z.n ? 'on' : ''}">${A.pic('enemy/' + (i % 4 + 1), 'thumb')}</span>`).join('')}<span class="goal">${A.weapon(k)}${A.lock}</span></div>`;
     return `${scene(id)}${top}<div class="quiz hunt"><div class="hunter ${f.kill ? 'kill' : f.bite ? 'bite' : ''}"><div class="mhp"><i style="--a:1;--b:${ok ? 0 : 1}"></i></div><div class="mon">${ok && !f.kill ? '<p class="slain">Đã hạ</p>' : A.imp(z.n, state)}${f.kill ? A.vfx('slash') + `<div class="dmg">${A.img('u-splat')}<span>100</span></div>` : ''}</div><div class="fighter ${f.bite ? 'struck' : ''}">${A.liveHero({ sp: 0, c: 0 }, 104, 'C', f.kill ? 'cast' : f.bite ? 'hit' : 'idle')}</div>${row}</div>

@@ -23,6 +23,11 @@ The class chooses Dễ, Vừa or Khó before the map (`screens/level.js`, `LEVEL
 
 ## Readings
 
+There are two ways in, both on the screen "Bài đọc":
+
+- **A run of its own** (`screens/trip.js`). One reading, from a file, pasted or written by Claude. If it brings questions (`hasQuestions`), they are copied and split by kind (`byKind`); if not, Claude plans 3 to 5 kinds that suit it and the difficulty (`askPlan`, `takePlan`) and writes them. Each kind is a stage with the boss of that kind, in the order of the game. The reading has `trip: true` and `stages: [boss]`. Progress is kept per class in `S.trips[reading]`; `lane()` in `core.js` gives the place where progress goes, the run while `S.trip` is set and otherwise the map. A run opens no level and does not count for rank; damage, MVP and the diary do count.
+- **Level by level**. The card of a level, the preparation screen and the list have "Sửa bài" and "Đổi bài đọc". A reading entered from there (`only: boss`) is played at that level as soon as it has three good questions.
+
 `screens/import.js` opens a PDF or Markdown file (button or drop). `passages` in `readings.js` finds the passages of a test or book with their question numbers and answer key, and the teacher picks one. Claude separates the text from the questions (`askText`) and copies the questions as they are, up to 13, of any kind (`askKeep`); the pack is marked `whole` and can be moved to any boss. Without Claude only the text is split. Pages without a text layer are sent as pictures, at most 12, which needs `sample: { images: true }` in the artifact's declaration.
 
 The teacher's own readings live in `screens/reading.js` (menu "Bài đọc"): paste a text, pick bosses, level and number of questions, let Claude write, then check and correct. The page calls Claude through the artifact's `sample` capability, only on a press and never again by itself; each boss takes two calls, the questions first and the side questions after, and the questions are kept even if the second fails. "Soạn ở nơi khác" gives the same prompt to copy and a box for the answer, for when the page cannot call Claude.
@@ -93,4 +98,4 @@ The stage is 1280 x 720 and scales to the window; a 4:3 projector shows bars abo
 
 ## Checks
 
-`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.
+`node --test` for the rules, `node smoke-class.js` for classes, attendance and teams, `node smoke-reading.js` for the teacher's readings (with a stand-in for Claude and for the account), `node smoke-import.js` for a file of 13 questions as Markdown, PDF and scanned PDF, `node smoke-trip.js` for a run made from one reading, `node smoke.js` plays through every screen and a full fight in every mode in a browser. It can be split, see the top of the file.

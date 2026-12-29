@@ -67,9 +67,9 @@ function openPrep() { prep = { mode: packOf(S.arg).roles ? 'team' : 'solo' }; se
 /* ---------- past fights ---------- */
 const MODE = { solo: 'Cá nhân', team: 'Đồng đội', versus: 'Thi đấu' };
 /* newest first. Individual: rows [id, right, total, score]. Teams: who was in each one, best = places of the winning teams */
-function logFight(b, d) {
+function logFight(b, d, p) {
   const solo = b.mode === 'solo', win = solo || b.mode === 'team' ? d.over === 'win' : d.best.length > 0;
-  S.log.unshift({ t: Date.now(), boss: b.boss, mode: b.mode, win, ...(solo ? { rows: d.totals.map(x => [x.id, x.right, x.total, x.score]), mvp: d.mvp } : { teams: b.teams.map((t, k) => ({ name: t.name, ids: Object.values(t.ids).flat(), score: d.T[k].score })), best: b.mode === 'versus' ? d.best : win ? b.teams.map((_, k) => k).filter(k => !d.T[k].out) : [] }) });
+  S.log.unshift({ t: Date.now(), boss: b.boss, mode: b.mode, win, ...(b.trip ? { trip: p.paper } : {}), ...(solo ? { rows: d.totals.map(x => [x.id, x.right, x.total, x.score]), mvp: d.mvp } : { teams: b.teams.map((t, k) => ({ name: t.name, ids: Object.values(t.ids).flat(), score: d.T[k].score })), best: b.mode === 'versus' ? d.best : win ? b.teams.map((_, k) => k).filter(k => !d.T[k].out) : [] }) });
   S.log.length = Math.min(S.log.length, 40);
 }
 const day = t => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
@@ -85,15 +85,15 @@ const TAB = {
   list: () => `<div class="roster" style="--cols:${S.cls.st.length > 25 ? 6 : 5}">${S.cls.st.map(s => { const m = mastered(s); return `<button data-a="go:student:${s.id}" class="${isAway(s.id) ? 'off' : ''}">${heroImg(s, 58)}<b>${esc(s.name)}</b><small>Rank ${rankOf(m)}${s.mvp ? `, ${s.mvp} MVP` : ''}${isAway(s.id) ? ', vắng' : ''}</small></button>`; }).join('')}</div>`,
   away: () => `<div class="panel roll2"><div class="tset"><p>Có mặt <b>${here().length}/${S.cls.st.length}</b></p>${btn('allhere', 'Có mặt đủ', '', awayIds().length ? '' : 'disabled')}</div>${attendance()}</div>`,
   teams: () => `<div class="panel tbox">${teamBoard()}</div>`,
-  log: () => { const top = S.cls.st.filter(s => s.dmg > 0).sort((a, b) => b.dmg - a.dmg).slice(0, 5); return S.log.length || top.length ? `<div class="logs"><div class="panel"><div class="flist">${S.log.map(f => `<div>${A.thumb(f.boss)}<p><b>${boss(f.boss).name}</b><small>${day(f.t)}, ${MODE[f.mode].toLowerCase()}</small></p><p class="${f.win ? 'w' : ''}">${outcome(f)}${f.mvp && f.mvp.length ? `<small>MVP ${listNames(f.mvp)}</small>` : ''}</p></div>`).join('') || '<p>Chưa có trận nào được ghi.</p>'}</div></div><div class="panel gold5"><h3>Bảng vàng</h3>${top.map(s => `<button data-a="go:student:${s.id}">${heroImg(s, 52)}<b>${esc(short(s.name))}</b><span>${s.dmg}</span></button>`).join('') || '<p>Chưa có trận cá nhân nào.</p>'}</div></div>` : '<div class="panel none5"><h3>Chưa có trận nào</h3></div>'; }
+  log: () => { const top = S.cls.st.filter(s => s.dmg > 0).sort((a, b) => b.dmg - a.dmg).slice(0, 5); return S.log.length || top.length ? `<div class="logs"><div class="panel"><div class="flist">${S.log.map(f => `<div>${A.thumb(f.boss)}<p><b>${boss(f.boss).name}</b><small>${day(f.t)}, ${MODE[f.mode].toLowerCase()}${f.trip ? ', ' + esc(f.trip) : ''}</small></p><p class="${f.win ? 'w' : ''}">${outcome(f)}${f.mvp && f.mvp.length ? `<small>MVP ${listNames(f.mvp)}</small>` : ''}</p></div>`).join('') || '<p>Chưa có trận nào được ghi.</p>'}</div></div><div class="panel gold5"><h3>Bảng vàng</h3>${top.map(s => `<button data-a="go:student:${s.id}">${heroImg(s, 52)}<b>${esc(short(s.name))}</b><span>${s.dmg}</span></button>`).join('') || '<p>Chưa có trận cá nhân nào.</p>'}</div></div>` : '<div class="panel none5"><h3>Chưa có trận nào</h3></div>'; }
 };
 const attendance = () => `<div class="names">${S.cls.st.map(s => btn('out:' + s.id, esc(s.name), isAway(s.id) ? 'off' : '', `aria-pressed="${isAway(s.id)}"`)).join('')}</div>`;
 Object.assign(V, {
   prep(id) {
     const p = packOf(id), n = here().length;
     const mode = (k, t, s) => btn('mode:' + k, `<span>${t}</span><small>${s}</small>`, 'mode ' + (prep.mode === k ? 'on' : ''));
-    return `${scene(id)}${bar('Đánh ' + boss(id).name, { back: 'go:map', label: 'Về bản đồ' })}
-    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${btn('go:reads', 'Đổi bài đọc')}</div>${mode('solo', 'Cá nhân', 'Mỗi em tự trả lời')}${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
+    return `${scene(id)}${bar('Đánh ' + boss(id).name, home())}
+    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div>${mode('solo', 'Cá nhân', 'Mỗi em tự trả lời')}${mode('team', 'Đồng đội', 'Cùng hạ một boss') + mode('versus', 'Thi đấu', 'Mỗi đội một boss')}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div><div class="equip">${A.weapon(p.predator)}<p>Đã trang bị<b>${W.weapons[p.predator].name}</b></p></div></div>
     <div class="panel ${prep.mode === 'solo' ? '' : 'tbox'}">${prep.mode !== 'solo' ? teamBoard() : `<div class="tset"><p>Có mặt <b>${n}/${S.cls.st.length}</b></p>${btn('heroes', 'Chọn nhân vật', 'gold')}${btn('edit', NAMES)}</div>${attendance()}`}</div></div>
     <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },

@@ -33,12 +33,12 @@ async function openFile(file) {
   if (file.size > 60e6) return toast('File quá lớn, tối đa 60 MB.'); desk.reading = true; let text = '';
   try { text = /pdf/i.test(kind) ? await pdfText(file, sayFile, await claudeHere()) : RD.plainMd(await file.text()); } catch (e) { desk.reading = false; sayFile(''); return toast(e && e.say || (e && AIERR[e.code]) || (e && e.name === 'PasswordException' ? 'File PDF này có mật khẩu.' : 'Không mở được file này.')); }
   desk.reading = false; sayFile(''); const parts = RD.passages(text); if (!parts.length || RD.words(text) < 60) return toast('Không thấy bài đọc nào trong file này.');
-  src = { name: file.name, parts }; if (parts.length > 1) { ov = { t: 'parts' }; return draw(); } usePart(0);
+  src = { name: file.name, parts }; if (S.view === 'trip' && parts.length < 2) return tripPart(0); if (parts.length > 1) { ov = { t: 'parts' }; return draw(); } usePart(0);
 }
 /* without Claude: the text before the first set of questions, as well as it can be told */
 function roughText(text) { const l = text.split('\n'), k = l.findIndex((x, i) => i && /^\W*questions?\s+\d/i.test(x) && l.slice(0, i).join(' ').length > 900); return RD.split(l.slice(0, k < 0 ? l.length : k).filter(x => !/^\W*READING\s+PASSAGE|spend about 20 minutes|^\W*(test\s*)?\d+\W*$|based on Reading|Passage \d+ below/i.test(x)).join('\n')); }
 async function usePart(i) {
-  const p = src.parts[i]; let r = READS[S.arg]; if (S.view !== 'read' || !r || Object.keys(r.packs).length || !r.draft && r.text) { r = newRead(S.level ? { level: S.level } : {}); S.view = 'read'; S.arg = r.id; }
+  if (S.view === 'trip') return tripPart(i); const p = src.parts[i]; let r = READS[S.arg]; if (S.view !== 'read' || !r || r.trip || Object.keys(r.packs).length || !r.draft && r.text) { r = newRead({ ...(S.level && { level: S.level }), ...(r && r.only && { only: r.only }) }); S.view = 'read'; S.arg = r.id; }
   ov = null; Object.assign(src, { rid: r.id, text: p.text, key: p.key }); const id = desk.picks[0] || (nextBoss() ? nextBoss().id : 'sau'); desk = { ...desk, rid: r.id, picks: [id] }; await keepFile(r, id);
 }
 async function keepFile(r, id) {
@@ -52,9 +52,9 @@ async function keepFile(r, id) {
     set({ say: 'Đang lấy câu hỏi trong file', busy: true }); let was = 0;
     const raw = RD.take(await ask(RD.askKeep({ title: r.title, secs: r.secs, text, key }), ({ text: t }) => { const k = (t.match(/"hl"/g) || []).length; if (k !== was) { was = k; set({ say: `Đang lấy câu ${k}`, busy: true }); } }), r.secs, null);
     if (!raw.groups.length) { set({ say: 'File này không có câu hỏi. Bấm “AI soạn câu hỏi” để soạn mới.', bad: true }); return stop(); }
-    raw.whole = name; r.packs[id] = raw; if (S.run[id]) S.run[id].quest = null; saveRead(r); set({ say: 'Đang tạo quái canh vũ khí', busy: true }); let late = '';
+    raw.whole = name; packIn(r, id, raw); saveRead(r); set({ say: 'Đang tạo quái canh vũ khí', busy: true }); let late = '';
     try { const kinds = [...new Set(raw.groups.map(g => g.t))]; Object.assign(raw, RD.takeQuests(await ask(RD.askQuests({ title: r.title, secs: r.secs, kinds, level: r.level, eg: stockOf(RD.KINDS[kinds[0]].boss).quests })), r.secs)); saveRead(r); } catch (e) { if (e && e.code === 'cancelled') throw e; late = 'Có câu hỏi rồi. Quái canh vũ khí dùng tạm câu có sẵn.'; }
-    set(late ? { say: late } : {}); SFX.ding();
+    set(late ? { say: late } : {}); forItsLevel(r, id); SFX.ding();
   } catch (e) { set(e && e.code === 'cancelled' ? { say: r.packs[id] ? '' : 'Đã dừng', bad: !r.packs[id] } : { say: AIERR[e && e.code] || 'Mất kết nối giữa chừng. Bấm thử lại.', bad: true }); }
   stop();
 }
@@ -65,11 +65,11 @@ Object.assign(D, {
   async aipassage() {
     const r = READS[S.arg]; if (desk.reading || desk.job && desk.job.on) return; if (RD.size(r.secs) && !sure('aip', 'Bài đang có trong ô sẽ bị thay.')) return;
     const sample = await claudeHere(); if (!sample) return toast('Chỗ này không gọi được Claude.'); desk.reading = true; sayFile(`Claude đang viết bài đọc mức ${RD.LEVELS[r.level][0]}`);
-    try { const x = RD.takeText(await sample.json(RD.askPassage({ level: r.level, topic: r.title }), { cache: false })); if (RD.size(x.secs) < 60) throw {}; Object.assign(r, { title: x.title, secs: x.secs, text: textOf(x.secs), packs: {} }); saveRead(r); SFX.ding(); } catch (e) { toast(AIERR[e && e.code] || 'Chưa viết được bài. Bấm lại để thử.'); }
-    desk.reading = false; sayFile(''); if (S.view === 'read' && !ov) draw();
+    try { const x = RD.takeText(await sample.json(RD.askPassage({ level: r.level, topic: r.title }), { cache: false })); if (RD.size(x.secs) < 60) throw {}; Object.assign(r, { title: x.title, secs: x.secs, text: textOf(x.secs), packs: {}, src: null }); saveRead(r); SFX.ding(); } catch (e) { toast(AIERR[e && e.code] || 'Chưa viết được bài. Bấm lại để thử.'); }
+    desk.reading = false; sayFile(''); if (['read', 'trip'].includes(S.view) && !ov) draw();
   }
 });
 Object.assign(O, { parts: () => `<h2>Chọn bài đọc</h2><div class="partsl scroll">${src.parts.map((p, i) => btn('usepart:' + i, `<b>${esc(p.label)}</b><small>${p.to ? `Câu ${p.from} đến ${p.to}` : 'Chưa thấy số câu'}${p.key ? ', có đáp án' : ''}</small>`)).join('')}</div><div class="row">${btn('close', 'Đóng')}</div>` });
 document.addEventListener('change', e => { if (e.target.id === 'rfile') { const f = e.target.files[0]; e.target.value = ''; openFile(f); } else if (e.target.dataset.move) { const r = READS[S.arg], a = e.target.dataset.move, b = e.target.value; if (!r || a === b) return; if (r.packs[b] && !sure('mv' + b, `${boss(b).name} đã có câu hỏi của bài này, sẽ bị thay.`)) return draw(); r.packs[b] = r.packs[a]; delete r.packs[a]; if (playing(r.id, a)) D.choose(a, ''); desk.job = null; saveRead(r); draw(); } });
 /* a file can also be dropped anywhere on the screen */
-['dragover', 'drop'].forEach(k => document.addEventListener(k, e => { if (S.view !== 'read' && S.view !== 'reads') return; e.preventDefault(); if (k === 'drop' && e.dataTransfer.files[0]) { if (S.view === 'reads') D.newread(); openFile(e.dataTransfer.files[0]); } }));
+['dragover', 'drop'].forEach(k => document.addEventListener(k, e => { if (!['read', 'reads', 'trip'].includes(S.view)) return; e.preventDefault(); if (k === 'drop' && e.dataTransfer.files[0]) { if (S.view === 'reads' || S.view === 'trip' && READS[S.arg].stages) D.newtrip(); openFile(e.dataTransfer.files[0]); } }));

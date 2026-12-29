@@ -97,6 +97,8 @@ Object.assign(ACT, {
   cast: { len: 1.9, f(t) { const a = (MOVE[heroOf(this.id)] || MOVE.meo)(t, this.to || { x: 1.2, y: -.15 }); const k = heroOf(this.id), [go, end] = SWAP[k] || SWAP.meo; if (has(`${key(this.id)}-attack`)) calm(a, .45, k === 'cho' ? 1 : .4); a.pic = t < .06 ? '' : t < go ? 'wind' : t < end ? 'attack' : ''; a.white = .25 * bump(t, .3, .7); return a; } },
   hurt: { len: 1.1, f(t) { return { x: -.12 * bump(t, 0, .9), r: spring(t, -16, 4, 11), sx: 1 + spring(t, .16), sy: 1 - spring(t, .2), white: .9 * exp(-10 * t), buzz: .012 * exp(-5 * t), pic: t < .7 ? 'hit' : '' }; } },
   /* thrown up, falls on its back and stays down */
+  /* held by the tentacles: struggling, with the hurt pose */
+  bound: { len: .74, f(t) { return { x: .035 * sin(t * 34), r: 7 * sin(t * 17), sx: 1 - .05 * bump(t, 0, .7), sy: 1 + .05 * bump(t, 0, .7), buzz: .008, pic: 'hit' }; } },
   ko: { len: 1.7, f(t) { const lie = has(`${key(this.id)}-ko`), u = ease(t, .1, .62), v = t - .62; return { x: lie ? 0 : .2 * u, y: -.4 * bump(t, 0, .62) - (v > 0 ? .07 * bump(v, 0, .28) : 0) - (lie ? 0 : .09 * u), r: lie ? -20 * bump(t, 0, .62) : -88 * u, white: .9 * exp(-9 * t), dark: (lie ? .1 : .34) * ease(t, .7, 1.3), sy: 1 - .07 * bump(v, 0, .2), pic: t < .55 ? 'hit' : 'ko' }; } },
   down: { len: 0, f() { return ACT.ko.f.call(this, 9); } },
   out: { len: 0, f() { return { ...ACT.ko.f.call(this, 9), dark: .5, a: .9 }; } },

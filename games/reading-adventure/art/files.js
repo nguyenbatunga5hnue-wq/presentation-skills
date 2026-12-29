@@ -303,32 +303,32 @@ window.ART_FILES = {
 "predator/kim": [
 "predator/kim.webp",
 1024,
-977
+881
 ],
 "predator/daibang": [
 "predator/daibang.webp",
 1024,
-923
+967
 ],
 "predator/vuot": [
 "predator/vuot.webp",
 1024,
-1005
+884
 ],
 "predator/nanhran": [
 "predator/nanhran.webp",
 1024,
-633
+289
 ],
 "predator/muicho": [
 "predator/muicho.webp",
 1024,
-827
+701
 ],
 "predator/mangut": [
 "predator/mangut.webp",
 1024,
-470
+752
 ],
 "predator/dieuhau": [
 "predator/dieuhau.webp",
@@ -338,12 +338,12 @@ window.ART_FILES = {
 "predator/caheo": [
 "predator/caheo.webp",
 1024,
-983
+964
 ],
 "predator/cavoi": [
 "predator/cavoi.webp",
 1024,
-547
+787
 ],
 "part/sau-head": [
 "part/sau-head.webp",
@@ -1119,6 +1119,21 @@ window.ART_FILES = {
 "scene/library.webp",
 1672,
 941
+],
+"scene/takedown": [
+"scene/takedown.webp",
+1672,
+941
+],
+"prop/tentacle-front": [
+"prop/tentacle-front.webp",
+1254,
+1254
+],
+"prop/tentacle-back": [
+"prop/tentacle-back.webp",
+1254,
+1254
 ],
 "scene/page": [
 "scene/page.webp",

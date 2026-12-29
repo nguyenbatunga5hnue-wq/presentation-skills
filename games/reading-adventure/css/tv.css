@@ -31,3 +31,34 @@
 .tops{display:flex;align-items:center;gap:16px;padding:4px 14px}.tops span{gap:7px}
 .rname{flex:none;font:700 15.5px/1.2 var(--body)!important;color:var(--ink)!important;background:var(--gold);border-radius:8px;padding:2px 8px;white-space:nowrap;text-shadow:none}.rn{display:flex;gap:4px;align-items:center;margin:-4px 0 -2px 10px}.tc .rn .relic1{margin:0;flex:none}.tc h3 .an{white-space:nowrap}.rn .rname{font-size:13.5px!important;padding:1px 6px}
 .troll .tn{flex:none;max-width:58%}.troll button em{flex:1;flex-wrap:wrap;justify-content:flex-end;gap:2px 6px}.troll .rname{font-size:14px!important}
+/* ---------- the field: everybody stands on the ground of the painting ---------- */
+.ground{position:absolute;left:0;right:0;top:-62px;height:728px;overflow:hidden}.ground .scene{inset:0;background-size:100% 100%}
+/* paintings whose ground begins lower are enlarged from the bottom edge, so that it begins at the same height */
+.g-abyss .scene{top:auto;height:790px}.g-swamp .scene{top:auto;height:750px}.g-cathedral .scene{top:auto;height:940px;left:-120px;right:-120px}
+.squad.field{inset:0!important;display:block!important;pointer-events:none}.squad.field .fighter{position:absolute;margin:0!important;bottom:var(--y)!important;left:var(--x);z-index:auto}.squad.field.r .fighter{left:auto;right:var(--x)}
+.squad.field .fighter:before{content:"";position:absolute;left:8%;right:8%;bottom:-5px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}.squad.field .fighter.acting{z-index:9}
+.squad.field .nm{z-index:6;width:auto!important;white-space:nowrap!important;font-size:17px!important;top:calc(100% + 1px)}.squad.crowd.field .nm{width:max-content!important;max-width:calc(var(--w) + 2px);white-space:normal!important;line-height:1}.crowd .hpm{top:3px}.squad.field .nm[class*=" t"]{font-size:22px!important}.squad.field .nm small{font-size:16px}
+.duel.team .arena{bottom:104px}.crowd .minus{font-size:30px;top:-26px;-webkit-text-stroke-width:5px}.crowd .minus .heart{width:20px;height:18px}.crowd .koed{font-size:30px;top:-44px}
+.hpm{height:11px;left:16%;right:16%;border-width:2px}.hpm:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n) - 2px),var(--ink) calc(100%/var(--n) - 2px) calc(100%/var(--n)))}
+.aimed:after{content:"";position:absolute;left:-6%;right:-6%;bottom:-12px;height:30px;border-radius:50%;border:4px solid #ff3b4e;box-shadow:0 0 14px #ff3b4e,inset 0 0 12px #ff3b4e;animation:beat2 .6s infinite}
+.alive{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:700;background:rgba(27,12,20,.86);border:3px solid var(--ink);border-radius:12px;padding:3px 12px;white-space:nowrap}.alive b{font-size:26px;color:var(--gold)}.alive .heart{width:26px;height:24px}
+.bar.many .dots{gap:3px}.bar.many .dots button{min-width:0;width:32px;padding:0;font-size:15px}
+.news.top{position:absolute;left:0;right:0;width:fit-content;margin:auto;top:88px;z-index:6;font-size:24px;font-weight:700;padding:7px 24px;max-width:620px;color:#ffe9c9;border-color:#8b2136}.duel.team .news.top{top:196px}
+/* the team cards are the scoreboard at the top, over their own lanes in a contest */
+.duel>.teams{position:absolute;left:20px;right:20px;top:80px;width:auto;z-index:5}.duel>.teams .tc{min-height:98px}.duel.team .call,.duel.versus .call{top:196px}
+.duel.versus:not(.up) .lanes{top:190px;bottom:92px}.duel.versus:not(.up) .lane .arena{bottom:64px}.duel.versus .lane .squad{bottom:36px;left:0}.duel.versus .lane .nm{left:50%;translate:-50%;top:100%}.lane .hp{z-index:4}
+.low{pointer-events:none}.low button{pointer-events:auto}
+.whos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:860px;max-height:430px;overflow:auto}.whos button{display:grid;justify-items:center;width:128px;font-size:17px}
+.roll .gone{opacity:.45}
+/* ---------- the take-down ---------- */
+.take{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer;background:#0b0509;animation:takein .35s both,takeout .45s 4.75s both}@keyframes takein{from{opacity:0}}@keyframes takeout{to{opacity:0}}
+.take .scene{animation:push2 5.2s ease-out both}@keyframes push2{from{transform:scale(1.02)}to{transform:scale(1.14)}}.take:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 60px #000}
+.grabs{position:absolute;left:0;right:0;bottom:-14px;display:flex;justify-content:center;align-items:flex-end}.grab{position:relative;flex:none;width:var(--s);height:var(--s);--d:calc(var(--i)*.09s);animation:squeeze .5s calc(1.45s + var(--d)) 3,under 1s calc(3.55s + var(--d)) cubic-bezier(.6,0,.9,.5) both}
+.n2 .grab{margin:0 -30px}.n3 .grab{margin:0 -22px}.n4 .grab,.n5 .grab{margin:0 -24px}.n6 .grab{margin:0 -40px}
+.grab>.art{position:absolute;inset:0;width:100%;height:100%}.grab .tb{animation:rise1 .7s calc(.35s + var(--d)) cubic-bezier(.2,.9,.3,1.1) both,sway 1.6s 1s ease-in-out infinite alternate;transform-origin:50% 100%}.grab .tf{animation:rise1 .55s calc(.8s + var(--d)) cubic-bezier(.2,.9,.3,1.15) both}
+.prey{position:absolute;left:49%;bottom:33%;translate:-50%;animation:lift .6s calc(.95s + var(--d)) both}@keyframes lift{from{transform:translateY(18%)}60%{transform:translateY(-7%)}}
+@keyframes rise1{from{translate:0 105%}}@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}@keyframes squeeze{40%{transform:scale(.95,1.04)}}@keyframes under{12%{transform:translateY(-3%)}to{transform:translateY(112%)}}
+.tw{position:absolute;left:40px;right:40px;top:22px;display:grid;justify-items:center;gap:4px;text-align:center;z-index:2}.tw h1{font-size:104px;line-height:.95;color:#ff3b4e;-webkit-text-stroke:12px #0b0509;paint-order:stroke fill;animation:slam .5s 1.7s cubic-bezier(.2,.9,.3,1.2) both}@keyframes slam{0%{transform:scale(3.4);opacity:0}60%{opacity:1}}
+.tw p{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;font-size:30px;animation:fade .4s 2.1s both}.tw p .flag{width:auto;height:auto;padding:4px 16px;font:700 32px/1 var(--head)}.tw small{font-size:20px;color:var(--bone);animation:fade .4s 2.3s both}.tw .lose{font-size:22px}.tw .lose span{color:#ff9aa4}
+.take .hero:before,.take .pup:before{display:none}
+@media (prefers-reduced-motion:reduce){.take .art,.grab,.prey,.tw>*,.take .scene{animation:none}}

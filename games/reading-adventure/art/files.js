@@ -40,105 +40,105 @@ window.ART_FILES = {
 1125,
 755
 ],
-"map/back-sau": [
-"map/back-sau.webp",
-1200,
-370
+"map/isle-sau": [
+"map/isle-sau.webp",
+1000,
+948
 ],
-"map/floor-sau": [
-"map/floor-sau.webp",
-1200,
-460
+"map/stone-sau": [
+"map/stone-sau.webp",
+340,
+222
 ],
-"map/back-nhen": [
-"map/back-nhen.webp",
-1200,
-370
+"map/isle-nhen": [
+"map/isle-nhen.webp",
+1000,
+948
 ],
-"map/floor-nhen": [
-"map/floor-nhen.webp",
-1200,
-460
+"map/stone-nhen": [
+"map/stone-nhen.webp",
+340,
+222
 ],
-"map/back-cu": [
-"map/back-cu.webp",
-1200,
-370
+"map/isle-cu": [
+"map/isle-cu.webp",
+1000,
+948
 ],
-"map/floor-cu": [
-"map/floor-cu.webp",
-1200,
-460
+"map/stone-cu": [
+"map/stone-cu.webp",
+340,
+222
 ],
-"map/back-qua": [
-"map/back-qua.webp",
-1200,
-370
+"map/isle-qua": [
+"map/isle-qua.webp",
+1000,
+948
 ],
-"map/floor-qua": [
-"map/floor-qua.webp",
-1200,
-460
+"map/stone-qua": [
+"map/stone-qua.webp",
+340,
+222
 ],
-"map/back-coc": [
-"map/back-coc.webp",
-1200,
-370
+"map/isle-coc": [
+"map/isle-coc.webp",
+1000,
+818
 ],
-"map/floor-coc": [
-"map/floor-coc.webp",
-1200,
-460
+"map/stone-coc": [
+"map/stone-coc.webp",
+340,
+167
 ],
-"map/back-cao": [
-"map/back-cao.webp",
-1200,
-370
+"map/isle-cao": [
+"map/isle-cao.webp",
+1000,
+818
 ],
-"map/floor-cao": [
-"map/floor-cao.webp",
-1200,
-460
+"map/stone-cao": [
+"map/stone-cao.webp",
+340,
+167
 ],
-"map/back-ran": [
-"map/back-ran.webp",
-1200,
-370
+"map/isle-ran": [
+"map/isle-ran.webp",
+1000,
+712
 ],
-"map/floor-ran": [
-"map/floor-ran.webp",
-1200,
-460
+"map/stone-ran": [
+"map/stone-ran.webp",
+340,
+232
 ],
-"map/back-kynhong": [
-"map/back-kynhong.webp",
-1200,
-370
+"map/isle-kynhong": [
+"map/isle-kynhong.webp",
+1000,
+712
 ],
-"map/floor-kynhong": [
-"map/floor-kynhong.webp",
-1200,
-460
+"map/stone-kynhong": [
+"map/stone-kynhong.webp",
+340,
+232
 ],
-"map/back-muc": [
-"map/back-muc.webp",
-1200,
-370
+"map/isle-muc": [
+"map/isle-muc.webp",
+1000,
+687
 ],
-"map/floor-muc": [
-"map/floor-muc.webp",
-1200,
-460
+"map/stone-muc": [
+"map/stone-muc.webp",
+340,
+245
 ],
-"map/back-bachtuoc": [
-"map/back-bachtuoc.webp",
-1200,
-370
+"map/isle-bachtuoc": [
+"map/isle-bachtuoc.webp",
+1000,
+687
 ],
-"map/floor-bachtuoc": [
-"map/floor-bachtuoc.webp",
-1200,
-460
+"map/stone-bachtuoc": [
+"map/stone-bachtuoc.webp",
+340,
+245
 ],
 "map/cloud-a": [
 "map/cloud-a.webp",
@@ -159,6 +159,11 @@ window.ART_FILES = {
 "map/fog-r.webp",
 820,
 700
+],
+"map/fog-f": [
+"map/fog-f.webp",
+900,
+600
 ],
 "boss/sau": [
 "boss/sau.webp",

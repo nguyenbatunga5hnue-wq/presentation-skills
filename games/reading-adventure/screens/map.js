@@ -19,8 +19,8 @@ async function exportCard(s) {
 }
 
 /* ---------- the map ----------
-   A wide place (W.land) that is dragged, zoomed and walked over with the arrow keys. Each stage is a small scene with depth: far scenery, ground, the monsters of its road one lane behind another, the guardian, the boss.
-   Layers move at different speeds (sky, far scenery, ground, clouds in front). A stage that is not open lies under fog; the fog opens while the pointer, a finger or the keyboard is on it.
+   A wide place (W.land) that is dragged, zoomed and walked over with the arrow keys. Each stage is a floating island with its boss and the guardian at its edge; the road leads to it over stepping stones, one lane behind another, with a monster on each.
+   Layers move at different speeds (sky, clouds, islands, clouds in front). A stage that is not open lies under fog; the fog opens while the pointer, a finger or the keyboard is on it.
    Every monster of every road stands there with its own picture. The same list as the road screen, the book and the pieces of the weapon: LEARN.road.
    Inside a stage: 1200 x 780, its middle at 600, 500 (AT). cam: x, y the point of the world in the middle, z how near; b = boss, m = [boss, node]: its card stands on the free side. It stays when the teacher comes back. */
 const LD = W.land, LANE = { step: 165, span: 430, gap: 145, gate: 150, boss: 385 }, AT = { w: 1200, h: 780, x: 600, y: 500 }, VIEW = { x: 640, y: 372 }, ZMIN = .2, ZMAX = 2;
@@ -97,13 +97,15 @@ Object.assign(V, {
     const who = sid && st(sid), seen = who ? null : S.seen, n = nextBoss(who), i = who ? S.cls.st.indexOf(who) : 0, N = S.cls.st.length, key = [S.id, S.level, sid || ''].join('|');
     if (cam.key !== key) { cam = { key }; lookAt(homeStage(who)); }
     const isle = (k, x, y, w) => { const a = ASSETS.list['map/island-' + k], h = Math.round(w * a.h / a.w); return A.has(a.id) ? A.pic(a.id, 'isle', `${at4(x - w / 2, y - h * (LD.foot[k] || .8))};width:${w}px;height:${h}px`) : ''; }, pic = (id, c, style = '') => A.has('map/' + id) ? A.pic('map/' + id, c, style) : '';
-    const place = b => { const [x, y, s] = LD.at[b.id]; return `${at4(x - AT.x, y - AT.y)};--s:${s}`; }, dark = b => stateOf(b, who) === 'shut' || !inPlay(b.id);
-    const scenery = b => `<div class="dio" style="${place(b)}">${isRoad(b.id) ? `<div class="back" data-s="${b.id}">${pic('back-' + b.id, 'pc')}</div>${pic('floor-' + b.id, 'pc fl')}` : isle(b.zone, AT.x, 580, LD.island[b.id])}</div>`;
+    const place = b => { const [x, y, s] = LD.at[b.id]; return `${at4(x - AT.x, y - AT.y)};--s:${s};--d:${isRoad(b.id) ? LD.at[b.id][3] : 0}`; }, dark = b => stateOf(b, who) === 'shut' || !inPlay(b.id);
+    const island = b => { const w = LD.isle, a = ASSETS.list['map/island-' + b.zone], h = Math.round(w * a.h / a.w); return pic('isle-' + b.id, 'isle', `${at4(AT.x + LD.at[b.id][3] * 325 - w / 2, 530 - h * LD.foot[b.zone])};width:${w}px;height:${h}px`); };
+    const stones = b => inPlay(b.id) ? stageAt(b.id).lanes.map(l => l.pts.map(([, x, y], i) => { const w = 172 * deep(y), f = ART_FILES['map/stone-' + b.id], h = f ? w * f[2] / f[1] : 0; return pic('stone-' + b.id, 'isle' + (i % 2 ? ' f' : ''), `${at4(x - w / 2, y - h * LD.stone[b.zone])};width:${w | 0}px;height:${h | 0}px`); }).join('')).join('') : '';
+    const scenery = b => `<div class="dio" style="${place(b)}">${isRoad(b.id) ? `<div class="back" data-s="${b.id}">${pic('cloud-b', 'cl', `${at4(AT.x + LD.at[b.id][3] * 300 - 520, 330)};width:1040px`)}</div>${island(b)}${stones(b)}` : isle(b.zone, AT.x, 580, LD.island[b.id])}</div>`;
     const stage = b => {
-      const s = stateOf(b, who), news = seen && seen[b.id] !== (s === 'done' ? 'd' : s === 'shut' ? undefined : 'o') && s !== 'shut' ? (s === 'done' ? 'won' : 'fresh') : '', [x, y] = stageAt(b.id).boss, off = !inPlay(b.id), l = roadOf(b.id), ok = l.filter(z => LEARN.passed(S.ways[b.id] || {}, z)).length;
+      const s = stateOf(b, who), news = seen && inPlay(b.id) && seen[b.id] !== (s === 'done' ? 'd' : s === 'shut' ? undefined : 'o') && s !== 'shut' ? (s === 'done' ? 'won' : 'fresh') : '', [x, y] = stageAt(b.id).boss, off = !inPlay(b.id), l = roadOf(b.id), ok = l.filter(z => LEARN.passed(S.ways[b.id] || {}, z)).length;
       return `<div class="stg ${s} ${off ? 'off' : ''} ${dark(b) ? 'fogged' : ''} ${news} ${isRoad(b.id) ? '' : 'lord'}" data-s="${b.id}" style="${place(b)}"><i class="hit"></i><svg class="route" viewBox="0 0 ${AT.w} ${AT.h}" aria-hidden="true">${inside(b, who)}</svg>${stageDots(b, who)}
         <button class="node ${s} ${isRoad(b.id) ? '' : 'lord'} ${off ? 'off' : ''}" style="${at4(x, y)}" data-a="node:${b.id}" tabindex="-1" aria-hidden="true">${A.thumb(b.id)}${dark(b) || news === 'fresh' ? A.lock : ''}${s === 'done' ? TICK : ''}</button>
-        ${dark(b) || news === 'fresh' ? `<div class="fog" aria-hidden="true">${pic('fog-l', 'fl')}${pic('fog-r', 'fr')}</div>` : ''}
+        ${dark(b) || news === 'fresh' ? `<div class="fog" aria-hidden="true">${pic('fog-l', 'fl')}${pic('fog-r', 'fr')}<div class="shade2">${isRoad(b.id) ? island(b) : isle(b.zone, AT.x, 580, LD.island[b.id])}</div>${pic('fog-f', 'ff')}</div>` : ''}
         <button class="sign ${s}" data-a="node:${b.id}" aria-label="${esc(b.en)}, ${b.name}, ${SAY[s]}"><b>${b.en}</b><small>${b.name}${off ? `<em>Chỉ mức ${levelsOf(b.id)}</em>` : s === 'redo' ? '<em>Cần ôn</em>' : s === 'done' ? '<em>Đã hạ</em>' : !who && l.length && s !== 'shut' ? `<em>${ok}/${l.length} ải</em>` : ''}</small></button></div>`;
     };
     const far = [...WALK].sort((a, b) => LD.at[a.id][1] - LD.at[b.id][1]);

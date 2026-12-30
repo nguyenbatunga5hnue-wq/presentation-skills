@@ -199,3 +199,5 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 - Mỗi đảo một vũ khí (10 vũ khí), dùng được 1 đến 3 lần trong trận cho cả lớp. Bỏ túi đồ của đội và màn học viện; 7 bài nền nằm trong trang vũ khí; thiên địch không còn hiện như một thứ phải nhớ.
 - Bản đồ có chiều sâu, tên dạng bài tiếng Anh to nhất, sương mù che cả chặng chưa mở. Hình cắt từ tranh có sẵn (`tools/mapart.py`), không vẽ mới.
 - Đã chạy: `node --test` (118) và 14 lượt kiểm tra trình duyệt, đều đạt. Chưa có giáo viên xem.
+
+- 10:44: người dạy muốn giữ hình hòn đảo, nên mỗi chặng lại là hòn đảo của vùng (đổi màu theo chặng; chưa mở thì dáng đảo hiện tối trong sương), quái đứng trên các bệ đá cắt từ chính hòn đảo đó.

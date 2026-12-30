@@ -210,10 +210,10 @@
     if (vs) { const best = out.reduce((a, t) => !a || (t.win - a.win || t.score - a.score || t.hearts - a.hearts) > 0 ? t : a, null); return { ...base, win: out.some(t => t.win), rate: all.n ? all.c / all.n : 0, best: out.map((_, k) => k).filter(k => best && best.score > 0 && out[k].win === best.win && out[k].score === best.score && out[k].hearts === best.hearts), over: done ? all.n ? 'done' : 'none' : null }; }
     const v = judge(all.c, all.n, all.used), z = picture(one, v); return { ...base, ...z, rate: all.n ? all.c / all.n : 0, B: v.B, byBonus: v.bonus, over: done ? !all.n ? 'none' : z.win ? 'win' : 'lose' : null };
   }
-  /* how many bonuses a team may still win on this question */
-  const spinsLeft = (b, k) => b.law !== 2 ? Infinity : b.kind === 'guardian' ? 0 : ((b.cfg || {}).spins ?? 1) - (b.rec[b.i].bonus || []).filter(x => (x.from ?? x.who) === k).length;
+  /* how many bonuses a team may still win on this question. At a guardian as well (Tino, 2026-12-30); there they strike and protect, but passing still takes 70% right answers */
+  const spinsLeft = (b, k) => b.law !== 2 ? Infinity : ((b.cfg || {}).spins ?? 1) - (b.rec[b.i].bonus || []).filter(x => (x.from ?? x.who) === k).length;
   /* the wheel under law 2: only what can still be used. A wrong answer cannot turn into a critical hit; after the last question only what works at once is left */
-  const pool2 = (b, k, full, ok) => { const i = b.i, next = b.rec.some((r, j) => j > i && !r.skip && !r.done), now = [...(ok ? ['crit'] : []), 'treasure', ...(full ? [] : ['heal']), ...(ok ? [] : ['guard'])]; return next ? [...new Set([...now, 'guard', 'stun', 'recharge', 'mirror', 'armor', 'power', 'combo', 'hint', 'time'])] : now; };
+  const pool2 = (b, k, full, ok) => { const i = b.i, next = b.rec.some((r, j) => j > i && !r.skip && !r.done), now = [...(ok ? ['crit'] : []), 'treasure', ...(full ? [] : ['heal']), ...(ok ? [] : ['guard'])]; return next ? [...new Set([...now, 'guard', 'stun', ...(b.kind === 'guardian' ? [] : ['recharge']) /* no tools there to fill up */, 'mirror', 'armor', 'power', 'combo', 'hint', 'time'])] : now; };
   /* the role spells of a fight, drawn once when it begins: at most two, not on questions in a row, and not on the same team while another is there.
      can(spell, question, team): whether that question offers what the spell needs and the team has somebody to take over */
   function planSpells(count, teams, names, max, rnd, can) {

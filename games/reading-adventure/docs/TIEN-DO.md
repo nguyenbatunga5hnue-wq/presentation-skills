@@ -148,6 +148,8 @@ Không làm vì năm bước đã bỏ theo yêu cầu lúc 07:32: gợi ý khi 
 
 Chạy thử: `node --test`, `node smoke-map.js - 1366x768`, `node smoke-sheet.js - 1180x757`.
 
+Thủ vệ cũng quay bonus (người dạy yêu cầu lúc 09:06). Bonus thêm sát thương và bảo vệ đội, điều kiện qua vẫn là đúng 70%.
+
 ## Giới hạn
 
 - Lời gọi Claude thật (đọc đề, soạn câu) chưa được thử, chỉ thử bằng bản giả lập, gồm cả lúc lỗi và trả sai.

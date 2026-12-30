@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   const act = a => page.evaluate(a => { const [k, ...x] = a.split(':'); D[k](...x); }, a);
   const see = async (name, ...acts) => {
     for (const a of acts) await act(a); await page.waitForTimeout(out ? 1000 : 60);
-    const over = await page.evaluate(() => (document.querySelectorAll('.sheet').forEach(e => e.getAnimations().forEach(a => a.finish())), [...document.querySelectorAll('#view button:not(.node):not(.zone):not(.aslist button), #ctl button, #ov button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > 1281 || r.bottom > 721); }).map(b => b.dataset.a)));
+    const over = await page.evaluate(() => (document.querySelectorAll('.sheet').forEach(e => e.getAnimations().forEach(a => a.finish())), [...document.querySelectorAll('#view button:not(.world button):not(.aslist button), #ctl button, #ov button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > 1281 || r.bottom > 721); }).map(b => b.dataset.a)));
     if (over.length) bad.push(`${name}: outside the screen: ${over}`); if (out) await page.screenshot({ path: path.join(out, name + '.png') });
   };
   {

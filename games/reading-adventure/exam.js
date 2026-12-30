@@ -123,7 +123,7 @@ Chỉ trả về một object JSON.`;
     }); return n;
   }
   /* the teacher accepts: only what the question still lacks is filled in, the key of the paper stays unless there was none */
-  function useTip(q, secs) { const t = q.tip; if (!t) return; if (!q.a) q.a = t.a; if (t.et) q.et = t.et; if (t.spans.length) { q.hl = t.spans.map(s => s[1]); q.sec = [...new Set(t.spans.map(s => s[0]))].sort(); } if (t.known) q.known = t.known; if (t.lack) q.lack = t.lack; if (t.skill) q.skill = t.skill; if (t.para.length) q.para = t.para; if (t.traps.length) q.traps = t.traps; if (t.why) q.why = t.why; delete q.tip; }
+  function useTip(q, secs) { const t = q.tip; if (!t) return; if (!q.a) q.a = t.a; if (t.et) q.et = t.et; if (t.spans.length) { q.hl = t.spans.map(s => s[1]); q.sec = [...new Set(t.spans.map(s => s[0]))].sort(); } if (t.known) q.known = t.known; if (t.lack) q.lack = t.lack; if (t.skill) q.skill = t.skill; if (t.para.length) q.para = t.para; if (t.traps.length) q.traps = t.traps; if (t.why) q.why = t.why; if (t.skill) q.skillMark = RD.mark(q); delete q.tip; }
   /* what stops a set from being published: every question must be right or taken out by the teacher */
   const blocked = (raw, secs) => raw.groups.flatMap((g, i) => g.questions.map((q, j) => ({ g: i, i: j, no: q.no || '', f: [...RD.faults(g, q, secs).filter(f => f.hard).map(f => f.t), ...(q.tip && q.tip.issues.some(x => /^Đáp án gốc/.test(x)) ? ['Đáp án gốc khác gợi ý, cần thầy cô chọn'] : [])] })).filter(x => x.f.length));
   const api = { parse, readKey, forms, EV, askAnalysis, takeAnalysis, useTip, blocked };

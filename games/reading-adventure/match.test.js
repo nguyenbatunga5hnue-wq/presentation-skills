@@ -29,3 +29,7 @@ test('one spin per team and question; the wheel offers only what can be used', (
 test('role spells: at most two, never on neighbouring questions, never on the same team, the same seed gives the same plan', () => {
   const seed = a => () => (a = (a * 16807) % 2147483647) / 2147483647, names = Object.keys(S.spells); for (let s = 1; s < 400; s++) { const l = R.planSpells(6, [0, 1, 2], names, 2, seed(s), () => true); assert.ok(l.length <= 2); if (l[1]) { assert.ok(l[1].i - l[0].i > 1); assert.notEqual(l[0].k, l[1].k); assert.notEqual(l[0].s, l[1].s); } assert.ok(l.every(x => x.i > 0)); assert.deepEqual(l, R.planSpells(6, [0, 1, 2], names, 2, seed(s), () => true)); }
   assert.ok(R.planSpells(6, [0, 1], names, 2, seed(5), s => s !== 'curse').every(x => x.s !== 'curse')); assert.deepEqual(R.planSpells(2, [0, 1], names, 2, seed(5), () => true), []); });
+test('around the line: 19 of 25 without a bonus fails, 7 of 10 with enough bonus passes, nothing counted is no result', () => {
+  const by = (n, l) => Array.from({ length: n }, (_, i) => l.map(c => i < c ? 'o' : '-').join('')); const d = marks(by(5, [4, 4, 4, 4, 3])); assert.deepEqual([d.c, d.n, d.over, d.B], [19, 25, 'lose', 0]);
+  const e = fight(['oo', 'oo', 'oo', 'o-', '--'].map((m, i) => row(m, i < 2 ? { bonus: [{ k: 'crit', who: 0 }] } : {}))); assert.deepEqual([e.c, e.n, e.over, e.byBonus], [7, 10, 'win', true]); const z = marks(['ff', 'ff']); assert.deepEqual([z.n, z.over], [0, 'none']);
+});

@@ -44,7 +44,7 @@ Object.assign(D, {
   etype: k => edit((c, g, q) => { q.et = q.et === k ? undefined : k; }), qskill() { }
 });
 document.addEventListener('input', e => { const f = e.target.dataset.kf; if (!f || S.view !== 'keep') return; const r = READS[S.arg]; r.source = { name: '', ...r.source, [f]: e.target.value }; saveRead(r); });
-document.addEventListener('change', e => { if (e.target.dataset.kf && S.view === 'keep') { kp.sig = ''; draw(); } if (e.target.id === 'kboss') kp.boss = e.target.value; if (e.target.id === 'qskill') edit((c, g, q) => { q.skill = e.target.value || undefined; }); });
+document.addEventListener('change', e => { if (e.target.dataset.kf && S.view === 'keep') { kp.sig = ''; draw(); } if (e.target.id === 'kboss') kp.boss = e.target.value; if (e.target.id === 'qskill') edit((c, g, q) => { q.skill = e.target.value || undefined; q.skillMark = q.skill ? RD.mark(q) : undefined; }); });
 /* the part of the question form about proof */
 const EVK = { direct: 'Nói thẳng', contradiction: 'Nói ngược lại', synthesis: 'Tổng hợp', missing: 'Thiếu dữ kiện' };
 function proofForm(g, q) {

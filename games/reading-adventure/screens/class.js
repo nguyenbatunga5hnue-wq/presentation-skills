@@ -106,7 +106,7 @@ Object.assign(V, {
   prep(id) {
     const mode = (k, t) => btn('mode:' + k, `<span>${t}</span>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     return `${scene(id)}${bar('Đánh ' + boss(id).name, home())}
-    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài học sinh')}${btn('sheets:' + id + ':key', 'In lời giải')}${quickBtn()}</div>${mode('team', 'Đồng đội') + mode('versus', 'Thi đấu')}<div class="row two3">${btn('gear', 'Đồ của đội')}${btn('tune', 'Luật trận')}</div>${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
+    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài học sinh')}${btn('sheets:' + id + ':key', 'In lời giải')}${quickBtn()}</div>${mode('team', 'Đồng đội') + mode('versus', 'Thi đấu')}<div class="row two3">${btn('gear', 'Đồ của đội')}${btn('tune', 'Luật trận')}</div>${scopePick()}${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
     <div class="panel tbox">${teamBoard()}</div></div>
     <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },

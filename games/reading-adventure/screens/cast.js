@@ -48,4 +48,6 @@ Object.assign(D, {
 });
 O.tvhow = () => `<h2>Mở màn TV</h2><p class="big2">1. Mở lại đường link của game ở một cửa sổ mới, trên cùng máy này.</p><p class="big2">2. Ở cửa sổ đó, bấm <b>Dùng làm màn TV</b>, rồi kéo sang TV.</p><p>Khi hai cửa sổ nối được với nhau, ở đây sẽ báo “Màn TV đã nối”.</p><div class="row">${btn('close', 'Đã hiểu', 'go')}</div>`;
 /* one screen or two: said wherever a class is prepared */
+/* how a passage is shown before the answer: the paragraph is given, or the class finds the place in the whole reading. The same for every question of a fight, on the TV as well */
+const scopeBtns = () => [['guide', 'Chỉ sẵn đoạn'], ['self', 'Tự tìm đoạn']].map(([k, t]) => btn('scope:' + k, t, (S.scope || 'guide') === k ? 'on' : '', `aria-pressed="${(S.scope || 'guide') === k}"`)).join(''), scopePick = () => `<div class="showp">${scopeBtns()}</div>`;
 const showPick = () => `<div class="showp">${btn('showmode:one', 'Một màn hình', S.show === 'one' ? 'on' : '', `aria-pressed="${S.show === 'one'}"`)}${btn('showmode:two', 'Có TV riêng', S.show === 'two' ? 'on' : '', `aria-pressed="${S.show === 'two'}"`)}${S.show === 'two' && !CAST.alive() ? btn('tvopen', 'Mở lại màn TV', 'gold') : ''}</div>`;

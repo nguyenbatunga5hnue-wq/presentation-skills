@@ -111,7 +111,7 @@ const answered = r => [].concat(r.ans).some(plain); let turn = 0;
 const ansBox = (k, v, label, hint = 'Nhập đáp án') => `<input class="ansin" data-ans="${k}" value="${esc(v)}" placeholder="${esc(hint)}" aria-label="${label}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">`;
 /* the kind of a question decides how it is asked, answered and what the weapon's power does (KINDS in readings.js) */
 const kindOf = (p, q) => RD.kindOf(p, q), KD = (p, q) => RD.KINDS[kindOf(p, q)], holds = (a, k) => String(a || '').split(',').includes(k), rightKeys = q => String(q.a).split(',');
-const secsOf = (p, q) => q.all ? Object.keys(p.passage) : [].concat(q.sec), paras = (p, q) => secsOf(p, q).flatMap(k => p.passage[k]), secName = k => /^\d/.test(k) ? `Bài ${k[0]}, đoạn ${k.slice(1)}` : 'Đoạn ' + k;
+const secsOf = RD.scope, paras = (p, q) => secsOf(p, q).flatMap(k => p.passage[k]), secName = k => /^\d/.test(k) ? `Bài ${k[0]}, đoạn ${k.slice(1)}` : 'Đoạn ' + k;
 /* headings and sentence endings are used once each */
 const usedHeads = (b, p) => { const now = p.questions[b.i]; return KD(p, now).once ? b.rec.map((r, i) => r.done && i !== b.i && p.questions[i].g === now.g ? p.questions[i].a : null) : []; };
 const powered = (b, r) => b.phase === 'ask' && r.power.length > 0 && lens;
@@ -142,7 +142,7 @@ function actions(c, f) {
   const row = d.per[b.i], pend = row && (grp ? row.some(x => x.counter === 'pending') : row.counter === 'pending'), fix = btn('fix', 'Sửa kết quả');
   if (pend) return fix; /* the boss is about to strike back, see after.battle */
   const blow = !d.left && !d.pending && !b.fin && (b.mode === 'versus' ? d.T.some(t => t.win && t.hp > 0) : d.win && d.hp > 0);
-  return fix + (!grp && d.out.length ? btn('revive', `Hồi sinh<small>${d.out.length} em thua cuộc</small>`, 'gold star') : '') + (blow ? btn('final', 'Đòn kết liễu', 'go') : d.dead || d.fell ? (d.left ? btn('next', 'Làm nốt câu còn lại') : '') + btn('finish', 'Xem kết quả', 'go') : d.left ? btn('next', 'Câu tiếp', 'go') : btn('finish', 'Xem kết quả', 'go'));
+  return fix + (!grp && d.out.length ? btn('revive', `Hồi sinh<small>${d.out.length} em thua cuộc</small>`, 'gold star') : '') + (blow ? btn('final', 'Đòn kết liễu', 'go') : d.dead || d.fell ? (d.left ? btn('next', 'Làm nốt câu còn lại') : '') + btn('finish', 'Xem kết quả', 'go') : d.left ? btn('next', 'Tiếp tục trận', 'go') : btn('finish', 'Xem kết quả', 'go'));
 }
 /* the power of the weapon, shown with what it does; k: the team */
 const powBtn = (b, p, r, k = 0, short) => { const w = { name: W.weapons[p.predator].name, power: W.weapons[boss(KD(p, p.questions[b.i]).boss).w].power }, n = R.specialsLeft(b, k); return btn('power:' + k, `${A.weapon(p.predator)}${short ? '' : `<span>Dùng ${w.name}<small>${w.power}</small></span>`}`, 'pow', `${n > 0 && !r.power.length ? '' : 'disabled'} title="${w.name}: ${w.power}" aria-label="${short ? b.teams[k].name + ' dùng ' : 'Dùng '}${w.name}: ${w.power}"`); };
@@ -177,7 +177,7 @@ const region = (p, q, more) => { const l = paras(p, q); return [].concat(q.hl).m
 function reading(p, q, show, pow) {
   const how = pow && KD(p, q).power; if (how === 'lens') return lensed(p, q);
   const pieces = show ? [].concat(q.hl) : how === 'zone' ? region(p, q) : how === 'spots' || how === 'want' ? q.spots && q.spots.length ? q.spots : secsOf(p, q).flatMap(k => p.focus[k] || []) : [];
-  return labelled(p, q, t => lit(t, pieces, show ? 'on' : how === 'zone' ? 'spot' : 'key'));
+  return labelled(p, q, t => lit(t, pieces, show ? q.a === 'NOT GIVEN' ? 'on ctx' : 'on' : how === 'zone' ? 'spot' : 'key'));
 }
 /* only the words in p.focus stay */
 const lensed = (p, q) => labelled(p, q, (t, sec) => { let out = '', i = 0; while (i < t.length) { const k = p.focus[sec].map(x => [t.indexOf(x, i), x]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; if (!k) break; out += `<span class="gone">${esc(t.slice(i, k[0]))}</span><mark class="key">${esc(k[1])}</mark>`; i = k[0] + k[1].length; } return `${out}<span class="gone">${esc(t.slice(i))}</span>`; });
@@ -194,12 +194,16 @@ function diagram(b, p, q, id, show) {
   const { w, h } = ASSETS.list[id], pins = p.questions.map((x, i) => ({ x, i })).filter(o => o.x.g === q.g && o.x.pin), now = i => i === b.i ? 'now' : '';
   return `<div class="dia" style="aspect-ratio:${w}/${h};background-image:url(${A.url(id)})"><svg viewBox="0 0 ${w} ${h}">${pins.map(({ x: { pin: [a, y, c, d] }, i }) => `<g class="${now(i)}"><path d="M${a} ${y}L${c} ${d}"/><circle cx="${c}" cy="${d}" r="11"/></g>`).join('')}</svg>${pins.map(({ x, i }) => { const word = (i === b.i ? show : b.rec[i] && b.rec[i].done) ? x.a : '', [a, y] = x.pin; return `<span class="pin ${now(i)} ${word ? 'done' : ''}" style="left:${a / w * 100}%;top:${y / h * 100}%">${i + 1}${word ? `<b>${esc(word)}</b>` : ''}</span>`; }).join('')}</div>`;
 }
+/* where the proof stands, for a question asked over the whole reading */
+const proofSec = (p, q) => { const h = [].concat(q.hl)[0]; return h && secsOf(p, q).find(k => p.passage[k].some(t => t.includes(h))); };
+/* the proof of a NOT GIVEN: what the passage says and what it leaves out */
+const lackOf = q => q.a === 'NOT GIVEN' && (q.known || q.lack) ? `<p class="ngx">${q.known ? `<span><b>Bài đã cho biết</b> ${esc(q.known)}</span>` : ''}${q.lack ? `<span><b>Còn thiếu</b> ${esc(q.lack)}</span>` : ''}</p>` : '';
 function sheet(c) {
   const { b, p, q, r, grp } = c, show = b.phase === 'mark', pow = !show && r.power.length > 0, K = KD(p, q), kind = kindOf(p, q), act = pow && lens, f = fx || {}, art = picOf(p, q), law = b.law === 2, fast = grp && !show && (law ? S.show === 'two' && !TV && r.step !== 'lock' : quick() && stepOf(r) === 'talk'), miss = show && !grp && answered(r) && !isRight(q, r.ans);
   const gap = show ? `${miss ? `<s class="missed">${esc(r.ans)}</s> ` : ''}<span class="blank">${esc(q.a)}</span>` : grp ? '<span class="blank">&nbsp;</span>' : ansBox('', r.ans, 'Đáp án của lớp');
   const ask = (kind === 'headings' ? `<p class="ask1">Chọn heading cho ${secName(secsOf(p, q)[0]).replace(/^./, c => c.toLowerCase())}</p><div class="hs">${optList(b, p, q, r, show)}</div>` : !K.gap ? `<p class="ask1">${esc(q.q)}${kind === 'endings' ? ' …' : ''}</p>${act && K.power === 'pair' ? `<p class="vsline"><small>Trong bài</small>${region(p, q, 0).map(esc).join(' … ')}</p>` : ''}<div class="hs k-${kind} ${p.groups[q.g].info ? 'info' : ''}">${optList(b, p, q, r, show)}</div>` : q.t && p.groups[q.g].board && !art ? boardView(b, p, q, gap) : `<p class="ask1">${art ? `<span class="pin now">${b.i + 1}</span>` : ''}${q.q.includes('______') ? esc(q.q).split('______').join(gap) : `${esc(q.q)} ${gap}`}</p>`) + (!grp || show || fast ? '' : law ? r.step === 'lock' ? lockAns(b, r, c.d) : lockRow(c) : stepOf(r) === 'alone' ? '' : stepOf(r) === 'lock' ? lockAns(b, r, c.d) : teamAns(b, p, r, c.d));
   const want = act && K.power === 'want' && q.want ? `<p class="tip">Cần tìm: <b>${esc(q.want)}</b></p>` : '', tip = (law ? hintLine(c) : '') + want + (!show && K.gap && hinted(b) ? `<p class="tip">${A.pic('bonus/hint')}Bắt đầu bằng <b>${esc(q.a[0])}</b>, dài ${q.a.length} ký tự</p>` : '');
-  return `<div class="sheet ${show || fast ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper ${art ? 'withpic' : ''}"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>${q.all ? 'Cả bài' : secsOf(p, q).map((k, i) => i ? k.replace(/^\d/, '') : secName(k)).join(', ')}<small>${qname(q)}${q.limit || kind === 'sentence' ? ', ' + (q.limit || p.limit) : ''}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${reading(p, q, show, act)}</div>${art ? diagram(b, p, q, art, show) : ''}<div class="qs">${ask}${tip}</div></div>${show ? law ? marks2(c) : c.grp ? teamRoll(c) : roll(c) : fast ? law ? entry2(c) : quickAns(c) : ''}</div>`;
+  return `<div class="sheet ${show || fast ? 'show' : ''} ${f.cast ? 'cast' : ''}">${f.cast ? `<div class="caster">${A.has('predator/' + p.predator) ? A.diver(p.predator) : A.weapon(p.predator)}</div>` : ''}<div class="paper ${art ? 'withpic' : ''}"${A.has('scene/page') ? ` style="border-image:url(${A.url('scene/page')}) 72 fill/36px stretch"` : ''}><div class="shead"><h3>${q.all ? show && q.a !== 'NOT GIVEN' && !p.groups?.[q.g]?.info && proofSec(p, q) ? `Dẫn chứng ở ${secName(proofSec(p, q)).replace(/^./, c => c.toLowerCase())}` : 'Cả bài' : secsOf(p, q).map((k, i) => i ? k.replace(/^\d/, '') : secName(k)).join(', ')}<small>${qname(q)}${q.limit || kind === 'sentence' ? ', ' + (q.limit || p.limit) : ''}</small></h3>${pow ? `<span class="used">${A.weapon(p.predator)}${grp ? b.teams[r.power[0]].name + ' dùng chiêu' : W.weapons[p.predator].name}</span>` : ''}<span class="zoom">${btn('zoom:-3', 'A−')}${btn('zoom:3', 'A+')}</span>${show ? '' : '<button class="dial" data-a="pp" aria-label="Chạy hoặc tạm dừng giờ"><s></s><span class="clock"></span></button>'}</div><div class="psg">${reading(p, q, show, act)}</div>${art ? diagram(b, p, q, art, show) : ''}<div class="qs">${ask}${tip}${show ? lackOf(q) : ''}</div></div>${show ? law ? marks2(c) : c.grp ? teamRoll(c) : roll(c) : fast ? law ? entry2(c) : quickAns(c) : ''}</div>`;
 }
 /* whoever was wrong is struck back without a button, once the right ones have landed their blow. It waits while the teacher is explaining */
 let struck = 0, counterT;
@@ -291,18 +295,19 @@ function takedown(list) {
 D.untake = () => { const e = $('.take'); if (e) e.remove(); };
 
 /* after a fight between or with teams, the team with the most damage is celebrated first. In versus the teams that beat their boss come first, then damage, then the hearts left, as in the result */
-const topTeams = ({ d, vs }) => { if (vs && d.best.length) return d.best; const top = Math.max(...d.T.map(t => t.score)); return top > 0 ? d.T.map((_, k) => k).filter(k => d.T[k].score === top) : []; };
+/* together: every team with the most right answers. Damage never decides who learned best */
+const topTeams = ({ b, d, vs }) => { if (vs && d.best.length) return d.best; if (b.law === 2 && !vs) { const rate = t => t.n ? t.c / t.n : 0, top = Math.max(...d.T.map(rate)); return top > 0 ? d.T.map((_, k) => k).filter(k => rate(d.T[k]) === top) : []; } const top = Math.max(...d.T.map(t => t.score)); return top > 0 ? d.T.map((_, k) => k).filter(k => d.T[k].score === top) : []; };
 const ending = () => { const c = cur(); return c.grp && c.d.over && (c.b.law !== 2 || c.d.win && c.b.kind !== 'guardian') && topTeams(c).length ? 'cheer' : 'result'; };
 function cheer() {
-  const c = cur(), { b, d } = c, ks = topTeams(c), n = ks.length, most = d.T.every(t => t.score <= d.T[ks[0]].score), body = (s, w, h = heroOf(s)) => A.liveHero(h, w, rankOf(xpOf(s)), 'cheer');
+  const c = cur(), { b, d } = c, coop = b.law === 2 && b.mode === 'team', ks = topTeams(c), n = ks.length, most = d.T.every(t => t.score <= d.T[ks[0]].score), body = (s, w, h = heroOf(s)) => A.liveHero(h, w, rankOf(xpOf(s)), 'cheer');
   const team = k => {
     const t = b.teams[k], [cap, ...mates] = Object.values(t.ids).flat().map(st).filter(Boolean), half = Math.ceil(mates.length / 2), w = mates.length > 8 ? 66 : 84;
-    const words = `<h1>${t.name}</h1><p class="cdmg"><b data-to="${d.T[k].score}">${d.T[k].score}</b> sát thương</p>`, tag = s => `<b>${esc(short(s.name))}</b>${partTag(s)}`;
+    const words = `<h1>${t.name}</h1><p class="cdmg">${coop ? `<b data-to="${d.T[k].c}">${d.T[k].c}</b>/${d.T[k].n} câu đúng` : `<b data-to="${d.T[k].score}">${d.T[k].score}</b> sát thương`}</p>`, tag = s => `<b>${esc(short(s.name))}</b>${partTag(s)}`;
     if (n > 1) return `<div class="champ">${words}${cap ? body(cap, [0, 0, 180, 150, 120, 104][n], capHero(b, k)) : ''}<div class="mates">${cap ? `<div class="lead">${tag(cap)}<small>Đội trưởng</small></div>` : ''}${mates.map(s => `<div>${tag(s)}</div>`).join('')}</div></div>`;
     const side = a => `<div class="flank">${a.map(s => `<div>${body(s, w)}${tag(s)}</div>`).join('')}</div>`;
     return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210, capHero(b, k))}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
   };
-  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${n > 1 ? most ? `${n} đội cùng gây nhiều sát thương nhất` : `${n} đội cùng thắng` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
+  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${coop ? `Cả lớp đúng ${Math.round(d.c / d.n * 100)}%, ${d.c}/${d.n} lượt<small>${n === b.teams.length ? 'Mọi đội đúng như nhau' : n > 1 ? `${n} đội đúng nhiều nhất` : 'Đội đúng nhiều nhất'}</small>` : n > 1 ? most ? `${n} đội cùng gây nhiều sát thương nhất` : `${n} đội cùng thắng` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
 }
 /* the damage counts up once, unless the computer asks for less motion */
 after.cheer = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('.cdmg b').forEach(e => { const to = +e.dataset.to, t0 = performance.now(); const f = t => { if (!e.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - 400) / 1300)); e.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); };
@@ -331,11 +336,14 @@ function result() {
 }
 /* ---------- overlays ---------- */
 /* no sentence proves a NOT GIVEN; the one shown is only the nearest */
-const evName = q => q.a === 'NOT GIVEN' ? 'Câu gần nhất trong bài' : 'Câu dẫn chứng';
+const evName = q => q.a === 'NOT GIVEN' ? 'Bối cảnh' : 'Câu dẫn chứng';
 function layers(b, p, q) {
   const pair = a => a.map(x => `<div class="pair"><i>${esc(x[0])}</i><span>trong bài là</span><i>${esc(x[1])}</i></div>`).join(''), L = [];
   if (q.kind) L.push(['Loại từ cần điền', esc(q.kind)]); if (q.want) L.push(['Cần tìm', esc(q.want)]);
-  if (q.ev) L.push([evName(q), esc(q.ev)]); if (q.why) L.push(['So từng ý', esc(q.why)]); if (q.sum) L.push(['Ý chính của đoạn', esc(q.sum)]);
+  /* before the answer is open nothing here may tell where the proof is, or that there is none */
+  if (!['mark', 'hit'].includes(b.phase) && !b.rec[b.i].done) return L;
+  const ng = q.a === 'NOT GIVEN'; if (ng && q.known) L.push(['Bài đã cho biết', esc(q.known)]); if (ng && q.lack) L.push(['Còn thiếu', esc(q.lack)]);
+  if (q.ev) L.push([evName(q), esc(q.ev)]); const z = RD.trick(q, SPELL.tricks); if (z) L.push(['Thử thách', z.text]); if (q.why) L.push(['So từng ý', esc(q.why)]); if (q.sum) L.push(['Ý chính của đoạn', esc(q.sum)]);
   const o = RD.options(p, q); if (q.para.length) L.push(['Paraphrase', pair(q.para)]); if (q.traps.length) L.push(['Bẫy', q.traps.map(t => `<p><b>${esc(t[0])}</b>: ${esc(t[1])}</p>`).join('')]); L.push(['Đáp án', KD(p, q).gap ? esc(q.a) : rightKeys(q).map(k => `<p>${esc(o[k] === k ? k : `${k}. ${o[k]}`)}</p>`).join('')]);
   return L;
 }
@@ -348,7 +356,7 @@ Object.assign(V, { battle: () => fight(), cheer: () => cheer(), result: () => re
 
 /* pop-ups */
 Object.assign(O, {
-  explain() { const { b, p, q } = cur(), L = layers(b, p, q); return `<h2>${/^\d/.test(q.no) ? 'Câu ' + q.no : 'Câu thêm'}${q.sec ? ', ' + secsOf(p, q).map((k, i) => i ? k : secName(k).replace('Đ', 'đ')).join(', ') : ''}</h2>${L.slice(0, ov.n).map((l, i) => `<div class="lay" style="${i < ov.n - 1 ? 'animation:none' : ''}"><b>${l[0]}</b><div>${l[1]}</div></div>`).join('')}<div class="row">${btn('close', 'Quay lại trận')}${ov.n < L.length ? btn('layer', 'Mở ' + L[ov.n][0].toLowerCase(), 'go') : ''}</div>`; },
+  explain() { const { b, p, q } = cur(), L = layers(b, p, q); return `<h2>${/^\d/.test(q.no) ? 'Câu ' + q.no : 'Câu thêm'}${q.all ? ', cả bài' : q.sec ? ', ' + secsOf(p, q).map((k, i) => i ? k : secName(k).replace('Đ', 'đ')).join(', ') : ''}</h2>${L.slice(0, ov.n).map((l, i) => `<div class="lay" style="${i < ov.n - 1 ? 'animation:none' : ''}"><b>${l[0]}</b><div>${l[1]}</div></div>`).join('')}<div class="row">${btn('close', 'Quay lại trận')}${ov.n < L.length ? btn('layer', 'Mở ' + L[ov.n][0].toLowerCase(), 'go') : ''}</div>`; },
   revive() {
     const { b, d, grp } = cur(), m = grp ? d.T[ov.k].most : ov.k && ov.k !== 'all' ? d.st[ov.k].max : d.maxHearts, n = [1, Math.ceil(m / 2), m];
     if (ov.k === null) return `<h2>Hồi sinh em nào?</h2><div class="whos">${d.out.map(id => btn('revive:' + id, `${heroImg(st(id), 70)}<span>${esc(short(st(id).name))}</span>`)).join('')}</div><div class="row">${btn('close', 'Để sau')}${d.out.length > 1 ? btn('revive:all', 'Cả nhóm', 'go') : ''}</div>`;

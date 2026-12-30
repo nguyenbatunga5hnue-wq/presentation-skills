@@ -84,14 +84,28 @@
   /* what is wrong with a question; hard: it is not played until it is corrected */
   function faults(g, q, secs) {
     const K = KINDS[g.t], out = [], add = (t, hard) => out.push({ t, hard: !!hard }), here = list(q.sec).flatMap(k => secs[k] || []), all = Object.values(secs).flat(), keys = Object.keys(optsOf(g, q, secs));
-    if (g.t !== 'headings' && !str(q.q)) add('Chưa có câu hỏi', true); if (!here.length) add('Chưa chọn đoạn', q.a !== 'NOT GIVEN');
+    if (g.t !== 'headings' && !str(q.q)) add('Chưa có câu hỏi', true); const told = g.t === 'tfng' && q.a === 'NOT GIVEN' && str(q.known) && str(q.lack); /* what the passage says and what it leaves out is the whole proof of a NOT GIVEN: no paragraph and no quote are asked for */
+    if (!here.length && !told) add('Chưa chọn đoạn', q.a !== 'NOT GIVEN');
     if (!str(q.a)) add('Chưa có đáp án', true);
     else if (K.gap) { if (!all.some(p => locate(p, q.a, true))) add('Đáp án không có trong bài', true); const n = need(g.limit); if (n && words(q.a) > n + (/number/i.test(g.limit) ? 1 : 0)) add('Đáp án dài hơn giới hạn từ'); }
     else { const a = String(q.a).split(','); if (a.some(k => !keys.includes(k))) add('Đáp án không nằm trong các lựa chọn', true); if (K.many ? a.length < 2 : a.length > 1) add(K.many ? 'Cần ít nhất hai đáp án' : 'Chỉ được một đáp án', true); if (keys.length <= a.length) add('Cần thêm lựa chọn', true); if (Object.values(optsOf(g, q, secs)).some(x => !str(x))) add('Có lựa chọn còn trống', true); }
-    if (q.et === 'missing' && g.t === 'tfng' && !str(q.lack)) add('Chưa ghi dữ kiện nào còn thiếu'); if (q.et === 'synthesis' && !str(q.why) && !str(q.sum)) add('Chưa ghi ý chính hoặc cách các ý nối nhau'); if (list(q.hl).some(x => str(x) && here.reduce((n, p) => n + (flat(p).t.split(flat(x).t).length - 1), 0) > 1)) add('Câu dẫn chứng xuất hiện nhiều lần trong đoạn');
-    const hl = list(q.hl).filter(x => str(x)); if (!hl.length || hl.some(x => !here.some(p => locate(p, x)))) add(unproved(g, q) ? 'Chưa có câu trong bài để đối chiếu' : 'Câu dẫn chứng không có trong đoạn', !unproved(g, q));
+    if (g.t === 'tfng' && (q.et === 'missing' || q.a === 'NOT GIVEN' && str(q.known)) && !str(q.lack)) add('Chưa ghi dữ kiện nào còn thiếu'); if (q.et === 'synthesis' && !str(q.why) && !str(q.sum)) add('Chưa ghi ý chính hoặc cách các ý nối nhau'); if (list(q.hl).some(x => str(x) && here.reduce((n, p) => n + (flat(p).t.split(flat(x).t).length - 1), 0) > 1)) add('Câu dẫn chứng xuất hiện nhiều lần trong đoạn');
+    const hl = list(q.hl).filter(x => str(x)); if (told && !hl.length) return out; if (!hl.length || hl.some(x => !(here.length ? here : all).some(p => locate(p, x)))) add(unproved(g, q) ? 'Chưa có câu trong bài để đối chiếu' : 'Câu dẫn chứng không có trong đoạn', !unproved(g, q));
     else if (K.gap && str(q.a) && !hl.some(x => locate(x, q.a, true)) && !here.some(p => hl.some(x => { const y = locate(p, x); return y && locate(around([p], y), q.a, true); }))) add('Câu dẫn chứng không chứa đáp án');
     return out;
+  }
+  /* the class finds the place itself: every question over the whole reading, except where the paragraph is the question. It depends on the group, never on the answer */
+  const selfFind = p => ({ ...p, questions: p.questions.map(q => kindOf(p, q) === 'headings' ? q : { ...q, all: true }) });
+  /* the paragraphs a question is asked over; a pack of several readings (1A, 2A) never mixes them */
+  const scope = (p, q) => { const own = list(q.sec), keys = Object.keys(p.passage); if (!q.all) return own; const n = own.length && /^\d/.test(own[0]) && own.every(k => k[0] === own[0][0]) ? own[0][0] : ''; return n ? keys.filter(k => k[0] === n) : keys; };
+  /* the task of the boss for one question. Nothing is drawn by chance and nothing comes from another kind of question: the skill must have been set by the teacher for exactly this wording (mark), and the data the task speaks of must be there */
+  const TYPE = q => q.t === 'tfng' ? q.yn ? 'YNNG' : 'TFNG' : { mcq: 'MC1', multi: 'MCM' }[q.t] || q.t;
+  const mark = q => { let h = 5381; for (const c of [str(q.q), q.a, ...list(q.hl), str(q.known), str(q.lack), JSON.stringify(q.o || '')].join('|')) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const numbers = s => (String(s || '').toLowerCase().match(/\d[\d.,]*|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)\b/g) || []);
+  function trick(q, tricks) {
+    if (!q || !q.skill || !q.sure) return null; const a = numbers(q.q), b = numbers(list(q.hl).join(' ')), keys = Object.keys(q.o || {}), right = String(q.a).split(',');
+    const has = { why: str(q.why), known: str(q.known), lack: str(q.lack), twoCounts: a.length && b.length && !a.some(x => b.includes(x)), voices: /\b(?:says?|said|argues?|argued|claims?|claimed|believes?|believed|according to|suggests?|suggested|thinks?|thought)\b/i.test(list(q.hl).join(' ')), options: keys.length > 1, distractor: list(q.traps).some(t => keys.includes(String(t[0]).trim()) && !right.includes(String(t[0]).trim())) };
+    return (tricks || []).find(z => z.type === TYPE(q) && z.skill === q.skill && z.needs.every(k => has[k])) || null;
   }
   const playable = (g, q, secs) => !faults(g, q, secs).some(f => f.hard);
   const goodQuest = q => q && str(q.q) && Array.isArray(q.o) && q.o.length > 1 && q.o.every(x => str(x)) && q.o[q.a] !== undefined;
@@ -102,19 +116,20 @@
   function build(raw, secs, { title = '', quests = [], tent } = {}) {
     const questions = [], groups = [];
     raw.groups.forEach((g, gi) => {
-      const K = KINDS[g.t], first = questions.length, no = {};
+      /* the paragraphs on screen are the same decision for the whole group: one question over the whole text among others over one paragraph would give the answer away */
+      const K = KINDS[g.t], first = questions.length, no = {}, yn = !!g.yn || g.questions.some(q => /^(YES|NO)$/.test(q.a)), open = g.t !== 'headings' && g.questions.some(q => playable(g, q, secs) && !list(q.sec).some(k => secs[k]));
       g.questions.forEach((q, i) => {
         if (!playable(g, q, secs)) { no[i + 1] = str(q.a); return; }
         const some = list(q.sec).filter(k => secs[k]), ks = some.length ? some : Object.keys(secs), here = ks.flatMap(k => secs[k]), quoted = list(q.hl).map(x => here.map(p => locate(p, x)).find(Boolean)).filter(Boolean), hl = quoted.length || q.a !== 'NOT GIVEN' ? quoted : [closest(here, q.q)].filter(Boolean), keys = Object.keys(optsOf(g, q, secs)), right = String(q.a).split(',');
         no[i + 1] = '{' + questions.length + '}';
-        questions.push({ ...q, t: g.t, g: gi, no: str(q.no) || String(questions.length + 1), sec: ks, hl, all: !!g.info || !some.length, limit: K.gap ? g.limit || 'ONE WORD ONLY' : K.many ? `Chọn ${right.length} đáp án` : '', room: q.room || K.room,
+        questions.push({ ...q, t: g.t, g: gi, no: str(q.no) || String(questions.length + 1), sec: ks, hl, sure: !!q.skillMark && q.skillMark === mark(q), yn: g.t === 'tfng' && yn, all: !!g.info || open, limit: K.gap ? g.limit || 'ONE WORD ONLY' : K.many ? `Chọn ${right.length} đáp án` : '', room: q.room || K.room,
           para: (q.para || []).filter(x => x && x[0] && x[1]), traps: (q.traps || []).filter(x => x && x[0] && x[1]), ev: q.ev || hl.map((x, k) => `“${x}”`).join(' '),
           spots: list(q.spots).flatMap(x => here.map(p => locate(p, x))).filter(Boolean), cut: list(q.cut).filter(k => keys.includes(k) && !right.includes(k)) });
       });
       let board = g.board && K.board ? cells(g.board, s => String(s).replace(/\{(\d+)\}/g, (_, n) => no[n] ?? '')) : null;
       /* every gap must stand somewhere on the board */
       if (board) for (let i = first; i < questions.length; i++) if (!JSON.stringify(board.rows).includes('{' + i + '}')) { const line = questions[i].q.includes('______') ? questions[i].q.replace('______', '{' + i + '}') : questions[i].q + ' {' + i + '}', w = Array.isArray(board.rows[0]) ? board.rows[0].length : 0; board.rows.push(w ? [line, ...Array(w - 1).fill('')] : line); }
-      groups.push({ t: g.t, options: g.options || null, info: !!g.info, yn: !!g.yn, board });
+      groups.push({ t: g.t, options: g.options || null, info: !!g.info, yn: g.t === 'tfng' && yn, board });
     });
     const focus = {}; Object.keys(secs).forEach(k => { const own = list((raw.focus || {})[k]).map(x => secs[k].map(p => locate(p, x)).find(Boolean)).filter(Boolean); focus[k] = own.length ? own : [...new Set(questions.filter(q => q.sec.includes(k)).flatMap(q => q.hl))].filter(x => secs[k].some(p => p.includes(x))); if (!focus[k].length && questions.some(q => q.t === 'headings' && q.sec.includes(k))) focus[k] = sentences(secs[k][0]).slice(0, 1); });
     const mine = (raw.quests || []).filter(goodQuest);
@@ -293,6 +308,6 @@ Reply with only one JSON object: {"title":"...","secs":{"A":["paragraph"],"B":["
   /* taking a question out keeps the board in step: its gap is filled in, the later ones move up */
   function drop(g, i) { const n = i + 1, a = str(g.questions[i].a); g.questions.splice(i, 1); if (g.board) g.board = cells(g.board, s => String(s).replace(/\{(\d+)\}/g, (_, k) => +k === n ? a : +k > n ? `{${k - 1}}` : `{${k}}`)); }
 
-  const api = { fits, grade, limitOf, KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, hasQuestions, byKind, askPlan, takePlan, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
+  const api = { trick, mark, selfFind, scope, fits, grade, limitOf, KINDS, kindsOf, LEVELS, inLevel, ROMAN, words, locate, find, sentences, around, spans, split, size, optsOf, options, kindOf, faults, playable, goodQuest, boardHas, build, share, askQuestions, askQuests, plainMd, passages, hasQuestions, byKind, askPlan, takePlan, askText, askKeep, askPassage, takeText, take, takeQuests, parse, blank, drop };
   if (typeof module !== 'undefined') module.exports = api; root.READ = api;
 })(typeof window === 'undefined' ? globalThis : window);

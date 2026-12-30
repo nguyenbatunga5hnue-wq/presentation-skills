@@ -15,7 +15,7 @@ function dutiesFor(ids) {
 function dutyNow(b, k, i = b.i) { const d = SAVE.copy((b.who[k] || {}).duty || {}), z = (b.plan || []).find(x => x.i === i && x.k === k), swap = z && SPELL.spells[z.s].swap; if (swap) Object.keys(d).forEach(id => { d[id] = d[id].map(p => swap[p] || p); }); if (swap && !swap.sup && swap.fight === 'sup') { const f = Object.keys(b.who[k].duty).find(id => b.who[k].duty[id].includes('fight')), s = Object.keys(b.who[k].duty).find(id => b.who[k].duty[id].includes('sup')); if (f && s && f !== s) { d[s] = [...b.who[k].duty[s], 'fight']; d[f] = b.who[k].duty[f].filter(p => p !== 'fight'); } } return d; }
 const holderOf = (b, k, part, i) => { const d = i === null ? b.who[k].duty : dutyNow(b, k, i), id = Object.keys(d).find(x => d[x].includes(part)); return id && st(id) ? st(id) : null; };
 const partWords = l => l.map(p => SPELL.roles[p][0]).join(', '), spellNow = b => (b.plan || []).find(x => x.i === b.i);
-const canSpell = p => (s, i) => { const need = SPELL.spells[s].need, q = p.questions[i]; return !need || need === 'trap' && q.traps.length > 0 || need === 'options' && !KD(p, q).gap || need === 'wrongwhy' && !!q.wrongwhy; };
+const canSpell = p => (s, i) => { const need = SPELL.spells[s].need, q = p.questions[i]; return !need || need === 'trap' && q.traps.length > 0 || need === 'options' && !!KD(p, q).own && q.traps.length > 0 || need === 'wrongwhy' && !!q.wrongwhy; };
 /* ---------- the tools: a hint, never the answer. '' means this question has none ---------- */
 function hintOf(b, p, q, item) {
   const one = [].concat(q.hl)[0], secs = secsOf(p, q), sec = secs.find(k => p.passage[k].some(t => t.includes(one))) || secs[0], pair = (q.para || []).find(x => ![q.a, ...(q.also || [])].some(a => plain(x[1]).includes(plain(a)) && KD(p, q).gap));
@@ -26,6 +26,7 @@ function hintOf(b, p, q, item) {
 /* ---------- starting ---------- */
 const kindName = { guardian: 'Thủ vệ', boss: 'Boss', region: 'Chúa vùng', final: 'Boss cuối' };
 function begin2({ id, kind, mode, pack, key }) {
+  if (S.scope === 'self') pack = RD.selfFind(pack);
   const teams = teamsNow(), n = teams.length; if (n < 1 || !teams.some(t => t.all.length)) return toast('Cần ít nhất một em có mặt.'); if (n < 2 && mode === 'versus') return toast('Thi đua cần ít nhất hai đội có người.');
   const ses = session(), p = pack, w = weaponOf(id), t = tune(), cfg = { cap: Math.min(25, t.cap), dodge: Math.min(t.cap, CFG.combat.suggestedDodgePercent[kind]), spins: CFG.combat.maxBonusPerTeamPerQuestion, secs: t.secs, think: CFG.clock.thinkWithinTotalSeconds, xp: CFG.xp[kind], ver: CFG.version };
   const items = Object.fromEntries(teams.map((t, k) => [k, kind === 'guardian' ? [] : [...((prep && prep.items || {})[t.k] || ['lens', 'compass'])]]));
@@ -63,7 +64,7 @@ function acts2(c, f) {
   if (b.phase === 'ask') { const l = missingT(b, r); return btn('shut', 'Cất phiếu') + (r.step === 'lock' ? btn('fixans', 'Cho sửa lại') + btn('reveal', 'Mở đáp án', 'go') : (S.show === 'two' ? '' : btn('lkall', 'Tất cả đã chốt')) + btn('lock', l.length ? `Còn ${l.length} đội` : 'Khoá, mời giải thích', 'go')); }
   if (b.phase === 'mark') return btn('back', 'Che đáp án') + btn('praise', 'Thưởng cá nhân', 'gold') + btn('strike', b.kind === 'guardian' ? 'Tính câu này' : 'Tung đòn', 'go');
   const pend = d.pending, fix = btn('fix', 'Sửa kết quả'); if (pend) return fix; const blow = !d.left && !b.fin && (b.mode === 'versus' ? d.T.some(t => t.win && t.hp > 0) : d.win && d.hp > 0);
-  return fix + btn('praise', 'Thưởng cá nhân', 'gold') + (d.left ? btn('next', 'Câu tiếp', 'go') : blow ? btn('final', b.kind === 'guardian' ? 'Thủ vệ nhường đường' : 'Đòn kết thúc', 'go') : (!d.win && b.kind !== 'guardian' && d.n ? btn('passby', 'Cho qua') : '') + btn('finish', 'Xem kết quả', 'go'));
+  return fix + btn('praise', 'Thưởng cá nhân', 'gold') + (d.left ? btn('next', 'Tiếp tục trận', 'go') : blow ? btn('final', b.kind === 'guardian' ? 'Thủ vệ nhường đường' : 'Đòn kết thúc', 'go') : (!d.win && b.kind !== 'guardian' && d.n ? btn('passby', 'Cho qua') : '') + btn('finish', 'Xem kết quả', 'go'));
 }
 function news2({ b, r, d, vs }) {
   if (showing || fx && fx.seq) return ''; if (r.skip) return 'Câu này được bỏ qua, không tính cho đội nào.'; if (b.phase === 'boss') return d.waiting ? 'Boss đang chờ đòn kết thúc. Làm nốt các câu còn lại.' : d.alldown ? 'Mọi đội đang chờ hồi sinh. Bài làm vẫn được tính.' : '';
@@ -143,8 +144,8 @@ more() { const { b, r } = cur(), k = ov.k, m = howOf(r, k); return `<h2>${esc(b.
 function result2() {
   const { b, p, d, vs } = cur(), guard = b.kind === 'guardian', done = !!d.over && d.over !== 'none', win = d.win && done, champs = vs ? d.best : [], tied = champs.length > 1;
   const title = d.over === 'none' ? 'Chưa có câu nào được tính' : !done ? 'Dừng giữa trận' : guard ? win ? 'Qua thủ vệ!' : 'Chưa qua thủ vệ' : vs ? win ? tied ? 'Đồng hạng nhất!' : `${b.teams[champs[0]].name} thắng!` : 'Chưa đội nào hạ được boss' : win ? b.pass ? 'Thầy cô cho qua' : 'Hạ được boss!' : 'Boss vẫn đứng vững';
-  const order = b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? y.win - x.win : 0) || y.score - x.score || y.hearts - x.hearts), same = (x, y) => x && y && (!vs || x.win === y.win) && x.score === y.score && x.hearts === y.hearts; let place = 0;
-  const say = d.n ? `Cả lớp đúng <b>${d.c}/${d.n}</b> lượt${d.byBonus && !vs ? `, thắng nhờ thêm ${d.B} điểm bonus chiến đấu` : ''}.` : '';
+  const rate = t => t.n ? t.c / t.n : 0, order = b.teams.map((t, k) => ({ t, k, ...d.T[k] })).sort((x, y) => (vs ? y.win - x.win : 0) || (vs ? 0 : rate(y) - rate(x)) || (vs ? y.score - x.score || y.hearts - x.hearts : 0)), same = (x, y) => x && y && (vs ? x.win === y.win && x.score === y.score && x.hearts === y.hearts : rate(x) === rate(y)); let place = 0;
+  const say = d.n ? `Cả lớp đúng <b>${Math.round(d.c / d.n * 100)}%</b>, ${d.c}/${d.n} lượt${d.byBonus && !vs ? `, thắng nhờ thêm ${d.B} điểm bonus chiến đấu` : ''}.` : '';
   const xp = b.saved && Object.keys(b.xp || {}).length ? `<p>Mỗi em +${b.cfg.xp} XP</p>` : '';
   return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${win ? `<div class="podium">${A.liveHero(capHero(b, vs ? champs[0] : 0), 170, rankOf(xpOf(captain(b.teams[vs ? champs[0] : 0]) || S.cls.st[0])), 'cheer')}</div>` : guard ? `<div class="mbig">${guardLive(b.boss, 260)}</div>` : A.boss(b.boss, 220)}
     <p>${say}</p>${done && !win && d.need && !vs ? `<p>Còn thiếu ${d.need} lượt đúng.</p>` : ''}${xp}

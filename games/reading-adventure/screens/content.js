@@ -3,9 +3,11 @@
 const LVK = { 4: 'easy', 5: 'medium', 7: 'hard' }, STV = { draft: 'Bản nháp', reviewed: 'Đã duyệt', published: 'Đã xuất bản' };
 const SK = id => CURR.skills[CURR.skillOf(id)], skKey = (sk, lv = S.level) => `${CURR.skillOf(sk)}@${lv}`, gateKeys = (id, lv = S.level) => [`gate@${lv}~${id}`, `gate2@${lv}~${id}`];
 const rawBody = key => { const [a, b] = key.split('@'); if (a === 'gate' || a === 'gate2') { const [lv, id] = b.split('~'); return ((a === 'gate' ? window.GATES : window.CHECKS)[lv] || {})[id]; } return (window.LESSONS[b] || {})[a]; };
-const contentOf = key => { const r = S.review[key] || {}, base = rawBody(key); return base || r.body ? { key, st: r.st || 'draft', rev: r.rev || 1, by: r.by, at: r.at, old: r.old || [], body: r.body || base } : null; };
+/* a built-in text that was changed after the teacher approved it is a draft again. EDITED: texts changed before the mark was kept with the approval */
+const EDITED = ['M21@4', 'M21@5'], sigOf = x => { let h = 7; for (const c of JSON.stringify(x || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); }, stale = (r, key, base) => !!r.st && r.st !== 'draft' && !r.body && (r.sig ? r.sig !== sigOf(base) : EDITED.includes(key));
+const contentOf = key => { const r = S.review[key] || {}, base = rawBody(key); return base || r.body ? { key, st: stale(r, key, base) ? 'draft' : r.st || 'draft', rev: r.rev || 1, by: r.by, at: r.at, old: r.old || [], body: r.body || base } : null; };
 const mayPlay = key => { const c = contentOf(key); return !!c && (S.sand || c.st === 'published'); };
-const mark = (key, st, more = {}) => { const c = contentOf(key); S.review = { ...S.review, [key]: { ...(S.review[key] || {}), rev: c.rev, st, by: 'Giáo viên', at: Date.now(), ...more } }; };
+const mark = (key, st, more = {}) => { const c = contentOf(key); S.review = { ...S.review, [key]: { ...(S.review[key] || {}), rev: c.rev, st, sig: sigOf(rawBody(key)), by: 'Giáo viên', at: Date.now(), ...more } }; };
 /* a changed text is a new version and a draft again; the version before stays to be looked at */
 const revise = (key, body) => { const c = contentOf(key); mark(key, 'draft', { rev: c.rev + 1, body, old: [{ rev: c.rev, body: c.body, by: c.by, at: c.at, st: c.st }, ...c.old].slice(0, 4) }); };
 const allKeys = () => [4, 5, 7].flatMap(lv => [...Object.keys(CURR.skills).map(s => skKey(s, lv)), ...W.bosses.filter(b => RD.inLevel(b.id, lv)).flatMap(b => gateKeys(b.id, lv))]).filter(rawBody);

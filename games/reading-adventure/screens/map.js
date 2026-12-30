@@ -86,7 +86,7 @@ function paintCam(quick) {
   cam.x = keep(cam.x, VIEW.x, 0, 1280, LD.w); cam.y = keep(cam.y, VIEW.y, 60, 660, LD.h); const w = m.querySelector('.world'), l = VIEW.x - cam.x * z, t = VIEW.y - cam.y * z;
   w.classList.toggle('quick', !!quick); w.style.transform = `translate(${l}px,${t}px) scale(${z})`; w.style.setProperty('--iz', Math.min(3, 1 / z)); m.classList.toggle('far', z < .6);
   const sky = m.querySelector('.msky'); if (sky) sky.style.transform = `translate(${-cam.x / LD.w * 90}px,${-cam.y / LD.h * 60}px)`;
-  const r = $('.mini i'); if (r) { const k = 168 / LD.w, a = Math.max(0, -l / z), b = Math.max(0, -t / z), c = Math.min(LD.w, (1280 - l) / z), d = Math.min(LD.h, (720 - t) / z); r.style.cssText = `left:${a * k}px;top:${b * k}px;width:${(c - a) * k}px;height:${(d - b) * k}px`; }
+  const r = $('.mmap i'); if (r) { const k = 168 / LD.w, a = Math.max(0, -l / z), b = Math.max(0, -t / z), c = Math.min(LD.w, (1280 - l) / z), d = Math.min(LD.h, (720 - t) / z); r.style.cssText = `left:${a * k}px;top:${b * k}px;width:${(c - a) * k}px;height:${(d - b) * k}px`; }
   const open = !!(cam.b || cam.m || cam.q) && !walking; m.classList.toggle('close', open); m.querySelectorAll('.node,.rdot').forEach(e => e.classList.toggle('sel', !!cam.b && e.dataset.a === 'node:' + cam.b || !!cam.m && e.dataset.a === 'todot:' + cam.m.join(':')));
   const c = $('#mcard'), key = open && JSON.stringify([cam.b, cam.m, cam.q]); c.className = `panel ${open ? 'on' : ''} ${cam.side || 'r'}`; if (open && c.dataset.k !== key) { c.innerHTML = card(S.arg && st(S.arg)); c.dataset.k = key; ANIM.mount(c); } if (!open) c.dataset.k = '';
 }
@@ -108,7 +108,7 @@ Object.assign(V, {
       <button class="node hallnode" style="${at4(LD.hall[0], LD.hall[1] + 74)}" data-a="go:hall"><b>Sảnh luyện tập</b></button><div class="token" style="${at4(...at)}">${who ? heroImg(who, 62) : guide(62)}</div>`;
     return `<div class="map">${A.has('map/sky') ? A.pic('map/sky', 'msky') : ''}<div class="world ${who ? 'one' : ''}" style="width:${LD.w}px;height:${LD.h}px">${world}</div><div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) + (S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '') })}<div id="mcard"></div>
-      <div class="mtool ${who ? 'up' : ''}"><div class="mini" data-a="mini" role="img" aria-label="Bản đồ nhỏ">${WALK.map(b => { const p = spotOf(b.id), k = 168 / LD.w; return `<u class="${stateOf(b, who)} ${isLord(b) ? 'big' : ''}" style="left:${p[0] * k}px;top:${p[1] * k}px"></u>`; }).join('')}<i></i></div><div class="mz">${btn('mzoom:-1', '−', '', 'aria-label="Thu nhỏ"')}${btn('mzoom:1', '+', '', 'aria-label="Phóng to"')}${btn('mhome', 'Về lớp')}</div></div>
+      <div class="mtool ${who ? 'up' : ''}"><div class="mmap" role="img" aria-label="Bản đồ nhỏ">${WALK.map(b => { const p = spotOf(b.id), k = 168 / LD.w; return `<u class="${stateOf(b, who)} ${isLord(b) ? 'big' : ''}" style="left:${p[0] * k}px;top:${p[1] * k}px"></u>`; }).join('')}<i></i></div><div class="mz">${btn('mzoom:-1', '−', '', 'aria-label="Thu nhỏ"')}${btn('mzoom:1', '+', '', 'aria-label="Phóng to"')}${btn('mhome', 'Về lớp')}</div></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
         : `${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
   }
@@ -130,7 +130,6 @@ Object.assign(D, {
   wide() { const was = cam.b || cam.m || cam.q; Object.assign(cam, { b: null, m: null, q: null }); if (!was) { cam.z = ZMIN; } paintCam(); },
   mzoom(d) { if (walking) return; cam.z *= +d > 0 ? 1.35 : 1 / 1.35; paintCam(); },
   mhome() { if (walking) return; Object.assign(cam, { b: null, m: null, q: null }); lookAt(homeStage(S.arg && st(S.arg))); paintCam(); },
-  mini() { },
   unlock(id) { S.open[id] = true; save(); draw(); },
   relock(id) { S.open[id] = false; save(); draw(); },
   /* the hero walks to the first monster of the road, then the road opens */
@@ -149,8 +148,8 @@ Object.assign(D, {
   const spanOf = () => { const [a, b] = [...on.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   /* zoom so that the point under the finger or the pointer stays where it is */
   const zoomAt = (f, cx, cy) => { const s = $('#stage').getBoundingClientRect(), x = (cx - s.left) / k() - VIEW.x, y = (cy - s.top) / k() - VIEW.y, z = Math.max(ZMIN, Math.min(ZMAX, cam.z * f)); cam.x += x / cam.z - x / z; cam.y += y / cam.z - y / z; cam.z = z; paintCam(true); };
-  const mini = e => { const r = $('.mini').getBoundingClientRect(); cam.z = Math.max(cam.z, .8); cam.x = (e.clientX - r.left) / r.width * LD.w; cam.y = (e.clientY - r.top) / r.height * LD.h; Object.assign(cam, { b: null, m: null, q: null }); paintCam(); };
-  addEventListener('pointerdown', e => { far = 0; if (S.view === 'map' && e.target.closest && e.target.closest('.mini')) return mini(e); if (world(e)) { on.set(e.pointerId, [e.clientX, e.clientY]); if (on.size === 2) span = spanOf(); } });
+  const mini = e => { const r = $('.mmap').getBoundingClientRect(); cam.z = Math.max(cam.z, .8); cam.x = (e.clientX - r.left) / r.width * LD.w; cam.y = (e.clientY - r.top) / r.height * LD.h; Object.assign(cam, { b: null, m: null, q: null }); paintCam(); };
+  addEventListener('pointerdown', e => { far = 0; if (S.view === 'map' && e.target.closest && e.target.closest('.mmap')) return mini(e); if (world(e)) { on.set(e.pointerId, [e.clientX, e.clientY]); if (on.size === 2) span = spanOf(); } });
   addEventListener('pointermove', e => {
     const p = on.get(e.pointerId); if (!p || S.view !== 'map') return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; on.set(e.pointerId, [e.clientX, e.clientY]); far += Math.abs(dx) + Math.abs(dy);
     if (on.size === 2) { const now = spanOf(), l = [...on.values()]; if (span) zoomAt(now / span, (l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2); span = now; return; } if (far < 7) return; cam.x -= dx / k() / cam.z; cam.y -= dy / k() / cam.z; if (cam.b || cam.m || cam.q) Object.assign(cam, { b: null, m: null, q: null }); paintCam(true);

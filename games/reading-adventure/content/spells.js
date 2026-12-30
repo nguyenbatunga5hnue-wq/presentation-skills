@@ -14,6 +14,14 @@
       curse: { name: 'Lời nguyền', t: 'Sửa một lời giải sai đã được thầy cô duyệt.', alt: 'Chưa có lời giải sai thì không ra.', who: [], need: 'wrongwhy' },
       chain: { name: 'Xiềng xích', t: 'Hai bạn lần lượt: một bạn chỉ bằng chứng, một bạn nói suy luận.', alt: 'Thay người nếu có em vắng.', who: ['sup', 'mage'] }
     },
+    /* a task that fits one question, shown after the answer: chosen by RD.trick from the kind of question, its skill and what is written down for it. None fits: none is shown */
+    tricks: [
+      { type: 'TFNG', skill: 'M05', needs: ['twoCounts', 'why'], text: 'Hai con số có cùng đếm một nhóm và cùng một sự kiện không? Hãy đối chiếu.' },
+      { type: 'TFNG', skill: 'M11', needs: ['known', 'lack'], text: 'Bài đã cho biết gì? Còn thiếu dữ kiện nào để kết luận?' },
+      { type: 'YNNG', skill: 'M11', needs: ['known', 'lack'], text: 'Tác giả đã nói gì? Còn thiếu ý kiến nào để kết luận?' },
+      { type: 'YNNG', skill: 'M18', needs: ['voices', 'why'], text: 'Tách ý người được dẫn lời khỏi lập trường của tác giả.' },
+      { type: 'MC1', skill: 'M19', needs: ['options', 'distractor'], text: 'Phương án nào đúng về chi tiết nhưng không trả lời câu hỏi?' }
+    ],
     items: {
       lens: { name: 'Kính lúp', t: 'Khoanh phạm vi cần đọc' }, compass: { name: 'La bàn', t: 'Gợi cụm từ để tìm' }, dict: { name: 'Từ điển', t: 'Gợi một cách diễn đạt tương đương' }, torch: { name: 'Đuốc', t: 'Chỉ đoạn liên quan' }
     },

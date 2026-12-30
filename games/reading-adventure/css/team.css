@@ -59,3 +59,4 @@
 .tmem button{line-height:1.12}.tmem .part{display:block}.tmem .on .part{color:var(--ink)}.slim .tmem button{display:flex;align-items:center;gap:8px}.slim .tmem span{flex:1}.phero .part{font-size:18px}
 /* the class list, one box per student */
 .nhead{display:flex;align-items:center;gap:20px}.nhead h2{flex:none}.nhead input{flex:1}.over .panel:has(.ngrid){width:1060px;max-height:none;gap:10px}.over .ngrid+.row p{flex:1;text-align:left;color:var(--dim);font-size:16px}.nhead input{padding:6px 14px}.ngrid{display:grid;grid-auto-flow:column;grid-template:repeat(10,1fr)/repeat(3,1fr);gap:5px 16px}.ngrid label{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--dim)}.ngrid span{width:24px;text-align:right}.ngrid input{flex:1;min-width:0;width:0;padding:1px 10px;font-size:18px}
+.phead{flex-wrap:wrap}.qlist .stline{margin:0 0 6px}.qlist .phead h3{overflow-wrap:anywhere}

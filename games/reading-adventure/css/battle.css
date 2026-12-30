@@ -100,3 +100,8 @@
 .mates{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.mates>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;padding:3px 8px;background:rgba(27,12,20,.86);border:3px solid var(--ink);border-radius:12px;font-size:16px;line-height:1.15;white-space:nowrap}.mates .lead{border-color:var(--gold)}
 /* the hint of a bonus, under the question */
 .tip{display:flex;align-items:center;gap:8px;font-size:calc(var(--fs)*.9);font-weight:600;color:#6d4a10}.tip>b{font-size:1.25em;color:#8b2136}.tip>:is(img,.ph){width:40px;height:40px;object-fit:contain}
+/* dark words always have light paper under them, also while the painted page is still loading or cannot be loaded */
+.paper{background:#f1e2c4;background-clip:padding-box;border-radius:14px}.veil{background-color:rgba(18,6,13,.86)}
+.psg mark.ctx{background:none;color:inherit;border-bottom:3px dashed #8b2136}.ngx{display:grid;gap:4px;margin-top:6px;font-size:21px;line-height:1.35;border-top:2px solid #8b213655;padding-top:6px}.ngx b{color:#8b2136;margin-right:6px}
+.chead small{display:block;font-size:.62em}
+.cheer .cdmg{margin-bottom:30px}

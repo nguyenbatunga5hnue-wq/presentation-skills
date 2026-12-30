@@ -51,8 +51,8 @@ window.CHECKS = {
       B: ['In Sri Lanka, small workshops collect the dung, boil it for hours to kill bacteria and mix it with waste paper. The sheets are then dried in the open air. Selling them gives local people a reason to protect the animals, which many farmers used to see only as a danger to their crops.'] },
       groups: [{ t: 'sentence', limit: 'ONE WORD ONLY', questions: [
         { sec: 'A', q: 'Elephant waste is suitable for making paper because it contains a great deal of ______.', a: 'fibre', also: ['fiber'], hl: 'What is left is full of fibre' },
-        { sec: 'B', q: 'The dung is heated for a long time in order to remove ______.', a: 'bacteria', hl: 'boil it for hours to kill bacteria' },
-        { sec: 'B', q: 'In the past, elephants were mainly considered a threat to farmers’ ______.', a: 'crops', hl: 'which many farmers used to see only as a danger to their crops' }] }] },
+        { sec: 'B', q: 'The dung is heated for a long time in order to kill ______.', a: 'bacteria', hl: 'boil it for hours to kill bacteria' },
+        { sec: 'B', q: 'Many farmers used to see elephants as a danger to their ______.', a: 'crops', hl: 'which many farmers used to see only as a danger to their crops' }] }] },
     nhen: { title: 'What a tree remembers', secs: {
       A: ['Every year a tree adds a new ring of wood. In a year with plenty of rain the ring is wide; in a dry year it is narrow. Dark scars in the wood show that a fire once burned the tree but did not kill it.'],
       B: ['Scientists do not need to cut the tree down to read this record. They use a hollow drill to take out a sample as thin as a pencil. By matching samples from living trees with old beams from houses, they have built calendars that reach back thousands of years.'] },

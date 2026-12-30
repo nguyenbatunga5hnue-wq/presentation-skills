@@ -18,10 +18,10 @@ const starOn = (b, k) => { const r = b.rec[b.i]; return !!(b.mode === 'solo' ? r
 
 /* one boss with what happens to it; f: the final blow, its own strike or its healing. Blows of the heroes are added by the show below */
 function foeView(b, p, h, f, size, w) {
-  const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w);
+  const state = h.hp === 0 ? (f.hit ? 'defeat' : 'dead') : f.hit ? 'hit' : f.atk ? 'attack' : 'idle', pred = f.hit && w === p.predator && A.has('predator/' + w), struck = play && (play.hits || []).some(Boolean); /* with heroes to strike, the blow flies to them instead (.bolt) */
   return `<div class="arena" style="--size:${size}px"><div class="bossbox">${A.boss(guardFoe(b) || b.boss, size, state, { rage: h.hp > 0 && h.hp <= h.max * .35 })}</div>
-    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk ? A.vfx(W.bossFx[b.boss], 'atk') : ''}${f.back ? dmgTag({ dmg: f.back }, 'Phản đòn') : ''}
-    ${f.hit ? dmgTag({ dmg: f.dmg, crit: 1 }, 'Đòn kết liễu') : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield ? '<div class="claws"></div>' : ''}</div>`;
+    ${pred ? `<div class="diver">${A.diver(w)}</div>` : f.hit ? `<div class="slash">${A.weapon(w)}</div>` : ''}${f.hit ? A.vfx('critical') + (h.hp === 0 ? A.vfx('curse', 'end') : '') : f.atk && !struck ? A.vfx(A.blowOf(guardFoe(b) || b.boss), 'atk') : ''}${f.back ? dmgTag({ dmg: f.back }, 'Phản đòn') : ''}
+    ${f.hit ? dmgTag({ dmg: f.dmg, crit: 1 }, 'Đòn kết liễu') : f.heal ? `<div class="heal"><span>+${f.heal}</span></div>` : ''}${f.atk && !f.shield && !struck ? '<div class="claws"></div>' : ''}</div>`;
 }
 const dmgTag = (y, note) => `<div class="dmg ${y.crit || y.star ? 'crit' : ''}">${A.img('u-splat')}<span>${note ? `<small>${note}</small>` : ''}${y.dmg}</span></div>`;
 
@@ -33,6 +33,16 @@ const at = (s, fn) => showT.push(setTimeout(() => S.view === 'battle' && fn(), s
 const pupOf = i => $(`.fighter[data-f="${i}"] .pup`), foeEl = k => $(S.battle.mode === 'versus' ? `.lane[data-l="${k}"] .arena` : '.duel>.arena');
 /* the way from a hero to the boss, in squares of the hero's canvas; heroes on the right are mirrored */
 function wayTo(pup, foe) { const a = pup.getBoundingClientRect(), b = foe.querySelector('.bossbox .pup').getBoundingClientRect(), right = !!pup.closest('.squad.r'), x = right ? b.right - b.width * .22 : b.left + b.width * .22; return { x: Math.abs(x - a.left - a.width / 2) / a.width, y: (b.bottom - b.height * .06 - a.bottom) / a.height }; }
+/* which side of the boss a hero stands on: -1 left, 1 right */
+const mid4 = e => { const a = e.getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height * .55, a.width / e.offsetWidth || 1]; };
+const sideOf = (pup, foe) => pup && foe && mid4(pup)[0] > mid4(foe.querySelector('.bossbox .pup'))[0] ? 1 : -1;
+/* the side most of these heroes stand on */
+const most = l => l.reduce((n, k) => n + sideOf(pupOf(k), foeEl(k)), 0) > 0 ? 1 : -1;
+/* the boss's blow starts at the boss and points at the hero it is meant for */
+function aimBolt(k) {
+  const q = pupOf(k), foe = foeEl(k), f = q && q.closest('.fighter'); if (!f || !foe) return; const [x, y, z] = mid4(q), [bx, by] = mid4(foe.querySelector('.bossbox .pup')), dx = (bx - x) / z, dy = (by - y) / z, turn = Math.max(-32, Math.min(32, Math.atan2(-dy, Math.abs(dx)) * 180 / Math.PI));
+  for (const [n, v] of [['dx', dx + 'px'], ['dy', dy + 'px'], ['flip', dx > 0 ? -1 : 1], ['turn', turn + 'deg']]) f.style.setProperty('--' + n, v);
+}
 const setHp = (el, from, to, max) => { if (!el) return; el.querySelectorAll('.tr i,.tr u').forEach(e => { e.style.setProperty('--a', from / max); e.style.setProperty('--b', to / max); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; e.style.animationDelay = e.tagName === 'I' ? '0s' : '.5s'; }); const t = el.querySelector('b:last-child'); if (t) t.textContent = `${to} / ${max}`; };
 /* one hero's attack reaching the boss: it lands half a second after it is put on the page */
 const blowHtml = (y, sp, right, dist, small) => { const k = W.skills[sp]; return `<div class="blow ${right ? 'fromr' : ''} ${small ? 'small' : ''}" style="--fx:${dist}px;--glow:${k.glow}">${A.skill(sp, k.fx, 'sk ' + (k.fly ? 'fly' : ''))}${small ? '' : `${y.def !== 'dodge' && big(y) ? A.vfx('critical', 'extra') : ''}${y.def === 'shield' ? A.vfx('shield', 'block') : ''}${told(y) || !y.dmg ? '' : dmgTag({ dmg: y.dmg, crit: big(y) }, why(y)[0] || '')}`}</div>`; };
@@ -41,7 +51,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
-    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit'); }
+    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); }
     if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : big(y) ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
   });
 }
@@ -57,7 +67,7 @@ function flare(kind, who, what, extra = '', art = '') {
 const fewNames = ids => { const a = ids.map(id => esc(brief((st(id) || { name: '?' }).name))); return a.length > 4 ? `${a.slice(0, 3).join(', ')} và ${a.length - 3} em` : a.join(', '); };
 const perk = (i, t, cls = '') => { const q = pupOf(i), f = q && q.closest('.fighter'); if (!f) return; f.classList.add('shine'); f.insertAdjacentHTML('beforeend', `<b class="perk ${cls}">${t}</b>`); const e = f.lastElementChild; at(2.4, () => { e.remove(); f.classList.remove('shine'); }); };
 /* a team was right, but the boss strikes back in the same moment */
-function riposteShow(k, name, y) { flare('counter', name, 'Boss phản đòn!', y.rip ? `−1${A.heart(true)}` : y.slip ? 'Né được' : y.ward ? 'Chặn được' : '', y.ward ? A.pic('bonus/' + y.ward) : ''); cue('counter'); const q = pupOf(k), f = foeEl(k); if (q) ANIM.play(q, y.rip ? 'hurt' : 'dodge'); if (f) ANIM.play(f.querySelector('.bossbox .pup'), 'attack'); }
+function riposteShow(k, name, y) { flare('counter', name, 'Boss phản đòn!', y.rip ? `−1${A.heart(true)}` : y.slip ? 'Né được' : y.ward ? 'Chặn được' : '', y.ward ? A.pic('bonus/' + y.ward) : ''); cue('counter'); const q = pupOf(k), f = foeEl(k); if (q) ANIM.play(q, y.rip ? 'hurt' : 'dodge'); if (f) ANIM.play(f.querySelector('.bossbox .pup'), 'attack', { dir: sideOf(q, f) }); }
 function runShow(p) {
   const { b, d } = cur();
   if (p.seq) {
@@ -79,8 +89,8 @@ function runShow(p) {
         /* whose blow the boss avoided, and whom it struck back */
         const met = k => x.movers.filter(i => d.per[b.i].who[b.present[i]].def === k), dg = met('dodge'), ct = met('counter'), w = i => d.per[b.i].who[b.present[i]], pause = quick() ? .7 : 1.5, from = land + .2 + (lift.length ? pause : 0);
         dg.forEach(i => at(from, () => perk(i, 'Boss né', 'n'))); ct.forEach(i => at(from + (dg.length ? pause : 0), () => { perk(i, w(i).slip ? 'Né!' : w(i).ward ? 'Chặn!' : w(i).rip ? '−1 tim' : 'Trụ vững', 'n'); const q = pupOf(i); if (q) ANIM.play(q, w(i).rip ? 'hurt' : 'dodge'); }));
-        if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge'); cue('dodge'); }); t += pause; }
-        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack'); cue('counter'); }); t += pause; }
+        if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge', { dir: most(dg) }); cue('dodge'); }); t += pause; }
+        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack', { dir: most(ct) }); cue('counter'); }); t += pause; }
       } else {
         const y = x.y, name = b.teams[x.k].name;
         at(land, () => y.def === 'dodge' ? flare('dodge', name, 'Boss né đòn!') : y.def === 'shield' ? flare('shield', name, 'Khiên boss đỡ một nửa', '+' + y.dmg) : y.def === 'counter' ? riposteShow(x.k, name, y) : y.times >= 1.4 && (flare(big(y) ? 'crit' : 'power', name, why(y).slice(0, 2).join(', ') + '!', `${times(y.times)}<small>+${y.dmg}</small>`), perk(x.k, times(y.times), big(y) ? 'c' : '')));
@@ -90,13 +100,14 @@ function runShow(p) {
     return at(Math.max(t + .1, stop), endShow);
   }
   if (p.final) document.querySelectorAll('.fighter').forEach((e, i) => { const q = e.querySelector('.pup'), k = +e.dataset.f; if (q && !['out', 'down'].includes(q.dataset.state) && (b.mode !== 'versus' || p.final.includes(k))) at(i * .05, () => ANIM.play(q, 'cast', wayTo(q, foeEl(k)))); });
-  const fell = [], dodged = [], saved = []; let last = 0;
+  const fell = [], dodged = [], saved = []; let last = 0; const struck = (p.hits || []).map((x, k) => x ? k : -1).filter(k => k >= 0); struck.forEach(aimBolt);
+  struck.filter((k, j) => p.all ? !j : S.battle.mode === 'versus' || !j).forEach(k => { const f = foeEl(k); if (f) ANIM.aim(f.querySelector('.bossbox .pup'), p.all ? most(struck) : sideOf(pupOf(k), f)); });
   (p.hits || []).forEach((x, k) => {
     if (!x) return; const s = x.i * (quick() ? .5 : GAP); last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), h: heroIn(b, b.present[k], st(b.present[k])), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], h: capHero(b, k), out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (x.dodged) dodged.push(k); if (x.armor) saved.push(k);
     if (x.dodged) at(s + .55, () => { const q = pupOf(k); if (q) ANIM.play(q, 'dodge'); perk(k, 'Né!', 'n'); cue('dodge', .2); if (!p.all) flare('hdodge', b.teams[k].name, 'Né được đòn của boss!'); });
     if (x.claw) at(s + 1, () => { perk(k, `Cào trả ${x.claw}`, 'c'); if (!p.all) flare('power', b.teams[k].name, 'Cào trả boss!', '+' + x.claw); });
     if (x.armor) at(s + 1.2, () => { const q = pupOf(k); if (q) ANIM.play(q, 'rise'); SFX.heal(); if (!p.all) flare('armor', b.teams[k].name, 'Giáp hồi sinh!', '', A.pic('bonus/armor')); });
-    if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack'));
+    if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack', { dir: sideOf(pupOf(k), foeEl(k)) }));
     if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', `<b class="koed">${x.fall === 'out' ? 'Thua cuộc!' : 'Hạ gục!'}</b>`); cue('earth'); } });
   });
   if (p.all && saved.length) at(last + 1.3, () => flare('armor', fewNames(saved.map(k => b.present[k])), 'Giáp hồi sinh!', '', A.pic('bonus/armor'))); else if (p.all && dodged.length) at(last + .9, () => flare('hdodge', fewNames(dodged.map(k => b.present[k])), 'Né được đòn của boss!'));
@@ -271,7 +282,7 @@ function fight() {
     /* one hero on the field: its health, and the boss's attack flying into it */
     fighter = (s, i, size, at = '') => {
       const u = grp ? d.T[i] : d.st[s.id], x = hitOf(i), h = u.hearts, max = grp ? u.most : u.max, hero = heroIn(b, grp ? i : s.id, s), own = vs ? [] : holding(c, grp ? i : s.id), won = (f.boons || []).map((y, j) => ({ ...y, j })).filter(y => y.i === i), low = u.ko || u.down || b.phase !== 'boss' && !h, up = rise.includes(i);
-      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''} ${aimed.includes(s.id) ? 'aimed' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0};${at}">${u.out || grp ? '' : pips(h, max, x.lost)}${A.liveHero(hero, size, rankOf(xpOf(s)), x.fall ? 'idle' : up ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${up ? A.vfx('heal', 'up') : ''}${up && (grp || rise.length < 4) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${(x.lost || x.by || x.dodged) && (bolts < 9 || i % 3 === 0) ? A.vfx(W.bossFx[b.boss], 'bolt') : ''}${x.lost ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by || x.armor ? `<span class="saved ${x.armor ? 'armor' : ''}">${A.pic('bonus/' + (x.armor ? 'armor' : x.by))}</span>` : ''}${own.length ? `<span class="own">${relics(own)}</span>` : ''}${won.map(y => `<span class="fboon" style="--i:${y.j}">${A.vfx(bfx(y.k), 'boon')}${A.pic('bonus/' + y.k)}<b>${W.bonuses[y.k].name}</b></span>`).join('')}${grp ? `<b class="nm t${i}">${b.teams[i].name}<small>${esc((b.sp && !vs ? brief : short)(s.name))}</small></b>` : `<b class="nm ${brief(s.name).length > 7 ? 'lng' : ''}">${esc(brief(s.name))}</b>`}</div>`; },
+      return `<div class="fighter ${x.lost ? 'struck' : ''} ${u.last ? 'edge' : ''} ${aimed.includes(s.id) ? 'aimed' : ''}" data-f="${i}" data-sp="${hero.sp}" style="--i:${x.i || 0};${at}">${u.out || grp ? '' : pips(h, max, x.lost)}${A.liveHero(hero, size, rankOf(xpOf(s)), x.fall ? 'idle' : up ? 'rise' : u.out ? 'out' : low ? 'down' : 'idle')}${up ? A.vfx('heal', 'up') : ''}${up && (grp || rise.length < 4) ? `<b class="koed good">${u.last ? 'Đứng dậy!' : 'Hồi sinh!'}</b>` : ''}${(x.lost || x.by || x.dodged) && (bolts < 9 || i % 3 === 0) ? A.vfx(A.blowOf(guardFoe(b) || b.boss), 'bolt') : ''}${x.lost ? `<b class="minus">−${x.lost}${A.heart(true)}</b>` : ''}${x.by || x.armor ? `<span class="saved ${x.armor ? 'armor' : ''}">${A.pic('bonus/' + (x.armor ? 'armor' : x.by))}</span>` : ''}${own.length ? `<span class="own">${relics(own)}</span>` : ''}${won.map(y => `<span class="fboon" style="--i:${y.j}">${A.vfx(bfx(y.k), 'boon')}${A.pic('bonus/' + y.k)}<b>${W.bonuses[y.k].name}</b></span>`).join('')}${grp ? `<b class="nm t${i}">${b.teams[i].name}<small>${esc((b.sp && !vs ? brief : short)(s.name))}</small></b>` : `<b class="nm ${brief(s.name).length > 7 ? 'lng' : ''}">${esc(brief(s.name))}</b>`}</div>`; },
     side = (a, k) => { const P = spots(a.length, grp ? 'team' : 'solo'); return `<div class="squad field ${k} ${grp ? '' : 'crowd'}">${a.map((s, j) => fighter(s, squad.indexOf(s), P[j].size, `--x:${P[j].x - P[j].size / 2}px;--y:${662 - P[j].feet}px;--w:${P[j].w}px`)).join('')}</div>`; }, first = f.seq && f.seq[0];
   const stage = vs ? `<div class="lanes" style="--n:${n}">${d.T.map((t, k) => { const y = f.seq && f.seq.find(z => z.k === k), h = y ? { ...t, hp: y.from } : t; return `<div class="lane t${k} ${starOn(b, k) ? 'starred' : ''}" data-l="${k}">${hpbar(h, fk(k).was, b.boss, true)}${foeView(b, p, h, fk(k), Math.min(280, 1180 / n - 10), b.w[k])}${up ? '' : `<div class="squad l">${fighter(squad[k], k, 100)}</div>`}</div>`; }).join('')}</div>`
     : `${foeView(b, p, first ? { ...d, hp: first.from } : d, f, up ? 430 : grp ? 370 : squad.length > 16 ? 400 : 440, [].concat(b.w).find(w => w === p.predator) || [].concat(b.w)[0])}${side(squad.slice(0, half), 'l')}${side(squad.slice(half), 'r')}`;

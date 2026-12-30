@@ -66,7 +66,7 @@ const boss = (k, t, d, x = '') => {
 
 /* Effect sheets: 8 frames, 4 across and 2 down, read left to right. Which one plays is set by `fx` in content/world.js. */
 [['slash', 'Chém'], ['impact', 'Va chạm'], ['critical', 'Chí mạng'], ['curse', 'Lời nguyền'], ['shield', 'Khiên đỡ'], ['feral-claw', 'Vuốt thú'], ['mongoose-claw', 'Móng cầy'], ['metal', 'Kim loại'], ['fire', 'Lửa'], ['water', 'Nước'], ['earth', 'Đất đá'], ['wood', 'Gai rừng'], ['heal', 'Hồi máu'], ['stun', 'Choáng'], ['recharge', 'Nạp chiêu']
-].forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
+].concat(['sau', 'nhen', 'cu', 'qua', 'coc', 'cao', 'ran', 'kynhong', 'muc', 'bachtuoc', 'rung', 'dao', 'hang', 'vuc', 'final', 'guard-rung', 'guard-dao', 'guard-hang', 'guard-vuc'].map(k => ['own-' + k, 'Đòn riêng: ' + k])).forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
 
 [['1', 'Dơi nhỏ', 'small bat with one big eye'], ['2', 'Quái nhầy', 'small green slime with a worried face'], ['3', 'Nhện con', 'small black spider with one red eye'], ['4', 'Nấm độc', 'small red-capped mushroom creature']
 ].forEach(([k, t, d]) => add('enemy/' + k, t, d, { optional: true }));
@@ -91,7 +91,36 @@ const HEADS = 'head head-blink head-shout head-hurt';
  ['cao', 'Cáo Đổi Tên', HEADS + ' torso arm-near arm-far tail leg-near leg-far mask cape'], ...[['meo', 'Mèo'], ['tho', 'Thỏ'], ['gau', 'Gấu'], ['huou', 'Hươu'], ['cuh', 'Cú (anh hùng)'], ['cho', 'Chó'], ['ech', 'Ếch'], ['chuot', 'Chuột']].map(([k, t]) => [k, t + ', mọi hạng', HEADS + (k === 'ech' ? '' : ' tail')]),
  ['c', 'Trang phục hạng C', 'torso arm-near arm-far cape leg-near leg-far book'], ['c1', 'Trang phục hạng C+', 'torso arm-near arm-far cape band leg-near leg-far sword'], ['b', 'Trang phục hạng B', 'torso arm-near arm-far cape hat leg-near leg-far bow quiver'],
  ['b1', 'Trang phục hạng B+', 'torso arm-near arm-far cape helm leg-near leg-far staff'], ['a1', 'Trang phục hạng A+', 'torso arm-near arm-far cape crown leg-near leg-far staff book'], ['a', 'Trang phục hạng A', 'torso arm-near arm-far cape crown leg-near leg-far sword shield'],
- ['s', 'Trang phục hạng S', 'torso shoulder arm-near arm-far wing-near wing-far crown ring leg-near leg-far staff book']
+ ['s', 'Trang phục hạng S', 'torso shoulder arm-near arm-far wing-near wing-far crown ring leg-near leg-far staff book'],
+ /* the small monsters and the guardians, see content/monsters.js */
+ ['m01', 'Quái 01', HEADS + ' arch tail legl legr body'],
+ ['m02', 'Quái 02', HEADS + ' tail legl legr body mask arml armr'],
+ ['m03', 'Quái 03', HEADS + ' posta body signl signr'],
+ ['m04', 'Quái 04', HEADS + ' feet wingl wingr body cloak'],
+ ['m05', 'Quái 05', HEADS + ' shadow tail legl legr body horn arml armr ray1 ray2 ray3'],
+ ['m06', 'Quái 06', HEADS + ' feet body stand ball arml armr'],
+ ['m07', 'Quái 07', HEADS + ' shell glass legl legr body'],
+ ['m08', 'Quái 08', HEADS + ' tail legl legr body arml armr panl panr beam'],
+ ['m09', 'Quái 09', HEADS + ' l1 r1 l3 r3 body cloud apple arml armr'],
+ ['m10', 'Quái 10', HEADS + ' legl legr body arml armr'],
+ ['m11', 'Quái 11', HEADS + ' wispl wispr hole body piece'],
+ ['m12', 'Quái 12', HEADS + ' easel tail body brush arml bucket armr'],
+ ['m13', 'Quái 13', HEADS + ' ul ur l r frame c1 c2'],
+ ['m14', 'Quái 14', HEADS + ' wingl wingr feet body antl antr'],
+ ['m15', 'Quái 15', HEADS + ' cape body'],
+ ['m16', 'Quái 16', HEADS + ' abdomen l1 r1 body glass arml armr'],
+ ['m17', 'Quái 17', HEADS + ' quills body arml armr'],
+ ['m18', 'Quái 18', HEADS + ' tail body wing plume hat quill hand'],
+ ['m19', 'Quái 19', HEADS + ' flower wingl wingr body arml armr lantern'],
+ ['m20', 'Quái 20', HEADS + ' tail gate flamel key body clawl clawr'],
+ ['m21', 'Quái 21', HEADS + ' tail legl legr body nuts arml armr blade1 blade2 nut'],
+ ['m22', 'Quái 22', HEADS + ' tail body legl legr arml armr tongue'],
+ ['m23', 'Quái 23', HEADS + ' shell s1 s2 s3 ribbon body'],
+ ['m24', 'Quái 24', HEADS + ' rock1 wingl wingr legl legr body arml armr'],
+ ['gdao', 'Thủ vệ Đảo', HEADS + ' cape footl footr body spear arml armr lantern'],
+ ['ghang', 'Thủ vệ Hang', HEADS + ' legl legr forel forer upl upr body cloth'],
+ ['grung', 'Thủ vệ Rừng', HEADS + ' gate cape legl legr armr scythe lantern body arml'],
+ ['gvuc', 'Thủ vệ Vực', HEADS + ' cape fin tail belly body trident arml armr']
 ].forEach(([k, t, names]) => names.split(' ').forEach(n => add(`part/${k}-${n}`, `${t}: ${n}`, `${n.replace(/-/g, ' ')}, ${SPLIT}`, { optional: true })));
 
 [['crit', 'Chí mạng', 'jagged blood red dagger through a cracked bone eye'], ['heal', 'Hồi máu', 'heart-shaped bottle of glowing red potion with leaves'], ['guard', 'Khiên thần', 'round old gold shield with a glowing eye'], ['stun', 'Choáng', 'cracked purple bell with circling gold stars'], ['recharge', 'Nạp chiêu', 'open spellbook with a swirl of violet energy'], ['combo', 'Liên hoàn', 'three crossed blades wrapped in one ribbon of orange fire'], ['mirror', 'Gương phản đòn', 'round silver mirror shield throwing back a beam of light'], ['treasure', 'Rương báu', 'small open treasure chest full of gold coins'], ['hint', 'Mắt thần', 'old parchment scroll with a glowing golden eye'], ['time', 'Đồng hồ cát', 'bone hourglass with glowing sand'], ['power', 'Tăng sát thương', 'clawed gauntlet clenched into a fist with dark red flames'], ['armor', 'Giáp hồi sinh', 'chest plate with phoenix wings and a glowing heart gem']

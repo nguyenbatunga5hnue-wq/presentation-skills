@@ -101,7 +101,7 @@ after.lesson = () => {
   calmHunt(); const now = hunt; hunt = null; if (!now) return; const hero = $('.hunter .fighter .pup'), foe = $('.hunter .prey .pup'); if (!hero || !foe) return;
   const a = hero.getBoundingClientRect(), b = foe.getBoundingClientRect(), x = (b.left + b.width * .3 - a.left - a.width / 2) / a.width, y = (b.bottom - b.height * .12 - a.bottom) / a.height, later = (s, f) => huntT.push(setTimeout(f, s * 1000)), t = ahead(foeNow().r);
   if (now === 'kill') { ANIM.play(hero, 'cast', { x, y }); cue(W.skills[t.sp].fx, ANIM.CAST); cue('hit', ANIM.CAST); later(ANIM.CAST - .48, () => ANIM.play(foe, 'die')); later(ANIM.CAST, () => { const p = $('.hunter .prey'); if (p) p.insertAdjacentHTML('beforeend', A.skill(t.sp, W.skills[t.sp].fx, 'sk')); }); later(2.5, () => { const p = $('.hunter .prey'); if (p) { p.innerHTML = SLAIN; } SFX.ding(); }); }
-  else { ANIM.play(foe, 'pounce', { x: -x * .72 * a.width / b.width, y: -y * a.height / b.height }); cue('hurt', .55); later(.52, () => ANIM.play(hero, 'hurt')); }
+  else { ANIM.play(foe, 'pounce', { x: (a.left + a.width * .85 + b.width * .3 - b.left - b.width / 2) / b.width, /* it lands in front of the hero, face to face */ y: -y * a.height / b.height }); cue('hurt', .55); later(.52, () => ANIM.play(hero, 'hurt')); }
 };
 after.drill = () => after.lesson();
 

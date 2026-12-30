@@ -9,7 +9,7 @@ const { sin, cos, exp, PI, min, max, abs } = Math, { bump, ease, whip } = RIG.to
 /* what the body does at a moment: every value runs 0 to 1 unless it is a wave */
 const channels = (rig, t, act, u, seed, free) => {
   const s = t + seed * 40, c = { t: s, breath: sin(s * 2.3), sway: sin(s * 1.1), sway2: sin(s * 1.9 + 1), look: sin(s * .53) * sin(s * .31 + 1), at: 0, face: 1, walk: 0, step: s * (rig.stride || 9), wind: 0, strike: 0, guard: 0, shock: 0, fall: 0, joy: 0, show: 0, fly: 0, head: 'calm' };
-  const every = 6.5 + seed % 1 * 3, p = (s % every) / 1.6, blink = s % 3.9;
+  const every = (rig.every || 6.5) + seed % 1 * 3, p = (s % every) / 1.6, blink = s % 3.9;
   if (rig.roams) { const b = RIG.roam(s); c.at = b.at * free; c.face = 1 + (b.face - 1) * free; c.walk = b.walk * free; }
   if (blink < .16) c.head = 'blink';
   c.show = p < 1 ? bump(p, 0, 1) * (act ? 0 : 1) * (1 - c.walk) : 0;
@@ -17,8 +17,10 @@ const channels = (rig, t, act, u, seed, free) => {
     c.walk = max(bump(u, .28, .92), .8 * bump(u, 1.2, 1.75)); c.step = u * 26; c.wind = trip(u, .02, .32, .8, .92); c.strike = trip(u, .82, .95, 1.15, 1.5); c.fly = bump(u, .3, 1); c.head = u > .3 && u < 1.25 ? 'shout' : 'calm';
   }
   if (act === 'attack') { c.wind = trip(u, 0, .28, .36, .47); c.strike = trip(u, .38, .5, .75, 1.2); c.head = u < 1.1 ? 'shout' : 'calm'; c.walk = c.show = 0; }
+  /* a small monster: gathers itself, leaps, strikes at .54 and leaps back */
+  if (act === 'pounce') { c.wind = trip(u, 0, .3, .34, .44); c.strike = trip(u, .42, .54, .8, 1.2); c.fly = max(bump(u, .34, .56), bump(u, .86, 1.28)); c.head = u < 1.15 ? 'shout' : 'calm'; c.show = 0; }
   if (act === 'dodge') { c.guard = trip(u, .05, .3, .95, 1.3); c.walk = bump(u, .2, .55) + bump(u, .8, 1.2); c.step = u * 24; }
-  if (act === 'hit' || act === 'defeat') { const v = u - .48; c.shock = whip(v, act === 'hit' ? 3 : 2, 11); if (v > 0 && (v < .85 || act === 'defeat')) c.head = 'hurt'; }
+  if (act === 'hit' || act === 'defeat' || act === 'die') { const v = u - .48; c.shock = whip(v, act === 'hit' ? 3 : 2, 11); if (v > 0 && (v < .85 || act !== 'hit')) c.head = 'hurt'; }
   if (act === 'hurt') { c.shock = whip(u, 2.6, 10); if (u < .8) c.head = 'hurt'; }
   if (act === 'defeat' || act === 'dead') { const v = act === 'dead' ? 9 : u - .78; c.fall = ease(v, .8, 1.25) + .06 * whip(v - 1.25, 6, 18) * (v > 1.25); if (v > .5) c.head = v > 1.2 ? 'blink' : 'hurt'; }
   if (act === 'ko') { c.shock = whip(u, 3, 9); c.fly = bump(u, 0, .62); c.head = u < .7 ? 'hurt' : 'blink'; c.lie = ease(u, .1, .62); }

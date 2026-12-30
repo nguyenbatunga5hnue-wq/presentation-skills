@@ -190,6 +190,101 @@ window.ART_FILES = {
 1536,
 768
 ],
+"vfx/own-sau": [
+"vfx/own-sau.webp",
+1536,
+768
+],
+"vfx/own-nhen": [
+"vfx/own-nhen.webp",
+1536,
+768
+],
+"vfx/own-cu": [
+"vfx/own-cu.webp",
+1536,
+768
+],
+"vfx/own-qua": [
+"vfx/own-qua.webp",
+1536,
+768
+],
+"vfx/own-coc": [
+"vfx/own-coc.webp",
+1536,
+768
+],
+"vfx/own-cao": [
+"vfx/own-cao.webp",
+1536,
+768
+],
+"vfx/own-ran": [
+"vfx/own-ran.webp",
+1536,
+768
+],
+"vfx/own-kynhong": [
+"vfx/own-kynhong.webp",
+1536,
+768
+],
+"vfx/own-muc": [
+"vfx/own-muc.webp",
+1536,
+768
+],
+"vfx/own-bachtuoc": [
+"vfx/own-bachtuoc.webp",
+1536,
+768
+],
+"vfx/own-rung": [
+"vfx/own-rung.webp",
+1536,
+768
+],
+"vfx/own-dao": [
+"vfx/own-dao.webp",
+1536,
+768
+],
+"vfx/own-hang": [
+"vfx/own-hang.webp",
+1536,
+768
+],
+"vfx/own-vuc": [
+"vfx/own-vuc.webp",
+1536,
+768
+],
+"vfx/own-final": [
+"vfx/own-final.webp",
+1536,
+768
+],
+"vfx/own-guard-rung": [
+"vfx/own-guard-rung.webp",
+1536,
+768
+],
+"vfx/own-guard-dao": [
+"vfx/own-guard-dao.webp",
+1536,
+768
+],
+"vfx/own-guard-hang": [
+"vfx/own-guard-hang.webp",
+1536,
+768
+],
+"vfx/own-guard-vuc": [
+"vfx/own-guard-vuc.webp",
+1536,
+768
+],
 "enemy/1": [
 "enemy/1.webp",
 768,
@@ -2480,6 +2575,2414 @@ window.ART_FILES = {
 0,
 2,
 1247
+],
+"part/m01-head": [
+"sheet/m01.webp",
+340,
+305,
+0,
+446,
+2
+],
+"part/m01-head-blink": [
+"sheet/m01.webp",
+340,
+305,
+0,
+2,
+425
+],
+"part/m01-head-shout": [
+"sheet/m01.webp",
+340,
+305,
+0,
+2,
+734
+],
+"part/m01-head-hurt": [
+"sheet/m01.webp",
+340,
+305,
+0,
+346,
+425
+],
+"part/m01-arch": [
+"sheet/m01.webp",
+440,
+419,
+0,
+2,
+2
+],
+"part/m01-tail": [
+"sheet/m01.webp",
+281,
+223,
+0,
+346,
+734
+],
+"part/m01-legl": [
+"sheet/m01.webp",
+112,
+213,
+0,
+631,
+734
+],
+"part/m01-legr": [
+"sheet/m01.webp",
+118,
+211,
+0,
+747,
+734
+],
+"part/m01-body": [
+"sheet/m01.webp",
+237,
+205,
+0,
+2,
+1043
+],
+"part/m02-head": [
+"sheet/m02.webp",
+308,
+338,
+0,
+2,
+2
+],
+"part/m02-head-blink": [
+"sheet/m02.webp",
+308,
+338,
+0,
+314,
+2
+],
+"part/m02-head-shout": [
+"sheet/m02.webp",
+308,
+338,
+0,
+2,
+344
+],
+"part/m02-head-hurt": [
+"sheet/m02.webp",
+308,
+338,
+0,
+626,
+2
+],
+"part/m02-tail": [
+"sheet/m02.webp",
+206,
+270,
+0,
+541,
+344
+],
+"part/m02-legl": [
+"sheet/m02.webp",
+114,
+197,
+0,
+233,
+686
+],
+"part/m02-legr": [
+"sheet/m02.webp",
+111,
+195,
+0,
+351,
+686
+],
+"part/m02-body": [
+"sheet/m02.webp",
+260,
+239,
+0,
+751,
+344
+],
+"part/m02-mask": [
+"sheet/m02.webp",
+223,
+297,
+0,
+314,
+344
+],
+"part/m02-arml": [
+"sheet/m02.webp",
+107,
+206,
+0,
+2,
+686
+],
+"part/m02-armr": [
+"sheet/m02.webp",
+116,
+204,
+0,
+113,
+686
+],
+"part/m03-head": [
+"sheet/m03.webp",
+303,
+224,
+0,
+453,
+2
+],
+"part/m03-head-blink": [
+"sheet/m03.webp",
+303,
+224,
+0,
+2,
+308
+],
+"part/m03-head-shout": [
+"sheet/m03.webp",
+303,
+224,
+0,
+616,
+308
+],
+"part/m03-head-hurt": [
+"sheet/m03.webp",
+303,
+224,
+0,
+309,
+308
+],
+"part/m03-posta": [
+"sheet/m03.webp",
+101,
+302,
+0,
+2,
+2
+],
+"part/m03-body": [
+"sheet/m03.webp",
+342,
+276,
+0,
+107,
+2
+],
+"part/m03-signl": [
+"sheet/m03.webp",
+381,
+150,
+0,
+2,
+536
+],
+"part/m03-signr": [
+"sheet/m03.webp",
+416,
+145,
+0,
+387,
+536
+],
+"part/m04-head": [
+"sheet/m04.webp",
+321,
+328,
+0,
+2,
+2
+],
+"part/m04-head-blink": [
+"sheet/m04.webp",
+321,
+328,
+0,
+327,
+2
+],
+"part/m04-head-shout": [
+"sheet/m04.webp",
+321,
+328,
+0,
+2,
+334
+],
+"part/m04-head-hurt": [
+"sheet/m04.webp",
+321,
+328,
+0,
+652,
+2
+],
+"part/m04-feet": [
+"sheet/m04.webp",
+181,
+96,
+0,
+655,
+666
+],
+"part/m04-wingl": [
+"sheet/m04.webp",
+326,
+196,
+0,
+2,
+666
+],
+"part/m04-wingr": [
+"sheet/m04.webp",
+319,
+193,
+0,
+332,
+666
+],
+"part/m04-body": [
+"sheet/m04.webp",
+207,
+200,
+0,
+647,
+334
+],
+"part/m04-cloak": [
+"sheet/m04.webp",
+316,
+247,
+0,
+327,
+334
+],
+"part/m05-head": [
+"sheet/m05.webp",
+300,
+283,
+0,
+391,
+2
+],
+"part/m05-head-blink": [
+"sheet/m05.webp",
+300,
+283,
+0,
+695,
+2
+],
+"part/m05-head-shout": [
+"sheet/m05.webp",
+300,
+283,
+0,
+306,
+365
+],
+"part/m05-head-hurt": [
+"sheet/m05.webp",
+300,
+283,
+0,
+2,
+365
+],
+"part/m05-shadow": [
+"sheet/m05.webp",
+385,
+359,
+0,
+2,
+2
+],
+"part/m05-tail": [
+"sheet/m05.webp",
+207,
+178,
+0,
+193,
+652
+],
+"part/m05-legl": [
+"sheet/m05.webp",
+93,
+160,
+0,
+612,
+652
+],
+"part/m05-legr": [
+"sheet/m05.webp",
+96,
+159,
+0,
+709,
+652
+],
+"part/m05-body": [
+"sheet/m05.webp",
+187,
+205,
+0,
+2,
+652
+],
+"part/m05-horn": [
+"sheet/m05.webp",
+259,
+213,
+0,
+610,
+365
+],
+"part/m05-arml": [
+"sheet/m05.webp",
+102,
+166,
+0,
+404,
+652
+],
+"part/m05-armr": [
+"sheet/m05.webp",
+98,
+165,
+0,
+510,
+652
+],
+"part/m05-ray1": [
+"sheet/m05.webp",
+98,
+35,
+0,
+2,
+861
+],
+"part/m05-ray2": [
+"sheet/m05.webp",
+87,
+42,
+0,
+888,
+652
+],
+"part/m05-ray3": [
+"sheet/m05.webp",
+75,
+55,
+0,
+809,
+652
+],
+"part/m06-head": [
+"sheet/m06.webp",
+315,
+334,
+0,
+2,
+2
+],
+"part/m06-head-blink": [
+"sheet/m06.webp",
+315,
+334,
+0,
+321,
+2
+],
+"part/m06-head-shout": [
+"sheet/m06.webp",
+315,
+334,
+0,
+2,
+340
+],
+"part/m06-head-hurt": [
+"sheet/m06.webp",
+315,
+334,
+0,
+640,
+2
+],
+"part/m06-feet": [
+"sheet/m06.webp",
+276,
+101,
+0,
+641,
+678
+],
+"part/m06-body": [
+"sheet/m06.webp",
+336,
+271,
+0,
+321,
+340
+],
+"part/m06-stand": [
+"sheet/m06.webp",
+258,
+116,
+0,
+379,
+678
+],
+"part/m06-ball": [
+"sheet/m06.webp",
+223,
+224,
+0,
+2,
+678
+],
+"part/m06-arml": [
+"sheet/m06.webp",
+154,
+224,
+0,
+661,
+340
+],
+"part/m06-armr": [
+"sheet/m06.webp",
+146,
+223,
+0,
+229,
+678
+],
+"part/m07-head": [
+"sheet/m07.webp",
+327,
+280,
+0,
+357,
+2
+],
+"part/m07-head-blink": [
+"sheet/m07.webp",
+327,
+280,
+0,
+688,
+2
+],
+"part/m07-head-shout": [
+"sheet/m07.webp",
+327,
+280,
+0,
+333,
+360
+],
+"part/m07-head-hurt": [
+"sheet/m07.webp",
+327,
+280,
+0,
+2,
+360
+],
+"part/m07-shell": [
+"sheet/m07.webp",
+351,
+354,
+0,
+2,
+2
+],
+"part/m07-glass": [
+"sheet/m07.webp",
+220,
+266,
+0,
+664,
+360
+],
+"part/m07-legl": [
+"sheet/m07.webp",
+126,
+182,
+0,
+280,
+644
+],
+"part/m07-legr": [
+"sheet/m07.webp",
+133,
+182,
+0,
+410,
+644
+],
+"part/m07-body": [
+"sheet/m07.webp",
+274,
+255,
+0,
+2,
+644
+],
+"part/m08-head": [
+"sheet/m08.webp",
+342,
+321,
+0,
+2,
+2
+],
+"part/m08-head-blink": [
+"sheet/m08.webp",
+342,
+321,
+0,
+348,
+2
+],
+"part/m08-head-shout": [
+"sheet/m08.webp",
+342,
+321,
+0,
+348,
+327
+],
+"part/m08-head-hurt": [
+"sheet/m08.webp",
+342,
+321,
+0,
+2,
+327
+],
+"part/m08-tail": [
+"sheet/m08.webp",
+343,
+184,
+0,
+2,
+881
+],
+"part/m08-legl": [
+"sheet/m08.webp",
+135,
+204,
+0,
+401,
+652
+],
+"part/m08-legr": [
+"sheet/m08.webp",
+132,
+204,
+0,
+540,
+652
+],
+"part/m08-body": [
+"sheet/m08.webp",
+265,
+270,
+0,
+694,
+327
+],
+"part/m08-arml": [
+"sheet/m08.webp",
+128,
+185,
+0,
+810,
+652
+],
+"part/m08-armr": [
+"sheet/m08.webp",
+130,
+186,
+0,
+676,
+652
+],
+"part/m08-panl": [
+"sheet/m08.webp",
+196,
+223,
+0,
+201,
+652
+],
+"part/m08-panr": [
+"sheet/m08.webp",
+195,
+225,
+0,
+2,
+652
+],
+"part/m08-beam": [
+"sheet/m08.webp",
+490,
+120,
+0,
+349,
+881
+],
+"part/m09-head": [
+"sheet/m09.webp",
+273,
+226,
+0,
+615,
+2
+],
+"part/m09-head-blink": [
+"sheet/m09.webp",
+273,
+226,
+0,
+2,
+348
+],
+"part/m09-head-shout": [
+"sheet/m09.webp",
+273,
+226,
+0,
+556,
+348
+],
+"part/m09-head-hurt": [
+"sheet/m09.webp",
+273,
+226,
+0,
+279,
+348
+],
+"part/m09-l1": [
+"sheet/m09.webp",
+197,
+186,
+0,
+2,
+578
+],
+"part/m09-r1": [
+"sheet/m09.webp",
+197,
+186,
+0,
+203,
+578
+],
+"part/m09-l3": [
+"sheet/m09.webp",
+158,
+150,
+0,
+637,
+578
+],
+"part/m09-r3": [
+"sheet/m09.webp",
+158,
+150,
+0,
+799,
+578
+],
+"part/m09-body": [
+"sheet/m09.webp",
+229,
+177,
+0,
+404,
+578
+],
+"part/m09-cloud": [
+"sheet/m09.webp",
+229,
+337,
+0,
+176,
+2
+],
+"part/m09-apple": [
+"sheet/m09.webp",
+170,
+342,
+0,
+2,
+2
+],
+"part/m09-arml": [
+"sheet/m09.webp",
+99,
+259,
+0,
+409,
+2
+],
+"part/m09-armr": [
+"sheet/m09.webp",
+99,
+259,
+0,
+512,
+2
+],
+"part/m10-head": [
+"sheet/m10.webp",
+332,
+282,
+0,
+2,
+2
+],
+"part/m10-head-blink": [
+"sheet/m10.webp",
+332,
+282,
+0,
+338,
+2
+],
+"part/m10-head-shout": [
+"sheet/m10.webp",
+332,
+282,
+0,
+2,
+288
+],
+"part/m10-head-hurt": [
+"sheet/m10.webp",
+332,
+282,
+0,
+674,
+2
+],
+"part/m10-legl": [
+"sheet/m10.webp",
+128,
+140,
+0,
+311,
+574
+],
+"part/m10-legr": [
+"sheet/m10.webp",
+127,
+139,
+0,
+443,
+574
+],
+"part/m10-body": [
+"sheet/m10.webp",
+305,
+180,
+0,
+2,
+574
+],
+"part/m10-arml": [
+"sheet/m10.webp",
+276,
+200,
+0,
+615,
+288
+],
+"part/m10-armr": [
+"sheet/m10.webp",
+273,
+203,
+0,
+338,
+288
+],
+"part/m11-head": [
+"sheet/m11.webp",
+327,
+334,
+0,
+2,
+2
+],
+"part/m11-head-blink": [
+"sheet/m11.webp",
+327,
+334,
+0,
+333,
+2
+],
+"part/m11-head-shout": [
+"sheet/m11.webp",
+327,
+334,
+0,
+2,
+340
+],
+"part/m11-head-hurt": [
+"sheet/m11.webp",
+327,
+334,
+0,
+664,
+2
+],
+"part/m11-wispl": [
+"sheet/m11.webp",
+183,
+123,
+0,
+198,
+678
+],
+"part/m11-wispr": [
+"sheet/m11.webp",
+192,
+126,
+0,
+2,
+678
+],
+"part/m11-hole": [
+"sheet/m11.webp",
+149,
+159,
+0,
+687,
+340
+],
+"part/m11-body": [
+"sheet/m11.webp",
+350,
+255,
+0,
+333,
+340
+],
+"part/m11-piece": [
+"sheet/m11.webp",
+149,
+159,
+0,
+840,
+340
+],
+"part/m12-head": [
+"sheet/m12.webp",
+317,
+282,
+0,
+267,
+2
+],
+"part/m12-head-blink": [
+"sheet/m12.webp",
+317,
+282,
+0,
+588,
+2
+],
+"part/m12-head-shout": [
+"sheet/m12.webp",
+317,
+282,
+0,
+323,
+353
+],
+"part/m12-head-hurt": [
+"sheet/m12.webp",
+317,
+282,
+0,
+2,
+353
+],
+"part/m12-easel": [
+"sheet/m12.webp",
+261,
+347,
+0,
+2,
+2
+],
+"part/m12-tail": [
+"sheet/m12.webp",
+241,
+199,
+0,
+321,
+639
+],
+"part/m12-body": [
+"sheet/m12.webp",
+261,
+248,
+0,
+644,
+353
+],
+"part/m12-brush": [
+"sheet/m12.webp",
+130,
+236,
+0,
+2,
+639
+],
+"part/m12-arml": [
+"sheet/m12.webp",
+111,
+179,
+0,
+566,
+639
+],
+"part/m12-bucket": [
+"sheet/m12.webp",
+181,
+220,
+0,
+136,
+639
+],
+"part/m12-armr": [
+"sheet/m12.webp",
+103,
+178,
+0,
+681,
+639
+],
+"part/m13-head": [
+"sheet/m13.webp",
+351,
+339,
+0,
+2,
+2
+],
+"part/m13-head-blink": [
+"sheet/m13.webp",
+351,
+339,
+0,
+357,
+2
+],
+"part/m13-head-shout": [
+"sheet/m13.webp",
+351,
+339,
+0,
+357,
+345
+],
+"part/m13-head-hurt": [
+"sheet/m13.webp",
+351,
+339,
+0,
+2,
+345
+],
+"part/m13-ul": [
+"sheet/m13.webp",
+205,
+237,
+0,
+2,
+688
+],
+"part/m13-ur": [
+"sheet/m13.webp",
+220,
+229,
+0,
+211,
+688
+],
+"part/m13-l": [
+"sheet/m13.webp",
+109,
+215,
+0,
+435,
+688
+],
+"part/m13-r": [
+"sheet/m13.webp",
+108,
+214,
+0,
+548,
+688
+],
+"part/m13-frame": [
+"sheet/m13.webp",
+242,
+295,
+0,
+712,
+345
+],
+"part/m13-c1": [
+"sheet/m13.webp",
+120,
+150,
+0,
+822,
+688
+],
+"part/m13-c2": [
+"sheet/m13.webp",
+158,
+166,
+0,
+660,
+688
+],
+"part/m14-head": [
+"sheet/m14.webp",
+314,
+230,
+0,
+590,
+2
+],
+"part/m14-head-blink": [
+"sheet/m14.webp",
+314,
+230,
+0,
+2,
+346
+],
+"part/m14-head-shout": [
+"sheet/m14.webp",
+314,
+230,
+0,
+638,
+346
+],
+"part/m14-head-hurt": [
+"sheet/m14.webp",
+314,
+230,
+0,
+320,
+346
+],
+"part/m14-wingl": [
+"sheet/m14.webp",
+287,
+336,
+0,
+299,
+2
+],
+"part/m14-wingr": [
+"sheet/m14.webp",
+293,
+340,
+0,
+2,
+2
+],
+"part/m14-feet": [
+"sheet/m14.webp",
+133,
+90,
+0,
+637,
+580
+],
+"part/m14-body": [
+"sheet/m14.webp",
+220,
+227,
+0,
+2,
+580
+],
+"part/m14-antl": [
+"sheet/m14.webp",
+201,
+192,
+0,
+226,
+580
+],
+"part/m14-antr": [
+"sheet/m14.webp",
+202,
+192,
+0,
+431,
+580
+],
+"part/m15-head": [
+"sheet/m15.webp",
+361,
+335,
+0,
+2,
+2
+],
+"part/m15-head-blink": [
+"sheet/m15.webp",
+361,
+335,
+0,
+367,
+2
+],
+"part/m15-head-shout": [
+"sheet/m15.webp",
+361,
+335,
+0,
+367,
+341
+],
+"part/m15-head-hurt": [
+"sheet/m15.webp",
+361,
+335,
+0,
+2,
+341
+],
+"part/m15-cape": [
+"sheet/m15.webp",
+512,
+225,
+0,
+2,
+680
+],
+"part/m15-body": [
+"sheet/m15.webp",
+205,
+181,
+0,
+518,
+680
+],
+"part/m16-head": [
+"sheet/m16.webp",
+357,
+312,
+0,
+2,
+2
+],
+"part/m16-head-blink": [
+"sheet/m16.webp",
+357,
+312,
+0,
+363,
+2
+],
+"part/m16-head-shout": [
+"sheet/m16.webp",
+357,
+312,
+0,
+363,
+318
+],
+"part/m16-head-hurt": [
+"sheet/m16.webp",
+357,
+312,
+0,
+2,
+318
+],
+"part/m16-abdomen": [
+"sheet/m16.webp",
+255,
+214,
+0,
+724,
+318
+],
+"part/m16-l1": [
+"sheet/m16.webp",
+110,
+197,
+0,
+765,
+634
+],
+"part/m16-r1": [
+"sheet/m16.webp",
+105,
+197,
+0,
+879,
+634
+],
+"part/m16-body": [
+"sheet/m16.webp",
+182,
+201,
+0,
+579,
+634
+],
+"part/m16-glass": [
+"sheet/m16.webp",
+312,
+207,
+0,
+2,
+634
+],
+"part/m16-arml": [
+"sheet/m16.webp",
+128,
+203,
+0,
+318,
+634
+],
+"part/m16-armr": [
+"sheet/m16.webp",
+125,
+202,
+0,
+450,
+634
+],
+"part/m17-head": [
+"sheet/m17.webp",
+343,
+311,
+0,
+374,
+2
+],
+"part/m17-head-blink": [
+"sheet/m17.webp",
+343,
+311,
+0,
+2,
+359
+],
+"part/m17-head-shout": [
+"sheet/m17.webp",
+343,
+311,
+0,
+2,
+674
+],
+"part/m17-head-hurt": [
+"sheet/m17.webp",
+343,
+311,
+0,
+349,
+359
+],
+"part/m17-quills": [
+"sheet/m17.webp",
+368,
+353,
+0,
+2,
+2
+],
+"part/m17-body": [
+"sheet/m17.webp",
+227,
+219,
+0,
+349,
+674
+],
+"part/m17-arml": [
+"sheet/m17.webp",
+98,
+164,
+0,
+580,
+674
+],
+"part/m17-armr": [
+"sheet/m17.webp",
+102,
+164,
+0,
+682,
+674
+],
+"part/m18-head": [
+"sheet/m18.webp",
+347,
+257,
+0,
+214,
+2
+],
+"part/m18-head-blink": [
+"sheet/m18.webp",
+347,
+257,
+0,
+565,
+2
+],
+"part/m18-head-shout": [
+"sheet/m18.webp",
+347,
+257,
+0,
+353,
+282
+],
+"part/m18-head-hurt": [
+"sheet/m18.webp",
+347,
+257,
+0,
+2,
+282
+],
+"part/m18-tail": [
+"sheet/m18.webp",
+284,
+198,
+0,
+489,
+801
+],
+"part/m18-body": [
+"sheet/m18.webp",
+287,
+247,
+0,
+453,
+543
+],
+"part/m18-wing": [
+"sheet/m18.webp",
+254,
+242,
+0,
+744,
+543
+],
+"part/m18-plume": [
+"sheet/m18.webp",
+314,
+233,
+0,
+171,
+801
+],
+"part/m18-hat": [
+"sheet/m18.webp",
+447,
+254,
+0,
+2,
+543
+],
+"part/m18-quill": [
+"sheet/m18.webp",
+208,
+276,
+0,
+2,
+2
+],
+"part/m18-hand": [
+"sheet/m18.webp",
+165,
+234,
+0,
+2,
+801
+],
+"part/m19-head": [
+"sheet/m19.webp",
+298,
+292,
+0,
+2,
+2
+],
+"part/m19-head-blink": [
+"sheet/m19.webp",
+298,
+292,
+0,
+304,
+2
+],
+"part/m19-head-shout": [
+"sheet/m19.webp",
+298,
+292,
+0,
+2,
+298
+],
+"part/m19-head-hurt": [
+"sheet/m19.webp",
+298,
+292,
+0,
+606,
+2
+],
+"part/m19-flower": [
+"sheet/m19.webp",
+224,
+217,
+0,
+234,
+594
+],
+"part/m19-wingl": [
+"sheet/m19.webp",
+228,
+233,
+0,
+736,
+298
+],
+"part/m19-wingr": [
+"sheet/m19.webp",
+228,
+233,
+0,
+2,
+594
+],
+"part/m19-body": [
+"sheet/m19.webp",
+251,
+257,
+0,
+304,
+298
+],
+"part/m19-arml": [
+"sheet/m19.webp",
+100,
+137,
+0,
+565,
+594
+],
+"part/m19-armr": [
+"sheet/m19.webp",
+99,
+138,
+0,
+462,
+594
+],
+"part/m19-lantern": [
+"sheet/m19.webp",
+173,
+257,
+0,
+559,
+298
+],
+"part/m20-head": [
+"sheet/m20.webp",
+320,
+218,
+0,
+305,
+330
+],
+"part/m20-head-blink": [
+"sheet/m20.webp",
+320,
+218,
+0,
+629,
+330
+],
+"part/m20-head-shout": [
+"sheet/m20.webp",
+320,
+218,
+0,
+326,
+554
+],
+"part/m20-head-hurt": [
+"sheet/m20.webp",
+320,
+218,
+0,
+2,
+554
+],
+"part/m20-tail": [
+"sheet/m20.webp",
+246,
+314,
+0,
+411,
+2
+],
+"part/m20-gate": [
+"sheet/m20.webp",
+405,
+324,
+0,
+2,
+2
+],
+"part/m20-flamel": [
+"sheet/m20.webp",
+127,
+160,
+0,
+262,
+776
+],
+"part/m20-key": [
+"sheet/m20.webp",
+138,
+273,
+0,
+661,
+2
+],
+"part/m20-body": [
+"sheet/m20.webp",
+299,
+220,
+0,
+2,
+330
+],
+"part/m20-clawl": [
+"sheet/m20.webp",
+255,
+199,
+0,
+650,
+554
+],
+"part/m20-clawr": [
+"sheet/m20.webp",
+256,
+199,
+0,
+2,
+776
+],
+"part/m21-head": [
+"sheet/m21.webp",
+344,
+279,
+0,
+294,
+2
+],
+"part/m21-head-blink": [
+"sheet/m21.webp",
+344,
+279,
+0,
+642,
+2
+],
+"part/m21-head-shout": [
+"sheet/m21.webp",
+344,
+279,
+0,
+350,
+308
+],
+"part/m21-head-hurt": [
+"sheet/m21.webp",
+344,
+279,
+0,
+2,
+308
+],
+"part/m21-tail": [
+"sheet/m21.webp",
+288,
+302,
+0,
+2,
+2
+],
+"part/m21-legl": [
+"sheet/m21.webp",
+110,
+166,
+0,
+733,
+591
+],
+"part/m21-legr": [
+"sheet/m21.webp",
+111,
+163,
+0,
+322,
+828
+],
+"part/m21-body": [
+"sheet/m21.webp",
+257,
+233,
+0,
+2,
+591
+],
+"part/m21-nuts": [
+"sheet/m21.webp",
+298,
+266,
+0,
+698,
+308
+],
+"part/m21-arml": [
+"sheet/m21.webp",
+157,
+163,
+0,
+161,
+828
+],
+"part/m21-armr": [
+"sheet/m21.webp",
+155,
+164,
+0,
+2,
+828
+],
+"part/m21-blade1": [
+"sheet/m21.webp",
+227,
+166,
+0,
+263,
+591
+],
+"part/m21-blade2": [
+"sheet/m21.webp",
+235,
+166,
+0,
+494,
+591
+],
+"part/m21-nut": [
+"sheet/m21.webp",
+139,
+165,
+0,
+847,
+591
+],
+"part/m22-head": [
+"sheet/m22.webp",
+338,
+273,
+0,
+2,
+2
+],
+"part/m22-head-blink": [
+"sheet/m22.webp",
+338,
+273,
+0,
+344,
+2
+],
+"part/m22-head-shout": [
+"sheet/m22.webp",
+338,
+273,
+0,
+344,
+279
+],
+"part/m22-head-hurt": [
+"sheet/m22.webp",
+338,
+273,
+0,
+2,
+279
+],
+"part/m22-tail": [
+"sheet/m22.webp",
+394,
+163,
+0,
+2,
+801
+],
+"part/m22-body": [
+"sheet/m22.webp",
+337,
+241,
+0,
+2,
+556
+],
+"part/m22-legl": [
+"sheet/m22.webp",
+152,
+240,
+0,
+343,
+556
+],
+"part/m22-legr": [
+"sheet/m22.webp",
+145,
+237,
+0,
+499,
+556
+],
+"part/m22-arml": [
+"sheet/m22.webp",
+114,
+202,
+0,
+648,
+556
+],
+"part/m22-armr": [
+"sheet/m22.webp",
+116,
+199,
+0,
+766,
+556
+],
+"part/m22-tongue": [
+"sheet/m22.webp",
+491,
+78,
+0,
+400,
+801
+],
+"part/m23-head": [
+"sheet/m23.webp",
+272,
+310,
+0,
+2,
+2
+],
+"part/m23-head-blink": [
+"sheet/m23.webp",
+272,
+310,
+0,
+278,
+2
+],
+"part/m23-head-shout": [
+"sheet/m23.webp",
+272,
+310,
+0,
+2,
+316
+],
+"part/m23-head-hurt": [
+"sheet/m23.webp",
+272,
+310,
+0,
+554,
+2
+],
+"part/m23-shell": [
+"sheet/m23.webp",
+343,
+270,
+0,
+278,
+316
+],
+"part/m23-s1": [
+"sheet/m23.webp",
+314,
+223,
+0,
+625,
+316
+],
+"part/m23-s2": [
+"sheet/m23.webp",
+254,
+187,
+0,
+466,
+630
+],
+"part/m23-s3": [
+"sheet/m23.webp",
+229,
+165,
+0,
+356,
+821
+],
+"part/m23-ribbon": [
+"sheet/m23.webp",
+460,
+187,
+0,
+2,
+630
+],
+"part/m23-body": [
+"sheet/m23.webp",
+350,
+170,
+0,
+2,
+821
+],
+"part/m24-head": [
+"sheet/m24.webp",
+337,
+329,
+0,
+2,
+2
+],
+"part/m24-head-blink": [
+"sheet/m24.webp",
+337,
+329,
+0,
+343,
+2
+],
+"part/m24-head-shout": [
+"sheet/m24.webp",
+337,
+329,
+0,
+2,
+335
+],
+"part/m24-head-hurt": [
+"sheet/m24.webp",
+337,
+329,
+0,
+684,
+2
+],
+"part/m24-rock1": [
+"sheet/m24.webp",
+367,
+202,
+0,
+343,
+335
+],
+"part/m24-wingl": [
+"sheet/m24.webp",
+237,
+123,
+0,
+375,
+668
+],
+"part/m24-wingr": [
+"sheet/m24.webp",
+239,
+123,
+0,
+616,
+668
+],
+"part/m24-legl": [
+"sheet/m24.webp",
+198,
+186,
+0,
+2,
+668
+],
+"part/m24-legr": [
+"sheet/m24.webp",
+205,
+190,
+0,
+714,
+335
+],
+"part/m24-body": [
+"sheet/m24.webp",
+167,
+172,
+0,
+204,
+668
+],
+"part/m24-arml": [
+"sheet/m24.webp",
+107,
+120,
+0,
+859,
+668
+],
+"part/m24-armr": [
+"sheet/m24.webp",
+102,
+119,
+0,
+2,
+858
+],
+"part/gdao-head": [
+"sheet/gdao.webp",
+496,
+435,
+0,
+153,
+2
+],
+"part/gdao-head-blink": [
+"sheet/gdao.webp",
+496,
+435,
+0,
+2,
+460
+],
+"part/gdao-head-shout": [
+"sheet/gdao.webp",
+496,
+435,
+0,
+2,
+899
+],
+"part/gdao-head-hurt": [
+"sheet/gdao.webp",
+496,
+435,
+0,
+502,
+460
+],
+"part/gdao-cape": [
+"sheet/gdao.webp",
+442,
+375,
+0,
+2,
+1338
+],
+"part/gdao-footl": [
+"sheet/gdao.webp",
+154,
+156,
+0,
+158,
+1717
+],
+"part/gdao-footr": [
+"sheet/gdao.webp",
+152,
+158,
+0,
+2,
+1717
+],
+"part/gdao-body": [
+"sheet/gdao.webp",
+372,
+386,
+0,
+502,
+899
+],
+"part/gdao-spear": [
+"sheet/gdao.webp",
+147,
+454,
+0,
+2,
+2
+],
+"part/gdao-arml": [
+"sheet/gdao.webp",
+149,
+356,
+0,
+448,
+1338
+],
+"part/gdao-armr": [
+"sheet/gdao.webp",
+147,
+355,
+0,
+601,
+1338
+],
+"part/gdao-lantern": [
+"sheet/gdao.webp",
+158,
+350,
+0,
+752,
+1338
+],
+"part/ghang-head": [
+"sheet/ghang.webp",
+432,
+330,
+0,
+2,
+381
+],
+"part/ghang-head-blink": [
+"sheet/ghang.webp",
+432,
+330,
+0,
+438,
+381
+],
+"part/ghang-head-shout": [
+"sheet/ghang.webp",
+432,
+330,
+0,
+438,
+715
+],
+"part/ghang-head-hurt": [
+"sheet/ghang.webp",
+432,
+330,
+0,
+2,
+715
+],
+"part/ghang-legl": [
+"sheet/ghang.webp",
+212,
+371,
+0,
+221,
+2
+],
+"part/ghang-legr": [
+"sheet/ghang.webp",
+215,
+375,
+0,
+2,
+2
+],
+"part/ghang-forel": [
+"sheet/ghang.webp",
+182,
+315,
+0,
+713,
+1049
+],
+"part/ghang-forer": [
+"sheet/ghang.webp",
+177,
+311,
+0,
+2,
+1371
+],
+"part/ghang-upl": [
+"sheet/ghang.webp",
+200,
+317,
+0,
+197,
+1049
+],
+"part/ghang-upr": [
+"sheet/ghang.webp",
+191,
+318,
+0,
+2,
+1049
+],
+"part/ghang-body": [
+"sheet/ghang.webp",
+381,
+364,
+0,
+437,
+2
+],
+"part/ghang-cloth": [
+"sheet/ghang.webp",
+308,
+316,
+0,
+401,
+1049
+],
+"part/grung-head": [
+"sheet/grung.webp",
+465,
+412,
+0,
+2,
+504
+],
+"part/grung-head-blink": [
+"sheet/grung.webp",
+465,
+412,
+0,
+471,
+504
+],
+"part/grung-head-shout": [
+"sheet/grung.webp",
+465,
+412,
+0,
+471,
+920
+],
+"part/grung-head-hurt": [
+"sheet/grung.webp",
+465,
+412,
+0,
+2,
+920
+],
+"part/grung-gate": [
+"sheet/grung.webp",
+419,
+442,
+0,
+298,
+2
+],
+"part/grung-cape": [
+"sheet/grung.webp",
+379,
+337,
+0,
+2,
+1336
+],
+"part/grung-legl": [
+"sheet/grung.webp",
+120,
+307,
+0,
+2,
+1677
+],
+"part/grung-legr": [
+"sheet/grung.webp",
+118,
+305,
+0,
+126,
+1677
+],
+"part/grung-armr": [
+"sheet/grung.webp",
+147,
+318,
+0,
+817,
+1336
+],
+"part/grung-scythe": [
+"sheet/grung.webp",
+292,
+498,
+0,
+2,
+2
+],
+"part/grung-lantern": [
+"sheet/grung.webp",
+133,
+275,
+0,
+248,
+1677
+],
+"part/grung-body": [
+"sheet/grung.webp",
+283,
+332,
+0,
+385,
+1336
+],
+"part/grung-arml": [
+"sheet/grung.webp",
+141,
+320,
+0,
+672,
+1336
+],
+"part/gvuc-head": [
+"sheet/gvuc.webp",
+420,
+463,
+0,
+168,
+2
+],
+"part/gvuc-head-blink": [
+"sheet/gvuc.webp",
+420,
+463,
+0,
+592,
+2
+],
+"part/gvuc-head-shout": [
+"sheet/gvuc.webp",
+420,
+463,
+0,
+426,
+470
+],
+"part/gvuc-head-hurt": [
+"sheet/gvuc.webp",
+420,
+463,
+0,
+2,
+470
+],
+"part/gvuc-cape": [
+"sheet/gvuc.webp",
+375,
+297,
+0,
+521,
+1315
+],
+"part/gvuc-fin": [
+"sheet/gvuc.webp",
+229,
+319,
+0,
+2,
+1315
+],
+"part/gvuc-tail": [
+"sheet/gvuc.webp",
+282,
+308,
+0,
+235,
+1315
+],
+"part/gvuc-belly": [
+"sheet/gvuc.webp",
+234,
+370,
+0,
+395,
+937
+],
+"part/gvuc-body": [
+"sheet/gvuc.webp",
+389,
+374,
+0,
+2,
+937
+],
+"part/gvuc-trident": [
+"sheet/gvuc.webp",
+162,
+464,
+0,
+2,
+2
+],
+"part/gvuc-arml": [
+"sheet/gvuc.webp",
+178,
+348,
+0,
+814,
+937
+],
+"part/gvuc-armr": [
+"sheet/gvuc.webp",
+177,
+349,
+0,
+633,
+937
 ],
 "bonus/crit": [
 "bonus/crit.webp",

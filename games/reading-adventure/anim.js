@@ -76,23 +76,24 @@ const HIT = .48;
 const ACT = {
   hit: { len: 1.75, f(t) {
     const u = t - HIT; if (u < 0) return { sy: 1 - .03 * ease(u, -.2, 0) }; if (u < .09) return { sx: 1.26, sy: .74, x: .03, white: .95, pic: 'hit' }; const v = u - .09;
-    return { x: .09 * exp(-5 * v), r: spring(v, 9, 4.5, 13), bend: spring(v, .2, 3.6, 15), sx: 1 + spring(v, .16), sy: 1 - spring(v, .2), white: .7 * exp(-9 * v), buzz: .012 * exp(-4 * v), pic: v < .55 ? 'hit' : '' };
+    const q = -(this.dir || -1); return { x: .09 * q * exp(-5 * v), r: q * spring(v, 9, 4.5, 13), bend: q * spring(v, .2, 3.6, 15), sx: 1 + spring(v, .16), sy: 1 - spring(v, .2), white: .7 * exp(-9 * v), buzz: .012 * exp(-4 * v), pic: v < .55 ? 'hit' : '' };
   } },
-  attack: { len: 1.7, f(t) {
+  /* dir: the side the target stands on (-1 left, 1 right): it leans away first, then into the blow */
+  attack: { len: 1.7, f(t) { const dir = this.dir || -1;
     const wind = ease(t, 0, .3) - ease(t, .36, .46), fly = ease(t, .36, .5), back = ease(t, .72, 1.15), v = t - .54;
-    return { sx: 1 + .13 * wind + spring(v, .16, 4.5), sy: 1 - .2 * wind + .16 * bump(t, .36, .54) - spring(v, .18, 4.5), r: -7 * wind + 5 * fly * (1 - back), y: -.2 * bump(t, .36, .56) + .07 * fly * (1 - back), z: 1 + .38 * fly * (1 - back), bend: -.09 * wind + spring(v, .13, 4), buzz: .008 * wind, pic: t > .3 && t < 1 ? 'attack' : '' };
+    return { sx: 1 + .13 * wind + spring(v, .16, 4.5), sy: 1 - .2 * wind + .16 * bump(t, .36, .54) - spring(v, .18, 4.5), x: dir * (-.04 * wind + .16 * fly * (1 - back)), r: dir * (-7 * wind + 6 * fly * (1 - back)), y: -.2 * bump(t, .36, .56) + .07 * fly * (1 - back), z: 1 + (/^guard/.test(this.id) ? .16 : .38) * fly * (1 - back), bend: dir * (-.09 * wind + spring(v, .13, 4)), buzz: .008 * wind, pic: t > .3 && t < 1 ? 'attack' : '' };
   } },
   /* a small monster leaps at the hero (this.to: where, in squares of its own canvas), strikes and leaps back */
-  pounce: { len: 1.6, f(t) { const D = this.to || { x: -.8, y: 0 }, u = ease(t, .34, .54) - ease(t, .86, 1.25), w = ease(t, 0, .3) * (1 - ease(t, .34, .42)), v = t - .54; return { x: D.x * u + .05 * w, y: D.y * u - .3 * bump(t, .34, .56) - .16 * bump(t, .86, 1.28), r: 8 * w - 16 * bump(t, .36, .86), sx: 1 + .16 * w + spring(v, .18) + spring(t - 1.27, .1), sy: 1 - .24 * w - spring(v, .2) - spring(t - 1.27, .12) }; } },
+  pounce: { len: 1.6, f(t) { const D = this.to || { x: -.8, y: 0 }, u = ease(t, .34, .54) - ease(t, .86, 1.25), w = ease(t, 0, .3) * (1 - ease(t, .34, .42)), v = t - .54; return { x: D.x * u + .05 * w, y: D.y * u - .3 * bump(t, .34, .56) - .16 * bump(t, .86, 1.28), r: 7 * w - 8 * bump(t, .36, .86), sx: 1 + .16 * w + spring(v, .18) + spring(t - 1.27, .1), sy: 1 - .24 * w - spring(v, .2) - spring(t - 1.27, .12) }; } },
   /* gone before the blow lands, then back */
-  dodge: { len: 1.35, f(t) { const u = ease(t, .26, .46) - ease(t, .82, 1.2), far = this.room < .1 ? .17 : .42; return { x: -far * u, y: -.13 * bump(t, .24, .62) - .06 * bump(t, .8, 1.15), r: -9 * u, sx: 1 - .1 * bump(t, .24, .5) + spring(t - 1.2, .06), sy: 1 - .1 * ease(t, 0, .22) * (1 - ease(t, .24, .3)) + .08 * bump(t, .26, .55) }; } },
+  dodge: { len: 1.35, f(t) { const u = ease(t, .26, .46) - ease(t, .82, 1.2), far = (this.room < .1 ? .17 : .42) * (this.dir || -1); return { x: -far * u, y: -.13 * bump(t, .24, .62) - .06 * bump(t, .8, 1.15), r: -9 * (this.dir || -1) * u, sx: 1 - .1 * bump(t, .24, .5) + spring(t - 1.2, .06), sy: 1 - .1 * ease(t, 0, .22) * (1 - ease(t, .24, .3)) + .08 * bump(t, .26, .55) }; } },
   defeat: { len: 3, f(t) {
     if (t < HIT + .3) return ACT.hit.f(t); const v = t - HIT - .3, sway = ease(v, 0, .3) * (1 - ease(v, .95, 1.3)), fall = ease(v, .85, 1.3), pose = this.jointed || has(this.pose);
     return { buzz: .022 * sway, white: .55 * max(0, sin(v * 12)) * sway, sy: (1 + .1 * sway) * (1 - (pose ? .1 : .6) * fall) + spring(v - 1.3, .05, 5, 20), sx: (1 - .05 * sway) * (1 + .2 * fall), r: 5 * sin(v * 9) * sway, bend: .05 * sin(v * 6) * sway, dark: .72 * fall, a: 1 - .15 * fall, pic: v > .85 ? 'defeat' : 'hit' };
   } },
   dead: { len: 0, f() { return { ...ACT.defeat.f.call(this, 9) }; } },
   /* a small monster: struck, knocked up, gone in a puff */
-  die: { len: 1.9, f(t) { if (t < HIT + .32) return ACT.hit.f(t); const v = t - HIT - .32, u = ease(v, .3, .75); return { y: -.3 * bump(v, 0, .6), r: 40 * ease(v, 0, .7), sx: 1 - .55 * u, sy: 1 - .55 * u, white: .6 * u, dark: .3 * ease(v, 0, .3), a: 1 - u }; } }
+  die: { len: 1.9, f(t) { if (t < HIT + .32) return ACT.hit.f(t); const v = t - HIT - .32, u = ease(v, .3, .75); return { y: -.3 * bump(v, 0, .6), r: -40 * (this.dir || -1) * ease(v, 0, .7), sx: 1 - .55 * u, sy: 1 - .55 * u, white: .6 * u, dark: .3 * ease(v, 0, .3), a: 1 - u }; } }
 };
 /* Heroes. x and y are shares of the canvas square; D is the way to the target. Every cast lands at CAST seconds. */
 const CAST = .95, trip = (t, a, b, c, d) => ease(t, a, b) - ease(t, c, d), spin = (deg, c = .26) => { const q = deg * PI / 180; return { r: deg, x: -c * sin(q), y: -c + c * cos(q) }; };
@@ -158,6 +159,8 @@ const paintBits = (m, dt) => {
 };
 
 /* one frame of the body */
+/* moves that are aimed: a character that stands with its face to one side turns to the target for as long as they last */
+const AIMS = { attack: 1, pounce: 1, hit: 1, dodge: 1, defeat: 1, die: 1 };
 const STEP = 2, mid = document.createElement('canvas');
 const paint = (m, t, dt) => {
   const L = m.life, R = m.R, rig = window.RIG && RIG.get(m.id), act = m.act && ACT[m.act.k], doing = m.act && m.act.k, since = m.act ? t - m.act.t : 0; let a = {}, live = 1;
@@ -169,7 +172,7 @@ const paint = (m, t, dt) => {
   if (rig) {
     /* the joints do the moving; of the whole-body moves only the leap, the turn and a little squash are kept */
     const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = rig.channels(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.size ? m.px ? m.px * rig.size : R * .8 / 1004 : R / 1024;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const turn = (c.face < 0 ? -1 : 1) * max(.62, abs(c.face)); /* never edge-on: a turning body gets narrower, not flat like a card */
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const want = m.act && AIMS[doing] && (m.dir || rig.F) !== rig.F ? -1 : 1; m.look = m.look === undefined || !dt ? want : m.look + max(-10 * dt, min(10 * dt, want - m.look)); const face = c.face * m.look, turn = (face < 0 ? -1 : 1) * max(.62, abs(face)); /* never edge-on: a turning body gets narrower, not flat like a card */
     if (!RIG.draw(g, m.id, R, [u * kx * turn, 0, 0, u * ky, W / 2 - 512 * u * kx * turn + c.at * m.room * R, foot - FOOT * 1024 * u * ky], c)) return false;
   } else {
   if (mid.width < W || mid.height < H) { mid.width = W; mid.height = H; } const q = mid.getContext('2d'); q.clearRect(0, 0, W, H);
@@ -221,14 +224,15 @@ const mountOne = el => {
   if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (share > 3 && h < 260 ? .7 : 1) * (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;
   cv.width = R * (1 + SIDE * 2); cv.height = R * (TOP + 1.05); cv.style.cssText = `width:${h * (1 + SIDE * 2)}px;height:${h * (TOP + 1.05)}px;left:${-h * SIDE}px;top:${-h * TOP}px;transform-origin:50% ${(TOP + FOOT) / (TOP + 1.05) * 100}%`;
   sp.width = R * 2.2; sp.height = R * 1.7; sp.style.cssText = `width:${h * 2.2}px;height:${h * 1.7}px;left:${-h * .6}px;top:${h * FOOT - h * 1.7 * .82}px;display:none`;
-  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: lifeOf(id), px: +el.dataset.k * R / h || 0, seed: [...(id + (el.dataset.k ? [...document.querySelectorAll('.pup')].indexOf(el) : ''))].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
+  const id = el.dataset.id, m = el._m = { el, id, cv, sp, h, R, life: lifeOf(id), px: +el.dataset.k * R / h || 0, seed: [...(id + (el.dataset.k ? [...document.querySelectorAll('.pup')].indexOf(el) : ''))].reduce((s, c) => (s * 31 + c.charCodeAt()) % 997, 7) / 997, dir: heroOf(id) ? 1 : -1, rage: !!el.dataset.rage, room: el.closest('.lane') ? .05 : .13, crit: !!el.closest('.arena') && !!el.closest('.arena').querySelector('.crit'), bits: [], rings: [], cues: [], due: 0 };
   (heroOf(id) ? ['wind', 'attack', 'hit', 'ko', 'win'] : ['hit', 'attack', 'defeat']).forEach(p => has(`${key(id)}-${p}`) && load(`${key(id)}-${p}`)); if (el.dataset.state !== 'idle') start(m, el.dataset.state);
   m.drawn = paint(m, clock, 0); if (still) { const again = n => { if (!m.drawn && n) setTimeout(() => { m.drawn = paint(m, 0, 0); again(n - 1); }, 120); }; again(80); return; } live.add(m); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); }
 };
 const mount = root => root.querySelectorAll('.pup').forEach(mountOne);
-/* to: where a hero's attack goes, in squares of its own canvas */
-const play = (el, what, to) => { mountOne(el); if (el._m) { el._m.to = to; start(el._m, what); if (still) paint(el._m, 0, 0); } };
+/* to: where a hero's attack goes, in squares of its own canvas; to.dir: which side the other one stands on, -1 left, 1 right */
+const aim = (el, dir) => { mountOne(el); if (el._m) el._m.dir = dir; };
+const play = (el, what, to) => { mountOne(el); if (el._m) { el._m.to = to; if (to && to.dir) el._m.dir = to.dir; start(el._m, what); if (still) paint(el._m, 0, 0); } };
 /* one still frame of a move, for checking poses (tools and tests) */
-const frame = (m, act, t, to) => { m.to = to; m.act = act === 'idle' ? null : { k: act, t: 100 }; m.cues = []; m.freed = undefined; return paint(m, act === 'idle' ? t : 100 + t, 0); };
-window.ANIM = { CAST, html, mount, play, key, frame };
+const frame = (m, act, t, to) => { m.to = to; m.dir = to && to.dir || m.dir; m.act = act === 'idle' ? null : { k: act, t: 100 }; m.cues = []; m.freed = undefined; return paint(m, act === 'idle' ? t : 100 + t, 0); };
+window.ANIM = { CAST, html, mount, play, aim, key, frame };
 }

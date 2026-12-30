@@ -182,3 +182,10 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 | Matching Headings | Bạch Tuộc Chi Tiết (chi tiết che ý chính), Bướm Chuyển Hướng (chuyển hướng), Kiến Tiểu Tiết (quá hẹp), Cá Voi Bao Trùm (quá rộng) |
 | Multiple Choice Single | Tắc Kè Ngụy Trang (bẫy trùng từ), Ong Lạc Hướng (đúng nhưng lạc ý), Nhím Nửa Thật (đúng một nửa), Gấu Mèo Suy Diễn (suy diễn quá) |
 | Multiple Choice Multiple | Bọ Cạp Điều Kiện (mất điều kiện), Nhím Nửa Thật (đúng một nửa), Châu Chấu Nhảy Cóc (chốt quá sớm) |
+
+## Quái và thủ vệ cử động, góc đánh (30/12/2026, 09:31 và 09:43)
+
+- 24 quái nhỏ và 4 thủ vệ ghép từ bộ phận rời của gói tranh thầy cô gửi (`content/monsters.js`): đứng thở, ra đòn, trúng đòn, ngã.
+- 15 boss và 4 thủ vệ có hiệu ứng đòn riêng (`art/vfx/own-*`). 19 tấm này là hình vẽ bằng mã, đơn giản hơn tranh còn lại; chờ người dạy quyết định có vẽ lại không.
+- Khi ra đòn, nhân vật quay mặt, vũ khí và chiêu về đúng phía mục tiêu, trái hay phải. Quái nhỏ nhảy xuống trước mặt anh hùng rồi mới đánh.
+- Đã chạy: `node --test` (118) và 14 lượt kiểm tra trình duyệt, đều đạt. Chưa có giáo viên xem.

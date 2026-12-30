@@ -134,7 +134,7 @@ Theo `defaults.json`: 60 giây gồm 25 giây tự nghĩ, thủ vệ 70%, boss 8
 | Mục | Đã làm | Nơi sửa |
 |---|---|---|
 | Bản đồ | Mọi quái đứng sẵn trên đường, mỗi dạng bài một nhánh màu riêng, kéo, phóng to, bản đồ nhỏ, phím mũi tên | `content/world.js` (land), `screens/map.js`, `css/map.css` |
-| Trạng thái từng nhánh | Quái gặp ở hai nhánh tính riêng, bản lưu cũ được chuyển và không nhận XP lần hai | `content/curriculum.js`, `learn.js`, `save.js` |
+| Trạng thái từng nhánh | Mỗi quái đứng một lần trên một đảo, bản lưu cũ được chuyển và không nhận XP lần hai | `content/curriculum.js`, `learn.js`, `save.js` |
 | A1 | Phiếu đọc luôn có nền sáng, kể cả khi ảnh giấy không tải được | `css/battle.css` |
 | A2 | Tải lại trang là cùng một cửa sổ, cửa sổ hỏng tự nhả quyền sau 6 giây | `core.js` |
 | B1 | Chỉ sẵn đoạn hoặc Tự tìm đoạn, giống nhau cho cả nhóm câu, "Dừng để giảng" không lộ gì trước khi mở đáp án | `readings.js`, `screens/battle.js`, `screens/guard.js` |

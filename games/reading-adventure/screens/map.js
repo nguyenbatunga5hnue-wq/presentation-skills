@@ -37,7 +37,7 @@ const SAY = { done: 'Đã hạ', next: 'Tiếp theo', open: 'Đang mở', redo: 
 const whyShut = b => { const w = waitsFor(b); return !inPlay(b.id) ? `Dạng này không có ở độ khó ${levelName()}.` : S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
 
 /* the lessons of a road stand as small lights between two islands */
-const roadLine = id => { const l = roadOf(id); return l.length ? `<p class="worth">Đường tới boss: đã qua ${l.filter(x => LEARN.passed(S.ways[id] || {}, x)).length}/${l.length} ải</p>` : ''; };
+const roadLine = id => { const l = roadOf(id); return l.length ? `<p class="worth">Đã qua ${l.filter(x => LEARN.passed(S.ways[id] || {}, x)).length}/${l.length} ải</p>` : ''; };
 function dotsOf(b, i) {
   if (!inPlay(b.id) || !isOpen(b.id) && !S.beaten[b.id]) return ''; const l = roadOf(b.id), a = W.bosses[i - 1], from = a ? [a.x, a.y] : ISLE.home, pts = [from, ...(a && W.route[b.id] || []), [b.x, b.y]], seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1])), all = seg.reduce((x, y) => x + y, 0), pad = Math.min(all * .28, 74);
   const at = d => { let k = 0; while (k < seg.length - 1 && d > seg[k]) d -= seg[k++]; const t = d / (seg[k] || 1); return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; }, cur = LEARN.next(b.id, S.ways[b.id] || {});
@@ -55,7 +55,7 @@ function card(who) {
     const b = boss(cam.b), s = stateOf(b, who), w = W.weapons[b.w], r = who && who.rec[b.id], ok = S.cls.st.filter(x => (x.rec[b.id] || {}).ok).length;
     const act = who ? '' : s === 'shut' ? btn('unlock:' + b.id, 'Mở khoá chặng này', b.pack ? 'go' : '') : (b.pack ? btn(s === 'done' ? 'go:route:' + b.id : 'travel:' + b.id, s === 'done' ? 'Ôn và đánh lại' : 'Lên đường', 'go') : '') + (s === 'done' ? '' : btn('relock:' + b.id, 'Khoá lại'));
     return `<span class="chip ${s}">${who && s === 'done' ? 'Đã nắm' : SAY[s]}</span><h3>${b.name}</h3><p class="ty">${b.type}</p>${who ? '' : roadLine(b.id)}${isLord(b) && !layered() ? '' : `<div class="cp">${A.thumb(b.id)}</div>`}
-      ${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}
+      ${w ? `<div class="pred">${A.weapon(b.w)}<p><b>${w.name}</b></p></div>` : ''}
       <p>${s === 'shut' ? whyShut(b) : who ? (r ? `${esc(who.name)} đúng ${r.right}/${r.total} câu.` : `${esc(who.name)} chưa đánh boss này.`) : !b.pack ? 'Chặng này chưa có bài đọc.' : `${ok ? `${ok}/${S.cls.st.length} em từng làm riêng đạt.` : ''}`}</p>${who ? '' : `<div class="cread">${nameUse(b.id)}<div class="row">${btn('seeuse:' + b.id, 'Sửa bài')}${btn('other:' + b.id, 'Đổi bài đọc')}${btn('sheets:' + b.id, 'In bài')}</div></div>`}<div class="row">${btn('wide', 'Toàn bản đồ')}${act}</div>`;
   }
   const l = inZone(cam.z);
@@ -95,7 +95,7 @@ Object.assign(V, {
     return `<div class="map">${lay ? back.map(a => wrap(a.depth, layer(a))).join('') : ''}${wrap(1, world)}${lay ? front.map(a => wrap(a.depth, layer(a))).join('') : ''}<div class="shade"></div>
       ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) + (S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '') })}<div id="mcard"></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
-        : `<div class="legend">${['done', 'next', 'open', 'shut'].map(k => `<span class="${k}"><i></i>${SAY[k]}</span>`).join('')}</div>${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
+        : `${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
   }
 });
 

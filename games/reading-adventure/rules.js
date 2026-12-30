@@ -137,7 +137,7 @@
         const out = row[k], res = r.res[k], mine = (r.bonus || []).filter(x => x.who === k);
         if (out.gone) { out.note = 'Đã thua cuộc'; revive(t, r, k, true, out, t.max); return; }
         const base = ['s', 't', 'f'].reduce((a, z) => a + (res[z] ? ROLES[z].dmg : 0), 0); t.right += res.s + res.t + res.f; t.base += base; const times = blow(b, r, i, k, t, mine, out.star, out); if (!base) out.times = 0, out.crit = out.combo = out.power = out.rage = false, out.chain = 0; t.streak = res.t ? t.streak + 1 : 0;
-        out.def = base ? meets((r.def || [])[k], t, out) : ''; out.note = out.stunned ? 'Boss choáng, không kịp đỡ' : { dodge: 'Boss né đòn', counter: 'Boss phản đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
+        out.def = base ? meets((r.def || [])[k], t, out) : ''; out.note = out.stunned ? 'Boss choáng, không kịp đỡ' : { dodge: 'Boss né', counter: 'Boss phản đòn', shield: 'Khiên của boss đỡ một nửa' }[out.def] || '';
         out.dmg = Math.round(base * (isGood(pack, b.w[k]) ? 1 : OFF) * times * (DEF[out.def] ?? 1));
         const gift = GIFT * mine.filter(x => x.k === 'treasure').length; if (gift) { out.dmg += gift; if (out.def === 'dodge') out.def = ''; out.note = 'Rương báu +' + gift; } t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.t) mend(b, r, k, t, out, t.max);
@@ -184,7 +184,7 @@
         t.n++; all.n++; if (ok) { t.c++; all.c++; } if ((r.help || []).includes(k)) t.help++; out.ok = ok; out.none = how === 'none';
         if (ok && !out.down) {
           const times = blow(b, r, i, k, t, mine, out.star, out); t.streak++; out.def = guard ? '' : meets((r.def || [])[k], t, out); if (out.def === 'dodge' && t.dodged) out.def = ''; t.dodged = out.def === 'dodge';
-          out.dmg = Math.round(PART * (isGood(pack, b.w[k]) ? 1 : OFF) * times * (DEF[out.def] ?? 1)); out.note = out.stunned ? 'Boss choáng, không kịp đỡ' : { dodge: 'Boss né đòn', counter: 'Boss phản đòn' }[out.def] || '';
+          out.dmg = Math.round(PART * (isGood(pack, b.w[k]) ? 1 : OFF) * times * (DEF[out.def] ?? 1)); out.note = out.stunned ? 'Boss choáng, không kịp đỡ' : { dodge: 'Boss né', counter: 'Boss phản đòn' }[out.def] || '';
           if (out.dmg && !guard) { mine.filter(x => x.k === 'crit').slice(0, 1).forEach(x => use(x.id)); let j = i - 1, seen = 0; while (j >= 0 && seen < POWER_FOR) { if (!b.rec[j].skip) { seen++; if (b.rec[j].done) (b.rec[j].bonus || []).forEach((x, z) => { if (x.who === k && (x.k === 'power' || x.k === 'combo' && seen === 1)) use(j + ':' + z); }); } j--; } }
           if (!guard) mend(b, r, k, t, out, t.max);
         } else { if (!ok) t.streak = 0; out.times = 0; if (out.down) out.note = ok ? 'Đúng, nhưng đội đang chờ hồi sinh' : 'Đang chờ hồi sinh'; }

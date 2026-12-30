@@ -56,13 +56,13 @@ Object.assign(V, {
   story(which) {
     which = STORY[which] ? which : 'open'; if (leafOf !== which) { leafOf = which; leaf = 0; }
     const l = STORY[which](), n = l.length; leaf = Math.max(0, Math.min(leaf, n - 1)); const p = l[leaf];
-    return `<div class="cine story s-${which}" data-leaf="${leaf}"><div class="frame"><div class="plate">${p.bg}</div>${which === 'end' ? embers(26) : ''}${p.in}</div><div class="cfoot">${leaf ? btn('leaf:-1', 'Quay lại') : ''}<span class="dots">${l.map((_, i) => `<i class="${i === leaf ? 'on' : ''}"></i>`).join('')}</span>${p.last || btn('leaf:1', 'Tiếp', 'go')}</div>${p.last ? '' : btn('leafend', 'Bỏ qua', 'skipi')}</div>`;
+    return `<div class="cine story s-${which}" data-leaf="${leaf}"><div class="frame"><div class="plate">${p.bg}</div>${p.in}</div><div class="cfoot">${leaf ? btn('leaf:-1', 'Quay lại') : ''}<span class="dots">${l.map((_, i) => `<i class="${i === leaf ? 'on' : ''}"></i>`).join('')}</span>${p.last || btn('leaf:1', 'Tiếp', 'go')}</div>${p.last ? '' : btn('leafend', 'Bỏ qua', 'skipi')}</div>`;
   },
   tripend(rid) {
     const r = READS[rid], t = S.trips[rid]; if (!r || r.gone || !r.stages || !t) { S.view = 'reads'; S.arg = null; return V.reads(); }
     const m = t.marks || {}, ks = r.stages.filter(id => m[id]), sum = s => ks.reduce((a, id) => { const x = m[id][s.id]; return x ? [a[0] + x[0], a[1] + x[1]] : a; }, [0, 0]);
     const top = S.cls.st.map(s => ({ s, t: sum(s) })).filter(x => x.t[1]).sort((a, b) => b.t[0] / b.t[1] - a.t[0] / a.t[1] || b.t[0] - a.t[0]).slice(0, 3), rate = id => { const v = Object.values(m[id]); return v.reduce((a, x) => a + x[0], 0) / (v.reduce((a, x) => a + x[1], 0) || 1); };
-    return `<div class="cine story s-end"><div class="frame"><div class="plate">${A.scene(A.has('scene/victory') ? 'victory' : 'hall')}</div>${embers(26)}<h1>Đọc xong cả bài!</h1><p class="sub">${esc(r.title)}</p>
+    return `<div class="cine story s-end"><div class="frame"><div class="plate">${A.scene(A.has('scene/victory') ? 'victory' : 'hall')}</div><h1>Đọc xong cả bài!</h1><p class="sub">${esc(r.title)}</p>
       <div class="gold3 two2"><div class="panel"><h3>${r.stages.length} chặng đã vượt</h3><div class="legs">${r.stages.map(id => `<p class="wk">${A.thumb(id)}<span>${bossTag(id)}${m[id] ? `<small>Cả lớp đúng ${Math.round(rate(id) * 100)}%</small>` : ''}</span></p>`).join('')}</div></div>
       <div class="panel"><h3>${top.length ? 'Đúng nhiều nhất' : esc(S.cls.name)}</h3><div class="top3">${(top.length ? top : S.cls.st.slice(0, 3).map(s => ({ s }))).map(({ s, t }) => `<div>${A.liveHero(heroOf(s), 110, rankOf(xpOf(s)), 'cheer')}<b>${esc(short(s.name))}</b>${t ? `<small>${t.join('/')} câu</small>` : ''}</div>`).join('')}</div></div></div></div>
       <div class="cfoot">${btn('go:trip:' + rid, 'Về chặng')}${btn('go:heroes', 'Sảnh anh hùng')}${btn('go:map', 'Về bản đồ', 'go')}</div></div>`;

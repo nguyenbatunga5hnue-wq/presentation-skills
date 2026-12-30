@@ -6,15 +6,14 @@ function quiz(q, o, art, dead) {
 }
 /* sounds that follow a picture sequence; leaving the screen or skipping stops the rest */
 let cineT = []; const hush = () => { cineT.forEach(clearTimeout); cineT = []; }, score = list => { hush(); cineT = list.map(([at, k]) => setTimeout(() => cue(k), at * 1000)); };
-const embers = n => `<div class="embers">${Array.from({ length: n }, (_, i) => `<i style="--x:${(i * 61) % 100};--d:${(i * 37) % 23 / 10}s;--s:${4 + (i * 7) % 7}px;--w:${(i * 29) % 120 - 60}px"></i>`).join('')}</div>`;
 const plate = (k, id) => A.has('intro/' + k) ? `<div class="scene" style="background-image:url(${A.url('intro/' + k)})"></div>` : scene(id);
 const planOf = id => CURR.of(id).filter(r => !((S.ways[id] || {}).off || []).includes(r)).map(r => CURR.routes[r]);
 const weaponVi = id => planOf(id).map(r => r.weapon).join(' và ') || W.weapons[weaponOf(id)].name;
 Object.assign(V, {
   unlock(id) {
-    if (!hasWeapon(id)) return V.route(id); const w = W.weapons[weaponOf(id)], f = fx || {};
-    return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>${embers(34)}
-      <div class="wake">${A.weapon(weaponOf(id))}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${weaponVi(id)}</h2><p>${w.skill}</p><p class="pw">Chiêu một lần mỗi trận: ${w.power}</p></div><div class="flash"></div></div>
+    if (!hasWeapon(id)) return V.route(id); const f = fx || {};
+    return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>
+      <div class="wake">${A.weapon(weaponOf(id))}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${weaponVi(id)}</h2></div><div class="flash"></div></div>
       <div class="cfoot">${btn('go:book:' + id, 'Mở sổ chiến lược')}${btn('go:route:' + id, 'Về đường đi')}${btn('face:' + id, 'Đi gặp boss', 'go')}</div></div>`;
   },
   tent(id) {

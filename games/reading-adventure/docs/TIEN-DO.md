@@ -9,13 +9,22 @@ Cập nhật: 30/12/2026, giờ Việt Nam. Tất cả kết quả dưới đây
 - Bản demo đang dùng và dữ liệu `saves/*` của nó **chưa bị đụng tới**. Chưa có dữ liệu thật nào được chuyển.
 - Mọi bài mới ở trạng thái **bản nháp**: chỉ mở được trong Lớp chơi thử cho đến khi người dạy duyệt và xuất bản.
 
+## Người dạy đổi ngày 30/12/2026, thay cho bộ yêu cầu ở những chỗ khác nhau
+
+- Bỏ điểm danh. Cả đội đều nhận XP.
+- Bỏ chữ hướng dẫn và hiệu ứng thừa trên mọi màn.
+- Quái nhỏ chỉ còn hình, tên, câu hỏi, chốt đáp án và đánh quái. Không còn năm bước.
+- 24 quái nhỏ và 4 thủ vệ đều cử động.
+
+Claude tự chọn, có thể đổi: một câu đúng là hạ quái, sai thì quái đánh trả và ra câu khác; cả lớp chốt một đáp án; "chiêu đổi vai" tắt sẵn, bật lại ở Luật trận.
+
 ## Bản đồ yêu cầu và mô-đun
 
 | Yêu cầu | Mô-đun thật | Giữ / đổi / thêm | Kiểm tra |
 |---|---|---|---|
 | Chuyển save cũ, sao lưu, phục hồi | `save.js`, `core.js`, `screens/record.js` | Thêm. Save v1 chỉ được đọc | `save.test.js`, `smoke-data.js` |
 | Đường đi: ải, thủ vệ, boss, mảnh vũ khí | `learn.js`, `content/curriculum.js`, `screens/route.js` | Thêm, thay màn 4 quái cũ | `learn.test.js`, `smoke-road.js` |
-| Bài học năm bước | `screens/route.js`, `content/lessons-4/5/7.js` | Thêm | `content.test.js`, `smoke-every.js` |
+| Quái nhỏ: tên, câu hỏi, chốt, đánh | `screens/route.js`, `content/lessons-4/5/7.js` | Thêm, thay bài học năm bước | `content.test.js`, `smoke-every.js` |
 | Đề thủ vệ | `content/gates.js` | Thêm | `content.test.js` |
 | Luật trận mới | `rules.js` (`match`), `screens/guard.js` | Thêm cạnh luật cũ. Trận dở kiểu cũ vẫn mở được | `match.test.js`, `rules.test.js`, `smoke-fight.js` |
 | Vai trò, phép boss, đồ dùng | `content/spells.js`, `screens/guard.js` | Thêm | `smoke-fight.js` |
@@ -50,7 +59,7 @@ Kết quả gốc trước khi sửa: `node --test` 63/63, mọi kiểm tra trì
 | P0-14 | Pass | `smoke-fight.js vs` |
 | P0-15 | Pass | `learn.test.js` "P0-15", `smoke-fight.js hand` |
 | P0-16 | Pass | `smoke-road.js`: thủ vệ 11/15, boss 20/25, XP 180 và 198, lớp thật không đổi. Mức 205 (thêm thưởng riêng) ở `learn.test.js` |
-| P0-17 | Pass | `smoke-fight.js absent` |
+| P0-17 | Không còn áp dụng: đã bỏ điểm danh | `smoke-fight.js absent` chỉ còn kiểm tra số đội |
 | P0-18 | Pass | `smoke-fight.js roles` |
 | P0-19 | Pass | `smoke-fight.js rise`, `match.test.js` "P0-19" |
 | P0-20 | Pass | `smoke-data.js profile` |
@@ -76,7 +85,7 @@ Kết quả gốc trước khi sửa: `node --test` 63/63, mọi kiểm tra trì
 Cần `content/packs.js`, `art/`, `img/fog-*`, `sound/` từ thư mục dự án (không có trong repo công khai).
 
 ```
-node --test                      # luật, dữ liệu, nội dung: 112 kiểm tra
+node --test                      # luật, dữ liệu, nội dung: 111 kiểm tra
 node smoke-every.js - 4          # và 5, 7: mọi đường, bài, thủ vệ, boss
 node smoke-road.js               # chặng Matching Headings trọn vẹn
 node smoke-fight.js - [phần]     # tv lessontv vs roles absent rise hand clock skip change tools recap

@@ -1,9 +1,9 @@
-/* The road to an island, without any page code: which skill monsters stand on it, what state each is in, how a lesson goes on, the guardian, the weapon, first rewards, weak skills. Tested by learn.test.js.
+/* The road to an island, without any page code: which skill monsters stand on it, what state each is in, the guardian, the weapon, first rewards, weak skills. Tested by learn.test.js.
    way (one per boss and difficulty): { n: { M13: node }, hand: { M13|gate: true opened, false locked }, gate: { s, tries, used, last }, weapon: real|temp|legacy, off: [route templates left out], by }
-   node: { s: on|ok|review|skip|legacy, step: 0-4, rev, t: { team: { first, tries, help, ok, shown } }, x: number of the text in use, lock, ans } */
+   node: { s: on|ok|review|skip|legacy, rev, at, pay: ids of what it paid, run: the fight going on (screens/route.js) } */
 (root => {
   const CURR = root.CURR || (typeof require !== 'undefined' ? require('./content/curriculum.js') : null), G = 'gate';
-  const STEPS = ['Gặp quái', 'Tự thử', 'Phân tích', 'Phản công', 'Chốt'], PASSED = ['ok', 'review', 'skip', 'legacy'];
+  const PASSED = ['ok', 'review', 'skip', 'legacy'];
   const nodes = (boss, way = {}) => CURR.nodesOf(boss, way.off || []), road = (boss, way) => { const l = nodes(boss, way); return l.length ? [...l, G] : []; };
   const stat = (way, id) => id === G ? (way.gate || {}).s : ((way.n || {})[id] || {}).s;
   const passed = (way, id) => PASSED.includes(stat(way, id));
@@ -19,16 +19,6 @@
   const ready = (boss, way) => { const l = nodes(boss, way); return !l.length || pieces(boss, way).every(p => p.got) && ['ok', 'legacy'].includes((way.gate || {}).s); };
   /* the weapon in hand: opened for good when the road is complete, lent by the teacher otherwise; one from before the upgrade is never taken away */
   const weapon = (boss, way) => way.weapon === 'legacy' ? 'legacy' : ready(boss, way) ? 'real' : way.weapon === 'temp' ? 'temp' : '';
-
-  /* one team in the counterattack: wrong once shows where to look, twice makes it easier, three times the solution is shown and only another text can prove the skill */
-  const HELP = ['', 'where', 'easier', 'model'];
-  function attempt(t = {}, right) {
-    const u = { tries: 0, ...t }; if (u.ok) return u; u.tries++; if (u.first === undefined) u.first = right ? 1 : 0;
-    if (right) { u.ok = true; if (u.help) u.aided = true; } else u.help = Math.min(3, (u.help || 0) + 1); return u;
-  }
-  const helpOf = t => HELP[(t || {}).help || 0], needNew = t => (t || {}).help === 3 && !t.ok;
-  /* how the lesson ends: every team proved it, or the teacher goes on and it stays marked for review */
-  const close = (node, teams) => teams.length && teams.every(k => (node.t || {})[k] && node.t[k].ok) ? 'ok' : 'review';
 
   /* a guardian counts right team answers only, no bonus */
   const gatePass = (c, n) => n > 0 && 100 * c >= CURR.config.learning.guardianPercent * n;
@@ -56,6 +46,6 @@
   }
   /* the seeds of what a class has done before the upgrade: a beaten island keeps everything, its new lessons can be done as extra */
   const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy' });
-  const api = { G, STEPS, HELP, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, attempt, helpOf, needNew, close, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
+  const api = { G, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
   if (typeof module !== 'undefined') module.exports = api; root.LEARN = api;
 })(typeof window === 'undefined' ? globalThis : window);

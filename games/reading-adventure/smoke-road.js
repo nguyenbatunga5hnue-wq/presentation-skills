@@ -1,4 +1,4 @@
-/* One whole road, Matching Headings at Vừa, in the practice class: five lessons, the guardian, the weapon, the boss, with the numbers of the pilot (data/pilot.json of the spec).
+/* One whole road, Matching Headings at Vừa, in the practice class: five small monsters, the guardian, the weapon, the boss, with the numbers of the pilot (data/pilot.json of the spec).
    No AI, no reading chosen beforehand. Usage: node smoke-road.js [folder for pictures] */
 const { chromium } = require('playwright'), assert = require('assert');
 (async () => {
@@ -12,23 +12,22 @@ const { chromium } = require('playwright'), assert = require('assert');
   const teams = await ev(() => teamsNow().map(t => t.all)); assert(teams.every(t => t.length === 5));
   const last = await ev(() => S.view); let first = true;
   for (const sk of road.slice(0, 5)) {
-    await click('rpick:kynhong:' + sk); await click(`lesson:kynhong:${sk}`); if (first) await shot('3-meet'); await click('lstep:1'); if (first) await shot('4-try'); assert(!await ev(() => document.querySelector('#view').innerText.includes(dealt(runOf().u.t).why)), 'the solution is hidden');
-    for (let k = 0; k < 5; k++) { await click('llock:a:' + k); const gap = await ev(() => !!dealt(runOf().u.t).gap); if (gap) await ev(k => D.lput('a', k, 'x'), k); else await click(`lput:a:${k}:0`); } if (first) await shot('4-try-in');
-    await click('lstep:2'); await click('lopen'); if (first) await shot('5-open'); await click('lsaid');
-    if (first) { await pg.reload(); assert.deepEqual(await ev(() => [S.view, runOf().r.step, runOf().r.open]), ['lesson', 2, true], 'a reload comes back to the same step'); }
-    await click('lstep:2:1'); if (first) await shot('6-cards'); const cards = await ev(() => runOf().u.c[2].map(c => c[1])); for (let i = 0; i < cards.length; i++) { await click('lcard:' + i); await click('lgroup:' + cards[i]); } if (first) await shot('6-cards-done');
-    await click('lstep:3'); const right = await ev(() => { const { u, r } = runOf(), q = newText(u, r); return q.gap ? q.a[0] : q.k; }), fill = async (k, good) => { await click('llock:b:' + k); await ev(([k, v]) => D.lput('b', k, v), [k, typeof right === 'number' ? good ? right : (right + 1) % 2 : good ? right : 'zzz']); };
-    for (let k = 0; k < 5; k++) await fill(k, !(first && k === 4)); if (first) await shot('7-counter'); await click('lmark'); if (first) { await shot('7-hint'); await fill(4, true); await click('lmark'); }
-    await click('lstep:4'); await click('lend2'); if (first) await shot('8-end'); await click('ldone'); assert.equal(await ev(sk => S.ways.kynhong.n[sk].s, sk), 'ok'); first = false;
+    if (first) { await click('rpick:kynhong:' + sk); await click(`lesson:kynhong:${sk}`); await shot('3-monster'); assert(await ev(() => document.querySelector('[data-a=llock]').disabled), 'nothing chosen, nothing to lock');
+      assert(!await ev(() => /Gặp quái|Tự thử|Phân tích|Phản công|Điểm danh/.test(document.querySelector('#view').innerText)), 'no steps on screen'); assert(await ev(() => document.querySelector('.prey .pup').classList.contains('live')), 'the monster moves'); }
+    assert.equal(await ev(() => runOf().sk), sk); const answer = async good => { const x = await ev(good => { const { q } = runOf(); return q.gap ? good ? q.a[0] : 'zzz' : good ? q.k : (q.k + 1) % q.o.length; }, good); typeof x === 'number' ? await click('lpick:' + x) : await pg.fill('[data-les]', x); await click('llock'); };
+    if (first) { /* a wrong answer: the monster strikes back, another question comes; a press by mistake can be taken back */
+      const q0 = await ev(() => runOf().r.i); await answer(false); assert.deepEqual(await ev(() => [runOf().r.ok, S.seenSk.length]), [false, 1]); await pg.waitForTimeout(700); await shot('4-bite'); await click('lagain'); assert.deepEqual(await ev(() => [runOf().r.lock, S.seenSk.length]), [false, 0]); await answer(false); await pg.reload(); assert.deepEqual(await ev(() => [S.view, runOf().r.lock, runOf().r.ok]), ['lesson', true, false], 'a reload comes back to the same fight'); await click('lnew'); assert.notEqual(await ev(() => runOf().r.i), q0); }
+    await answer(true); if (first) { await pg.waitForTimeout(700); await shot('5-kill'); await pg.waitForTimeout(2300); await shot('6-dead'); assert(await ev(() => !!document.querySelector('.slain'))); }
+    if (sk === road[4]) await click('ldone'); else await click('ldone:next'); assert.equal(await ev(sk => S.ways.kynhong.n[sk].s, sk), 'ok'); first = false;
   }
   await shot('9-route-done'); assert.deepEqual(await ev(t => t.map(id => xpOf(st(id)) - (st(id).xp0 || 0)), [teams[0][0], teams[0][1]]), [55, 50]);
   /* a second time gives nothing */
-  await ev(sk => { D.lesson('kynhong', sk, 'again'); }, road[0]); await ev(() => { const { r } = runOf(); r.step = 4; r.t = Object.fromEntries(teamsNow().map(t => [t.k, { ok: true, tries: 1, first: true }])); D.ldone(); }); assert.equal(await ev(id => xpOf(st(id)) - (st(id).xp0 || 0), teams[0][1]), 50);
+  await ev(sk => { D.lesson('kynhong', sk, 'again'); }, road[0]); await ev(() => { const { q, r } = runOf(); r.pick = q.gap ? q.a[0] : q.k; D.llock(); D.ldone(); }); assert.equal(await ev(id => xpOf(st(id)) - (st(id).xp0 || 0), teams[0][1]), 50);
   await click('rpick:kynhong:' + road[5]); await shot('10-gate'); await click('gate:kynhong');
   const play = async (right, name, bonus) => {
     const n = await ev(() => S.battle.rec.length), T = 5; let left = right; await shot(name + '-intro');
     for (let i = 0; i < n; i++) {
-      await click('open'); if (await ev(() => !!document.querySelector('[data-a=heads]'))) { if (!i) await shot(name + '-noheads'); await click('heads'); } if (!i) await shot(name + '-ask'); await click('lkall'); await click('lock'); if (!i) await shot(name + '-lock'); assert(!await ev(() => document.querySelector('.keyn')), 'no key with one screen'); await click('reveal');
+      await click('open'); if (!i) await shot(name + '-ask'); await click('lkall'); await click('lock'); if (!i) await shot(name + '-lock'); assert(!await ev(() => document.querySelector('.keyn')), 'no key with one screen'); await click('reveal');
       const ok = i === n - 1 ? left : Math.min(T, left - Math.max(0, (n - 1 - i) * 0)); const now = Math.min(T, left); left -= now; for (let k = 0; k < T; k++) await click(`mk:${k}:${k < now ? 1 : 0}`); if (!i) await shot(name + '-mark'); await click('strike'); await ev(() => D.rush && showing && D.rush()); await pg.waitForTimeout(150); await ev(() => showing && D.rush()); if (!i) await shot(name + '-hit');
       if (i < n - 1) await click('next');
     }

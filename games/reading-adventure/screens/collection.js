@@ -12,7 +12,7 @@ Object.assign(V, {
     if (tab === 'boss') {
       const b = boss(look.boss), w = W.weapons[b.w];
       body = `<div class="cgrid">${all.map(x => `<button class="card ${x.id === b.id ? 'on' : ''} ${W.lords.includes(x) ? 'big' : ''}" data-a="cx:boss:${x.id}">${A.thumb(x.id)}<b>${x.name}</b></button>`).join('')}</div>
-      <div class="cshow"><div class="ped">${scene(b.id)}${A.boss(b.id, 268)}</div><div class="row moves">${[['idle', 'Đứng thở'], ['hit', 'Trúng đòn'], ['attack', 'Tấn công'], ['defeat', 'Gục ngã']].map(m => btn('move:' + m[0], m[1])).join('')}</div><div class="panel info"><h3>${b.name}</h3><p>${b.type}</p><p class="worth">Tối đa ${worth(b.id, 4)} XP ở mức Dễ, ${worth(b.id, 5)} mức Vừa, ${worth(b.id, 7)} mức Khó</p>${w ? `<div class="pred">${A.weapon(b.w)}<p>Sợ nhất <b>${w.name}</b><br>${w.skill}</p></div>` : ''}</div></div>`;
+      <div class="cshow"><div class="ped">${scene(b.id)}${A.boss(b.id, 268)}</div><div class="row moves">${[['idle', 'Đứng thở'], ['hit', 'Trúng đòn'], ['attack', 'Tấn công'], ['defeat', 'Gục ngã']].map(m => btn('move:' + m[0], m[1])).join('')}</div><div class="panel info"><h3>${b.name}</h3><p>${b.type}</p><p class="worth">Tối đa ${worth(b.id, 4)} XP ở mức Dễ, ${worth(b.id, 5)} mức Vừa, ${worth(b.id, 7)} mức Khó</p>${w ? `<div class="pred">${A.weapon(b.w)}<p><b>${w.name}</b></p></div>` : ''}</div></div>`;
     } else if (tab === 'weapon') {
       const w = W.weapons[look.weapon];
       const row = f => Object.entries(W.weapons).filter(x => !!x[1].predator === f).map(([k, x]) => `<button class="card ${k === look.weapon ? 'on' : ''}" data-a="cx:weapon:${k}">${A.weapon(k)}<b>${x.name}</b></button>`).join('');

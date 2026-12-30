@@ -10,8 +10,8 @@ window.CAST = (() => {
     const s = JSON.parse(JSON.stringify({ ...S, shelf: {}, attic: [], past: [], legacy: [], seenSk: [], log: S.log.slice(0, 3) })); s.ledger.forEach(e => delete e.why);
     s.cls.st.forEach(x => { delete x.note; delete x.tests; delete x.legacy; delete x.memo; });
     if (s.battle) s.battle.rec.forEach((r, i) => { if (i !== s.battle.i || !['mark', 'hit'].includes(s.battle.phase)) { if (!r.done) { r.lk = Object.fromEntries(s.battle.teams.map((_, k) => [k, teamIn(S.battle.rec[i], k)])); r.ans = s.battle.teams.map(() => ''); } } });
-    if (s.drill && !s.drill.cur.open) s.drill.items = s.drill.items.map(x => x);
-    for (const w of Object.values(s.ways)) for (const n of Object.values(w.n || {})) if (n.run) ['a', 'b'].forEach(p => { n.run[p].lock = Object.fromEntries(Object.keys({ ...n.run[p].lock, ...n.run[p].ans }).map(k => [k, n.run[p].lock[k] || n.run[p].ans[k] !== undefined])); if (p === 'b' || !n.run.open) n.run[p].ans = {}; });
+    const hide = r => { if (!r.lock) delete r.pick; ['a', 'b'].forEach(p => delete r[p]); };
+    for (const w of Object.values(s.ways)) for (const n of Object.values(w.n || {})) if (n.run) hide(n.run); if (s.drill) hide(s.drill.cur);
     return s;
   }
   const clock = () => ({ left: T.left, full: T.full, run: T.run, off: T.off, frozen });
@@ -48,4 +48,4 @@ Object.assign(D, {
 });
 O.tvhow = () => `<h2>Mở màn TV</h2><p class="big2">1. Mở lại đường link của game ở một cửa sổ mới, trên cùng máy này.</p><p class="big2">2. Ở cửa sổ đó, bấm <b>Dùng làm màn TV</b>, rồi kéo sang TV.</p><p>Khi hai cửa sổ nối được với nhau, ở đây sẽ báo “Màn TV đã nối”.</p><div class="row">${btn('close', 'Đã hiểu', 'go')}</div>`;
 /* one screen or two: said wherever a class is prepared */
-const showPick = () => `<div class="showp"><span>Màn hình</span>${btn('showmode:one', 'Một màn hình', S.show === 'one' ? 'on' : '', `aria-pressed="${S.show === 'one'}"`)}${btn('showmode:two', 'Có TV riêng', S.show === 'two' ? 'on' : '', `aria-pressed="${S.show === 'two'}"`)}${S.show === 'two' && !CAST.alive() ? btn('tvopen', 'Mở lại màn TV', 'gold') : ''}</div>`;
+const showPick = () => `<div class="showp">${btn('showmode:one', 'Một màn hình', S.show === 'one' ? 'on' : '', `aria-pressed="${S.show === 'one'}"`)}${btn('showmode:two', 'Có TV riêng', S.show === 'two' ? 'on' : '', `aria-pressed="${S.show === 'two'}"`)}${S.show === 'two' && !CAST.alive() ? btn('tvopen', 'Mở lại màn TV', 'gold') : ''}</div>`;

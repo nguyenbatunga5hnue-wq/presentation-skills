@@ -27,7 +27,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 
 ## The road and the new rules
 
-Each boss has a road (`screens/route.js`): lessons, a guardian, then the boss. A lesson has five steps: meet, try, analyse, counterattack, close. A passed node gives a piece of the weapon; the guardian passes from 70% of the team answers, a boss from 80%, or from 70% with at most ten points from attack bonuses. `match` in `rules.js` works out a fight under these rules (`law: 2`), `screens/guard.js` plays it; a fight begun under the older rules still opens. There are no fights of single students any more.
+Each boss has a road (`screens/route.js`): lessons, a guardian, then the boss. A lesson is one small monster: its moving picture, its name, one question, lock, hit. One right answer beats it; after a wrong one it strikes back and another question comes. The practice in the Bách khoa uses the same fight. A passed node gives a piece of the weapon; the guardian passes from 70% of the team answers, a boss from 80%, or from 70% with at most ten points from attack bonuses. `match` in `rules.js` works out a fight under these rules (`law: 2`), `screens/guard.js` plays it; a fight begun under the older rules still opens. There are no fights of single students any more.
 
 Experience is a ledger (`S.ledger`): one entry per intention, the first win of a node only, undone by an opposite entry. `tune()` gives the settings a teacher may change.
 
@@ -64,7 +64,7 @@ Progress is one JSON object: browser storage always, plus the artifact's `db` (`
 
 `screens/class.js` holds every class screen. The class on screen has its data directly in `S` (`cls`, `beaten`, `battle`, `squads`, `log` and the other keys of `freshClass` in `core.js`); the other classes wait in `S.shelf`, so no other screen needs to know there are several. A new per-class key goes into `freshClass`.
 
-Attendance (`S.away`) counts for one day. Teams (`S.squads`) stay until split again and hold absent students too; `fightTeams()` leaves them out when a fight starts. The first student present is the captain. A student's part in the team (`part`: sup, mage, fight or tank) is a label kept with the student; damage does not depend on it. `logFight` keeps the last 40 recorded fights of a class, which the student page and the fight list read.
+There is no attendance (`S.away` in older saves is kept but not read). Teams (`S.squads`) stay until split again. The first student of a team is the captain. A student's part in the team (`part`: sup, mage, fight or tank) is a label kept with the student; damage does not depend on it. `logFight` keeps the last 40 recorded fights of a class, which the student page and the fight list read.
 
 ## The boss fight
 

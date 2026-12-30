@@ -5,7 +5,7 @@
 .meta,.adm small{font-size:16px;color:var(--dim)}
 /* road */
 .road{position:absolute;inset:88px 26px 18px;display:grid;grid-template-columns:1fr 384px;gap:16px}
-.rgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(186px,1fr);gap:12px;overflow:auto;padding:12px 6px 6px;position:relative}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:12px;overflow:auto;padding:12px 6px 6px;position:relative}
 .rn2{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 8px 8px;background:rgba(44,21,34,.93);border:4px solid var(--ink);border-radius:18px;text-align:center}
 .rn2 .mon,.rn2 .wicon,.rn2 .thumb,.rn2 .ph{width:104px;height:88px;object-fit:contain}.rn2 b{font:700 21px/1.08 var(--head)}.rn2 .stt{font:600 16px/1.2 var(--body);display:flex;align-items:center;gap:5px}.rn2 .stt .lockic{width:15px;height:18px}
 .rn2 .no{position:absolute;left:-4px;top:-8px;min-width:32px;height:32px;padding:0 6px;border-radius:16px;display:grid;place-items:center;background:var(--ink);color:var(--gold);font:700 17px/1 var(--body)}
@@ -16,9 +16,8 @@
 .wbox{display:grid;place-items:center;height:150px}.wbox>*{height:150px;width:190px;object-fit:contain}.pcs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pcs span{border:2px dashed #6b4b5c;border-radius:9px;padding:5px 8px;font-size:16px;line-height:1.2;opacity:.75}.pcs span.got{border:2px solid var(--gold);opacity:1}.pcs small{display:block;font-size:16px;color:var(--dim)}
 .rlone{position:absolute;left:320px;right:320px;top:180px;display:grid;gap:16px;font-size:20px}.rlone h3{font-size:46px}
 .wkb{display:grid;gap:8px}
-/* map lights */
-.rdot{position:absolute;width:15px;height:15px;min-height:0;min-width:0;padding:0;margin:-7.500px 0 0 -7.500px;border-radius:50%;border:2.500px solid var(--ink);background:#8d7480;z-index:1}.rdot::after{content:'';position:absolute;inset:-9px}
-.rdot.s-ok,.rdot.s-legacy{background:var(--gold)}.rdot.s-open{background:var(--bone)}.rdot.s-review{background:#ff9a4d}.rdot.s-skip{background:none;border:2.500px dashed var(--bone)}.rdot.s-on{background:var(--red)}.rdot.gate{border-radius:3px;transform:rotate(45deg)}.rdot.cur{width:21px;height:21px;margin:-10.500px 0 0 -10.500px;box-shadow:0 0 12px 4px #ffd34daa}
+/* one heading for each branch of a road */
+.brh{margin:0;grid-column:1/-1;display:flex;align-items:center;gap:12px;font:700 21px/1.1 var(--body);border-left:8px solid var(--bc,#f3d9a0);background:rgba(27,12,20,.88);border-radius:8px;padding:5px 14px;min-height:46px;box-sizing:border-box}.brh .mini{margin-left:auto;min-height:36px;padding:4px 12px;white-space:nowrap;border:0;width:auto;height:auto}
 /* lesson */
 .lbody{position:absolute;inset:96px 26px 94px;overflow:auto}.lbody.wide{inset:92px 26px 90px}.lbody~.foot{bottom:18px}
 .lcols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;height:100%}.lcols>div{overflow:auto;min-height:0}.lcols>.panel{display:flex;flex-direction:column;gap:10px;padding:14px 16px}.lcols h3{font-size:28px}.lcols>.panel>p{font-size:19px}
@@ -79,3 +78,4 @@ button:focus-visible,[data-a]:focus-visible{outline:4px solid var(--gold);outlin
 .sheet:has(.tb) .scroll,.over:has(.tb) .scroll{max-height:min(400px,56vh)}
 .npic{display:grid;place-items:center;height:215px;flex:none}.npic .mon{width:200px;height:200px}.npan .nhd{margin-top:4px}.mhead .mbig .pup{width:180px;height:180px}
 .lk5>div{display:flex}.lk5>div>button{flex:1;min-width:0}.lk5 .mn{flex:none}.lk5 .mn button{width:36px;min-height:54px;padding:0;font-size:22px}
+.rgrid .rn2{min-height:190px}.rgrid.many{grid-template-columns:repeat(5,1fr);gap:9px}.rgrid.many .rn2{min-height:204px;padding:4px 4px 6px}

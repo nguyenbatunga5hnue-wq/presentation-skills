@@ -45,8 +45,11 @@
     MC1: {"boss":"muc","type":"Multiple Choice Single","nodes":["M01","M19","M17","M12","M24"],"weapon":"Kiếm Loại Trừ","spell":"Phân thân, nêu vế sai của phương án gần đúng","steps":["Xác định điều hỏi","dự đoán","thử tất cả lựa chọn","loại bẫy","chốt"]},
     MCN: {"boss":"bachtuoc","type":"Multiple Choice Multiple","nodes":["M20","M08","M17","M19","M24"],"weapon":"Cung Đa Mục Tiêu","spell":"Đếm mục tiêu, tìm bằng chứng riêng cho từng lựa chọn","steps":["Đếm đáp án cần","kiểm tra từng mệnh đề","loại lạc ý","đủ số và đúng điều kiện"]}
   } };
-  /* one island of this game may hold several templates: its road joins them, a skill met twice stays where it came first */
+  /* One island of this game may hold several kinds of question: each is a branch of its own, in the order of the teacher's table. The same monster can stand on two branches of an island;
+     each is passed on its own. A node is the skill where it comes first (M03, as in older saves) and route-skill after that (YNNG-M03) */
+  CURR.skillOf = x => String(x).split('-').pop();
   CURR.of = boss => Object.keys(CURR.routes).filter(r => CURR.routes[r].boss === boss);
-  CURR.nodesOf = (boss, off = []) => [...new Set(CURR.of(boss).filter(r => !off.includes(r)).flatMap(r => CURR.routes[r].nodes))];
+  CURR.branches = (boss, off = []) => { const seen = new Set(); return CURR.of(boss).map(route => ({ route, nodes: CURR.routes[route].nodes.map(k => seen.has(k) ? route + '-' + k : (seen.add(k), k)) })).filter(b => !off.includes(b.route)); };
+  CURR.nodesOf = (boss, off = []) => CURR.branches(boss, off).flatMap(b => b.nodes);
   if (typeof module !== 'undefined') module.exports = CURR; root.CURR = CURR;
 })(typeof window === 'undefined' ? globalThis : window);

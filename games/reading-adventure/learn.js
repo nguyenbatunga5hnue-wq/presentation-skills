@@ -1,4 +1,4 @@
-/* The road to an island, without any page code: which skill monsters stand on it, what state each is in, the guardian, the weapon, first rewards, weak skills. Tested by learn.test.js.
+/* The road to an island, without any page code: which skill monsters stand on it (one branch for each kind of question), what state each is in, the guardian, the weapon, first rewards, weak skills. Tested by learn.test.js.
    way (one per boss and difficulty): { n: { M13: node }, hand: { M13|gate: true opened, false locked }, gate: { s, tries, used, last }, weapon: real|temp|legacy, off: [route templates left out], by }
    node: { s: on|ok|review|skip|legacy, rev, at, pay: ids of what it paid, run: the fight going on (screens/route.js) } */
 (root => {
@@ -9,10 +9,10 @@
   const passed = (way, id) => PASSED.includes(stat(way, id));
   /* shut, open, on (being learnt), ok, review, skip, legacy; the teacher's own opening or locking comes first and never touches the result */
   function state(boss, way, id) {
-    const s = stat(way, id), l = road(boss, way), i = l.indexOf(id), hand = (way.hand || {})[id]; if (hand === false) return 'shut'; if (s) return s === 'fail' ? 'open' : s;
-    return hand || i === 0 || i > 0 && l.slice(0, i).every(x => passed(way, x)) ? 'open' : 'shut';
+    const s = stat(way, id), l = road(boss, way), mine = id === G ? null : (CURR.branches(boss, way.off || []).find(b => b.nodes.includes(id)) || { nodes: [] }).nodes, before = mine ? mine.slice(0, mine.indexOf(id)) : l.slice(0, -1), hand = (way.hand || {})[id]; if (hand === false) return 'shut'; if (s) return s === 'fail' ? 'open' : s;
+    return hand || l.includes(id) && before.every(x => passed(way, x)) ? 'open' : 'shut';
   }
-  const waits = (boss, way, id) => { const l = road(boss, way); return l.slice(0, l.indexOf(id)).filter(x => !passed(way, x)); };
+  const waits = (boss, way, id) => { const l = id === G ? nodes(boss, way) : (CURR.branches(boss, way.off || []).find(b => b.nodes.includes(id)) || { nodes: [id] }).nodes; return (id === G ? l : l.slice(0, l.indexOf(id))).filter(x => !passed(way, x)); };
   const next = (boss, way) => road(boss, way).find(x => ['on', 'open'].includes(state(boss, way, x)));
   /* pieces of the weapon: a real one only for a skill that was passed or taught */
   const pieces = (boss, way) => nodes(boss, way).map(id => ({ id, got: ['ok', 'review', 'legacy'].includes(stat(way, id)), s: stat(way, id) }));
@@ -45,7 +45,11 @@
     return Object.values(by).map(x => ({ ...x, rate: x.bad / x.n, few: x.n < L.minObservationsForRanking, days: Math.floor((now - x.t) / 864e5), due: now - x.t >= L.reviewAfterDays * 864e5 })).sort((a, b) => a.few - b.few || b.rate - a.rate || b.due - a.due || b.n - a.n);
   }
   /* the seeds of what a class has done before the upgrade: a beaten island keeps everything, its new lessons can be done as extra */
-  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy' });
-  const api = { G, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
+  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy', br: 1 });
+  /* a road from before the branches: a monster that was beaten counts on every branch it stands on, and is never paid for twice (dup) */
+  function branch(boss, way) {
+    if (way.br) return way; way.br = 1; way.n = way.n || {}; CURR.nodesOf(boss).forEach(x => { const k = CURR.skillOf(x), was = way.n[k]; if (x !== k && was && PASSED.includes(was.s) && !way.n[x]) way.n[x] = { s: was.s, ...(was.rev && { rev: was.rev }), ...(was.at && { at: was.at }), dup: 1 }; }); return way;
+  }
+  const api = { branch, G, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
   if (typeof module !== 'undefined') module.exports = api; root.LEARN = api;
 })(typeof window === 'undefined' ? globalThis : window);

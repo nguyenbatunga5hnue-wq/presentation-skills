@@ -1,46 +1,43 @@
 /* World data: map, weapons, hall rooms. No passage content here.
    `pack` on a boss names its built-in reading: a key of content/packs.js or of content/samples.js and lords.js. */
 window.WORLD = {
-  /* x, y: places on the 1672 x 941 map grid; tag: short name shown on the map */
+  /* tag: short name shown on the map */
   zones: [
-    { id: 'rung', name: 'Rừng Rậm', scene: 'forest', fog: [0, 20, 670, 608] },
-    { id: 'dao', name: 'Đảo Sương Mù', scene: 'swamp', fog: [498, 169, 518, 712] },
-    { id: 'hang', name: 'Hang Đá', scene: 'cave', fog: [904, 221, 471, 593] },
-    { id: 'vuc', name: 'Vực Sâu', scene: 'abyss', fog: [1018, 380, 654, 561] },
-    { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'cathedral', fog: [1219, 0, 453, 504] }
+    { id: 'rung', name: 'Rừng Rậm', scene: 'forest' },
+    { id: 'dao', name: 'Đảo Sương Mù', scene: 'swamp' },
+    { id: 'hang', name: 'Hang Đá', scene: 'cave' },
+    { id: 'vuc', name: 'Vực Sâu', scene: 'abyss' },
+    { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'cathedral' }
   ],
-  /* bends of the glowing path on the way to each boss, from the boss before it */
-  route: { nhen: [[235, 352]], cu: [[340, 370]], qua: [[450, 376]], coc: [[560, 372], [595, 398], [622, 425], [640, 450], [662, 468], [700, 490]], cao: [[775, 512], [817, 516], [855, 527]], ran: [[925, 548], [955, 552], [990, 546]], kynhong: [[1062, 543], [1105, 548], [1145, 538]], bachtuoc: [[1383, 768], [1450, 767]] },
   bosses: [
-    { id: 'sau', zone: 'rung', x: 185, y: 336, tag: 'Sentence', w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
-    { id: 'nhen', zone: 'rung', x: 293, y: 354, tag: 'Summary', label: 'up', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart', pack: 'nhen' },
-    { id: 'cu', zone: 'rung', x: 397, y: 378, tag: 'Diagram', label: 'under', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion', pack: 'cu' },
-    { id: 'qua', zone: 'rung', x: 510, y: 368, tag: 'Short answer', w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions', pack: 'qua' },
-    { id: 'coc', zone: 'dao', x: 738, y: 500, tag: 'T/F/NG, Y/N/NG', w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given', pack: 'coc' },
-    { id: 'cao', zone: 'dao', x: 893, y: 533, tag: 'Features, info', w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information', pack: 'cao' },
-    { id: 'ran', zone: 'hang', x: 1020, y: 537, tag: 'Endings', w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings', pack: 'ran' },
-    { id: 'kynhong', zone: 'hang', x: 1178, y: 526, tag: 'Headings', w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
-    { id: 'muc', zone: 'vuc', x: 1300, y: 760, tag: 'MCQ 1 đáp án', w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án', pack: 'muc' },
-    { id: 'bachtuoc', zone: 'vuc', x: 1518, y: 764, tag: 'MCQ nhiều đáp án', w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án', pack: 'bachtuoc' }
+    { id: 'sau', zone: 'rung', tag: 'Sentence', w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
+    { id: 'nhen', zone: 'rung', tag: 'Summary', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart', pack: 'nhen' },
+    { id: 'cu', zone: 'rung', tag: 'Diagram', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion', pack: 'cu' },
+    { id: 'qua', zone: 'rung', tag: 'Short answer', w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions', pack: 'qua' },
+    { id: 'coc', zone: 'dao', tag: 'T/F/NG, Y/N/NG', w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given', pack: 'coc' },
+    { id: 'cao', zone: 'dao', tag: 'Features, info', w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information', pack: 'cao' },
+    { id: 'ran', zone: 'hang', tag: 'Endings', w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings', pack: 'ran' },
+    { id: 'kynhong', zone: 'hang', tag: 'Headings', w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
+    { id: 'muc', zone: 'vuc', tag: 'MCQ 1 đáp án', w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án', pack: 'muc' },
+    { id: 'bachtuoc', zone: 'vuc', tag: 'MCQ nhiều đáp án', w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án', pack: 'bachtuoc' }
   ],
   lords: [
-    { id: 'rung', zone: 'rung', x: 466, y: 262, w: 'dao', pack: 'rung', name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },
-    { id: 'dao', zone: 'dao', x: 802, y: 350, w: 'guong', pack: 'dao', name: 'Chúa Đảo', type: 'Cả một bài đọc, trộn các dạng của Đảo Sương Mù' },
-    { id: 'hang', zone: 'hang', x: 1150, y: 416, w: 'song', pack: 'hang', name: 'Chúa Hang', type: 'Cả một bài đọc, trộn các dạng của Hang Đá' },
-    { id: 'vuc', zone: 'vuc', x: 1450, y: 650, w: 'kinh', pack: 'vuc', name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
-    { id: 'final', zone: 'final', x: 1494, y: 326, w: 'khien', pack: 'final', name: 'Giám Khảo Bóng Tối', type: 'Ba bài đọc, trộn mọi dạng câu hỏi' }
+    { id: 'rung', zone: 'rung', w: 'dao', pack: 'rung', name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },
+    { id: 'dao', zone: 'dao', w: 'guong', pack: 'dao', name: 'Chúa Đảo', type: 'Cả một bài đọc, trộn các dạng của Đảo Sương Mù' },
+    { id: 'hang', zone: 'hang', w: 'song', pack: 'hang', name: 'Chúa Hang', type: 'Cả một bài đọc, trộn các dạng của Hang Đá' },
+    { id: 'vuc', zone: 'vuc', w: 'kinh', pack: 'vuc', name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
+    { id: 'final', zone: 'final', w: 'khien', pack: 'final', name: 'Giám Khảo Bóng Tối', type: 'Ba bài đọc, trộn mọi dạng câu hỏi' }
   ],
   /* effect sheet (art/vfx) for each weapon, and for each boss when it strikes */
   fx: { dao: 'slash', keo: 'metal', kinh: 'impact', duoc: 'fire', guong: 'impact', song: 'water', khien: 'shield', chimsau: 'metal', kim: 'metal', daibang: 'impact', vuot: 'feral-claw', nanhran: 'slash', muicho: 'impact', mangut: 'mongoose-claw', dieuhau: 'feral-claw', caheo: 'water', cavoi: 'water' },
   bossFx: { sau: 'earth', nhen: 'curse', cu: 'feral-claw', qua: 'feral-claw', coc: 'water', cao: 'slash', ran: 'slash', kynhong: 'fire', muc: 'water', bachtuoc: 'water', rung: 'wood', dao: 'curse', hang: 'earth', vuc: 'water', final: 'curse' },
-  /* places for the map made of separate islands; the numbers above are for the one-piece painting. map: 'isles' or 'painting' */
-  map: 'isles',
-  isles: {
-    at: { sau: [105, 545], nhen: [230, 530], cu: [355, 545], qua: [492, 530], coc: [690, 770], cao: [885, 765], ran: [975, 432], kynhong: [1220, 432], muc: [1165, 775], bachtuoc: [1520, 780] },
-    lords: { rung: [300, 385], dao: [785, 625], hang: [1100, 335], vuc: [1340, 705], final: [1478, 285] },
-    plaque: { rung: [255, 185], dao: [672, 425], hang: [1050, 494], vuc: [1430, 565] }, hall: [186, 775], home: [186, 868],
-    route: { nhen: [[165, 548]], cu: [[290, 552]], qua: [[425, 556]], coc: [[565, 585], [600, 650], [625, 730]], cao: [[785, 795]], ran: [[975, 720], [1010, 620], [985, 520]], kynhong: [[1100, 455]], muc: [[1320, 480], [1290, 570], [1170, 620], [1130, 700]], bachtuoc: [[1250, 812], [1340, 825], [1430, 812]] }
-  },
+  /* The world map: a wide picture that is moved and zoomed (screens/map.js). One row after another, in playing order; dir 1 walks to the right, -1 to the left.
+     g: where the guardian of a boss stands; the monsters stand before it, the boss behind it (LANE in map.js). land: the island art and how wide it is drawn */
+  land: { w: 4080, h: 2240, hall: [210, 300, 330], home: [330, 350],
+    stage: { sau: [900, 300, 1], nhen: [1900, 300, 1], cu: [2782, 300, 1], qua: [3664, 300, 1], coc: [2814, 860, -1], cao: [1918, 860, -1], ran: [448, 860, -1], kynhong: [696, 1420, 1], muc: [2256, 1420, 1], bachtuoc: [3256, 1420, 1] },
+    lord: { rung: [3700, 860, 470], dao: [1240, 860, 470], hang: [1370, 1420, 500], vuc: [3830, 1420, 460], final: [2900, 1960, 620] },
+    plaque: { rung: [3700, 590], dao: [1240, 590], hang: [1370, 1160], vuc: [3830, 1150], final: [2900, 1690] },
+    foot: { rung: .83, dao: .8, hang: .76, vuc: .6, final: .84 } },
   weapons: {
     dao: { name: 'Dao Từ Loại', skill: 'Đoán loại từ cần điền', power: 'Mượn chiêu hợp với dạng câu đang hỏi', lore: ['Chúa Rừng gọi về mọi con thú đã gặm, đã xé, đã xoá chữ trong rừng.', 'Lưỡi dao từ loại chặt đứt từng cái bẫy, từ câu cụt tới hình vẽ.'], good: ['sau', 'nhen', 'cu', 'rung'] },
     keo: { name: 'Kéo Mệnh Đề', skill: 'Cắt mệnh đề phụ, giữ mệnh đề chính', good: ['ran', 'kynhong'] },

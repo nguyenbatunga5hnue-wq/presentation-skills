@@ -19,7 +19,7 @@
 .over .panel:has(.tb){max-height:704px;padding:4px 6px;gap:8px}.over .panel:has(.tb) h2{font-size:36px}.over .scroll:has(.tb){max-height:556px}
 .tb td{padding:3px 4px;text-align:center}.tb th{padding:4px;text-align:center;font-size:14.5px;color:var(--bone);vertical-align:bottom}.tb td:first-child{white-space:nowrap;font-size:18px}.tb :is(td,th):first-child{text-align:left}.tb tr:nth-child(odd) td{background:rgba(27,12,20,.35)}.tb .pill{display:inline-block;min-width:40px;padding:2px 5px}
 /* ---------- map ---------- */
-.node.up .tick{top:10px;right:-12px}.node>b{font-size:16.5px}.nx small{font-size:15.5px}
+.node>b{font-size:16.5px}.nx small{font-size:15.5px}
 /* ---------- hall, class pages ---------- */
 .door span{font-size:16.5px}.roster small{font-size:16px}.pstat span{font-size:17px}.ptypes b{font-size:16px}.card{font-size:16px}
 .teams[style*="--n:5"] .star{font-size:16px;gap:5px;padding:3px 4px}.teams[style*="--n:5"] .star small{font-size:14px;white-space:nowrap;letter-spacing:-.2px}

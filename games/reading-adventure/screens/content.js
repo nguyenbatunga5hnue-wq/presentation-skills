@@ -1,7 +1,7 @@
 /* Lessons and tests, their versions and their state. Everything written for the upgrade starts as a draft: a real class plays only what the teacher has published, drafts are tried in the practice class (S.sand).
    S.review[key] = { st: draft|reviewed|published, rev, by, at, body: changed text or nothing, old: [{ rev, body, by, at, st }] }   key: 'M13@5' a lesson, 'gate@5~kynhong' and 'gate2@5~kynhong' the tests of a guardian. */
 const LVK = { 4: 'easy', 5: 'medium', 7: 'hard' }, STV = { draft: 'Bản nháp', reviewed: 'Đã duyệt', published: 'Đã xuất bản' };
-const SK = id => CURR.skills[id], skKey = (sk, lv = S.level) => `${sk}@${lv}`, gateKeys = (id, lv = S.level) => [`gate@${lv}~${id}`, `gate2@${lv}~${id}`];
+const SK = id => CURR.skills[CURR.skillOf(id)], skKey = (sk, lv = S.level) => `${CURR.skillOf(sk)}@${lv}`, gateKeys = (id, lv = S.level) => [`gate@${lv}~${id}`, `gate2@${lv}~${id}`];
 const rawBody = key => { const [a, b] = key.split('@'); if (a === 'gate' || a === 'gate2') { const [lv, id] = b.split('~'); return ((a === 'gate' ? window.GATES : window.CHECKS)[lv] || {})[id]; } return (window.LESSONS[b] || {})[a]; };
 const contentOf = key => { const r = S.review[key] || {}, base = rawBody(key); return base || r.body ? { key, st: r.st || 'draft', rev: r.rev || 1, by: r.by, at: r.at, old: r.old || [], body: r.body || base } : null; };
 const mayPlay = key => { const c = contentOf(key); return !!c && (S.sand || c.st === 'published'); };

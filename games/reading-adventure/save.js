@@ -46,6 +46,8 @@
     let next; try { next = migrate(old, now, opt); } catch (e) { return { save: null, held: e.message }; } const bad = reconcile(old, next, opt); if (bad.length) return { save: null, held: 'Đối soát không khớp: ' + bad.join('; ') };
     const kept = put(store, keys.copy, JSON.stringify({ at: now, sum: sum(raw), raw })); if (!put(store, keys.now, JSON.stringify(next))) return { save: next, held: 'Bộ nhớ trình duyệt đã đầy' }; return { save: next, moved: true, kept };
   }
-  const api = { APP, sum, copy, classes, levels, migrate, reconcile, pack, unpack, put, boot, liftClass };
+  /* every road of every class and difficulty gets its branches, once */
+  const branches = x => { classes(x).forEach(([, c]) => levels(c).forEach(([, z]) => Object.entries(z.ways || {}).forEach(([b, w]) => w && L.branch(b, w)))); return x; };
+  const api = { branches, APP, sum, copy, classes, levels, migrate, reconcile, pack, unpack, put, boot, liftClass };
   if (typeof module !== 'undefined') module.exports = api; root.SAVE = api;
 })(typeof window === 'undefined' ? globalThis : window);

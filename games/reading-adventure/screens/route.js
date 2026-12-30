@@ -4,11 +4,12 @@
    run: { mode: play|again, i: which question of the lesson (t, 0, 1, 2), pick: the choice or the typed word, lock, ok, who: number of the hero in front } */
 const G = LEARN.G, STN = { shut: 'Khoá', open: 'Mở', on: 'Đang học', ok: 'Đã qua', review: 'Cần ôn', skip: 'Đã bỏ qua', legacy: 'Bổ sung sau nâng cấp' };
 const animal = sk => SK(sk).name.split(' ')[0] === 'Bạch' || SK(sk).name.startsWith('Tắc Kè') || SK(sk).name.startsWith('Cá ') ? SK(sk).name.split(' ').slice(0, 2).join(' ') : SK(sk).name.split(' ')[0];
+const BRC = ['#ffb347', '#5fd0c0', '#c99bff']; /* the colour of each branch, on the map and on the road */
 const phot = (t, note, c = '') => `<span class="ph ${c}"><var>${note}</var><b>${t}</b></span>`;
-const monPic = (sk, c = '') => { const k = 'monster/' + sk.toLowerCase(); return A.has(k) ? A.pic(k, 'mon ' + c) : SK(sk).art && A.has(SK(sk).art) ? A.pic(SK(sk).art, 'mon ' + c) : phot(animal(sk), 'Chờ tranh', 'mon ' + c); };
+const monPic = (sk, c = '') => { const k = 'monster/' + CURR.skillOf(sk).toLowerCase(); return A.has(k) ? A.pic(k, 'mon ' + c) : SK(sk).art && A.has(SK(sk).art) ? A.pic(SK(sk).art, 'mon ' + c) : phot(animal(sk), 'Chờ tranh', 'mon ' + c); };
 const guardPic = (id, c = '') => A.has('guard/' + boss(id).zone) ? A.pic('guard/' + boss(id).zone, 'mon ' + c) : phot('Thủ vệ', 'Chờ tranh', 'mon ' + c);
 /* the same pictures, moving (anim.js); state: idle, attack, die */
-const monLive = (sk, h, state = 'idle') => A.has('monster/' + sk.toLowerCase()) ? ANIM.html('monster/' + sk.toLowerCase(), h, state, { cls: 'mon' }) : monPic(sk);
+const monLive = (sk, h, state = 'idle') => (k => A.has(k) ? ANIM.html(k, h, state, { cls: 'mon' }) : monPic(sk))('monster/' + CURR.skillOf(sk).toLowerCase());
 const guardLive = (id, h, state = 'idle') => A.has('guard/' + boss(id).zone) ? ANIM.html('guard/' + boss(id).zone, h, state, { cls: 'mon' }) : guardPic(id);
 const toolPic = (id, c = '') => { const l = CURR.of(id).filter(r => A.has('tool/' + r.toLowerCase())); return l.length ? A.pic('tool/' + l[0].toLowerCase(), 'wicon ' + c) : A.weapon(weaponOf(id)); };
 const split2 = arg => String(arg || '').split('~');
@@ -57,14 +58,15 @@ Object.assign(V, {
   route(id) {
     if (!boss(id)) return V.map(null); const w = S.ways[id] || {}, l = roadOf(id), b = boss(id), nx = LEARN.next(id, w), got = LEARN.weapon(id, w), cur = l.includes(pickN[id]) || pickN[id] === 'weapon' ? pickN[id] : nx || 'weapon', drafts = l.filter(x => contentOf(keyFor(id, x)) && contentOf(keyFor(id, x)).st !== 'published').length;
     if (!l.length) return `${scene(id)}${bar(b.type, { back: 'go:map', label: 'Về bản đồ', on: 'map' })}<div class="panel rlone"><h3>${b.name}</h3>${weakBox(id)}<div class="row">${btn('go:map', 'Để sau')}${btn('face:' + id, 'Đi gặp boss', 'go')}</div></div>`;
+    const brs = CURR.branches(id, w.off || []), many = CURR.of(id).length > 1;
     return `${scene(id)}${bar(b.type.split(',')[0], { back: 'go:map', label: 'Về bản đồ', on: 'map', extra: S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : drafts ? btn('approve:' + id, `Duyệt chặng này (${drafts} bản nháp)`, 'gold') : '' })}
-      <div class="road"><div class="rgrid">${l.map((x, i) => nodeCard(id, x, i, x === cur)).join('')}
+      <div class="road"><div class="rgrid ${many ? 'many' : ''}">${brs.map(b => `${many ? `<h4 class="brh" style="--bc:${BRC[CURR.of(id).indexOf(b.route)]}">${CURR.routes[b.route].type}${brs.length > 1 ? btn(`broff:${id}:${b.route}`, 'Không dạy', 'mini') : ''}</h4>` : ''}${b.nodes.map((x, i) => nodeCard(id, x, i, x === cur)).join('')}`).join('')}${many ? `<h4 class="brh end">Tới boss${(w.off || []).map(r => btn(`broff:${id}:${r}`, 'Dạy lại ' + CURR.routes[r].type, 'mini')).join('')}</h4>` : ''}${nodeCard(id, G, many ? 0 : l.length - 1, cur === G)}
         <button class="rn2 wpn ${got ? 's-ok' : 's-shut'} ${cur === 'weapon' ? 'cur' : ''}" data-a="rpick:${id}:weapon"><i class="no">✦</i>${toolPic(id)}<b>${weaponVi(id)}</b><span class="stt">${got ? got === 'temp' ? 'Dùng tạm' : 'Đã mở' : `${LEARN.pieces(id, w).filter(p => p.got).length}/${l.length - 1} mảnh`}</span></button>
         <button class="rn2 isl ${S.beaten[id] ? 's-ok' : got ? 's-open' : 's-shut'}" data-a="${got ? 'face:' + id : `rpick:${id}:weapon`}">${A.thumb(id)}<b>${b.name}</b><span class="stt">${S.beaten[id] ? 'Đã hạ' : got ? packOf(id).sample ? 'Chọn bài cho boss' : 'Sẵn sàng' : 'Chưa tới'}</span></button></div>
       <div class="panel npan">${nodePanel(id, cur)}</div></div>`;
   }
 });
-after.route = () => { const e = $('.rn2.cur'), g = $('.rgrid'); if (e && g && g.scrollHeight > g.clientHeight) g.scrollTop = Math.max(0, e.offsetTop - 60); };
+after.route = () => { const e = $('.rn2.cur'), g = $('.rgrid'); if (e && g && g.scrollHeight > g.clientHeight) g.scrollTop = Math.max(0, e.offsetTop - 76); };
 
 /* ---------- a small monster: its question, the answer locked, the blow ---------- */
 const qsOf = u => [['t', u.t], ['0', u.a], ...(u.v || []).map((q, i) => [String(i + 1), q])].filter(x => x[1]);
@@ -78,7 +80,7 @@ const ahead = r => { const l = teamsNow(); return l.length ? l[(r.who || 0) % l.
 let hunt = null, huntT = []; const calmHunt = () => { huntT.forEach(clearTimeout); huntT = []; };
 const optsOf = (q, show) => q.gap ? `<p class="gapline"><small>${esc(q.gap)}</small>${show ? `<b class="okk">${q.a.map(esc).join(' / ')}</b>` : ''}</p>` : `<div class="lops">${q.o.map((t, i) => `<p class="${show ? i === q.k ? 'okk' : 'nok' : ''}"><b>${ALPHA[i]}</b>${esc(t)}</p>`).join('')}</div>`;
 /* what stands in front of the class: the monster of the road, or the one of a practice in the hall */
-const foeNow = () => { if (S.view !== 'drill') { const c = runOf(); return { ...c, key: skKey(c.sk) + ':' + (c.r || {}).i }; } const z = S.drill, it = z && z.items[z.i]; return it ? { sk: it.sk, r: z.cur, q: itemOf(it), key: it.key && it.key + ':' + it.x, pic: it.sk ? '' : A.boss(it.pk, 300) } : {}; };
+const foeNow = () => { if (S.view !== 'drill') { const c = runOf(); return { ...c, sk: CURR.skillOf(c.sk), key: skKey(c.sk) + ':' + (c.r || {}).i }; } const z = S.drill, it = z && z.items[z.i]; return it ? { sk: it.sk, r: z.cur, q: itemOf(it), key: it.key && it.key + ':' + it.x, pic: it.sk ? '' : A.boss(it.pk, 300) } : {}; };
 function huntView({ sk, r, q, pic }, go) {
   const t = ahead(r), cap = st(t.all[0]), done = r.lock, dead = done && r.ok; hunt = fx && fx.hunt || null;
   const opts = q.gap ? `<p class="gapline"><small>${esc(q.gap)}</small>${done ? `<b class="${r.ok ? 'okk' : 'badk'}">${esc(r.pick)}</b>${r.ok ? '' : `<b class="okk">${q.a.map(esc).join(' / ')}</b>`}` : `<input class="ansin" data-les="1" value="${esc(r.pick || '')}" aria-label="Đáp án" maxlength="40" autocomplete="off" spellcheck="false">`}</p>`
@@ -107,13 +109,15 @@ after.drill = () => after.lesson();
 const foeMut = f => { const c = foeNow(); if (!c.r) return; f(c.r, c); save(); draw(); };
 const lesMut = f => { const c = runOf(); if (!c.r) return; f(c.r, c); save(); draw(); };
 Object.assign(D, {
+  /* a kind of question this class does not learn: its branch leaves the road and the map; what was won on it stays */
+  broff(id, r) { const w = wayOf(id), off = w.off || []; if (!off.includes(r) && CURR.branches(id, off).length < 2) return; if (!off.includes(r) && !sure('broff' + id + r, `Bỏ nhánh ${CURR.routes[r].type} khỏi đường này?`)) return; w.off = off.includes(r) ? off.filter(x => x !== r) : [...off, r]; pickN[id] = undefined; save(); draw(); },
   rpick(id, x) { pickN[id] = x; draw(); },
   /* how: nothing = fight or go on, again = once more with another question */
   lesson(id, sk, how) {
     const key = skKey(sk); if (!mayPlay(key)) return toast(contentOf(key) ? 'Bài này còn là bản nháp.' : 'Mức này chưa có bài.'); if (stateAt(id, sk) === 'shut') return toast(missing(id, sk) || 'Ải này đang khoá.');
     session(); const n = nodeOf(id, sk), mode = how || 'play';
     if (!n.run || n.run.i === undefined || how && n.run.mode !== mode) { n.run = { mode, i: freshQ(key), who: roadOf(id).indexOf(sk) }; if (mode === 'play' && !LEARN.passed(wayOf(id), sk)) n.s = 'on'; }
-    S.met = { ...S.met, [sk]: S.met[sk] || Date.now() }; S.last = { id, sk }; T.off = true; T.run = false; go('lesson', id + '~' + sk);
+    S.met = { ...S.met, [CURR.skillOf(sk)]: S.met[CURR.skillOf(sk)] || Date.now() }; S.last = { id, sk }; T.off = true; T.run = false; go('lesson', id + '~' + sk);
   },
   lpick: i => foeMut(r => { if (!r.lock) r.pick = +i; }),
   llock() {
@@ -126,7 +130,7 @@ Object.assign(D, {
   lnew: () => lesMut((r, { sk, n }) => { n.run = { mode: r.mode, i: freshQ(skKey(sk), r.i), who: (r.who || 0) + 1 }; }),
   ldone(how) {
     const { id, sk, n, r } = runOf(); if (!r || !r.ok) return; const w = wayOf(id), had = hasWeapon(id); let paid = []; delete n.run; n.s = 'ok'; n.rev = contentOf(skKey(sk)).rev; n.at = Date.now();
-    const ups = rankUps(() => paid = pay('lesson', id, sk, teamsNow(), CURR.config.xp.lesson, SK(sk).vi)); n.pay = [...(n.pay || []), ...paid.map(e => e.id)];
+    const ups = rankUps(() => paid = pay('lesson', id, n.dup ? CURR.skillOf(sk) : sk, teamsNow(), CURR.config.xp.lesson, SK(sk).vi)); n.pay = [...(n.pay || []), ...paid.map(e => e.id)];
     const nx = LEARN.next(id, w); if (S.sess) S.sess.got = [...S.sess.got, [id, sk, n.s]]; pickN[id] = nx || 'weapon'; S.last = null; SFX.loot();
     if (!had && LEARN.weapon(id, w) === 'real') return awaken(id);
     if (how === 'next' && r.mode === 'play' && nx && mayPlay(keyFor(id, nx))) nx === G ? D.gate(id) : D.lesson(id, nx); else go('route', id);
@@ -148,7 +152,7 @@ Object.assign(D, {
   endday() { if (!S.sess) return toast('Hôm nay chưa có buổi học nào được ghi.'); ov = { t: 'endday' }; draw(); },
   enddayok() { endSession(); S.battle || (T.run = false); ov = null; go('title'); toast('Đã lưu buổi học. Lần sau bấm Tiếp tục để học đúng chỗ này.'); }
 });
-const draftsOf = id => [...roadOf(id).filter(x => x !== G).map(x => skKey(x)), ...gateKeys(id)].filter(k => contentOf(k) && contentOf(k).st !== 'published');
+const draftsOf = id => [...new Set([...roadOf(id).filter(x => x !== G).map(x => skKey(x)), ...gateKeys(id)])].filter(k => contentOf(k) && contentOf(k).st !== 'published');
 /* two or three weak skills worth another look before a boss that mixes everything */
 const weakBox = id => { const l = LEARN.weak(S.seenSk, Date.now()).filter(x => x.bad && !x.few).slice(0, 3); return l.length ? `<p>Nên phục thù trước: <b>${l.map(x => SK(x.sk).vi).join(', ')}</b></p>${btn('revenge', 'Phục thù ' + l.length + ' kỹ năng')}` : ''; };
 Object.assign(O, {

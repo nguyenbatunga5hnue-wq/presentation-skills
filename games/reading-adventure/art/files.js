@@ -40,6 +40,126 @@ window.ART_FILES = {
 1125,
 755
 ],
+"map/back-sau": [
+"map/back-sau.webp",
+1200,
+370
+],
+"map/floor-sau": [
+"map/floor-sau.webp",
+1200,
+460
+],
+"map/back-nhen": [
+"map/back-nhen.webp",
+1200,
+370
+],
+"map/floor-nhen": [
+"map/floor-nhen.webp",
+1200,
+460
+],
+"map/back-cu": [
+"map/back-cu.webp",
+1200,
+370
+],
+"map/floor-cu": [
+"map/floor-cu.webp",
+1200,
+460
+],
+"map/back-qua": [
+"map/back-qua.webp",
+1200,
+370
+],
+"map/floor-qua": [
+"map/floor-qua.webp",
+1200,
+460
+],
+"map/back-coc": [
+"map/back-coc.webp",
+1200,
+370
+],
+"map/floor-coc": [
+"map/floor-coc.webp",
+1200,
+460
+],
+"map/back-cao": [
+"map/back-cao.webp",
+1200,
+370
+],
+"map/floor-cao": [
+"map/floor-cao.webp",
+1200,
+460
+],
+"map/back-ran": [
+"map/back-ran.webp",
+1200,
+370
+],
+"map/floor-ran": [
+"map/floor-ran.webp",
+1200,
+460
+],
+"map/back-kynhong": [
+"map/back-kynhong.webp",
+1200,
+370
+],
+"map/floor-kynhong": [
+"map/floor-kynhong.webp",
+1200,
+460
+],
+"map/back-muc": [
+"map/back-muc.webp",
+1200,
+370
+],
+"map/floor-muc": [
+"map/floor-muc.webp",
+1200,
+460
+],
+"map/back-bachtuoc": [
+"map/back-bachtuoc.webp",
+1200,
+370
+],
+"map/floor-bachtuoc": [
+"map/floor-bachtuoc.webp",
+1200,
+460
+],
+"map/cloud-a": [
+"map/cloud-a.webp",
+630,
+141
+],
+"map/cloud-b": [
+"map/cloud-b.webp",
+600,
+251
+],
+"map/fog-l": [
+"map/fog-l.webp",
+820,
+700
+],
+"map/fog-r": [
+"map/fog-r.webp",
+820,
+700
+],
 "boss/sau": [
 "boss/sau.webp",
 1024,

@@ -19,3 +19,7 @@
 .story .frame{inset:0}.story .plate{transform-origin:50% 0}.story .plate:has([style*="intro/"]){animation-name:push3}.story .plate:has([style*="intro/"]):after{background:linear-gradient(transparent 74%,rgba(8,3,8,.8) 88%)!important}@keyframes push3{from{transform:scale(1.05)}to{transform:none}}
 .tale{left:56px;right:440px;bottom:26px;text-align:left}.tale p{font-size:36px}.story .cfoot{left:auto;right:36px;bottom:36px}.story .parade{top:120px;bottom:104px}
 .gang{top:64px}
+/* the opening screen: classes, one way in. The list of classes: one row each, with its own delete */
+.title button.big{font-size:40px;min-height:92px;padding:10px 72px}.cpick button{min-height:74px;font-size:23px}
+.clist .crow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.clist .crow>button:last-child{display:grid;align-content:center;font-size:17px;padding:4px 14px}
+button.danger{background:#8d1f2c;color:#fff}

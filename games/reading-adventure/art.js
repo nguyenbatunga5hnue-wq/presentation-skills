@@ -26,6 +26,6 @@ window.ART = {
   vfx: (k, c = '') => has('vfx/' + k) ? `<i class="vfx ${c}" style="background-image:url(${url('vfx/' + k)})"></i>` : '',
   /* a hero's own attack: its picture when there is one, otherwise the nearest effect sheet; n: 0-7 */
   skill: (n, sheet, c = '') => has('skill/' + SPECIES[n]) ? `<i class="skill ${c}" style="background-image:url(${url('skill/' + SPECIES[n])})"></i>` : has('vfx/' + sheet) ? `<i class="vfx ${c}" style="background-image:url(${url('vfx/' + sheet)})"></i>` : '',
-  heart: on => img(on ? 'u-heart' : 'u-heart0', 'heart'), lock: img('u-lock', 'lockic')
+  /* n: true, false, or the part that is left */ heart: n => n > 0 && n < 1 ? `<span class="hfh">${img('u-heart0', 'heart')}${img('u-heart', 'heart')}</span>` : img(n ? 'u-heart' : 'u-heart0', 'heart'), lock: img('u-lock', 'lockic')
 };
 }

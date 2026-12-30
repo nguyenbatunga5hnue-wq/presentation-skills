@@ -1,16 +1,13 @@
 /* Opening screen, and the list of pictures still needed. */
 
-/* the classes stand on the opening screen: press one to open it. With many classes the rest are behind "Tất cả" */
-const classPick = () => { const l = S.order.length > 4 ? [S.id, ...S.order.filter(x => x !== S.id)].slice(0, 3) : S.order; return `<div class="cpick">${l.map(id => { const c = classAt(id).cls; return btn('pickclass:' + id, `<b>${esc(c.name)}</b><small>${c.st.length} em</small>`, id === S.id ? 'on' : '', `aria-pressed="${id === S.id}"`); }).join('')}${S.order.length > l.length ? btn('classes', `Tất cả ${S.order.length} lớp`) : ''}${btn('newclass', '+ Thêm lớp', 'add')}</div>`; };
+/* the opening screen holds the classes and one way in; everything else has its place in the top bar, the hall and the class page (Tino, 2026-12-30) */
+const classPick = () => { const l = S.order.length > 4 ? [S.id, ...S.order.filter(x => x !== S.id)].slice(0, 4) : S.order; return `<div class="cpick">${l.map(id => { const c = classAt(id).cls; return btn('pickclass:' + id, `<b>${esc(c.name)}</b><small>${c.st.length} em</small>`, id === S.id ? 'on' : '', `aria-pressed="${id === S.id}"`); }).join('')}</div>`; };
 
 /* screens */
 Object.assign(V, {
   title() {
-    const n = nextBoss();
     const back = A.has('scene/title') ? A.scene('title') : `<div class="panmap">${A.pic('map/painting')}</div>`;
-    return `${back}<div class="title"><h1>IELTS Reading Adventure</h1>${classPick()}<p>${S.level ? `Độ khó ${levelName()}, đã hạ` : 'Đã hạ'} ${ORDER.filter(b => inPlay(b.id) && S.beaten[b.id]).length}/${ORDER.filter(b => inPlay(b.id)).length} boss${n ? `. Tiếp theo: ${n.type}` : ''}</p>
-      <div class="row">${S.battle && !S.battle.saved || S.last ? btn('cont', 'Tiếp tục', 'go') : ''}${btn('begin', 'Bắt đầu', S.battle && !S.battle.saved || S.last ? '' : 'go')}${btn('go:reads', 'Bài đọc')}${btn('go:hall', 'Sảnh luyện tập')}${btn('go:codex:boss', 'Bộ sưu tập')}${btn('go:roster', 'Lớp học')}</div>
-      <div class="row">${btn('edit', NAMES)}${btn('sandbox', 'Lớp chơi thử')}${btn('backup', 'Sao lưu')}${S.told ? btn('go:story:open', 'Xem lại mở đầu') : ''}${finished() ? btn('go:story:end', 'Xem đoạn kết') : ''}</div></div>`;
+    return `${back}<div class="title"><h1>IELTS Reading Adventure</h1>${classPick()}${S.battle && !S.battle.saved || S.last ? btn('cont', 'Tiếp tục', 'go big') : btn('begin', 'Bắt đầu', 'go big')}<div class="row">${isSample() ? btn('newclass', '+ Thêm lớp') : btn('classes', S.order.length > 4 ? `Các lớp (${S.order.length})` : 'Các lớp')}</div></div>`;
   },
   assets(tab) {
     const g = ASSETS.groups[tab] ? tab : 'boss', all = Object.values(ASSETS.list);

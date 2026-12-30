@@ -8,15 +8,11 @@ const picker = (h, act, rk) => `${animals(h.sp, act + ':sp', h.c, rk)}<div class
 /* screens */
 Object.assign(V, {
   codex(tab) {
-    const all = [...W.bosses, ...W.lords], tabs = [['boss', 'Boss'], ['weapon', 'Vũ khí'], ['bonus', 'Bonus'], ['hero', 'Nhân vật và rank']], need = Object.values(ASSETS.list).filter(a => !a.optional), have = need.filter(a => A.ready(a.id)).length; let body;
+    const all = [...W.bosses, ...W.lords], tabs = [['boss', 'Boss'], ['bonus', 'Bonus'], ['hero', 'Nhân vật và rank']], need = Object.values(ASSETS.list).filter(a => !a.optional), have = need.filter(a => A.ready(a.id)).length; let body;
     if (tab === 'boss') {
-      const b = boss(look.boss), w = W.weapons[b.w];
+      const b = boss(look.boss), w = !isLord(b);
       body = `<div class="cgrid">${all.map(x => `<button class="card ${x.id === b.id ? 'on' : ''} ${W.lords.includes(x) ? 'big' : ''}" data-a="cx:boss:${x.id}">${A.thumb(x.id)}<b>${x.name}</b></button>`).join('')}</div>
-      <div class="cshow"><div class="ped">${scene(b.id)}${A.boss(b.id, 268)}</div><div class="row moves">${[['idle', 'Đứng thở'], ['hit', 'Trúng đòn'], ['attack', 'Tấn công'], ['defeat', 'Gục ngã']].map(m => btn('move:' + m[0], m[1])).join('')}</div><div class="panel info"><h3>${b.name}</h3><p>${b.type}</p><p class="worth">Tối đa ${worth(b.id, 4)} XP ở mức Dễ, ${worth(b.id, 5)} mức Vừa, ${worth(b.id, 7)} mức Khó</p>${w ? `<div class="pred">${A.weapon(b.w)}<p><b>${w.name}</b></p></div>` : ''}</div></div>`;
-    } else if (tab === 'weapon') {
-      const w = W.weapons[look.weapon];
-      const row = f => Object.entries(W.weapons).filter(x => !!x[1].predator === f).map(([k, x]) => `<button class="card ${k === look.weapon ? 'on' : ''}" data-a="cx:weapon:${k}">${A.weapon(k)}<b>${x.name}</b></button>`).join('');
-      body = `<div class="cgrid wg"><h3>7 vũ khí cơ bản, nhận ở sảnh</h3>${row(false)}<h3>10 vũ khí thiên địch, mở khoá trước mỗi boss</h3>${row(true)}</div><div class="cshow"><div class="wbig">${A.weapon(look.weapon)}</div><div class="panel info"><h3>${w.name}</h3><p>${w.skill}</p>${w.shield ? '<p>Đỡ đòn phản công của mọi boss.</p>' : `<div class="vs">${w.good.map(g => `<span>${A.thumb(g)}${boss(g).name}</span>`).join('')}</div>`}</div></div>`;
+      <div class="cshow"><div class="ped">${scene(b.id)}${A.boss(b.id, 268)}</div><div class="row moves">${[['idle', 'Đứng thở'], ['hit', 'Trúng đòn'], ['attack', 'Tấn công'], ['defeat', 'Gục ngã']].map(m => btn('move:' + m[0], m[1])).join('')}</div><div class="panel info"><h3>${b.name}</h3><p>${b.type}</p><p class="worth">Tối đa ${worth(b.id, 4)} XP ở mức Dễ, ${worth(b.id, 5)} mức Vừa, ${worth(b.id, 7)} mức Khó</p>${w ? `<div class="pred">${toolPic(b.id)}<p><b>${weaponVi(b.id)}</b></p></div>` : ''}</div></div>`;
     } else if (tab === 'bonus') {
       body = `<div class="bgrid">${Object.entries(W.bonuses).map(([k, x]) => `<div class="card">${A.pic('bonus/' + k)}<b>${x.name}</b><p>${x.t}</p><small>${x.use}${x.all ? ', giúp cả lớp' : ''}</small></div>`).join('')}</div>`;
     } else {

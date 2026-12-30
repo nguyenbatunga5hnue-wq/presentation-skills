@@ -11,7 +11,7 @@ const guardPic = (id, c = '') => A.has('guard/' + boss(id).zone) ? A.pic('guard/
 /* the same pictures, moving (anim.js); state: idle, attack, die */
 const monLive = (sk, h, state = 'idle') => (k => A.has(k) ? ANIM.html(k, h, state, { cls: 'mon' }) : monPic(sk))('monster/' + CURR.skillOf(sk).toLowerCase());
 const guardLive = (id, h, state = 'idle') => A.has('guard/' + boss(id).zone) ? ANIM.html('guard/' + boss(id).zone, h, state, { cls: 'mon' }) : guardPic(id);
-const toolPic = (id, c = '') => { const l = CURR.of(id).filter(r => A.has('tool/' + r.toLowerCase())); return l.length ? A.pic('tool/' + l[0].toLowerCase(), 'wicon ' + c) : A.weapon(weaponOf(id)); };
+const toolPic = (id, c = '') => A.pic('tool/' + CURR.of(armOf(id))[0].toLowerCase(), 'wicon ' + c);
 const split2 = arg => String(arg || '').split('~');
 const nodeOf = (id, sk) => { const w = wayOf(id); return w.n[sk] = w.n[sk] || {}; };
 const stateAt = (id, x) => LEARN.state(id, S.ways[id] || {}, x), roadOf = id => LEARN.road(id, S.ways[id] || {});

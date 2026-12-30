@@ -25,7 +25,7 @@ const STORY = {
     const best = [...S.cls.st].sort((a, b) => xpOf(b) - xpOf(a)).slice(0, 3), weak = weakList().filter(x => x.bad).slice(0, 3);
     return [
       { bg: top ? backdrop('ending-1', A.scene('cathedral')) : scene(foe.id), in: (top && A.has('intro/ending-1') ? '' : `<div class="fallen">${A.boss(foe.id, 420, 'defeat')}</div>`) + say(`${foe.name} đã gục.`, top ? 'Không còn đáp án nào bị giấu nữa.' : `Bóng tối của độ khó ${levelName()} đã tan.`), snd: 'fall' },
-      { bg: backdrop('ending-2', A.scene('library')), in: `<div class="gang won">${types.map((b, i) => `<span style="--i:${i}">${A.weapon(b.w)}<b>${b.tag}</b></span>`).join('')}</div>` + say('Những trang sách bay về kệ.', `${esc(S.cls.name)} đã vượt qua ${types.length} dạng câu hỏi.`), snd: 'unlock' },
+      { bg: backdrop('ending-2', A.scene('library')), in: `<div class="gang won">${types.map((b, i) => `<span style="--i:${i}">${toolPic(b.id)}<b>${b.tag}</b></span>`).join('')}</div>` + say('Những trang sách bay về kệ.', `${esc(S.cls.name)} đã vượt qua ${types.length} dạng câu hỏi.`), snd: 'unlock' },
       { bg: A.scene(A.has('scene/victory') ? 'victory' : 'hall'), in: `<h1>${esc(S.cls.name)} phá đảo!</h1>${crowd(S.cls.st, 'ranks')}`, snd: 'win' },
       { bg: A.scene(A.has('scene/victory') ? 'victory' : 'hall'), in: `<h1>Bảng vàng</h1><div class="gold3"><div class="panel"><h3>Nhiều kinh nghiệm nhất</h3><div class="top3">${best.map(s => `<div>${A.liveHero(heroOf(s), 104, rankOf(xpOf(s)), 'cheer')}<b>${esc(short(s.name))}</b><small>Rank ${rankOf(xpOf(s))}, ${xpOf(s)} XP</small></div>`).join('')}</div></div>
         <div class="panel"><h3>Cả lớp</h3><p><b>${all.length}</b> boss đã hạ</p><p><b>${sum()}</b> XP</p></div>

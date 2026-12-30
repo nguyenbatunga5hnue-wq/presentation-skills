@@ -1,7 +1,7 @@
 /* World data: map, weapons, hall rooms. No passage content here.
    `pack` on a boss names its built-in reading: a key of content/packs.js or of content/samples.js and lords.js. */
 window.WORLD = {
-  /* tag: short name shown on the map */
+  /* tag: short name for tables; en: the English name of the kind of question, the large sign on the map */
   zones: [
     { id: 'rung', name: 'Rừng Rậm', scene: 'forest' },
     { id: 'dao', name: 'Đảo Sương Mù', scene: 'swamp' },
@@ -10,34 +10,35 @@ window.WORLD = {
     { id: 'final', name: 'Đại Sảnh Giám Khảo', scene: 'cathedral' }
   ],
   bosses: [
-    { id: 'sau', zone: 'rung', tag: 'Sentence', w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
-    { id: 'nhen', zone: 'rung', tag: 'Summary', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart', pack: 'nhen' },
-    { id: 'cu', zone: 'rung', tag: 'Diagram', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion', pack: 'cu' },
-    { id: 'qua', zone: 'rung', tag: 'Short answer', w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions', pack: 'qua' },
-    { id: 'coc', zone: 'dao', tag: 'T/F/NG, Y/N/NG', w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given', pack: 'coc' },
-    { id: 'cao', zone: 'dao', tag: 'Features, info', w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information', pack: 'cao' },
-    { id: 'ran', zone: 'hang', tag: 'Endings', w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings', pack: 'ran' },
-    { id: 'kynhong', zone: 'hang', tag: 'Headings', w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
-    { id: 'muc', zone: 'vuc', tag: 'MCQ 1 đáp án', w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án', pack: 'muc' },
-    { id: 'bachtuoc', zone: 'vuc', tag: 'MCQ nhiều đáp án', w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án', pack: 'bachtuoc' }
+    { id: 'sau', zone: 'rung', tag: 'Sentence', en: 'Sentence Completion', w: 'chimsau', name: 'Sâu Gặm Chữ', type: 'Sentence completion', pack: 'sentence' },
+    { id: 'nhen', zone: 'rung', tag: 'Summary', en: 'Summary & Table Completion', w: 'kim', name: 'Nhện Thủng Lưới', type: 'Summary, note, table, flow-chart', pack: 'nhen' },
+    { id: 'cu', zone: 'rung', tag: 'Diagram', en: 'Diagram Completion', w: 'daibang', name: 'Cú Mất Bản Đồ', type: 'Diagram label completion', pack: 'cu' },
+    { id: 'qua', zone: 'rung', tag: 'Short answer', en: 'Short Answer', w: 'vuot', name: 'Quạ Hỏi Cộc', type: 'Short-answer questions', pack: 'qua' },
+    { id: 'coc', zone: 'dao', tag: 'T/F/NG, Y/N/NG', en: 'True / False / Not Given', w: 'nanhran', name: 'Cóc Nói Dối', type: 'True/False và Yes/No/Not Given', pack: 'coc' },
+    { id: 'cao', zone: 'dao', tag: 'Features, info', en: 'Matching Features & Information', w: 'muicho', name: 'Cáo Đổi Tên', type: 'Matching features, information', pack: 'cao' },
+    { id: 'ran', zone: 'hang', tag: 'Endings', en: 'Sentence Endings', w: 'mangut', name: 'Rắn Đứt Đuôi', type: 'Matching sentence endings', pack: 'ran' },
+    { id: 'kynhong', zone: 'hang', tag: 'Headings', en: 'Matching Headings', w: 'dieuhau', name: 'Kỳ Nhông Lửa', type: 'Matching headings', pack: 'headings' },
+    { id: 'muc', zone: 'vuc', tag: 'MCQ 1 đáp án', en: 'Multiple Choice: one answer', w: 'caheo', name: 'Mực Bốn Vòi', type: 'Multiple choice, một đáp án', pack: 'muc' },
+    { id: 'bachtuoc', zone: 'vuc', tag: 'MCQ nhiều đáp án', en: 'Multiple Choice: many answers', w: 'cavoi', name: 'Bạch Tuộc Nhiều Mặt', type: 'Multiple choice, nhiều đáp án', pack: 'bachtuoc' }
   ],
   lords: [
-    { id: 'rung', zone: 'rung', w: 'dao', pack: 'rung', name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },
-    { id: 'dao', zone: 'dao', w: 'guong', pack: 'dao', name: 'Chúa Đảo', type: 'Cả một bài đọc, trộn các dạng của Đảo Sương Mù' },
-    { id: 'hang', zone: 'hang', w: 'song', pack: 'hang', name: 'Chúa Hang', type: 'Cả một bài đọc, trộn các dạng của Hang Đá' },
-    { id: 'vuc', zone: 'vuc', w: 'kinh', pack: 'vuc', name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
-    { id: 'final', zone: 'final', w: 'khien', pack: 'final', name: 'Giám Khảo Bóng Tối', type: 'Ba bài đọc, trộn mọi dạng câu hỏi' }
+    { id: 'rung', zone: 'rung', en: 'Full Passage 1', w: 'dao', pack: 'rung', name: 'Chúa Rừng', type: 'Cả một bài đọc, trộn các dạng của Rừng Rậm' },
+    { id: 'dao', zone: 'dao', en: 'Full Passage 2', w: 'guong', pack: 'dao', name: 'Chúa Đảo', type: 'Cả một bài đọc, trộn các dạng của Đảo Sương Mù' },
+    { id: 'hang', zone: 'hang', en: 'Full Passage 3', w: 'song', pack: 'hang', name: 'Chúa Hang', type: 'Cả một bài đọc, trộn các dạng của Hang Đá' },
+    { id: 'vuc', zone: 'vuc', en: 'Full Passage 4', w: 'kinh', pack: 'vuc', name: 'Chúa Vực', type: 'Cả một bài đọc, trộn các dạng của Vực Sâu' },
+    { id: 'final', zone: 'final', en: 'Full Reading Test', w: 'khien', pack: 'final', name: 'Giám Khảo Bóng Tối', type: 'Ba bài đọc, trộn mọi dạng câu hỏi' }
   ],
   /* effect sheet (art/vfx) for each weapon, and for each boss when it strikes */
   fx: { dao: 'slash', keo: 'metal', kinh: 'impact', duoc: 'fire', guong: 'impact', song: 'water', khien: 'shield', chimsau: 'metal', kim: 'metal', daibang: 'impact', vuot: 'feral-claw', nanhran: 'slash', muicho: 'impact', mangut: 'mongoose-claw', dieuhau: 'feral-claw', caheo: 'water', cavoi: 'water' },
   bossFx: { sau: 'earth', nhen: 'curse', cu: 'feral-claw', qua: 'feral-claw', coc: 'water', cao: 'slash', ran: 'slash', kynhong: 'fire', muc: 'water', bachtuoc: 'water', rung: 'wood', dao: 'curse', hang: 'earth', vuc: 'water', final: 'curse' },
-  /* The world map: a wide picture that is moved and zoomed (screens/map.js). One row after another, in playing order; dir 1 walks to the right, -1 to the left.
-     g: where the guardian of a boss stands; the monsters stand before it, the boss behind it (LANE in map.js). land: the island art and how wide it is drawn */
-  land: { w: 4080, h: 2240, hall: [210, 300, 330], home: [330, 350],
-    stage: { sau: [900, 300, 1], nhen: [1900, 300, 1], cu: [2782, 300, 1], qua: [3664, 300, 1], coc: [2814, 860, -1], cao: [1918, 860, -1], ran: [448, 860, -1], kynhong: [696, 1420, 1], muc: [2256, 1420, 1], bachtuoc: [3256, 1420, 1] },
-    lord: { rung: [3700, 860, 470], dao: [1240, 860, 470], hang: [1370, 1420, 500], vuc: [3830, 1420, 460], final: [2900, 1960, 620] },
-    plaque: { rung: [3700, 590], dao: [1240, 590], hang: [1370, 1160], vuc: [3830, 1150], final: [2900, 1690] },
-    foot: { rung: .83, dao: .8, hang: .76, vuc: .6, final: .84 } },
+  /* The world map: a wide place that is moved and zoomed (screens/map.js). The way winds from the front (below) to the cathedral far behind (above); what is farther away is smaller.
+     at: middle of a stage, its size, and which way the class walks through it (1 to the right, -1 to the left). island: how wide the island of a lord is, foot: how far down its ground lies */
+  land: { w: 5400, h: 3090, hall: [330, 2700, 560], home: [420, 2690],
+    at: { sau: [1230, 2570, 1.08, 1], nhen: [2660, 2680, 1.08, 1], cu: [4090, 2560, 1.08, 1], qua: [4690, 1850, .98, -1], rung: [3500, 1930, .98, -1], coc: [2290, 1830, .98, -1], cao: [960, 1920, .98, -1],
+      dao: [600, 1260, .9, 1], ran: [1760, 1190, .9, 1], kynhong: [2990, 1270, .9, 1], hang: [4160, 1190, .9, 1], muc: [4760, 600, .8, -1], bachtuoc: [3620, 640, .8, -1], vuc: [2540, 570, .8, -1], final: [1240, 640, .95, -1] },
+    island: { rung: 900, dao: 880, hang: 960, vuc: 900, final: 1120 }, foot: { hall: .8, rung: .83, dao: .8, hang: .76, vuc: .6, final: .84 },
+    /* banks of cloud between the rows: x, y, width, which picture, mirrored */
+    clouds: [[700, 430, 1500, 'a', 1], [2100, 380, 1300, 'b', 0], [3500, 360, 1500, 'a', 0], [4700, 330, 1400, 'b', 1], [300, 960, 1500, 'b', 0], [1900, 900, 1500, 'a', 0], [3300, 930, 1500, 'a', 1], [4900, 980, 1500, 'b', 1], [500, 1600, 1700, 'a', 1], [2000, 1560, 1500, 'b', 0], [3500, 1600, 1700, 'a', 0], [5000, 1520, 1500, 'b', 1], [250, 2330, 1700, 'b', 0], [1800, 2300, 1700, 'a', 1], [3300, 2330, 1700, 'b', 1], [4900, 2290, 1800, 'a', 0], [500, 3030, 2000, 'a', 1], [2300, 3060, 2000, 'b', 1], [4100, 3030, 2100, 'a', 0], [5200, 2900, 1600, 'b', 1]] },
   weapons: {
     dao: { name: 'Dao Từ Loại', skill: 'Đoán loại từ cần điền', power: 'Mượn chiêu hợp với dạng câu đang hỏi', lore: ['Chúa Rừng gọi về mọi con thú đã gặm, đã xé, đã xoá chữ trong rừng.', 'Lưỡi dao từ loại chặt đứt từng cái bẫy, từ câu cụt tới hình vẽ.'], good: ['sau', 'nhen', 'cu', 'rung'] },
     keo: { name: 'Kéo Mệnh Đề', skill: 'Cắt mệnh đề phụ, giữ mệnh đề chính', good: ['ran', 'kynhong'] },
@@ -139,7 +140,7 @@ window.WORLD = {
     guard: { name: 'Khiên thần', t: 'Chặn một đòn của boss, kể cả phản đòn', use: 'Giữ tới khi cần' },
     stun: { name: 'Choáng', t: 'Boss mất một lượt: đánh hụt, hoặc không né, không phản được', use: 'Giữ tới khi cần' },
     mirror: { name: 'Gương phản đòn', t: 'Chặn một đòn, trả boss 20 sát thương', use: 'Giữ tới khi cần' },
-    recharge: { name: 'Nạp chiêu', t: 'Dùng lại chiêu của vũ khí', use: 'Giữ tới khi cần', all: 1 },
+    recharge: { name: 'Nạp vũ khí', t: 'Thêm một lần dùng vũ khí', use: 'Giữ tới khi cần', all: 1 },
     hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý', use: 'Câu sau', all: 1 },
     time: { name: 'Đồng hồ cát', t: 'Câu sau thêm 30 giây', use: 'Câu sau', all: 1 }
   },

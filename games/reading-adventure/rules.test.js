@@ -102,10 +102,10 @@ test('the boss defends itself more often the less HP it has, up to 40%', () => {
   const count = hp => { const n = { dodge: 0, counter: 0, '': 0 }; for (let i = 0; i < 1000; i++) n[R.defence((i + .5) / 1000, hp, 100)]++; return [n.dodge, n.counter]; };
   assert.deepEqual(count(100), [50, 50]); assert.deepEqual(count(50), [125, 125]); assert.deepEqual(count(0), [200, 200]); assert.equal(R.defends(-5, 100), .4);
   assert.equal(tm([r(1, 1, 1, { def: ['dodge'] })]).T[0].dmg, 0); assert.equal(tm([r(1, 1, 1, { def: ['shield'], star: [true] })]).T[0].dmg, 45); assert.equal(tm([r(0, 0, 0, { def: ['dodge'], shield: 'ok' })]).per[0][0].def, ''); });
-test('a counter: half the damage and a heart, but never the last one', () => {
-  const c = { def: ['counter'] }; let d = tm([r(1, 1, 1, c), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts], [23, 2]); d = tm([...ids(4).map(() => r(1, 1, 1, c)), open]); assert.deepEqual([d.T[0].hearts, d.T[0].ko], [1, false]);
+test('a counter: half the damage and half a heart, but never the last half', () => {
+  const c = { def: ['counter'] }; let d = tm([r(1, 1, 1, c), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts], [23, 2.5]); d = tm([...ids(7).map(() => r(1, 1, 1, c)), open]); assert.deepEqual([d.T[0].hearts, d.T[0].ko], [.5, false]);
   d = tm([r(1, 1, 1, { ...c, bonus: [{ k: 'mirror', who: 0 }] }), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts, d.per[0][0].ward], [43, 3, 'mirror']); d = tm([r(1, 1, 1, { ...c, luck: { 0: [.9, .3, .9] } }), open], { sp: { 0: 1 } }); assert.deepEqual([d.per[0][0].slip, d.T[0].hearts], [true, 3]);
-  d = solo([q({ def: { 0: 'counter', 1: 'dodge' } }), q(todo)]); assert.deepEqual([0, 1, 2].map(i => [d.st[i].dmg, d.st[i].hearts]), [[5, 2], [0, 3], [10, 3]]); assert.equal(d.per[0].right, 20); });
+  d = solo([q({ def: { 0: 'counter', 1: 'dodge' } }), q(todo)]); assert.deepEqual([0, 1, 2].map(i => [d.st[i].dmg, d.st[i].hearts]), [[5, 2.5], [0, 3], [10, 3]]); assert.equal(d.per[0].right, 20); });
 test('a critical hit always lands, a stunned boss does not defend itself once', () => {
   assert.equal(tm([r(1, 1, 1, { def: ['dodge'], bonus: [{ k: 'crit', who: 0 }] })]).T[0].dmg, 90);
   const d = tm([r(1, 1, 1, { bonus: [{ k: 'stun', who: 0 }] }), r(1, 1, 1, { def: ['counter'] }), r(1, 1, 1, { def: ['dodge'] })]); assert.deepEqual(d.per.map(x => x[0].dmg), [45, 45, 0]); assert.equal(d.per[1][0].stunned, true); });

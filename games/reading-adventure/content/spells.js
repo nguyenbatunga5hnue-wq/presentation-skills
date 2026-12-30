@@ -22,12 +22,9 @@
       { type: 'YNNG', skill: 'M18', needs: ['voices', 'why'], text: 'Tách ý người được dẫn lời khỏi lập trường của tác giả.' },
       { type: 'MC1', skill: 'M19', needs: ['options', 'distractor'], text: 'Phương án nào đúng về chi tiết nhưng không trả lời câu hỏi?' }
     ],
-    items: {
-      lens: { name: 'Kính lúp', t: 'Khoanh phạm vi cần đọc' }, compass: { name: 'La bàn', t: 'Gợi cụm từ để tìm' }, dict: { name: 'Từ điển', t: 'Gợi một cách diễn đạt tương đương' }, torch: { name: 'Đuốc', t: 'Chỉ đoạn liên quan' }
-    },
     tasks: { find: 'Tìm câu dẫn chứng của một câu đã chơi', para: 'Nói lại một ý trong bài bằng cách khác', mend: 'Sửa một câu vừa trả lời sai', trap: 'Gọi tên cái bẫy vừa gặp' },
     /* duties. A team of three or four joins some of them; the sixth student is a scout */
-    roles: { cap: ['Đội trưởng', 'Hỏi ý kiến, điều phối, quyết định dùng đồ'], sup: ['Support', 'Xác định cụm cần tìm, chỉ đoạn liên quan'], tank: ['Đỡ đòn', 'Tìm giới hạn, điều kiện, bẫy và phản chứng'], fight: ['Đấu sĩ', 'Đối chiếu ý kiến, chốt đáp án'], mage: ['Pháp sư', 'Giải thích bằng dẫn chứng và paraphrase'], scout: ['Trinh sát', 'Tìm vị trí trong bài'] }
+    roles: { cap: ['Đội trưởng', 'Hỏi ý kiến, điều phối, quyết định dùng vũ khí'], sup: ['Support', 'Xác định cụm cần tìm, chỉ đoạn liên quan'], tank: ['Đỡ đòn', 'Tìm giới hạn, điều kiện, bẫy và phản chứng'], fight: ['Đấu sĩ', 'Đối chiếu ý kiến, chốt đáp án'], mage: ['Pháp sư', 'Giải thích bằng dẫn chứng và paraphrase'], scout: ['Trinh sát', 'Tìm vị trí trong bài'] }
   };
   if (typeof module !== 'undefined') module.exports = X; root.SPELL = X;
 })(typeof window === 'undefined' ? globalThis : window);

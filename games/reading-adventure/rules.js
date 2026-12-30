@@ -55,8 +55,9 @@
   /* The boss against a blow that is on its way: d is what its dice said (defence). A critical hit always lands, and a stunned boss does nothing, which uses the stun up. */
   const DEF = { dodge: 0, counter: .5, shield: .5 };
   const meets = (d, u, row) => { if (!d || row.crit) return ''; const j = u.block.indexOf('stun'); if (j >= 0 && d !== 'shield') { u.block.splice(j, 1); row.stunned = true; return ''; } return d; };
-  /* a counter takes one heart from a hero who was right. It never knocks out, and a dodge or a bonus in hand stops it. back: what a mirror returns */
-  const riposte = (b, r, k, u, row) => { if (lucky(r, k, 1, traitOf(b, k).dodge)) row.slip = true; else if (u.block.length) { row.ward = u.block.shift(); if (row.ward === 'mirror') return BACK; } else if (u.hearts > 1) { u.hearts--; row.rip = 1; } return 0; };
+  const halves = n => n === .5 ? 'nửa' : String(n).replace('.', ',');
+  /* a counter takes half a heart from a hero who was right (Tino, 2026-12-30). It never knocks out, and a dodge or a bonus in hand stops it. back: what a mirror returns */
+  const riposte = (b, r, k, u, row) => { if (lucky(r, k, 1, traitOf(b, k).dodge)) row.slip = true; else if (u.block.length) { row.ward = u.block.shift(); if (row.ward === 'mirror') return BACK; } else if (u.hearts > .5) { u.hearts -= .5; row.rip = .5; } return 0; };
   /* a bonus given away from the hand reaches its new owner at the start of question x.at; what is used at once stays with its question */
   const KEEP = [...BLOCKS, 'armor'], put = (u, x) => { if (x.k === 'armor') u.armor++; if (BLOCKS.includes(x.k)) u.block.push(x.k); };
   const gifts = (b, i, of) => b.rec.forEach(r => (r.bonus || []).forEach(x => { if (x.at === i && KEEP.includes(x.k) && of(x.who)) put(of(x.who), x); }));
@@ -129,7 +130,7 @@
         if (r.move !== 'heal' && lucky(r, k, 1, traitOf(b, k).dodge)) { out.dodged = true; out.note = 'Né được đòn của boss'; return 'blocked'; }
         if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); out.note = `Gương trả lại ${BACK} sát thương`; } return 'blocked'; } const m = out.star ? STAR.take : 1;
         if (r.move === 'heal') { out.healed = t.foe.heal(m); t.healed += out.healed; out.note = `Boss hồi ${out.healed} máu`; return 'healed'; }
-        out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${out.lost} tim`; scratch(); return 'hurt';
+        out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; scratch(); return 'hurt';
       };
       T.forEach((t, k) => { if (r.late && !row[k].gone && !row[k].safe) row[k].late = t.last ? 'wait' : strike(t, row[k], k); });
       if (!r.done) return;
@@ -142,7 +143,7 @@
         const gift = GIFT * mine.filter(x => x.k === 'treasure').length; if (gift) { out.dmg += gift; if (out.def === 'dodge') out.def = ''; out.note = 'Rương báu +' + gift; } t.dmg += out.dmg; t.foe.hurt(out.dmg);
         if (res.t) mend(b, r, k, t, out, t.max);
         mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(t.max, t.hearts + 1); if (x.at === undefined) put(t, x); });
-        if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất 1 tim' : ''; }
+        if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất nửa tim' : ''; }
         if (!res.t && (!r.late || t.last || out.safe)) out.counter = r.shield === 'fail' || t.block.length && !t.last ? strike(t, out, k) : 'pending';
         end(t, r, k, out, t.max, i, !!res.t); if (out.armor) out.note = 'Giáp hồi sinh cứu cả đội!';
       });
@@ -192,12 +193,12 @@
         t.dmg += out.dmg; t.foe.hurt(out.dmg);
         mine.forEach(x => { if (x.k === 'heal') t.hearts = Math.min(t.max, t.hearts + 1); if (x.at === undefined) put(t, x); }); (r.shieldFor || []).filter(x => x === k).forEach(() => { t.block.push('guard'); t.broke++; });
         const mirrored = () => { const m = b.rec.flatMap((q, j) => (q.bonus || []).map((x, z) => ({ ...x, id: j + ':' + z }))).find(x => x.k === 'mirror' && x.who === k && !t.used.has(x.id)); if (m) use(m.id); };
-        if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); mirrored(); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất 1 tim' : ''; }
+        if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); mirrored(); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất nửa tim' : ''; }
         if (!ok && !out.down) {
           if (r.shield !== 'fail' && !t.block.length) out.counter = 'pending';
           else if (lucky(r, k, 1, traitOf(b, k).dodge)) { out.counter = 'blocked'; out.dodged = true; out.note = 'Né được đòn của boss'; }
           else if (t.block.length) { out.counter = 'blocked'; out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); mirrored(); out.note = `Gương trả lại ${BACK} sát thương`; } }
-          else { out.counter = 'hurt'; out.lost = Math.min(t.hearts, out.star ? STAR.take : 1); t.hearts -= out.lost; out.note = `Mất ${out.lost} tim`; if (scratches(b, r, k)) { out.claw = TEAM_SCRATCH; out.back += TEAM_SCRATCH; t.dmg += TEAM_SCRATCH; t.foe.hurt(TEAM_SCRATCH); out.note += `, cào trả ${TEAM_SCRATCH}`; } if (t.hearts <= 0 && t.armor > 0) { t.armor--; t.hearts = Math.min(ARMOR, t.max); out.armor = true; out.note = 'Giáp hồi sinh cứu cả đội!'; } }
+          else { out.counter = 'hurt'; out.lost = Math.min(t.hearts, out.star ? STAR.take : 1); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; if (scratches(b, r, k)) { out.claw = TEAM_SCRATCH; out.back += TEAM_SCRATCH; t.dmg += TEAM_SCRATCH; t.foe.hurt(TEAM_SCRATCH); out.note += `, cào trả ${TEAM_SCRATCH}`; } if (t.hearts <= 0 && t.armor > 0) { t.armor--; t.hearts = Math.min(ARMOR, t.max); out.armor = true; out.note = 'Giáp hồi sinh cứu cả đội!'; } }
         }
         lift(t, r, k, true, out); if (t.hearts <= 0 && !out.down) out.ko = true;
       });
@@ -232,13 +233,15 @@
   /* What an owner could give away before a question: unused bonuses that work for one hero or team. A damage bonus only while both of its questions are still to come. */
   function hand(b, d, k) {
     const grp = b.mode !== 'solo', u = grp ? d.T[k] : d.st[k]; if (!u || u.out) return []; let j = b.i - 1; while (j >= 0 && b.rec[j].skip) j--; const last = j >= 0 && b.rec[j].done ? (b.rec[j].bonus || []).filter(x => x.who === k).map(x => x.k) : [];
-    return [...new Set([...u.block, ...(u.armor ? ['armor'] : []), ...last.filter(x => x === 'combo' || x === 'power'), ...(grp && specialsLeft(b, k) > 0 && b.rec.some(r => (r.bonus || []).some(x => x.k === 'recharge' && x.who === k)) ? ['recharge'] : [])])];
+    return [...new Set([...u.block, ...(u.armor ? ['armor'] : []), ...last.filter(x => x === 'combo' || x === 'power'), ...(grp && b.law !== 2 && specialsLeft(b, k) > 0 && b.rec.some(r => (r.bonus || []).some(x => x.k === 'recharge' && x.who === k)) ? ['recharge'] : [])])];
   }
   /* the newest one of that kind changes hands */
   function give(b, k, from, to) {
     let best = null, when = -1; b.rec.forEach((r, j) => (r.bonus || []).forEach(x => { const t = x.at ?? j; if (x.k === k && x.who === from && t >= when) { best = x; when = t; } })); if (!best) return false;
     best.from = from; best.who = to; if (KEEP.includes(k)) best.at = b.i; return true;
   }
+  /* Law 2: the class has one weapon, and uses it a few times in a fight (b.arms); every recharge bonus gives one more */
+  const armsFor = n => Math.max(1, Math.min(3, Math.ceil(n / 4))), armsLeft = b => (b.kind === 'guardian' ? 0 : b.arms ?? armsFor(b.rec.length)) + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge').length - b.rec.filter(r => (r.power || []).length).length;
   /* The weapon's power: once per fight for the class, or for each team (k); every recharge bonus gives one more. r.power lists who used it on a question. */
   const specialsLeft = (b, k = 0) => 1 + b.rec.flatMap(r => r.bonus || []).filter(x => x.k === 'recharge' && (b.mode === 'solo' || x.who === k)).length - b.rec.flatMap(r => r.power || []).filter(x => x === k).length;
   /* Hope star: once per fight for the class, or once per team. Free to move until the question it is on is answered. */
@@ -246,7 +249,7 @@
   /* The boss answers with a strike or by healing; healing makes no sense while it is still at full HP. */
   const nextMove = (canHeal, rnd) => canHeal && rnd < .4 ? 'heal' : 'atk';
 
-  /* The boss defends itself against every blow by itself, more often the less HP it has: from 10% at full HP to 40% near the end. Half of that it dodges (no damage), half it counters (half the damage, and one heart back).
+  /* The boss defends itself against every blow by itself, more often the less HP it has: from 10% at full HP to 40% near the end. Half of that it dodges (no damage), half it counters (half the damage, and half a heart back).
      Winning still follows the share of right answers, so luck never costs the class the fight. */
   const defends = (hp, max) => GUARD.from + (GUARD.to - GUARD.from) * (1 - Math.max(0, Math.min(1, max ? hp / max : 1)));
   const defence = (rnd, hp, max) => { const c = defends(hp, max); return rnd < c / 2 ? 'dodge' : rnd < c ? 'counter' : ''; };
@@ -261,7 +264,7 @@
     if ([].concat(b.w).some(w => !isGood(pack, w))) { const fit = rooms.find(x => pack.good.includes(x.w)); if (fit) score[fit.id] = (score[fit.id] || 0) + 1; }
     return Object.entries(score).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  const api = { match, dodgeOf, defence2, spinsLeft, pool2, planSpells, ATTACK, TRAITS, trait, traitOf, hand, give, defends, boosted, ROLES, soloHearts, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, carried, bonusPool, specialsLeft, starAt, nextMove, defence, review };
+  const api = { match, dodgeOf, defence2, spinsLeft, pool2, planSpells, ATTACK, TRAITS, trait, traitOf, hand, give, defends, boosted, ROLES, soloHearts, HEARTS, TEAM_HEARTS, PART, STAR, isGood, derive, carried, bonusPool, specialsLeft, armsFor, armsLeft, starAt, nextMove, defence, review };
   /* experience for a boss that fell: its worth times the share of right answers. A boss beaten before gives half, or the difference when the student does better by more than that */
   api.gain = (worth, rate, best = 0) => { const e = Math.round(worth * Math.max(0, Math.min(1, rate))); return best ? Math.max(Math.round(e / 2), e - best) : e; };
   /* how a team of n divides what it earned: equal shares, the first one, the captain, takes `cap` of them */

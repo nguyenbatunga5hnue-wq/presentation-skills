@@ -189,3 +189,13 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 - 15 boss và 4 thủ vệ có hiệu ứng đòn riêng (`art/vfx/own-*`). 19 tấm này là hình vẽ bằng mã, đơn giản hơn tranh còn lại; chờ người dạy quyết định có vẽ lại không.
 - Khi ra đòn, nhân vật quay mặt, vũ khí và chiêu về đúng phía mục tiêu, trái hay phải. Quái nhỏ nhảy xuống trước mặt anh hùng rồi mới đánh.
 - Đã chạy: `node --test` (118) và 14 lượt kiểm tra trình duyệt, đều đạt. Chưa có giáo viên xem.
+
+## Sáu thay đổi (30/12/2026, 10:14)
+
+- Xoá lớp: "Các lớp", nút Xoá ở từng lớp, hỏi lại một lần, lấy lại được cho tới khi tải lại trang.
+- Màn mở đầu còn tên game, các lớp, một nút lớn và "Các lớp". Các nút khác chuyển vào Sảnh.
+- Tung chiêu nhanh hơn (một lượt có ba đòn đặc biệt: khoảng 9 giây còn khoảng 6). Chỉ zoom vào đội có buff hay bonus, chí mạng, né, giáp, phản đòn.
+- Boss phản đòn mất nửa tim. Sai thì vẫn mất một tim.
+- Mỗi đảo một vũ khí (10 vũ khí), dùng được 1 đến 3 lần trong trận cho cả lớp. Bỏ túi đồ của đội và màn học viện; 7 bài nền nằm trong trang vũ khí; thiên địch không còn hiện như một thứ phải nhớ.
+- Bản đồ có chiều sâu, tên dạng bài tiếng Anh to nhất, sương mù che cả chặng chưa mở. Hình cắt từ tranh có sẵn (`tools/mapart.py`), không vẽ mới.
+- Đã chạy: `node --test` (118) và 14 lượt kiểm tra trình duyệt, đều đạt. Chưa có giáo viên xem.

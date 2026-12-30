@@ -24,6 +24,21 @@ const freeName = () => { let n = S.order.length + 1; while (S.order.some(id => c
 const isSample = () => S.order.length === 1 && S.cls.st.map(s => s.name).join() === W.sample.students.join() && !S.cls.st.some(hasProgress) && !S.log.length && !S.battle && !Object.keys(S.beaten).length && !Object.keys(S.lv).length && !Object.keys(S.trips).length;
 /* the new class opens at once; the untouched invented class makes room for it */
 function addClass(name, names) { const id = 'c' + Date.now().toString(36), old = isSample() && S.id; S.shelf[id] = freshClass(name.trim() || freeName(), names); S.order.push(id); openClass(id); if (old) { delete S.shelf[old]; S.order = [id]; } }
+/* A class can be taken back until the page is closed. dropped: the class, its place in the list, and what was added to students who had moved away */
+let dropped = null;
+function dropClass(id) {
+  if (!classAt(id)) return; let stand = null;
+  if (S.order.length < 2) { stand = 'c' + Date.now().toString(36); S.shelf[stand] = freshClass(W.sample.name, W.sample.students); S.order.push(stand); }
+  if (id === S.id) openClass(S.order.find(x => x !== id)); const cls = S.shelf[id], at = S.order.indexOf(id), extra = []; delete S.shelf[id]; S.order = S.order.filter(x => x !== id);
+  /* a student who moved away keeps the experience earned here */
+  [S, ...Object.values(S.shelf)].forEach(c => c.cls.st.forEach(s => { const x = (cls.ledger || []).reduce((a, e) => a + LEARN.gainOf(e, s.id), 0); if (x) { s.xp0 = (s.xp0 || 0) + x; extra.push([s.id, x]); } }));
+  dropped = { id, cls, at, extra, stand };
+}
+function undrop() {
+  const d = dropped; if (!d) return false; const empty = d.stand && isSample() && S.id === d.stand; if (S.order.length >= 12 && !empty) { toast('Tối đa 12 lớp.'); return false; }
+  [S, ...Object.values(S.shelf)].forEach(c => c.cls.st.forEach(s => d.extra.forEach(([id, x]) => { if (id === s.id) s.xp0 -= x; })));
+  S.shelf[d.id] = d.cls; S.order.splice(d.at, 0, d.id); openClass(d.id); if (empty) { delete S.shelf[d.stand]; S.order = S.order.filter(x => x !== d.stand); } dropped = null; return true;
+}
 /* rows: { name, old: the student who stood in that box, pasted } */
 function saveRows(rows, cname) {
     const used = new Set(), take = (r, s) => { r.s = s; used.add(s); }, full = rows.filter(r => r.name); rows.forEach(r => delete r.s);
@@ -106,21 +121,22 @@ Object.assign(V, {
   prep(id) {
     const mode = (k, t) => btn('mode:' + k, `<span>${t}</span>`, 'mode ' + (prep.mode === k ? 'on' : ''));
     return `${scene(id)}${bar('Đánh ' + boss(id).name, home())}
-    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài học sinh')}${btn('sheets:' + id + ':key', 'In lời giải')}${quickBtn()}</div>${mode('team', 'Đồng đội') + mode('versus', 'Thi đấu')}<div class="row two3">${btn('gear', 'Đồ của đội')}${btn('tune', 'Luật trận')}</div>${scopePick()}${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
+    <div class="prep"><div class="panel"><div class="cread"><p>Bài đọc</p>${nameUse(id)}${S.trip ? btn(`check:${S.trip}~${id}`, 'Sửa câu hỏi') : btn('other:' + id, 'Đổi bài đọc')}</div><div class="row two3">${btn('sheets:' + id, 'In bài học sinh')}${btn('sheets:' + id + ':key', 'In lời giải')}${quickBtn()}</div>${mode('team', 'Đồng đội') + mode('versus', 'Thi đấu')}<div class="row two3">${btn('tune', 'Luật trận')}</div>${scopePick()}${showPick()}<div class="bigt clock"></div><div class="row" style="justify-content:center">${btn('pp', '', 'pp')}${btn('add:60', '+1 phút')}</div></div>
     <div class="panel tbox">${teamBoard()}</div></div>
     <div class="foot">${btn('start:' + id, 'Vào trận', 'go')}</div>`;
   },
   roster(tab) {
     const t = TAB[tab] ? tab : 'list', n = S.order.length;
-    return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('classes', n > 1 ? `Đổi lớp (${n})` : 'Thêm lớp khác') })}<div class="tabs">${TABS.map(([k, x]) => btn('go:roster:' + k, x, k === t ? 'go' : '')).join('')}</div>${t === 'list' ? `<div class="ract">${btn('pupil', 'Thêm học sinh')}${btn('table', 'Bảng tổng')}${btn('course', 'Khoá học')}${btn('backup', 'Sao lưu')}${btn('edit', NAMES)}</div>` : ''}${TAB[t]()}`;
+    return `${A.scene('hall')}${bar(esc(S.cls.name), { on: 'roster', extra: btn('classes', n > 1 ? `Các lớp (${n})` : 'Các lớp') })}<div class="tabs">${TABS.map(([k, x]) => btn('go:roster:' + k, x, k === t ? 'go' : '')).join('')}</div>${t === 'list' ? `<div class="ract">${btn('pupil', 'Thêm học sinh')}${btn('table', 'Bảng tổng')}${btn('course', 'Khoá học')}${btn('backup', 'Sao lưu')}${btn('edit', NAMES)}</div>` : ''}${TAB[t]()}`;
   }
 });
 
 /* ---------- pop-ups ---------- */
 Object.assign(O, {
-  classes: () => `<h2>Các lớp</h2><div class="clist scroll">${S.order.map(id => { const c = classAt(id); return btn('class:' + id, `<b>${esc(c.cls.name)}</b><small>${c.cls.st.length} em, đã hạ ${W.bosses.filter(b => c.beaten[b.id]).length}/${W.bosses.length} boss${c.battle ? ', có trận đang dở' : ''}</small>${id === S.id ? '<span class="chip next">Đang mở</span>' : ''}`); }).join('')}</div><div class="row">${btn('close', 'Đóng')}${btn('newclass', '+ Thêm lớp', 'go')}</div>`,
+  classes: () => `<h2>Các lớp</h2><div class="clist scroll">${S.order.map(id => { const c = classAt(id); return `<div class="crow">${btn('class:' + id, `<b>${esc(c.cls.name)}</b><small>${c.cls.st.length} em, đã hạ ${W.bosses.filter(b => c.beaten[b.id]).length}/${W.bosses.length} boss${c.battle ? ', có trận đang dở' : ''}</small>${id === S.id ? '<span class="chip next">Đang mở</span>' : ''}`)}${btn('dropask:' + id, 'Xoá', 'ghost', `aria-label="Xoá ${esc(c.cls.name)}"`)}</div>`; }).join('')}</div><div class="row">${dropped ? btn('classback', `Lấy lại ${esc(dropped.cls.cls.name)}`) : ''}${btn('close', 'Đóng')}${btn('newclass', '+ Thêm lớp', 'go')}</div>`,
+  dropask: () => { const c = classAt(ov.id), n = c.cls.st.length, k = Object.keys(c.beaten).filter(x => c.beaten[x]).length, x = c.cls.st.reduce((a, s) => a + xpOf(s), 0); return `<h2>Xoá ${esc(c.cls.name)}?</h2><p class="big2">Mất ${n} em${k ? `, ${k} boss đã hạ` : ''}${x ? `, ${x} XP` : ''}${c.battle ? ', trận đang dở' : ''}.</p><div class="row">${btn('classes', 'Giữ lại', 'go')}${btn('dropclass:' + ov.id, 'Xoá lớp', 'danger')}</div>`; },
   /* a new class is pasted in; the open class is edited name by name */
-  edit: () => `<div class="nhead"><h2>${ov.add ? 'Lớp mới' : 'Danh sách học sinh'}</h2><input id="cname" value="${ov.add ? '' : esc(S.cls.name)}" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"></div><div class="ngrid">${Array.from({ length: 30 }, (_, i) => `<label><span>${i + 1}</span><input data-nm="${i}" value="${ov.add ? '' : esc((S.cls.st[i] || { name: '' }).name)}" aria-label="Tên học sinh ${i + 1}" maxlength="30" autocomplete="off" spellcheck="false"></label>`).join('')}</div><div class="row"><p>Dán cả danh sách vào ô số 1 cũng được.</p>${ov.add ? '' : btn('reset', 'Xoá hết tiến độ', 'ghost') + (S.order.length > 1 ? btn('dropclass', 'Xoá lớp này', 'ghost') : '')}${btn('close', 'Huỷ')}${ov.add ? btn('savecls:more', 'Lưu, thêm lớp nữa') + btn('savecls', 'Lưu lớp', 'go') : btn('savelist', 'Lưu', 'go')}</div>`,
+  edit: () => `<div class="nhead"><h2>${ov.add ? 'Lớp mới' : 'Danh sách học sinh'}</h2><input id="cname" value="${ov.add ? '' : esc(S.cls.name)}" placeholder="Tên lớp" aria-label="Tên lớp" maxlength="40"></div><div class="ngrid">${Array.from({ length: 30 }, (_, i) => `<label><span>${i + 1}</span><input data-nm="${i}" value="${ov.add ? '' : esc((S.cls.st[i] || { name: '' }).name)}" aria-label="Tên học sinh ${i + 1}" maxlength="30" autocomplete="off" spellcheck="false"></label>`).join('')}</div><div class="row"><p>Dán cả danh sách vào ô số 1 cũng được.</p>${ov.add ? '' : btn('reset', 'Xoá hết tiến độ', 'ghost')}${btn('close', 'Huỷ')}${ov.add ? btn('savecls:more', 'Lưu, thêm lớp nữa') + btn('savecls', 'Lưu lớp', 'go') : btn('savelist', 'Lưu', 'go')}</div>`,
   /* another class's names were put over the open class */
   which: () => `<h2>${ov.names.length} tên này là của lớp nào?</h2><p>${esc(S.cls.name)} đang có ${S.cls.st.length} em, hầu hết không có trong danh sách vừa nhập.</p><div class="which"><div><h3>Một lớp khác</h3><p>${esc(S.cls.name)} giữ nguyên.</p><input id="cname" value="${esc(ov.name)}" aria-label="Tên lớp mới" maxlength="40">${btn('asnew', 'Tạo lớp mới', 'go')}</div><div><h3>Vẫn là ${esc(S.cls.name)}</h3><p>Danh sách cũ được thay bằng danh sách này.</p>${btn('aslist', 'Thay danh sách')}</div></div><div class="row">${btn('close', 'Huỷ')}</div>`,
   pupil: () => { const s = ov.id && st(ov.id), others = S.order.filter(x => x !== S.id); return `<h2>${s ? 'Sửa học sinh' : 'Thêm học sinh'}</h2><input id="pname" value="${esc(ov.name)}" placeholder="Họ và tên" aria-label="Họ và tên" maxlength="30"><p>Sức đọc, dùng khi chia đội</p><div class="row lv">${LEVEL.map((l, i) => btn('level:' + (i + 1), l[0], ov.lv === i + 1 ? 'cur' : '')).join('')}</div>${s && others.length ? `<p>Chuyển sang lớp khác, mang theo tiến độ</p><div class="row lv">${others.map(id => btn('moveto:' + id, esc(classAt(id).cls.name))).join('')}</div>` : ''}<div class="row">${s ? btn('droppupil', 'Xoá khỏi lớp', 'ghost') : ''}${btn('close', 'Huỷ')}${btn('savepupil', 'Lưu', 'go')}</div>`; },
@@ -170,9 +186,9 @@ Object.assign(D, {
     saveRows(rows, cname);
   },
   reset() { if (!sure('reset', 'Xoá tiến độ của cả lớp?')) return; const c = S.cls, { squads, away } = S; Object.assign(S, freshClass(c.name, []), { squads, away, cls: { name: c.name, st: c.st.map(s => ({ ...s, rec: {}, alone: {}, dmg: 0, mvp: 0, xp: 0, xp0: 0, best: {} })) } }); hist = []; prep = null; go('map'); },
-  dropclass() { if (S.order.length < 2 || !sure('dropclass', `Xoá lớp ${S.cls.name} cùng toàn bộ tiến độ? Nên tải bản sao lưu trước.`)) return; const old = S.id, gone = S.ledger; openClass(S.order.find(x => x !== old)); delete S.shelf[old];
-    /* a student who moved away keeps the experience earned here */
-    [S, ...Object.values(S.shelf)].forEach(c => c.cls.st.forEach(s => { const x = gone.reduce((a, e) => a + LEARN.gainOf(e, s.id), 0); if (x) s.xp0 = (s.xp0 || 0) + x; })); S.order = S.order.filter(x => x !== old); go('roster'); },
+  dropask(id) { ov = { t: 'dropask', id }; draw(); },
+  dropclass(id) { dropClass(id); save(); ov = { t: 'classes' }; draw(); },
+  classback() { if (!undrop()) return; save(); ov = { t: 'classes' }; draw(); },
   /* one student */
   pupil(id) { if (!id && S.cls.st.length >= 30) return toast('Lớp đã đủ 30 em.'); const s = id && st(id); ov = { t: 'pupil', id, name: s ? s.name : '', lv: s ? s.lv : undefined }; draw(); if (!s) $('#pname').focus(); },
   level(i) { typedName(); ov.lv = ov.lv === +i ? undefined : +i; draw(); },

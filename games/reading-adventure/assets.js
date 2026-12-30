@@ -38,6 +38,9 @@ add('map/clouds-back', 'Mây xa', 'Rolling dusky clouds and small dark silhouett
  ['vuc', 'Đảo Vực Sâu', 'Floating deep-sea island, dark blue rock, purple corals, glowing jellyfish lights, broken stone arch', [1060, 500, 560, 394], 1680, 1182],
  ['final', 'Đảo Đại Sảnh Giám Khảo', 'Floating island with a black gothic cathedral, red glowing round window, ritual circle on the ground', [1290, 75, 375, 255], 1125, 765]
 ].forEach(([k, t, d, rect, w, h]) => add('map/island-' + k, t, d + '. No characters, no path. Leave open ground in the middle for the boss markers.', { depth: 1, rect, w, h, zone: k }));
+/* pieces cut from the arena and opening paintings by tools/mapart.py */
+[...'sau,nhen,cu,qua,coc,cao,ran,kynhong,muc,bachtuoc'.split(',')].forEach(b => { add('map/back-' + b, 'Phông xa của chặng ' + b, 'Far half of the stage, cut from its arena painting.', { w: 1200, h: 370, depth: .9 }); add('map/floor-' + b, 'Mặt đất của chặng ' + b, 'Ground of the stage on clouds.', { w: 1200, h: 460, depth: 1 }); });
+[['cloud-a', 'Dải mây A', 630, 141], ['cloud-b', 'Dải mây B', 600, 251], ['fog-l', 'Sương che chặng, nửa trái', 820, 700], ['fog-r', 'Sương che chặng, nửa phải', 820, 700]].forEach(([k, t, w, h]) => add('map/' + k, t, 'Cut from the clouds of the opening painting.', { w, h, depth: 1 }));
 add('map/clouds-front', 'Mây gần', 'Large soft foreground clouds along the bottom and lower corners only, on transparent background.', { depth: 1.35, rect: [0, 0, 1672, 941], optional: true });
 
 /* Bosses: one idle pose each is enough to play. The three extra poses are optional. */

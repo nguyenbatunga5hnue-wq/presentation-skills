@@ -8,12 +8,13 @@ function quiz(q, o, art, dead) {
 let cineT = []; const hush = () => { cineT.forEach(clearTimeout); cineT = []; }, score = list => { hush(); cineT = list.map(([at, k]) => setTimeout(() => cue(k), at * 1000)); };
 const plate = (k, id) => A.has('intro/' + k) ? `<div class="scene" style="background-image:url(${A.url('intro/' + k)})"></div>` : scene(id);
 const planOf = id => CURR.of(id).filter(r => !((S.ways[id] || {}).off || []).includes(r)).map(r => CURR.routes[r]);
-const weaponVi = id => planOf(id).map(r => r.weapon).join(' và ') || W.weapons[weaponOf(id)].name;
+/* One weapon for each island (Tino, 2026-12-30: the hall's basic weapons, the strategy weapons and the predators of the bosses were three sets of names for the same thing). A lord has none of its own: there the weapon of the question's kind is used */
+const armOf = id => CURR.of(id)[0] ? id : (W.bosses.find(b => b.zone === boss(id).zone) || W.bosses[0]).id, weaponVi = id => CURR.routes[CURR.of(armOf(id))[0]].weapon;
 Object.assign(V, {
   unlock(id) {
     if (!hasWeapon(id)) return V.route(id); const f = fx || {};
     return `<div class="cine ${f.awake ? 'awake' : 'still'}"><div class="frame"><div class="plate shrine">${plate('shrine', id)}</div><div class="rays"></div><div class="shock"></div>
-      <div class="wake">${A.weapon(weaponOf(id))}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${weaponVi(id)}</h2></div><div class="flash"></div></div>
+      <div class="wake">${toolPic(id)}<span class="lk a">${A.lock}</span><span class="lk b">${A.lock}</span></div>${A.vfx('recharge', 'burst')}<div class="title2"><h2>${weaponVi(id)}</h2></div><div class="flash"></div></div>
       <div class="cfoot">${btn('go:book:' + id, 'Mở sổ chiến lược')}${btn('go:route:' + id, 'Về đường đi')}${btn('face:' + id, 'Đi gặp boss', 'go')}</div></div>`;
   },
   tent(id) {

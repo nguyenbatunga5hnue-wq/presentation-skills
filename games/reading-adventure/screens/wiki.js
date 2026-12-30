@@ -1,7 +1,7 @@
 /* The book of monsters (24 skills), the strategy book of a weapon, and practice in the hall: arena, weak skills, own mixes.
    Practice never opens an island, never counts as a passed lesson and pays no experience. S.met: { skill: when it was first met, 'M13@5:1': when that text was used } */
 let wk = { q: '', type: '', lv: '', met: '' }, mon = { tab: 'learn', open: false };
-const routesOf = sk => Object.entries(CURR.routes).filter(([, r]) => r.nodes.includes(sk)), zonesOf = sk => [...new Set(routesOf(sk).map(([, r]) => boss(r.boss).zone))];
+const routesOf = sk => Object.entries(CURR.routes).filter(([, r]) => [...r.nodes, ...r.more].includes(sk)), zonesOf = sk => [...new Set(routesOf(sk).map(([, r]) => boss(r.boss).zone))];
 const weakList = () => LEARN.weak(S.seenSk, Date.now()), weakOf = sk => weakList().find(x => x.sk === sk);
 const weakSay = x => !x ? 'Chưa có lượt nào.' : `Sai ${x.bad}/${x.n} lượt đội${x.few ? ', còn ít dữ liệu' : ''}, lần gần nhất ${x.days ? x.days + ' ngày trước' : 'hôm nay'}.`;
 const lookBox = (sk, body) => `<div class="mhead"><div class="mbig">${monLive(sk, 180)}</div><div><h2>${SK(sk).vi}</h2><p>${SK(sk).name}, <i lang="en">${SK(sk).trap}</i></p></div></div>${body}`;

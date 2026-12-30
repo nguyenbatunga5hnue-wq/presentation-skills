@@ -161,3 +161,24 @@ Thủ vệ cũng quay bonus (người dạy yêu cầu lúc 09:06). Bonus thêm 
 
 - Đủ tranh 14 vũ khí, 24 quái và 4 thủ vệ (04:41 ngày 30/12/2026, giờ Việt Nam).
 - Người dạy duyệt nội dung, thử ở lớp (P1-12), rồi quyết định có đưa lên bản đang dùng hay không.
+
+## Quái theo từng dạng bài (30/12/2026, 09:13 và 09:14)
+
+Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy thật của dạng đó, một đảo không có quái nào gặp hai lần, đủ 24 quái. 62 chỗ đứng còn 39. Kết quả và XP cũ giữ nguyên. Danh sách do Claude chọn, chờ thầy cô sửa trong `content/curriculum.js` (`nodes`; `more` là bẫy phụ chỉ còn trong Bách khoa và luyện tập).
+
+| Dạng | Quái |
+|---|---|
+| Sentence Completion | Sóc Gom Từ (giới hạn từ), Ếch Biến Hình (sai dạng từ), Cáo Giả Dạng (paraphrase) |
+| Summary Completion | Dơi Che Giấu (từ thay thế), Cáo Giả Dạng (paraphrase) |
+| Note/Table Completion | Cá Sấu So Sánh (so sánh), Sóc Gom Từ (giới hạn từ) |
+| Flow-chart Completion | Ốc Sên Trình Tự (sai trình tự), Nhện Nhân Quả (nhân quả giả) |
+| Diagram Label Completion | Cua Đảo Ngược (đảo vai), Ong Lạc Hướng (đúng nhưng lạc ý), Sóc Gom Từ (giới hạn từ) |
+| Short Answer | Ong Lạc Hướng (đúng nhưng lạc ý), Tắc Kè Ngụy Trang (bẫy trùng từ), Sóc Gom Từ (giới hạn từ) |
+| True/False/Not Given | Sói Phóng Đại (đổi số lượng), Rắn Phủ Định (phủ định ẩn), Rùa Thời Gian (đổi thời gian), Ma Sương Mù (thiếu thông tin) |
+| Yes/No/Not Given | Vẹt Đánh Tráo (nhầm người nói), Cú Tiên Tri (đổi mức chắc chắn) |
+| Matching Features | Vẹt Đánh Tráo (nhầm người nói), Cáo Giả Dạng (paraphrase) |
+| Matching Information | Tắc Kè Ngụy Trang (bẫy trùng từ), Châu Chấu Nhảy Cóc (chốt quá sớm) |
+| Matching Sentence Endings | Ếch Biến Hình (sai dạng từ), Bọ Cạp Điều Kiện (mất điều kiện), Nhím Nửa Thật (đúng một nửa) |
+| Matching Headings | Bạch Tuộc Chi Tiết (chi tiết che ý chính), Bướm Chuyển Hướng (chuyển hướng), Kiến Tiểu Tiết (quá hẹp), Cá Voi Bao Trùm (quá rộng) |
+| Multiple Choice Single | Tắc Kè Ngụy Trang (bẫy trùng từ), Ong Lạc Hướng (đúng nhưng lạc ý), Nhím Nửa Thật (đúng một nửa), Gấu Mèo Suy Diễn (suy diễn quá) |
+| Multiple Choice Multiple | Bọ Cạp Điều Kiện (mất điều kiện), Nhím Nửa Thật (đúng một nửa), Châu Chấu Nhảy Cóc (chốt quá sớm) |

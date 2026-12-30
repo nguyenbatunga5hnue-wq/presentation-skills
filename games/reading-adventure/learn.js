@@ -45,10 +45,13 @@
     return Object.values(by).map(x => ({ ...x, rate: x.bad / x.n, few: x.n < L.minObservationsForRanking, days: Math.floor((now - x.t) / 864e5), due: now - x.t >= L.reviewAfterDays * 864e5 })).sort((a, b) => a.few - b.few || b.rate - a.rate || b.due - a.due || b.n - a.n);
   }
   /* the seeds of what a class has done before the upgrade: a beaten island keeps everything, its new lessons can be done as extra */
-  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy', br: 1 });
-  /* a road from before the branches: a monster that was beaten counts on every branch it stands on, and is never paid for twice (dup) */
+  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy', br: 2 });
+  /* a road from an older save, once. Every result stays written down, also of a monster that has left the road. One that was beaten under a name of its branch (YNNG-M03) counts for the one that is left;
+     key = the name it was paid under, so that it is not paid twice. A fight with a monster that has left the road is dropped */
   function branch(boss, way) {
-    if (way.br) return way; way.br = 1; way.n = way.n || {}; CURR.nodesOf(boss).forEach(x => { const k = CURR.skillOf(x), was = way.n[k]; if (x !== k && was && PASSED.includes(was.s) && !way.n[x]) way.n[x] = { s: was.s, ...(was.rev && { rev: was.rev }), ...(was.at && { at: was.at }), dup: 1 }; }); return way;
+    if (way.br >= 2) return way; way.br = 2; const n = way.n = way.n || {}, now = CURR.nodesOf(boss);
+    Object.keys(n).forEach(x => { const k = CURR.skillOf(x), was = n[x]; if (x !== k && now.includes(k) && was && PASSED.includes(was.s) && !(n[k] && PASSED.includes(n[k].s))) { n[k] = { s: was.s, ...(was.rev && { rev: was.rev }), ...(was.at && { at: was.at }), ...(was.dup ? {} : { key: x }) }; } });
+    Object.keys(n).forEach(x => { if (!now.includes(x) && n[x]) { delete n[x].run; if (n[x].s === 'on') delete n[x].s; } }); return way;
   }
   const api = { branch, G, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
   if (typeof module !== 'undefined') module.exports = api; root.LEARN = api;

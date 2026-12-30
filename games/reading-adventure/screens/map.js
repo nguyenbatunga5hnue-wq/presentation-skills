@@ -22,7 +22,7 @@ async function exportCard(s) {
    A wide world (W.land) that is dragged, zoomed and walked over with the arrow keys. Every monster of every road stands on it with its own picture, before anything is pressed:
    one path for each kind of question, the guardian where they meet, the boss on its island. The same list as the road screen, the book and the pieces of the weapon: LEARN.road.
    cam: x, y the point of the world in the middle, z how near; b = boss, m = [boss, node], q = zone looked at: its card stands on the free side. It stays when the teacher comes back. */
-const LD = W.land, LANE = { step: 104, gap: 128, row: 152, boss: 195 }, VIEW = { x: 640, y: 372 }, ZMIN = .268, ZMAX = 1.7;
+const LD = W.land, LANE = { step: 150, span: 416, gap: 128, row: 152, boss: 195 }, VIEW = { x: 640, y: 372 }, ZMIN = .268, ZMAX = 1.7;
 let cam = {}, walking = false;
 const ALLB = ORDER, zoneName = z => W.zones.find(x => x.id === z).name;
 const inZone = z => ALLB.filter(b => b.zone === z), doneBy = (b, who) => who ? !!(who.rec[b.id] || {}).ok : !!S.beaten[b.id];
@@ -36,7 +36,7 @@ const roadLine = id => { const l = roadOf(id); return l.length ? `<p class="wort
 /* where everything stands: { lanes: [{ route, pts: [[node, x, y]] }], gate, boss } of a stage, and the spot of a lord */
 function stageAt(id) {
   const [gx, gy, d] = LD.stage[id], brs = CURR.branches(id, (S.ways[id] || {}).off || []), n = brs.length;
-  return { d, gate: [gx, gy], boss: [gx + d * LANE.boss, gy], lanes: brs.map((b, k) => ({ route: b.route, c: BRC[CURR.of(id).indexOf(b.route)], pts: b.nodes.map((x, i) => [x, gx - d * (LANE.gap + (b.nodes.length - 1 - i) * LANE.step), gy + (k - (n - 1) / 2) * LANE.row + (i % 2 ? 13 : -13)]) })) };
+  return { d, gate: [gx, gy], boss: [gx + d * LANE.boss, gy], lanes: brs.map((b, k) => { const step = Math.min(LANE.step, LANE.span / Math.max(1, b.nodes.length - 1)); return { route: b.route, c: BRC[CURR.of(id).indexOf(b.route)], pts: b.nodes.map((x, i) => [x, gx - d * (LANE.gap + (b.nodes.length - 1 - i) * step), gy + (k - (n - 1) / 2) * LANE.row + (i % 2 ? 13 : -13)]) }; }) };
 }
 const spotOf = id => LD.stage[id] ? stageAt(id).boss : LD.lord[id].slice(0, 2);
 const curve = p => { let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c; d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(0)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(0)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(0)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(0)} ${c[0]} ${c[1]}`; } return d; };

@@ -130,7 +130,7 @@ Object.assign(D, {
   lnew: () => lesMut((r, { sk, n }) => { n.run = { mode: r.mode, i: freshQ(skKey(sk), r.i), who: (r.who || 0) + 1 }; }),
   ldone(how) {
     const { id, sk, n, r } = runOf(); if (!r || !r.ok) return; const w = wayOf(id), had = hasWeapon(id); let paid = []; delete n.run; n.s = 'ok'; n.rev = contentOf(skKey(sk)).rev; n.at = Date.now();
-    const ups = rankUps(() => paid = pay('lesson', id, n.dup ? CURR.skillOf(sk) : sk, teamsNow(), CURR.config.xp.lesson, SK(sk).vi)); n.pay = [...(n.pay || []), ...paid.map(e => e.id)];
+    const ups = rankUps(() => paid = pay('lesson', id, n.key || sk, teamsNow(), CURR.config.xp.lesson, SK(sk).vi)); n.pay = [...(n.pay || []), ...paid.map(e => e.id)];
     const nx = LEARN.next(id, w); if (S.sess) S.sess.got = [...S.sess.got, [id, sk, n.s]]; pickN[id] = nx || 'weapon'; S.last = null; SFX.loot();
     if (!had && LEARN.weapon(id, w) === 'real') return awaken(id);
     if (how === 'next' && r.mode === 'play' && nx && mayPlay(keyFor(id, nx))) nx === G ? D.gate(id) : D.lesson(id, nx); else go('route', id);

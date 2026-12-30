@@ -20,15 +20,19 @@ test('the task of the boss fits the kind of question, or there is none', () => {
   assert.equal(ask(T, marked(q37, 'M18')), null, 'an opinion task never comes to TRUE/FALSE'); assert.equal(ask(T, marked(q37, 'M19')), null, 'nor one about options'); assert.equal(ask(T, marked(q36, 'M05')), null, 'one number is not two');
   assert.equal(ask(T, { ...q37, skill: 'M05' }), null, 'a skill nobody confirmed'); assert.equal(ask(T, { ...marked(q37, 'M05'), q: 'Volunteers planted seventy trees along the river.' }), null, 'changed after it was confirmed'); assert.equal(ask(T, q37), null);
   const mc = { sec: 'A', q: 'What did volunteers do?', o: { A: 'Planted trees', B: 'Opened a park', C: 'Built a cafe' }, a: 'A', hl: 'Local volunteers planted fifty trees along the river.', traps: [['B', 'thị trấn mở']] }; assert.equal(id(ask({ t: 'mcq' }, marked(mc, 'M19'))), 'MC1/M19'); assert.equal(ask({ t: 'mcq' }, marked({ ...mc, traps: [] }, 'M19')), null);
-  assert(SPELL.tricks.every(z => CURR.skills[z.skill] && (z.type === 'MC1' ? CURR.routes.MC1 : CURR.routes[z.type]).nodes.includes(z.skill)), 'every task belongs to its route');
+  assert(SPELL.tricks.every(z => CURR.skills[z.skill] && [...CURR.routes[z.type].nodes, ...CURR.routes[z.type].more].includes(z.skill)), 'every task belongs to its route');
+});
+test('the roads: only traps of the kind of question, once on an island, and every one of the 24 somewhere', () => {
+  const R = Object.values(CURR.routes), bosses = [...new Set(R.map(r => r.boss))]; bosses.forEach(b => { const l = CURR.nodesOf(b); assert.equal(new Set(l).size, l.length, b + ' has no monster twice'); assert(l.length >= 3 && l.length <= 6, b + ' ' + l.length); });
+  assert.deepEqual([...new Set(R.flatMap(r => r.nodes))].sort(), Object.keys(CURR.skills)); R.forEach(r => assert(r.more.every(x => CURR.skills[x] && !r.nodes.includes(x))));
 });
 test('branches: every kind of question has its own, with its own state', () => {
-  const all = Object.values(CURR.routes).reduce((n, r) => n + r.nodes.length, 0), bosses = [...new Set(Object.values(CURR.routes).map(r => r.boss))], ids = bosses.flatMap(b => CURR.nodesOf(b).map(x => b + '/' + x)); assert.equal(ids.length, all, 'no monster is lost'); assert.equal(new Set(ids).size, all, 'and none stands twice under one name');
-  bosses.forEach(b => CURR.branches(b).forEach(z => assert.deepEqual(z.nodes.map(CURR.skillOf), CURR.routes[z.route].nodes, z.route)));
-  const way = { n: { M03: { s: 'ok' } }, br: 1 }, [tf, yn] = CURR.branches('coc'); assert(tf.nodes.includes('M03') && yn.nodes.includes('YNNG-M03')); assert(!L.passed(way, 'YNNG-M03'));
-  assert.equal(L.state('coc', way, tf.nodes[0]), 'open'); assert.equal(L.state('coc', way, yn.nodes[0]), 'open', 'both branches begin open'); assert.equal(L.state('coc', way, yn.nodes[1]), 'shut'); const G = L.G; tf.nodes.forEach(x => way.n[x] = { s: 'ok' }); assert.equal(L.state('coc', way, G), 'shut', 'the guardian waits for every branch'); assert.equal(L.state('coc', { ...way, off: ['YNNG'] }, G), 'open', 'a branch that is not taught holds nobody back');
-  assert.deepEqual(CURR.branches('coc', ['TFNG'])[0].nodes, yn.nodes, 'names do not change when a branch is left out');
+  const way = { n: { M05: { s: 'ok' } }, br: 2 }, [tf, yn] = CURR.branches('coc'); assert.equal(L.state('coc', way, 'M03'), 'open'); assert.equal(L.state('coc', way, yn.nodes[0]), 'open', 'both branches begin open'); assert.equal(L.state('coc', way, yn.nodes[1]), 'shut');
+  const G = L.G; tf.nodes.forEach(x => way.n[x] = { s: 'ok' }); assert.equal(L.state('coc', way, G), 'shut', 'the guardian waits for every branch'); assert.equal(L.state('coc', { ...way, off: ['YNNG'] }, G), 'open', 'a branch that is not taught holds nobody back');
 });
-test('an older save: what was beaten counts on both branches, once, and is not paid for again', () => {
-  const way = { n: { M03: { s: 'ok', at: 5, pay: ['e1'] } } }; L.branch('coc', way); assert.equal(way.n['YNNG-M03'].s, 'ok'); assert.equal(way.n['YNNG-M03'].dup, 1); assert.equal(way.n['YNNG-M03'].pay, undefined); const once = JSON.stringify(way); L.branch('coc', way); assert.equal(JSON.stringify(way), once); const fresh = { n: {}, br: 1 }; L.branch('coc', fresh); assert.deepEqual(fresh.n, {});
+test('an older save keeps every result; a monster that left the road holds nobody back', () => {
+  const way = { n: { M09: { s: 'ok', at: 1, pay: ['e0'] }, 'YNNG-M03': { s: 'ok', at: 5, pay: ['e1'] }, M12: { s: 'on', run: { i: 't' } } }, br: 1 }; L.branch('coc', way);
+  assert.deepEqual(way.n.M03, { s: 'ok', at: 5, key: 'YNNG-M03' }, 'counts, and is paid under the old name'); assert.deepEqual(way.n.M09, { s: 'ok', at: 1, pay: ['e0'] }); assert.deepEqual(way.n['YNNG-M03'].pay, ['e1']); assert.deepEqual(way.n.M12, {});
+  const once = JSON.stringify(way); L.branch('coc', way); assert.equal(JSON.stringify(way), once); const both = { n: { M03: { s: 'ok' }, 'YNNG-M03': { s: 'ok', dup: 1 } } }; L.branch('coc', both); assert.deepEqual(both.n.M03, { s: 'ok' });
+  const full = { n: Object.fromEntries(CURR.nodesOf('coc').map(x => [x, { s: 'ok' }])), gate: { s: 'ok' }, br: 1 }; L.branch('coc', full); assert.equal(L.weapon('coc', full), 'real');
 });

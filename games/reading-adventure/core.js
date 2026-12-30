@@ -127,7 +127,7 @@ const home = () => S.trip ? { back: 'go:trip:' + S.trip, label: 'Về chặng' }
 /* The weapon that suits a boss. Side questions unlock it for one fight (S.arms), and nothing opens the fight without it.
    S.weps is only the collection: weapons the class has held at some time. */
 /* the road to a boss (learn.js): S.ways[boss] on the difficulty in play. A run made from one reading asks for no road */
-const wayOf = id => S.ways[id] = S.ways[id] || { n: {}, br: 1 }, weaponOf = id => boss(id).w, weaponState = id => S.trip ? 'real' : LEARN.weapon(id, S.ways[id] || {}), hasWeapon = id => !!weaponState(id);
+const wayOf = id => S.ways[id] = S.ways[id] || { n: {}, br: 2 }, weaponOf = id => boss(id).w, weaponState = id => S.trip ? 'real' : LEARN.weapon(id, S.ways[id] || {}), hasWeapon = id => !!weaponState(id);
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */

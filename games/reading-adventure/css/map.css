@@ -47,3 +47,9 @@
 .nx small{display:block;font-size:14px;font-weight:600}.nx{line-height:1.2}.mbar>.rank{font-size:36px}.wr{background:rgba(27,12,20,.86);border-radius:12px;padding:5px 14px;font-size:16px}.wr small{color:var(--dim)}.map.close .mbar{visibility:hidden}
 .mbar{pointer-events:none}.mbar>*{pointer-events:auto}
 .mtool.up{bottom:86px}
+/* the boss is what the eye meets first on its island: larger than everything on the road, with a light of its own behind it */
+.node:not(.lord){width:288px;height:279px;margin:-244px 0 0 -144px}.node.lord{width:330px;height:320px;margin:-286px 0 0 -165px}
+.node .glow{position:absolute;left:-16%;top:-14%;width:132%;height:122%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,92,.62),rgba(255,120,60,.28) 55%,transparent);pointer-events:none}.node.next .glow{animation:bossglow 2.6s ease-in-out infinite}.node.done .glow{background:radial-gradient(closest-side,rgba(143,207,90,.42),transparent)}.node.shut .glow,.node.off .glow{display:none}@keyframes bossglow{50%{transform:scale(1.13);opacity:.72}}
+.node .thumb.art{filter:drop-shadow(0 0 3px #ffe2a0) drop-shadow(0 0 10px rgba(255,170,70,.75))}.fogged .node .thumb.art{filter:brightness(.6) saturate(.5)}.node .bossbox,.node .pup{position:absolute;left:50%;bottom:0;translate:-50% 0}.node .lockic{right:52px;width:58px;height:68px}.node .tick{right:30px}
+.stlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:440px;overflow:auto;margin:12px 0}.stlist button{display:grid;grid-template-columns:58px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:74px;padding:4px 12px;font-size:18px;line-height:1.15}.stlist .thumb{grid-row:1/3;width:58px;height:58px;object-fit:contain;position:static}.stlist em{font-style:normal;font-size:16px;color:#cdb6b0}.stlist .on em{color:var(--gold)}.stlist button:not(.on) .thumb{filter:brightness(.5) saturate(.4)}
+.map.far .node{transform:scale(1.3);transform-origin:50% 88%}

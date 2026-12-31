@@ -131,3 +131,8 @@
 .squad.crowd .koed{font-size:20px;top:-26px;-webkit-text-stroke-width:5px}.whos:has(>:nth-child(13)){max-width:1120px;max-height:460px;gap:5px}.whos:has(>:nth-child(13)) button{width:104px;padding:2px;gap:0;font-size:15.5px;line-height:1.05}.whos:has(>:nth-child(13)) .hero{zoom:.6}
 #view:has(>.tripmap) .top h2{font-size:23px;line-height:1.05;white-space:normal;max-height:50px;min-width:150px}
 .result .lb.tm small{white-space:nowrap}.result .lb.tm small.won{color:var(--ok)}
+/* a new rank on the heroes' board */
+.roster.heroes .rankup{z-index:8;transform:scale(1.16);transition:transform .35s cubic-bezier(.2,1.5,.4,1);background:#5a3a12;box-shadow:0 0 0 4px var(--gold),0 0 38px 10px rgba(255,211,77,.65)}.roster.heroes .soonup:not(.rankup){transition:transform .4s}.heroes .upnow .rank{animation:upstamp .55s both}.heroes .upnow .hero{animation:uphero .6s both!important}@keyframes upstamp{0%{transform:scale(4);opacity:0}60%{transform:scale(.8);opacity:1}to{transform:none}}@keyframes uphero{0%{filter:brightness(4);transform:scale(1.35)}to{filter:none;transform:none}}
+.heroes .upfx{position:absolute;left:0;top:0;width:78px;height:100%;pointer-events:none}.heroes .upfx .vfx{animation-delay:0s}.heroes .upsay{position:absolute;right:8px;top:5px;font:800 20px/1 var(--body);color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;animation:upstamp .5s both}
+.roster.heroes button:nth-child(5n+1).rankup{transform-origin:0 50%}.roster.heroes button:nth-child(5n).rankup{transform-origin:100% 50%}
+.roster.heroes .upnow{z-index:9}

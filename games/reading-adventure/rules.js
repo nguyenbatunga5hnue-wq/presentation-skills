@@ -72,7 +72,7 @@
   };
 
   /* Each student has hearts of their own: 3, or 5 in a fight of ten questions or more, and a talent. The boss strikes every student who was wrong.
-     A bonus belongs to the student who earned it and works for that student alone; only a hint, more time and a recharge help everybody. Nothing shields a student on a last chance except the revival armour.
+     A bonus belongs to the student who earned it and works for that student alone; only more time and a recharge help everybody; a team's hint comes up after the answers are locked. Nothing shields a student on a last chance except the revival armour.
      A student who is out deals no damage until revived, and the class falls short by that much. */
   const soloHearts = b => b.rec.length < 10 ? 3 : HEARTS;
   function solo(pack, b) {
@@ -228,12 +228,12 @@
      a heart for someone who has them all (full), and bonuses for the next question when there is none to come. */
   function bonusPool(b, who, full) {
     const grp = b.mode !== 'solo', i = b.i || 0, next = b.rec.find((r, j) => j > i && !r.skip), here = b.rec[i].bonus || [];
-    return ['crit', ...(full ? [] : ['heal']), 'guard', 'stun', 'recharge', 'mirror', 'treasure', 'armor', ...(next && !next.done ? ['power', ...LATER] : [])].filter(k => !['crit', 'power', ...LATER].includes(k) || !here.some(x => x.k === k && (['hint', 'time'].includes(k) && !grp || x.who === who)));
+    return ['crit', ...(full ? [] : ['heal']), 'guard', 'stun', 'recharge', 'mirror', 'treasure', 'armor', ...(next && !next.done ? ['power', ...LATER] : [])].filter(k => !['crit', 'power', ...LATER].includes(k) || !here.some(x => x.k === k && (k === 'time' && !grp || x.who === who)));
   }
   /* What an owner could give away before a question: unused bonuses that work for one hero or team. A damage bonus only while both of its questions are still to come. */
   function hand(b, d, k) {
     const grp = b.mode !== 'solo', u = grp ? d.T[k] : d.st[k]; if (!u || u.out) return []; let j = b.i - 1; while (j >= 0 && b.rec[j].skip) j--; const last = j >= 0 && b.rec[j].done ? (b.rec[j].bonus || []).filter(x => x.who === k).map(x => x.k) : [];
-    return [...new Set([...u.block, ...(u.armor ? ['armor'] : []), ...last.filter(x => x === 'combo' || x === 'power'), ...(grp && b.law !== 2 && specialsLeft(b, k) > 0 && b.rec.some(r => (r.bonus || []).some(x => x.k === 'recharge' && x.who === k)) ? ['recharge'] : [])])];
+    return [...new Set([...u.block, ...(u.armor ? ['armor'] : []), ...last.filter(x => x === 'combo' || x === 'power' || x === 'hint' && grp), ...(grp && b.law !== 2 && specialsLeft(b, k) > 0 && b.rec.some(r => (r.bonus || []).some(x => x.k === 'recharge' && x.who === k)) ? ['recharge'] : [])])];
   }
   /* the newest one of that kind changes hands */
   function give(b, k, from, to) {

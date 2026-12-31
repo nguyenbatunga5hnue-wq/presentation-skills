@@ -142,7 +142,7 @@ window.WORLD = {
     stun: { name: 'Choáng', t: 'Boss mất một lượt: đánh hụt, hoặc không né, không phản được', use: 'Giữ tới khi cần' },
     mirror: { name: 'Gương phản đòn', t: 'Chặn một đòn, trả boss 20 sát thương', use: 'Giữ tới khi cần' },
     recharge: { name: 'Nạp vũ khí', t: 'Thêm một lần dùng vũ khí', use: 'Giữ tới khi cần', all: 1 },
-    hint: { name: 'Mắt thần', t: 'Câu sau có gợi ý', use: 'Câu sau', all: 1 },
+    hint: { name: 'Mắt thần', t: 'Câu sau, khi các đội đã khoá đáp án, riêng đội này được xem gợi ý và đổi đáp án', use: 'Câu sau' },
     time: { name: 'Đồng hồ cát', t: 'Câu sau thêm 30 giây', use: 'Câu sau', all: 1 }
   },
   outfits: ['Áo choàng vải thô', 'Khăn quàng và băng đô đỏ', 'Áo choàng xanh, mũ lông vũ, cung', 'Mũ sừng và gậy đèn lồng', 'Giáp sắt, vương miện bạc, kiếm và khiên', 'Gạc pha lê và gậy phép', 'Đôi cánh, hào quang, vương miện vàng'],

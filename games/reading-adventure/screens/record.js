@@ -24,7 +24,7 @@ Object.assign(D, {
 });
 
 /* ---------- courses ---------- */
-const COURSE_KEYS = ['beaten', 'open', 'run', 'ways', 'at', 'use', 'level', 'lv', 'trips', 'ended', 'sess', 'days', 'last', 'probed', 'log'];
+const COURSE_KEYS = ['beaten', 'open', 'run', 'ways', 'at', 'use', 'level', 'lv', 'back', 'trips', 'ended', 'sess', 'days', 'last', 'probed', 'log'];
 O.course = () => `<h2>Khoá học của ${esc(S.cls.name)}</h2><p>Đang học: <b>${esc(S.course.name)}</b>, từ ${day(S.course.start)}.</p>${S.past.length ? `<div class="scroll">${S.past.map((c, i) => `<p class="pastc"><b>${esc(c.course.name)}</b><span>${day(c.course.start)} đến ${day(c.end)}, hạ ${LV_ALL(c)} boss, ${(c.log || []).length} trận</span></p>`).join('')}</div>` : ''}
   <h3>Mở khoá mới cho lớp này</h3><p>Bản đồ bắt đầu lại. Học sinh, nhân vật, XP, rank và kết quả riêng giữ nguyên. Khoá cũ được cất để xem lại.</p><input id="cnn" placeholder="Tên khoá mới" aria-label="Tên khoá mới" maxlength="40"><div class="row">${btn('close', 'Đóng')}${btn('copyroad', 'Chép lộ trình sang lớp khác')}${btn('newcourse', 'Mở khoá mới', 'go')}</div>`;
 const LV_ALL = c => Object.values(c.beaten || {}).filter(Boolean).length + Object.entries(c.lv || {}).filter(([k]) => +k !== c.level).reduce((a, [, x]) => a + Object.values(x.beaten || {}).filter(Boolean).length, 0);

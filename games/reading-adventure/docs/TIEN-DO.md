@@ -201,3 +201,13 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 - Đã chạy: `node --test` (118) và 14 lượt kiểm tra trình duyệt, đều đạt. Chưa có giáo viên xem.
 
 - 10:44: người dạy muốn giữ hình hòn đảo, nên mỗi chặng lại là hòn đảo của vùng (đổi màu theo chặng; chưa mở thì dáng đảo hiện tối trong sương), quái đứng trên các bệ đá cắt từ chính hòn đảo đó.
+
+## Sáu chỉnh sửa (31/12/2026, 20:20)
+
+- Quái nhỏ hỏi đúng dạng bài của đảo: `content/forms.js`, 300 câu (mỗi quái trên mỗi đường 3 câu, đủ ba độ khó). T/F/NG và Y/N/NG có ba nút, gap fill điền từ có giới hạn, bảng, sơ đồ quy trình, nhãn hình, heading i đến iv, chọn đoạn, nối tên, nối vế câu, MCQ 4 lựa chọn, chọn TWO. Khoá bài: `M05@5~TFNG`. Bài cũ (`lessons-*.js`) chỉ còn dùng khi luyện tập ở mức mà không đảo nào có quái đó. Tất cả là bản nháp do Claude soạn, lớp thật cần thầy cô duyệt.
+- Boss trên bản đồ to gấp rưỡi, có quầng sáng; boss của chặng tiếp theo cử động.
+- Màn nào cũng có nút quay lại. Màn đầu có "Chọn độ khó". Mỗi độ khó có "Chơi lại từ đầu" (giữ XP, rank, nhật ký; lượt mới lại được thưởng XP) và "Lấy lại tiến độ cũ". Đang dở trận vẫn đổi được độ khó, có hỏi lại.
+- Mắt thần chỉ giúp đội sở hữu: gợi ý hiện sau khi mọi đội đã khoá đáp án, chỉ đội đó được đổi. Tặng được cho đội khác.
+- "Mở chặng" trên bản đồ: hạ boss mới mở (mặc định) hoặc thầy cô tự mở từng chặng (`S.gv`).
+- Bảng anh hùng: em nào lên rank thì thẻ sáng lên và đổi trang phục, một lần cho mỗi bậc (`s.rs`).
+- Đã chạy: `node --test` (120) và 15 lượt kiểm tra trình duyệt (thêm `smoke-six.js`), đều đạt. Chưa thử trên TV lớp học, chưa có giáo viên xem.

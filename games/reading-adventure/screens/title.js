@@ -7,7 +7,7 @@ const classPick = () => { const l = S.order.length > 4 ? [S.id, ...S.order.filte
 Object.assign(V, {
   title() {
     const back = A.has('scene/title') ? A.scene('title') : `<div class="panmap">${A.pic('map/painting')}</div>`;
-    return `${back}<div class="title"><h1>IELTS Reading Adventure</h1>${classPick()}${S.battle && !S.battle.saved || S.last ? btn('cont', 'Tiếp tục', 'go big') : btn('begin', 'Bắt đầu', 'go big')}<div class="row">${isSample() ? btn('newclass', '+ Thêm lớp') : btn('classes', S.order.length > 4 ? `Các lớp (${S.order.length})` : 'Các lớp')}</div></div>`;
+    return `${back}<div class="title"><h1>IELTS Reading Adventure</h1>${classPick()}${S.battle && !S.battle.saved || S.last ? btn('cont', 'Tiếp tục', 'go big') : btn('begin', 'Bắt đầu', 'go big')}<div class="row">${S.level ? btn('go:level', 'Chọn độ khó') : ''}${isSample() ? btn('newclass', '+ Thêm lớp') : btn('classes', S.order.length > 4 ? `Các lớp (${S.order.length})` : 'Các lớp')}</div></div>`;
   },
   assets(tab) {
     const g = ASSETS.groups[tab] ? tab : 'boss', all = Object.values(ASSETS.list);

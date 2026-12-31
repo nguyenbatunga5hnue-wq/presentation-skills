@@ -30,7 +30,7 @@ const inZone = z => ALLB.filter(b => b.zone === z), doneBy = (b, who) => who ? !
 /* done, next, open, redo (one student's map) or shut */
 const stateOf = (b, who) => doneBy(b, who) ? 'done' : !isOpen(b.id) ? 'shut' : who && who.rec[b.id] ? 'redo' : b === nextBoss(who) ? 'next' : 'open';
 const SAY = { done: 'Đã hạ', next: 'Tiếp theo', open: 'Đang mở', redo: 'Cần ôn', shut: 'Chưa mở' };
-const whyShut = b => { const w = waitsFor(b); return !inPlay(b.id) ? `Dạng này không có ở độ khó ${levelName()}.` : S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
+const whyShut = b => { const w = waitsFor(b); return !inPlay(b.id) ? `Dạng này không có ở độ khó ${levelName()}.` : S.gv ? 'Thầy cô chưa mở chặng này.' : S.open[b.id] === false ? 'Thầy cô đang khoá chặng này.' : isLord(b) ? (b.id === 'final' ? 'Cần hạ đủ 4 Chúa vùng.' : `Cần hạ hết boss ở ${zoneName(b.zone)}, còn ${w.length} boss.`) : w.length ? `Cần hạ ${w[0].name} trước.` : 'Chặng này chưa có bài đọc.'; };
 
 const roadLine = id => { const l = roadOf(id); return l.length ? `<p class="worth">Đã qua ${l.filter(x => LEARN.passed(S.ways[id] || {}, x)).length}/${l.length} ải</p>` : ''; };
 /* where everything stands inside a stage: { d, lanes: [{ route, c, pts: [[node, x, y]] }], gate, boss, from }. toW: the same point in the world */
@@ -104,7 +104,7 @@ Object.assign(V, {
     const stage = b => {
       const s = stateOf(b, who), news = seen && inPlay(b.id) && seen[b.id] !== (s === 'done' ? 'd' : s === 'shut' ? undefined : 'o') && s !== 'shut' ? (s === 'done' ? 'won' : 'fresh') : '', [x, y] = stageAt(b.id).boss, off = !inPlay(b.id), l = roadOf(b.id), ok = l.filter(z => LEARN.passed(S.ways[b.id] || {}, z)).length;
       return `<div class="stg ${s} ${off ? 'off' : ''} ${dark(b) ? 'fogged' : ''} ${news} ${isRoad(b.id) ? '' : 'lord'}" data-s="${b.id}" style="${place(b)}"><i class="hit"></i><svg class="route" viewBox="0 0 ${AT.w} ${AT.h}" aria-hidden="true">${inside(b, who)}</svg>${stageDots(b, who)}
-        <button class="node ${s} ${isRoad(b.id) ? '' : 'lord'} ${off ? 'off' : ''}" style="${at4(x, y)}" data-a="node:${b.id}" tabindex="-1" aria-hidden="true">${A.thumb(b.id)}${dark(b) || news === 'fresh' ? A.lock : ''}${s === 'done' ? TICK : ''}</button>
+        <button class="node ${s} ${isRoad(b.id) ? '' : 'lord'} ${off ? 'off' : ''}" style="${at4(x, y)}" data-a="node:${b.id}" tabindex="-1" aria-hidden="true"><i class="glow"></i>${s === 'next' && !who && !off ? A.boss(b.id, isRoad(b.id) ? 252 : 300) : A.thumb(b.id)}${dark(b) || news === 'fresh' ? A.lock : ''}${s === 'done' ? TICK : ''}</button>
         ${dark(b) || news === 'fresh' ? `<div class="fog" aria-hidden="true">${pic('fog-l', 'fl')}${pic('fog-r', 'fr')}<div class="shade2">${isRoad(b.id) ? island(b) : isle(b.zone, AT.x, 580, LD.island[b.id])}</div>${pic('fog-f', 'ff')}</div>` : ''}
         <button class="sign ${s}" data-a="node:${b.id}" aria-label="${esc(b.en)}, ${b.name}, ${SAY[s]}"><b>${b.en}</b><small>${b.name}${off ? `<em>Chỉ mức ${levelsOf(b.id)}</em>` : s === 'redo' ? '<em>Cần ôn</em>' : s === 'done' ? '<em>Đã hạ</em>' : !who && l.length && s !== 'shut' ? `<em>${ok}/${l.length} ải</em>` : ''}</small></button></div>`;
     };
@@ -113,12 +113,15 @@ Object.assign(V, {
     const world = `<div class="lay">${LD.clouds.map(([x, y, w, k, f]) => pic('cloud-' + k, 'cl ' + (f ? 'f' : ''), `${at4(x - w / 2, y - 120)};width:${w}px`)).join('')}${far.map(scenery).join('')}${isle('hall', ...LD.hall)}</div>
       <svg class="route way" viewBox="0 0 ${LD.w} ${LD.h}" aria-hidden="true">${bridges(who)}</svg><button class="hallnode" style="${at4(LD.hall[0], LD.hall[1] - LD.hall[2] * .72)}" data-a="go:hall"><b>Sảnh luyện tập</b></button>${far.map(stage).join('')}<div class="token" style="${at4(...at)};scale:${here ? LD.at[here][2] : 1}">${who ? heroImg(who, 84) : guide(84)}</div>`;
     return `<div class="map">${A.has('map/sky') ? A.pic('map/sky', 'msky') : ''}<div class="world ${who ? 'one' : ''}" style="width:${LD.w}px;height:${LD.h}px">${world}</div><div class="mnear" aria-hidden="true">${[['b', -330, 560, 760, 0], ['a', 250, 640, 620, 1], ['a', 760, 630, 640, 0], ['b', 1010, 550, 780, 1]].map(([k, x, y, w, f]) => pic('cloud-' + k, 'cl ' + (f ? 'f' : ''), `${at4(x, y)};width:${w}px`)).join('')}</div><div class="shade"></div>
-      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) + (S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '') })}<div id="mcard"></div>
+      ${bar(who ? 'Bản đồ của ' + esc(who.name) : 'Bản đồ ' + esc(S.cls.name), who ? { back: 'go:map', label: 'Cả lớp', on: 'map' } : { on: 'map', extra: btn('go:level', `<small>Độ khó</small> ${levelName()}`) + btn('stages', S.gv ? 'Thầy cô mở chặng' : 'Mở chặng') + (S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '') })}<div id="mcard"></div>
       <div class="mtool ${who ? 'up' : ''}"><div class="mmap" role="img" aria-label="Bản đồ nhỏ">${WALK.map(b => { const p = spotOf(b.id), k = 168 / LD.w; return `<u class="${stateOf(b, who)} ${isLord(b) ? 'big' : ''}" style="left:${p[0] * k}px;top:${p[1] * k}px"></u>`; }).join('')}<i></i></div><div class="mz">${btn('mzoom:-1', '−', '', 'aria-label="Thu nhỏ"')}${btn('mzoom:1', '+', '', 'aria-label="Phóng to"')}${btn('wide', 'Cả bản đồ')}${btn('mhome', 'Về lớp')}</div></div>
       <div class="mbar">${who ? `<span class="rank">${rankOf(xpOf(who))}</span><div class="wr">${xpLine(who)}<small>${who.dmg} sát thương, ${who.mvp} lần MVP</small></div>${btn('go:student:' + sid, 'Hồ sơ')}${btn('png:' + sid, 'Lưu ảnh')}${btn('go:map:' + S.cls.st[(i + N - 1) % N].id, 'Em trước')}${btn('go:map:' + S.cls.st[(i + 1) % N].id, 'Em sau')}`
-        : `${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : '<b>Chưa có chặng nào đang mở.</b>'}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
+        : `${S.battle && !S.battle.saved || S.last ? btn('cont', `<small>Tiếp tục</small>${S.battle && !S.battle.saved ? 'Trận đang dở' : S.last && SK(S.last.sk) ? SK(S.last.sk).vi : ''}`, 'go nx') : n ? btn('go:route:' + n.id, `<small>Tiếp theo</small>${n.type}`, 'go nx') : finished() ? btn('go:story:end', `<small>Đã hạ đủ ${ORDER.filter(b => inPlay(b.id)).length} boss</small>Xem đoạn kết`, 'go nx') : btn('stages', '<small>Chưa có chặng nào mở</small>Mở chặng', 'go nx')}${btn('go:wiki', 'Bách khoa')}${S.sess ? btn('endday', 'Kết thúc buổi') : ''}`}</div></div>`;
   }
 });
+
+/* every stage of this difficulty with one switch each */
+O.stages = () => `<h2>Mở chặng</h2><div class="showp">${[['0', 'Hạ boss mới mở chặng sau'], ['1', 'Thầy cô tự mở']].map(([k, t]) => btn('gv:' + k, t, S.gv === (k === '1') ? 'on' : '', `aria-pressed="${S.gv === (k === '1')}"`)).join('')}</div><div class="stlist">${ORDER.filter(b => inPlay(b.id)).map(b => { const s = stateOf(b), on = s !== 'shut'; return `<button data-a="${on ? 'relock' : 'unlock'}:${b.id}" class="${on ? 'on' : ''}" ${s === 'done' ? 'disabled' : ''} aria-pressed="${on}">${A.thumb(b.id)}<b>${b.en}</b><em>${s === 'done' ? 'Đã hạ' : on ? 'Đang mở' : 'Khoá'}</em></button>`; }).join('')}</div><div class="row">${btn('stall:0', 'Khoá tất cả')}${btn('stall:1', 'Mở tất cả')}${btn('close', 'Xong', 'go')}</div>`;
 
 /* remember what the class has seen, so a newly opened or beaten place plays its moment exactly once */
 after.map = () => {
@@ -136,7 +139,11 @@ Object.assign(D, {
   mzoom(d) { if (walking) return; cam.z *= +d > 0 ? 1.35 : 1 / 1.35; paintCam(); },
   mhome() { if (walking) return; Object.assign(cam, { b: null, m: null }); lookAt(homeStage(S.arg && st(S.arg))); paintCam(); },
   unlock(id) { S.open[id] = true; save(); draw(); },
-  relock(id) { S.open[id] = false; save(); draw(); },
+  relock(id) { if (S.gv) delete S.open[id]; else S.open[id] = false; save(); draw(); },
+  /* who opens the stages: the order of play, or the teacher alone. Changing it opens and shuts nothing at that moment, except that a stage the teacher had shut follows the order again */
+  stages() { ov = { t: 'stages' }; draw(); },
+  gv(on) { on = on === '1'; if (on === S.gv) return; if (on) ORDER.forEach(b => { if (isOpen(b.id)) S.open[b.id] = true; else delete S.open[b.id]; }); S.gv = on; save(); draw(); },
+  stall(on) { ORDER.filter(b => inPlay(b.id)).forEach(b => { if (on === '1') S.open[b.id] = true; else if (S.gv) delete S.open[b.id]; else S.open[b.id] = false; }); save(); draw(); },
   /* the hero walks to the first monster of the road, then the road opens */
   travel(id) {
     const tk = $('.token'); if (walking || !tk || S.arg) return; SFX.tap(); const s = stageAt(id), nx = LEARN.next(id, S.ways[id] || {}), p = nx && nx !== G ? s.lanes.flatMap(l => l.pts).find(p => p[0] === nx).slice(1) : s.gate, to = toW(id, [p[0] - s.d * 58, p[1] + 10]), from = [parseFloat(tk.style.left), parseFloat(tk.style.top)];

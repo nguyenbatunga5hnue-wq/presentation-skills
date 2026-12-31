@@ -7,7 +7,7 @@ window.CAST = (() => {
   const post = m => { if (chan) chan.postMessage(m); else if (win && !win.closed) win.postMessage(m, '*'); };
   /* what the class may see of the state */
   function filter() {
-    const s = JSON.parse(JSON.stringify({ ...S, shelf: {}, attic: [], past: [], legacy: [], seenSk: [], log: S.log.slice(0, 3) })); s.ledger.forEach(e => delete e.why);
+    const s = JSON.parse(JSON.stringify({ ...S, shelf: {}, back: {}, attic: [], past: [], legacy: [], seenSk: [], log: S.log.slice(0, 3) })); s.ledger.forEach(e => delete e.why);
     s.cls.st.forEach(x => { delete x.note; delete x.tests; delete x.legacy; delete x.memo; });
     if (s.battle) s.battle.rec.forEach((r, i) => { if (i !== s.battle.i || !['mark', 'hit'].includes(s.battle.phase)) { if (!r.done) { r.lk = Object.fromEntries(s.battle.teams.map((_, k) => [k, teamIn(S.battle.rec[i], k)])); r.ans = s.battle.teams.map(() => ''); } } });
     const hide = r => { if (!r.lock) delete r.pick; ['a', 'b'].forEach(p => delete r[p]); };

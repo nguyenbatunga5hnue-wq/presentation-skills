@@ -173,7 +173,7 @@ const paint = (m, t, dt) => {
   const sx = (a.sx || 1) * (1 - b * .6), sy = (a.sy || 1) * (1 + b), g = m.cv.getContext('2d');
   if (rig) {
     /* the joints do the moving; of the whole-body moves only the leap, the turn and a little squash are kept */
-    const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = rig.channels(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.size ? m.px ? m.px * rig.size : R * .8 / 1004 : R / 1024;
+    const free = still ? 0 : doing ? 1 - ease(since, 0, .25) : m.freed === undefined ? 1 : ease(t - m.freed, 0, .9), c = speakUp(m, rig.channels(rig, t * (m.rage ? 1.35 : 1), doing, since, m.seed, free), doing, since), kx = 1 + ((a.sx || 1) - 1) * .4, ky = 1 + ((a.sy || 1) - 1) * .4, u = rig.size ? m.px ? m.px * rig.size : R * .8 / 1004 : R / 1024;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const want = m.act && AIMS[doing] && (m.dir || rig.F) !== rig.F ? -1 : 1; m.look = m.look === undefined || !dt ? want : m.look + max(-10 * dt, min(10 * dt, want - m.look)); const face = c.face * m.look, turn = (face < 0 ? -1 : 1) * max(.62, abs(face)); /* never edge-on: a turning body gets narrower, not flat like a card */
     if (!RIG.draw(g, m.id, R, [u * kx * turn, 0, 0, u * ky, W / 2 - 512 * u * kx * turn + c.at * m.room * R, foot - FOOT * 1024 * u * ky], c)) return false;
   } else {
@@ -195,6 +195,8 @@ const paint = (m, t, dt) => {
 
 /* A whole class on a slow computer: what is hidden behind the reading sheet or the take-down is not painted, heroes that only stand in a crowd are painted in turns,
    and the slower the screen runs, the more turns there are (`share`). Whoever acts, and the boss, is painted in every frame unless it runs very slowly. */
+/* a boss that says a line moves its mouth, head and arm with the words (mouthOf in screens/speak.js); a fresh blow shows on its face first */
+const speakUp = (m, c, doing, since) => { const v = window.mouthOf ? mouthOf(m.id) : -1; if (v < 0 || doing === 'hit' && since < .7 || doing === 'defeat' || doing === 'dodge') return c; c.head = v > .3 ? 'shout' : 'calm'; c.walk *= .2; if (doing !== 'attack') { c.strike += .3 * v; c.show = max(c.show, .45 * v); } return c; };
 const live = new Set(), CROWD = 9; let clock = 0, last = 0, on = false, frame0 = 0, share = 2, lag = 17, calmFor = 0;
 const pace = ms => { lag += (min(ms, 200) - lag) * .08; calmFor = lag < 18.5 ? calmFor + 1 : 0; const was = share; if (lag > 27 && share < 6) { share++; lag = 22; } else if (calmFor > 240 && share > 2) { share--; calmFor = 0; } if (was !== share) document.documentElement.classList.toggle('slow', share > 3); };
 const tick = now => {

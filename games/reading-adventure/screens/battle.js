@@ -60,7 +60,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
-    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); if (!fall && y.def !== 'dodge') ouch(); }
+    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); }
     if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { if (y.def === 'dodge' || big(y)) cue(y.def === 'dodge' ? 'dodge' : 'crit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) { cue('fall', FALL); voice(guardFoe(S.battle) || S.battle.boss, 'cry', 1.2, .72); } }
   });
 }
@@ -91,6 +91,8 @@ function runShow(p) {
         if (x.movers) { x.movers.forEach((i, j) => at(j * step, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, mute: n > 10 && j % 3 > 0 && j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
         else { cast(x.k, x.k, x.y, { fall: x.fall }); }
       });
+      /* what it says while it strikes back starts early enough to end with the blow; what it says when hit follows the last blow of the question */
+      if (x.y.def === 'counter') { const s = land + (quick() ? .1 : .4) + IMPACT - strikeAt(foeId()); at(Math.max(0, s), () => speak(foeId(), 'blow')); } else if (x === p.seq[p.seq.length - 1] && !x.fall && x.y.def !== 'dodge') at(land + .05, ouch);
       at(land, () => { setHp($(b.mode === 'versus' ? `.lane[data-l="${x.k}"] .hp` : '.duel>.bar .hp'), x.from, x.to, x.max); const c = $(`.tc[data-t="${x.k}"]`); if (c && !x.movers) { c.classList.remove('soon'); const e = c.querySelector('h3 em'); e.textContent = e.dataset.n; } });
       /* the special blows are called out as they land */
       if (x.movers) {
@@ -407,8 +409,8 @@ const bossTurn = (was, key) => {
   return { hits, ...(!heal && !back ? {} : vs ? { T: x.map((y, k) => y.healed || y.back ? { heal: y.healed, back: y.back, was: was.T[k].hp } : {}) } : { heal, back, was: was.hp }) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
-const foeId = () => guardFoe(S.battle) || S.battle.boss, foeBlow = () => speak(foeId(), 'blow') || voice(foeId(), 'blow', IMPACT) || cue('counter');
-const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(foeId(), { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { !x.i && speak(foeId(), 'blow', .2) || voice(foeId(), 'blow', .85 + x.i * GAP) || cue(counter && !x.i ? 'counter' : 'roar', .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
+const foeId = () => guardFoe(S.battle) || S.battle.boss, foeBlow = () => talking ? cue('counter', IMPACT) : voice(foeId(), 'blow', IMPACT) || cue('counter');
+const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(foeId(), { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { !(talking && !x.i) && voice(foeId(), 'blow', .85 + x.i * GAP) || cue(counter && !x.i ? 'counter' : 'roar', .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
 /* the dice of a question: one throw for a critical hit, one for a dodge, one for the animal's own talent */
 const dice = b => Object.fromEntries((b.mode === 'solo' ? b.present : b.teams.map((_, k) => k)).map(k => [k, [0, 0, 0].map(() => Math.round(Math.random() * 999) / 1000)]));
 Object.assign(D, {
@@ -464,7 +466,8 @@ Object.assign(D, {
     fx = { rise: grp ? ks : ks.map(k => b.present.indexOf(k)) }; mut((b, r) => { r.revive = [...(r.revive || []), ...ks.map(k => ({ k, h: +h, after: r.done, safe: r.late && !r.done }))]; }); SFX.heal(); cue('unlock', .8);
   },
   /* runs by itself after the blow; not a step of its own for undo, which goes back to the marking */
-  counter() { const { d } = cur(); if (!d.pending) return; const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = 'atk'; frozen = false; fx = bossTurn(d, 'counter'); noise(fx, true); save(); draw(); },
+  counter() { if (!cur().d.pending || winding || windup(() => D.counter2(), () => S.battle && cur().d.pending)) return; D.counter2(); },
+  counter2() { const { d } = cur(); if (!d.pending) return; const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = 'atk'; frozen = false; fx = bossTurn(d, 'counter'); noise(fx, true); save(); draw(); },
   final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { final: 1, T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); save(); draw(); },
   fix: () => { pick = null; mut((b, r) => { r.done = false; r.shield = null; b.fin = false; b.phase = 'mark'; }); },
   jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; settled(S.battle, i); if (!S.battle.rec[i].done) setT(60 + 30 * R.carried(S.battle, i).filter(x => x.k === 'time').length); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; if (b.rec[i].done || b.rec[i].skip) return; const x = R.derive(cur().p, b).per[i], rise = (b.mode === 'solo' ? b.present.map(id => x && x.who[id] || {}) : x || []).map((y, k) => y.risen ? k : -1).filter(k => k >= 0); if (rise.length) { fx = { rise }; SFX.heal(); } }); },

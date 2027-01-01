@@ -26,7 +26,7 @@ window.CAST = (() => {
   function heard(m) {
     if (!m || !m.k) return;
     if (!TV) { if (m.k === 'hello') { const was = alive(); seen = Date.now(); last = null; send(); if (!was) { S.show = 'two'; if (ov && ov.t === 'tvhow') ov = null; save(); draw(); toast('Màn TV đã nối.'); } } if (m.k === 'here') { const was = alive(); seen = Date.now(); if (!was) { last = null; send(); } } return; }
-    if (m.k === 'clock') return tick(m.t); if (m.k === 'line') return bubble(m.text); if (m.k !== 'show') return; seen = Date.now();
+    if (m.k === 'clock') return tick(m.t); if (m.k === 'line') return m.say ? sayOn(m.say) : bubble(m.text); if (m.k !== 'show') return; seen = Date.now();
     tick(m.t, true); if (m.wait) { $('#view').innerHTML = wait('Thầy cô đang chuẩn bị'); $('#ov').innerHTML = ''; ov = null; S.view = 'none'; shown = 'none'; return; }
     if (m.read) READS[m.read.id] = m.read; const mute = true; S = { ...fresh(), ...m.s, mute }; ov = m.ov; fx = m.fx; room = m.ui.room; look = m.ui.look; pickN = m.ui.pickN; leaf = m.ui.leaf; opened = m.ui.opened; stage = m.ui.stage; mon.open = m.ui.open; mon.i = m.ui.ex || 0; mon.at = S.arg; mon.tab = 'learn'; arS = m.ui.arS; prep = null; draw(); clean(); tick(m.t, true);
   }
@@ -37,7 +37,7 @@ window.CAST = (() => {
   if (chan) chan.onmessage = e => heard(e.data); addEventListener('message', e => { if (e.source === win || TV && e.source === opener) heard(e.data); });
   return {
     send, alive, clean, filter,
-    line: text => { if (alive()) post({ k: 'line', text }); },
+    line: m => { if (alive()) post({ k: 'line', ...m }); },
     clock: () => { if (!TV && alive()) post({ k: 'clock', t: clock() }); },
     open() { win = window.open(location.href.split('#')[0] + '#tv', 'reading-tv', 'width=1280,height=720'); seen = 0; last = null; if (!win) { ov = { t: 'tvhow' }; return draw(); } setTimeout(() => { if (!seen && !ov) { ov = { t: 'tvhow' }; draw(); } }, 7000); /* a blocked or empty window: say how to do it by hand */ S.show = 'two'; save(); draw(); toast('Kéo cửa sổ mới sang TV, rồi phóng to.'); },
     boot() { document.body.classList.add('tv'); S.mute = true; $('#view').innerHTML = wait('Đang chờ máy của thầy cô'); const say = k => chan ? chan.postMessage({ k }) : opener && opener.postMessage({ k }, '*'); say('hello'); setInterval(() => say('here'), 3000); }

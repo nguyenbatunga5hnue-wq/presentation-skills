@@ -82,7 +82,7 @@ function runShow(p) {
   if (p.seq) {
     /* a bonus is shown with the blow of the team that has it; one whose team does not strike comes first */
     const gifts = k => [...document.querySelectorAll(`.fighter[data-f="${k}"] .fboon`)], loose = p.seq[0].movers ? p.boons : p.boons - p.seq.reduce((a, x) => a + gifts(x.k).length, 0), special = x => !x.movers && !!(x.y.def || x.y.times >= 1.4 || gifts(x.k).length), many = p.seq.filter(special).length > 2, slot = x => (many ? BIG - .4 : BIG) + (x.y.def === 'counter' ? .5 : 0);
-    showing = true; let t = loose ? quick() ? .6 : 1.1 : .15, stop = 0;
+    const says = linesIn(p.seq, b, d); showing = true; let t = loose ? quick() ? .6 : 1.1 : .15, stop = 0;
     p.seq.forEach(x => {
       const n = x.movers ? x.movers.length : 1, step = Math.min(.24, 2.2 / n), late = (n - 1) * step, big1 = special(x), land = t + late + ANIM.CAST;
       if (!x.movers) gifts(x.k).forEach((e, j) => e.style.setProperty('--bd', t + j * .3 + 's')); if (big1) { at(t, () => nearHero(x.k)); at(land - .15, () => nearFoe(x.k)); if (x.y.def === 'counter') at(land + .45, () => nearHero(x.k)); at(t + slot(x) - .3, () => closeUp()); }
@@ -91,8 +91,8 @@ function runShow(p) {
         if (x.movers) { x.movers.forEach((i, j) => at(j * step, () => cast(i, 0, j === n - 1 ? x.y : {}, { small: j < n - 1, mute: n > 10 && j % 3 > 0 && j < n - 1, last: j === 0, fall: x.fall && j === n - 1 }))); }
         else { cast(x.k, x.k, x.y, { fall: x.fall }); }
       });
-      /* what it says while it strikes back starts early enough to end with the blow; what it says when hit follows the last blow of the question */
-      if (x.y.def === 'counter') { const s = land + (quick() ? .1 : .4) + IMPACT - strikeAt(foeId()); at(Math.max(0, s), () => speak(foeId(), 'blow')); } else if (x === p.seq[p.seq.length - 1] && !x.fall && x.y.def !== 'dodge') at(land + .05, ouch);
+      /* what it says while it strikes back starts early enough to end with the blow; which blows it speaks at: linesIn */
+      const sayBack = s => x === says.blow && at(Math.max(0, s + IMPACT - strikeAt(foeId())), () => speak(foeId(), 'blow')); if (!x.movers) sayBack(land + (quick() ? .1 : .4)); if (x === says.hurt) at(land + .05, () => speak(foeId(), 'hurt'));
       at(land, () => { setHp($(b.mode === 'versus' ? `.lane[data-l="${x.k}"] .hp` : '.duel>.bar .hp'), x.from, x.to, x.max); const c = $(`.tc[data-t="${x.k}"]`); if (c && !x.movers) { c.classList.remove('soon'); const e = c.querySelector('h3 em'); e.textContent = e.dataset.n; } });
       /* the special blows are called out as they land */
       if (x.movers) {
@@ -104,7 +104,7 @@ function runShow(p) {
         const met = k => x.movers.filter(i => d.per[b.i].who[b.present[i]].def === k), dg = met('dodge'), ct = met('counter'), w = i => d.per[b.i].who[b.present[i]], pause = quick() ? .7 : 1.5, from = land + .2 + (lift.length ? pause : 0);
         dg.forEach(i => at(from, () => perk(i, 'Boss né', 'n'))); ct.forEach(i => at(from + (dg.length ? pause : 0), () => { perk(i, w(i).slip ? 'Né!' : w(i).ward ? 'Chặn!' : w(i).rip ? '−½ tim' : 'Trụ vững', 'n'); const q = pupOf(i); if (q) ANIM.play(q, w(i).rip ? 'hurt' : 'dodge'); }));
         if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge', { dir: most(dg) }); cue('dodge'); }); t += pause; }
-        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack', { dir: most(ct) }); foeBlow(); }); t += pause; }
+        if (ct.length) { sayBack(from + (dg.length ? pause : 0)); at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack', { dir: most(ct) }); foeBlow(); }); t += pause; }
       } else {
         const y = x.y, name = b.teams[x.k].name;
         at(land, () => y.def === 'dodge' ? flare('dodge', name, 'Boss né đòn!') : y.def === 'shield' ? flare('shield', name, 'Khiên boss đỡ một nửa', '+' + y.dmg) : y.def === 'counter' ? at(quick() ? .1 : .4, () => riposteShow(x.k, name, y)) : y.times >= 1.4 && (flare(big(y) ? 'crit' : 'power', name, why(y).slice(0, 2).join(', ') + '!', `${times(y.times)}<small>+${y.dmg}</small>`), perk(x.k, times(y.times), big(y) ? 'c' : '')));
@@ -234,7 +234,7 @@ function sheet(c) {
 }
 /* whoever was wrong is struck back without a button, once the right ones have landed their blow. It waits while the teacher is explaining */
 let struck = 0, counterT;
-const strikeBack = () => { clearTimeout(counterT); if (TV || S.view !== 'battle' || !S.battle || S.battle.phase !== 'hit' || !cur().d.pending) return; counterT = setTimeout(() => ov || frozen || showing || document.hidden ? strikeBack() : S.view === 'battle' && D.counter(), quick() ? 400 : Math.max(400, 2000 - (performance.now() - struck))); };
+const strikeBack = () => { clearTimeout(counterT); if (TV || S.view !== 'battle' || !S.battle || S.battle.phase !== 'hit' || !cur().d.pending) return; counterT = setTimeout(() => ov || frozen || showing || talking || document.hidden ? strikeBack() : S.view === 'battle' && D.counter(), quick() ? 400 : Math.max(400, 2000 - (performance.now() - struck))); };
 /* a team's label never leaves the screen, however long the name and the talent are */
 const keepIn = () => document.querySelectorAll('.duel.team .field .nm').forEach(e => { e.style.marginLeft = ''; const s = $('#stage').getBoundingClientRect(), k = s.width / 1280, r = e.getBoundingClientRect(), over = r.right - s.right + 8 * k, under = s.left + 8 * k - r.left; if (over > 0) e.style.marginLeft = -over / k + 'px'; else if (under > 0) e.style.marginLeft = under / k + 'px'; });
 after.battle = () => { stopShow(); keepIn(); if (play) { const p = play; play = null; runShow(p); } strikeBack(); const e = $('.sheet .paper'); if (!e) return; let k = 31; const fit = () => { k = 31; do e.style.setProperty('--fs', k + 'px'); while (e.scrollHeight > e.clientHeight + 1 && --k > 13); }; fit(); if (k < 24) { e.classList.add('dense'); fit(); } /* the text never goes below LEAST: a longer reading scrolls, and with the answer open it scrolls to the evidence */

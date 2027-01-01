@@ -20,7 +20,7 @@ function speak(id, when, land = 0) {
 }
 /* it says its line first and strikes on the last words: the blow lands .85 s after the turn is shown (runShow). still(): the turn is still due */
 function windup(f, still) {
-  const wait = strikeAt(foeId()) - .85; if (wait <= 0 || winding || !speak(foeId(), 'blow')) return false; winding = true;
+  if (winding || !nextLine(foeId(), 'blow')) return false; const wait = strikeAt(foeId()) - .85; speak(foeId(), 'blow', Math.max(0, -wait)); if (wait <= 0) return false; winding = true;
   setTimeout(() => { winding = false; if (S.view === 'battle' && still()) f(); }, wait * 1000); return true;
 }
 /* hit by a right answer: it speaks once in a question, unless it is about to strike in this same question; then the line is kept for the blow */

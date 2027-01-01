@@ -88,14 +88,14 @@ function huntView({ sk, r, q, pic }, go) {
   const opts = q.gap ? `<p class="gapline"><small>${esc(q.gap)}</small>${inside ? '' : word}</p>`
     : `<div class="opts ${plain2 ? 'flat' : q.o.length > 3 ? 'many' : ''}">${q.o.map((x, i) => btn('lpick:' + i, `${plain2 ? '' : `<i>${/heading/i.test(q.ask) ? RD.ROMAN[i] : ALPHA[i]}</i>`}<span>${esc(x)}</span>`, done ? isKey(q, i) ? 'ok' : mine(i) ? 'no' : '' : mine(i) ? 'on' : '', `${done ? 'disabled' : ''} aria-pressed="${mine(i)}"`)).join('')}</div>`;
   return `<div class="hunt"><div class="hunter ${hunt || ''} ${dead ? 'won' : ''}"><div class="mhp"><i style="--b:${dead ? 0 : 1}"></i></div><div class="prey">${dead && !hunt ? SLAIN : pic || monLive(sk, 300)}</div><div class="fighter">${A.liveHero({ sp: t.sp, c: t.k }, 132, cap ? rankOf(xpOf(cap)) : 'C')}</div></div>
-    <div class="hq">${paper2(q, done)}${askBox(q, word)}${opts}</div></div>
+    <div class="hq">${paper2(q, done)}${askBox(q, q.gap ? word : undefined)}${opts}</div></div>
     <div class="foot">${done ? btn('lagain', 'Chọn lại') + go(dead) : btn('llock', 'Chốt đáp án', 'go', few ? 'disabled' : '')}</div>`;
 }
 const SLAIN = '<p class="slain">Đã hạ</p>';
 Object.assign(V, {
   lesson() {
     const c = runOf(), { id, sk, r, q } = c; if (!r || !q) return V.route(id); const dead = r.lock && r.ok;
-    return `${scene(id)}${bar(SK(sk).name, { back: dead ? 'ldone' : 'go:route:' + id, label: 'Về đường đi', extra: S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '' })}${huntView(c, dead => dead ? btn('ldone:next', 'Đi tiếp', 'go') : btn('lnew', 'Câu khác', 'go'))}`;
+    return `${scene(id)}${bar(SK(sk).name, { back: dead ? 'ldone' : 'go:route:' + id, label: 'Về đường đi', extra: S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '' })}${huntView(c, dead => dead ? btn('ldone:more', 'Câu khác') + btn('ldone:next', 'Đi tiếp', 'go') : btn('lnew', 'Câu khác', 'go'))}`;
   }
 });
 /* the blow: the hero leaps and the monster falls when it lands, or the monster leaps at the hero */
@@ -133,9 +133,11 @@ Object.assign(D, {
   ldone(how) {
     const { id, sk, n, r } = runOf(); if (!r || !r.ok) return; const w = wayOf(id), had = hasWeapon(id); let paid = []; delete n.run; n.s = 'ok'; n.rev = contentOf(formOf(id, sk)).rev; n.at = Date.now();
     const ups = rankUps(() => paid = pay('lesson', id, n.key || sk, teamsNow(), CURR.config.xp.lesson, SK(sk).vi)); n.pay = [...(n.pay || []), ...paid.map(e => e.id)];
-    const nx = LEARN.next(id, w); if (S.sess) S.sess.got = [...S.sess.got, [id, sk, n.s]]; pickN[id] = nx || 'weapon'; S.last = null; SFX.loot();
+    const nx = LEARN.next(id, w); if (S.sess && !S.sess.got.some(g => g[0] === id && g[1] === sk && g[2] === n.s)) S.sess.got = [...S.sess.got, [id, sk, n.s]]; pickN[id] = nx || 'weapon'; S.last = null; SFX.loot();
     if (!had && LEARN.weapon(id, w) === 'real') return awaken(id);
-    if (how === 'next' && r.mode === 'play' && nx && mayPlay(keyFor(id, nx))) nx === G ? D.gate(id) : D.lesson(id, nx); else go('route', id);
+    /* the monster is beaten and written down; another of its questions, for a class that wants to see its other tricks */
+    if (how === 'more') { D.lesson(id, sk); n.run.who = (r.who || 0) + 1; save(); draw(); }
+    else if (how === 'next' && r.mode === 'play' && nx && mayPlay(keyFor(id, nx))) nx === G ? D.gate(id) : D.lesson(id, nx); else go('route', id);
     if (paid.length) toast(`Mỗi em +${CURR.config.xp.lesson} XP${ups.length ? `, ${ups.length} em lên rank` : ''}`);
   },
   nskip(id, x) { const w = wayOf(id), n = x === G ? w.gate = w.gate || { tries: 0, used: [] } : nodeOf(id, x); if (n.s === 'skip') delete n.s; else { if (!sure('skip' + id + x, 'Bỏ qua ải này?')) return; n.s = 'skip'; delete n.run; n.at = Date.now(); pickN[id] = LEARN.next(id, w) || 'weapon'; } save(); draw(); },

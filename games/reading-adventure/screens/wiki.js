@@ -1,6 +1,6 @@
 /* The book of monsters (24 skills), the strategy book of a weapon, and practice in the hall: arena, weak skills, own mixes.
    Practice never opens an island, never counts as a passed lesson and pays no experience. S.met: { skill: when it was first met, 'M13@5:1': when that text was used } */
-let wk = { q: '', type: '', lv: '', met: '' }, mon = { tab: 'learn', open: false };
+let wk = { q: '', type: '', lv: '', met: '' }, mon = { tab: 'learn', open: false, i: 0 };
 const routesOf = sk => Object.entries(CURR.routes).filter(([, r]) => [...r.nodes, ...r.more].includes(sk)), zonesOf = sk => [...new Set(routesOf(sk).map(([, r]) => boss(r.boss).zone))];
 const weakList = () => LEARN.weak(S.seenSk, Date.now()), weakOf = sk => weakList().find(x => x.sk === sk);
 const weakSay = x => !x ? 'Chưa có lượt nào.' : `Sai ${x.bad}/${x.n} lượt đội${x.few ? ', còn ít dữ liệu' : ''}, lần gần nhất ${x.days ? x.days + ' ngày trước' : 'hôm nay'}.`;
@@ -13,8 +13,8 @@ Object.assign(V, {
       <div class="wgrid">${l.map(sk => `<button data-a="go:mon:${sk}" class="wcard ${S.met[sk] ? '' : 'unmet'}">${monPic(sk)}<b>${SK(sk).vi}</b><small>${SK(sk).name}</small></button>`).join('') || '<p>Không có quái nào khớp.</p>'}</div>`;
   },
   mon(sk) {
-    if (!SK(sk)) return V.wiki(); const x = SK(sk), all = Object.keys(CURR.skills), i = all.indexOf(sk), lv = S.level || 5, key = keysOf(sk, lv).find(mayPlay) || keysOf(sk, lv)[0], c = contentOf(key), can = c && mayPlay(key), q = can && dealt(c.body.t), room = W.rooms.find(r => r.id === x.room), teach = mon.tab === 'teach' && !TV;
-    const learn = `<div class="lcols"><div class="panel">${lookBox(sk, `<p>${x.counter}.</p>`)}</div><div class="panel">${q ? `<h3>Ví dụ</h3><p class="src">${mon.open ? lit(q.src, [q.hl], 'on') : esc(q.src)}</p>${askBox(q)}${optsOf(q, mon.open)}${mon.open ? `<p>${esc(q.why)}</p>` : btn('monopen', 'Mở đáp án')}` : `<p>Mức ${RD.LEVELS[lv][0]} chưa có ví dụ đã xuất bản.</p>`}<div class="row">${btn('toroom:' + x.room, 'Phòng ' + room.name)}${can ? btn('drill1:' + sk, 'Luyện quái này', 'go') : ''}</div></div></div>`;
+    if (!SK(sk)) return V.wiki(); const x = SK(sk), all = Object.keys(CURR.skills), i = all.indexOf(sk), lv = S.level || 5, key = keysOf(sk, lv).find(mayPlay) || keysOf(sk, lv)[0], c = contentOf(key), can = c && mayPlay(key), ex = can ? qsOf(c.body) : [], q = can && dealt(ex[(mon.i || 0) % ex.length][1]), room = W.rooms.find(r => r.id === x.room), teach = mon.tab === 'teach' && !TV;
+    const learn = `<div class="lcols"><div class="panel">${lookBox(sk, `<p>${x.counter}.</p>`)}</div><div class="panel">${q ? `<h3>Ví dụ</h3><p class="src">${mon.open ? lit(q.src, [q.hl], 'on') : esc(q.src)}</p>${askBox(q)}${optsOf(q, mon.open)}${mon.open ? `<p>${esc(q.why)}</p>` : ''}` : `<p>Mức ${RD.LEVELS[lv][0]} chưa có ví dụ đã xuất bản.</p>`}<div class="row">${q && !mon.open ? btn('monopen', 'Mở đáp án') : ''}${ex.length > 1 ? btn('monex', 'Ví dụ khác') : ''}${btn('toroom:' + x.room, 'Phòng ' + room.name)}${can ? btn('drill1:' + sk, 'Luyện quái này', 'go') : ''}</div></div></div>`;
     const teachv = () => `<div class="lcols"><div class="panel">${lookBox(sk, `<p><b>ID:</b> ${sk}. <b>Mục tiêu:</b> nhận ra và khắc chế “${x.vi}”.</p><p><b>Cần biết trước:</b> ${room.name}.</p><p><b>Số liệu lớp:</b> ${weakSay(weakOf(sk))}</p>`)}</div><div class="panel scroll">${c ? `<p>${chipOf(c)} ${srcOf(key)}</p>${bodyView(key).replace(/<button class="mini" data-a="cmedit[^<]*<\/button>/g, '')}<div class="row">${btn('cmopen:' + key, 'Sửa và duyệt', 'go')}</div>` : '<p>Chưa có bài ở mức này.</p>'}</div></div>`;
     return `${A.scene('hall')}${bar(x.name, { back: 'go:wiki', label: 'Bách khoa', extra: TV ? '' : btn('montab', teach ? 'Trang người học' : 'Trang giáo viên') })}<div class="lbody wide">${teach ? teachv() : learn}</div><div class="foot">${btn('go:mon:' + all[(i + 23) % 24], 'Quái trước')}${btn('go:mon:' + all[(i + 1) % 24], 'Quái sau')}</div>`;
   },
@@ -46,11 +46,11 @@ Object.assign(V, {
 const optRow = (t, k, l, v) => `<div class="orow"><span>${t}</span>${l.map(([x, n]) => btn(`aset:${k}:${x}`, n, String(x) === String(v) ? 'on' : '', `aria-pressed="${String(x) === String(v)}"`)).join('')}</div>`;
 let arS = null; const are = () => arS = arS || { sks: [], lv: S.level || 5, n: 5, src: 'bank', mix: 1, rv: [] };
 /* texts of the bank that may be played: the lesson's counterattack and the spare ones. 'more' = the spare ones only */
-const bankOf = a => a.src === 'now' ? lastRead() : a.sks.flatMap(sk => keysOf(sk, a.lv).flatMap(key => mayPlay(key) ? [0, 1, 2].filter(x => (x || a.src === 'bank') && (!x || contentOf(key).body.v[x - 1])).map(x => ({ sk, key, x })) : []));
+const bankOf = a => a.src === 'now' ? lastRead() : a.sks.flatMap(sk => keysOf(sk, a.lv).flatMap(key => mayPlay(key) ? [...(key.includes('~') ? ['t'] : []), 0, ...contentOf(key).body.v.map((q, i) => i + 1)].filter(x => x || a.src === 'bank').map(x => ({ sk, key, x })) : []));
 /* questions of the fight recorded last: the class has seen their answers */
 function lastRead() { const f = S.log.find(x => x.kind && x.kind !== 'guardian' && !x.trip); if (!f) return []; const p = packOf(f.boss); return p.questions.map((q, i) => ({ pk: f.boss, i, old: true })).filter(x => !KD(p, p.questions[x.i]).many); }
 function itemOf(it) {
-  if (!it.pk) { const c = contentOf(it.key); return c && dealt(it.x ? c.body.v[it.x - 1] : c.body.a); }
+  if (!it.pk) { const c = contentOf(it.key); return c && dealt(it.x === 't' ? c.body.t : it.x ? c.body.v[it.x - 1] : c.body.a); }
   const p = packOf(it.pk), q = p.questions[it.i]; if (!q) return null; const o = RD.options(p, q), ks = Object.keys(o), src = paras(p, q).join(' '), base = { src, ask: q.q || 'Heading nào hợp với đoạn này?', why: q.why || q.sum || '', hl: [].concat(q.hl)[0] || '' }; return ks.length ? { ...base, o: ks.map(k => o[k]), k: ks.indexOf(q.a) } : { ...base, gap: q.limit, a: [q.a] };
 }
 function startDrill(a) {
@@ -60,7 +60,7 @@ function startDrill(a) {
   session(); S.drill = { items, i: 0, res: [], cur: { who: 0 } }; T.off = true; T.run = false; go('drill');
 }
 Object.assign(D, {
-  monopen() { mon.open = true; draw(); }, montab() { mon.tab = mon.tab === 'teach' ? 'learn' : 'teach'; draw(); },
+  monopen() { mon.open = true; draw(); }, monex() { mon.i = (mon.i || 0) + 1; mon.open = false; draw(); }, montab() { mon.tab = mon.tab === 'teach' ? 'learn' : 'teach'; draw(); },
   aset(k, v) { are()[k] = isNaN(+v) ? v : +v; draw(); }, asel(sk) { const a = are(); a.sks = a.sks.includes(sk) ? a.sks.filter(x => x !== sk) : [...a.sks, sk]; draw(); },
   dstart: () => startDrill(are()), drill1: sk => startDrill({ ...are(), sks: [sk], src: 'bank', lv: S.level || 5, n: 3 }), drillr: id => startDrill({ ...are(), sks: [...new Set(CURR.nodesOf(id).map(CURR.skillOf))], src: 'bank', lv: S.level || 5, n: 5 }),
   rvsel(sk) { const a = are(); a.rv = a.rv.includes(sk) ? a.rv.filter(x => x !== sk) : a.rv.length >= 3 ? (toast('Chọn tối đa ba bẫy.'), a.rv) : [...a.rv, sk]; draw(); }, rvgo() { const a = are(); startDrill({ ...a, sks: a.rv, src: 'bank', lv: S.level || 5, n: a.rv.length * 2 }); }, revenge() { are().rv = weakList().filter(x => x.bad && !x.few).slice(0, 3).map(x => x.sk); go('revenge'); },
@@ -70,4 +70,4 @@ Object.assign(D, {
 });
 O.mixname = () => `<h2>Tên mẫu</h2><input id="mixn" maxlength="40" aria-label="Tên mẫu"><p>Lớp nào cũng dùng được mẫu này. Kết quả luyện không đi kèm.</p><div class="row">${btn('close', 'Huỷ')}${btn('mixok', 'Lưu', 'go')}</div>`;
 after.wiki = () => { const e = $('#wkq'); if (e) e.oninput = () => { wk.q = e.value; const p = e.selectionStart; draw(); const x = $('#wkq'); x.focus(); x.setSelectionRange(p, p); }; document.querySelectorAll('[data-wk]').forEach(s => s.onchange = () => { wk[s.dataset.wk] = s.value; draw(); }); };
-after.mon = () => { if (mon.at !== S.arg) { const was = mon.open; mon.at = S.arg; mon.open = false; if (was) draw(); } };
+after.mon = () => { if (mon.at !== S.arg) { const was = mon.open || mon.i; mon.at = S.arg; mon.open = false; mon.i = 0; if (was) draw(); } };

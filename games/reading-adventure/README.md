@@ -17,6 +17,7 @@ A teacher-led boss-battle game for IELTS Reading, shown on a TV. Plain HTML, CSS
 | `exam.js` | A paper kept as it is: questions, limits, key, what is missing. No page code |
 | `content/curriculum.js`, `content/spells.js` | 24 monsters and which road each stands on; roles, boss spells, tools, revival tasks |
 | `content/lessons-4.js`, `-5`, `-7`, `content/gates.js` | The lessons, extra texts and guardian tests. All drafts by Claude |
+| `content/traps.js` | The 42 kinds of trap folded into the 24 monsters, with their questions at each difficulty. Drafts by Claude |
 | `content/forms.js` | What a small monster asks on each island, always in the form of the island's kind of question. Drafts by Claude |
 | `content/sounds.js` | Which recording plays at which moment, how loud, and what still has none |
 | `core.js` | Shared by every screen: state and saving, what is open, timer, top bar (`bar()`), drawing. `V` = screens, `O` = pop-ups, `D` = teacher actions, `after` = runs once a screen is shown |

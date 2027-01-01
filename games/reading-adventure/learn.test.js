@@ -21,3 +21,6 @@ test('the first win pays once per student; a late student is paid the next time;
 test('captain’s part is rounded half up', () => { assert.equal(L.extra(5), 1); assert.equal(L.extra(14), 1); assert.equal(L.extra(15), 2); });
 test('weak skills: few answers come last and are marked', () => {
   const now = 10 * 864e5, o = (sk, n, bad, t = now) => Array.from({ length: n }, (_, i) => ({ sk, ok: i >= bad, t })); const w = L.weak([...o('M01', 2, 2), ...o('M02', 10, 5), ...o('M03', 10, 5, 0), ...o('M04', 6, 1)], now); assert.deepEqual(w.map(x => x.sk), ['M03', 'M02', 'M04', 'M01']); assert.equal(w[3].few, true); assert.equal(w[0].due, true); });
+test('the spider on the True/False/Not Given island: an island already passed keeps its weapon, one in the middle meets it', () => {
+  const ids = C.nodesOf('coc').filter(x => x !== 'M09'), all = Object.fromEntries(ids.map(x => [x, 'ok'])), done = L.branch('coc', way(all, { gate: { s: 'ok' }, br: 2 })); assert.equal(done.n.M09.s, 'legacy'); assert.equal(L.weapon('coc', done), 'real');
+  const mid = L.branch('coc', way({ M05: 'ok' }, { br: 2 })); assert.equal(mid.n.M09, undefined); assert.ok(L.waits('coc', mid, 'gate').includes('M09')); assert.equal(L.branch('kynhong', way({}, { gate: { s: 'ok' }, br: 2 })).n.M09, undefined); });

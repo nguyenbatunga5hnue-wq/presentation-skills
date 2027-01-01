@@ -174,7 +174,7 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 | Flow-chart Completion | Ốc Sên Trình Tự (sai trình tự), Nhện Nhân Quả (nhân quả giả) |
 | Diagram Label Completion | Cua Đảo Ngược (đảo vai), Ong Lạc Hướng (đúng nhưng lạc ý), Sóc Gom Từ (giới hạn từ) |
 | Short Answer | Ong Lạc Hướng (đúng nhưng lạc ý), Tắc Kè Ngụy Trang (bẫy trùng từ), Sóc Gom Từ (giới hạn từ) |
-| True/False/Not Given | Sói Phóng Đại (đổi số lượng), Rắn Phủ Định (phủ định ẩn), Rùa Thời Gian (đổi thời gian), Ma Sương Mù (thiếu thông tin) |
+| True/False/Not Given | Sói Phóng Đại (đổi mức độ), Rắn Phủ Định (phủ định ẩn), Rùa Thời Gian (đổi thời gian), Nhện Nhân Quả (nhân quả giả), Ma Sương Mù (thiếu thông tin) |
 | Yes/No/Not Given | Vẹt Đánh Tráo (nhầm người nói), Cú Tiên Tri (đổi mức chắc chắn) |
 | Matching Features | Vẹt Đánh Tráo (nhầm người nói), Cáo Giả Dạng (paraphrase) |
 | Matching Information | Tắc Kè Ngụy Trang (bẫy trùng từ), Châu Chấu Nhảy Cóc (chốt quá sớm) |
@@ -211,3 +211,12 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 - "Mở chặng" trên bản đồ: hạ boss mới mở (mặc định) hoặc thầy cô tự mở từng chặng (`S.gv`).
 - Bảng anh hùng: em nào lên rank thì thẻ sáng lên và đổi trang phục, một lần cho mỗi bậc (`s.rs`).
 - Đã chạy: `node --test` (120) và 15 lượt kiểm tra trình duyệt (thêm `smoke-six.js`), đều đạt. Chưa thử trên TV lớp học, chưa có giáo viên xem.
+
+## Gộp 42 kiểu bẫy vào 24 quái (01/01/2027, 09:27)
+
+- Người dạy duyệt 42 kiểu bẫy còn thiếu và yêu cầu gộp vào quái đang có. Không có quái mới. Mỗi quái còn một ý để nhớ (`counter` trong `content/curriculum.js`); tên 42 kiểu không hiện cho học sinh.
+- 125 câu mới ở `content/traps.js` (tổng 425), đứng trước câu cũ nên lớp gặp trước. Mã kiểu bẫy là phần thứ 7 của câu. `content.test.js` báo lỗi khi một kiểu không có câu ở một độ khó của đảo.
+- Nhện Nhân Quả đứng thêm ở nhánh True/False/Not Given. Bản lưu đã qua thủ vệ thì coi như đã qua Nhện, không mất vũ khí (`late` trong `learn.js`).
+- Sau khi hạ quái có nút "Câu khác" để xem mẹo khác của nó; trang quái ở Bách khoa có "Ví dụ khác"; Luyện tập lấy hết các câu.
+- Sửa: Ma Sương Mù có câu TRUE; Ếch Biến Hình ở Matching Sentence Endings không còn đoán được chỉ bằng ngữ pháp.
+- Đã chạy: `node --test` (122) và 14 lượt kiểm tra trình duyệt, đều đạt. Câu hỏi là bản nháp, chưa có giáo viên duyệt; chưa thử trên TV lớp học.

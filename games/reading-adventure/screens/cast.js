@@ -17,7 +17,7 @@ window.CAST = (() => {
   const clock = () => ({ left: T.left, full: T.full, run: T.run, off: T.off, frozen });
   function flush() {
     due = false; if (!alive()) { moved = null; return; } const ok = SHOWN.includes(S.view); if (!ok && last && last.wait) { moved = null; return; }
-    last = { k: 'show', at: Date.now(), t: clock(), ...(ok ? { s: filter(), fx: moved, ov: ov && POPS.includes(ov.t) ? JSON.parse(JSON.stringify(ov)) : null, ui: { room, look, pickN, leaf, opened, stage, open: mon.open, arS } } : { wait: true }) };
+    last = { k: 'show', at: Date.now(), t: clock(), ...(ok ? { s: filter(), fx: moved, ov: ov && POPS.includes(ov.t) ? JSON.parse(JSON.stringify(ov)) : null, ui: { room, look, pickN, leaf, opened, stage, open: mon.open, ex: mon.i, arS } } : { wait: true }) };
     const own = S.battle && ok && packOf(S.battle.boss).own || S.trip; if (own && READS[own]) last.read = READS[own]; post(last); moved = null;
   }
   /* several changes in one press become one message */
@@ -28,7 +28,7 @@ window.CAST = (() => {
     if (!TV) { if (m.k === 'hello') { const was = alive(); seen = Date.now(); last = null; send(); if (!was) { S.show = 'two'; if (ov && ov.t === 'tvhow') ov = null; save(); draw(); toast('Màn TV đã nối.'); } } if (m.k === 'here') { const was = alive(); seen = Date.now(); if (!was) { last = null; send(); } } return; }
     if (m.k === 'clock') return tick(m.t); if (m.k !== 'show') return; seen = Date.now();
     tick(m.t, true); if (m.wait) { $('#view').innerHTML = wait('Thầy cô đang chuẩn bị'); $('#ov').innerHTML = ''; ov = null; S.view = 'none'; shown = 'none'; return; }
-    if (m.read) READS[m.read.id] = m.read; const mute = true; S = { ...fresh(), ...m.s, mute }; ov = m.ov; fx = m.fx; room = m.ui.room; look = m.ui.look; pickN = m.ui.pickN; leaf = m.ui.leaf; opened = m.ui.opened; stage = m.ui.stage; mon.open = m.ui.open; mon.at = S.arg; mon.tab = 'learn'; arS = m.ui.arS; prep = null; draw(); clean(); tick(m.t, true);
+    if (m.read) READS[m.read.id] = m.read; const mute = true; S = { ...fresh(), ...m.s, mute }; ov = m.ov; fx = m.fx; room = m.ui.room; look = m.ui.look; pickN = m.ui.pickN; leaf = m.ui.leaf; opened = m.ui.opened; stage = m.ui.stage; mon.open = m.ui.open; mon.i = m.ui.ex || 0; mon.at = S.arg; mon.tab = 'learn'; arS = m.ui.arS; prep = null; draw(); clean(); tick(m.t, true);
   }
   const tick = (t, quiet) => { T.left = t.left; T.full = t.full; T.off = t.off; T.run = false; frozen = t.frozen; quiet || paintT(); };
   const wait = say => `${A.has('scene/title') ? A.scene('title') : ''}<div class="title"><h1>IELTS Reading Adventure</h1><p>${say}</p></div>`;

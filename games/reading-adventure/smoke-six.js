@@ -10,7 +10,7 @@ function everyQuestion() {
       if (!RD.inLevel(x.boss, lv)) continue; S.open[x.boss] = true;
       for (const sk of x.nodes) {
         wayOf(x.boss).hand = { [sk]: true }; const key = formOf(x.boss, sk); if (!key.endsWith('~' + r)) out.push('key ' + key);
-        for (const i of ['t', '0', '1']) {
+        for (const [i] of qsOf(contentOf(key).body)) {
           n++; nodeOf(x.boss, sk).run = { mode: 'play', key, i, who: 0 }; go('lesson', x.boss + '~' + sk);
           const { q } = foeNow(), h = document.querySelector('.hq'), at = key + ' ' + i, run = () => S.ways[x.boss].n[sk].run; if (!h) { out.push('none ' + at); continue; }
           if (h.scrollHeight > h.clientHeight + 3) out.push(`tall ${at} ${h.scrollHeight - h.clientHeight}`); if (h.scrollWidth > h.clientWidth + 3) out.push('wide ' + at);
@@ -26,7 +26,9 @@ function everyQuestion() {
 (async () => {
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1280, height: 720 } }), bad = []; pg.on('pageerror', e => bad.push(e.message)); pg.setDefaultTimeout(4000);
   const ev = (f, x) => pg.evaluate(f, x), click = a => pg.click(`[data-a="${a}"]`); await pg.goto('file://' + require('path').join(__dirname, 'index.html')); await ev(() => { sandbox(5); S.mute = true; });
-  const r = await ev(everyQuestion); assert.deepEqual(r[1], []); assert.equal(r[0], 300);
+  const r = await ev(everyQuestion); assert.deepEqual(r[1], []); assert.equal(r[0], 425);
+  // after a win the class may ask for the monster's other tricks: each time a new question, and the win stays
+  assert.deepEqual(await ev(() => { setLevel(5); S.open.coc = true; wayOf('coc').hand = { M05: true }; S.met = {}; delete nodeOf('coc', 'M05').run; D.lesson('coc', 'M05'); const seen = []; for (let i = 0; i < 6; i++) { const { q, r } = runOf(); seen.push(q.ask); r.pick = q.k; D.llock(); D.ldone('more'); } return [new Set(seen).size, S.view, S.ways.coc.n.M05.s]; }), [6, 'lesson', 'ok']);
   // a run from an older save, on a question that is no longer asked
   assert.equal(await ev(() => { setLevel(5); S.open.coc = true; const w = wayOf('coc'); w.hand = { M05: true }; w.n.M05 = { s: 'on', run: { mode: 'play', i: '2', who: 0 } }; D.lesson('coc', 'M05'); return [S.view, nodeOf('coc', 'M05').run.key].join(); }), 'lesson,M05@5~TFNG');
   // start again and take back, with a fight still open

@@ -53,7 +53,7 @@ const boss = (k, t, d, x = '') => {
  ['nhen', 'Nhện Thủng Lưới', 'black spider with red eyes standing on a torn web full of holes'],
  ['cu', 'Cú Mất Bản Đồ', 'confused owl in a dark red cloak, holding a map with missing labels'],
  ['qua', 'Quạ Hỏi Cộc', 'grumpy raven with a sharp beak and a question-mark-shaped crest'],
- ['coc', 'Cóc Nói Dối', 'smug fat toad with a long forked tongue and crossed fingers behind its back'],
+ ['coc', 'Mập mờ cũ', 'chubby curly-haired imp with small red horns, black glasses, a basketball jersey, star shorts, a backpack and a burning basketball'],
  ['cao', 'Cáo Đổi Tên', 'sly fox holding several carved masks and name tags'],
  ['ran', 'Rắn Đứt Đuôi', 'snake with its tail end cut off, the loose tail wriggling beside it'],
  ['kynhong', 'Kỳ Nhông Lửa', 'stocky orange salamander with a crown of flames and a burning tail'],
@@ -69,7 +69,7 @@ const boss = (k, t, d, x = '') => {
 
 /* Effect sheets: 8 frames, 4 across and 2 down, read left to right. Which one plays is set by `fx` in content/world.js. */
 [['slash', 'Chém'], ['impact', 'Va chạm'], ['critical', 'Chí mạng'], ['curse', 'Lời nguyền'], ['shield', 'Khiên đỡ'], ['feral-claw', 'Vuốt thú'], ['mongoose-claw', 'Móng cầy'], ['metal', 'Kim loại'], ['fire', 'Lửa'], ['water', 'Nước'], ['earth', 'Đất đá'], ['wood', 'Gai rừng'], ['heal', 'Hồi máu'], ['stun', 'Choáng'], ['recharge', 'Nạp chiêu']
-].concat(['sau', 'nhen', 'cu', 'qua', 'coc', 'cao', 'ran', 'kynhong', 'muc', 'bachtuoc', 'rung', 'dao', 'hang', 'vuc', 'final', 'guard-rung', 'guard-dao', 'guard-hang', 'guard-vuc', ...['02', '03', '04', '05', '06', '07', '09', '10', '11', '13', '14', '17', '18', '19', '22'].map(n => 'monster-m' + n)].map(k => ['own-' + k, 'Đòn riêng: ' + k])).concat([['hunt', 'Đòn trúng quái nhỏ']]).forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
+].concat(['sau', 'nhen', 'cu', 'qua', 'coc', 'cao', 'ran', 'kynhong', 'muc', 'bachtuoc', 'rung', 'dao', 'hang', 'vuc', 'final', 'guard-rung', 'guard-dao', 'guard-hang', 'guard-vuc', ...['02', '03', '04', '05', '06', '07', '09', '10', '11', '13', '14', '17', '18', '19', '22'].map(n => 'monster-m' + n)].map(k => ['own-' + k, 'Đòn riêng: ' + k])).forEach(([k, t]) => add('vfx/' + k, t, `Sprite sheet, 8 frames in a 4 by 2 grid, no text: ${k} effect`, { optional: true }));
 
 [['1', 'Dơi nhỏ', 'small bat with one big eye'], ['2', 'Quái nhầy', 'small green slime with a worried face'], ['3', 'Nhện con', 'small black spider with one red eye'], ['4', 'Nấm độc', 'small red-capped mushroom creature']
 ].forEach(([k, t, d]) => add('enemy/' + k, t, d, { optional: true }));
@@ -86,7 +86,7 @@ const SPLIT = 'one part of a cut-out puppet, complete where other parts hide it,
 const HEADS = 'head head-blink head-shout head-hurt';
 [['sau', 'Sâu Gặm Chữ', HEADS + ' front middle rear leg-near leg-far ant-near ant-far scarf book'], ['nhen', 'Nhện Thủng Lưới', HEADS + ' body middle leg-1 leg-2 leg-3 leg-4'],
  ['cu', 'Cú Mất Bản Đồ', HEADS + ' torso wing-near wing-far crown leg-near leg-far map tail'], ['qua', 'Quạ Hỏi Cộc', HEADS + ' torso wing-near wing-far scarf leg-near leg-far tail'],
- ['coc', 'Cóc Nói Dối', HEADS + ' torso arm-near arm-far cape crown leg-near leg-far tongue'], ['kynhong', 'Kỳ Nhông Lửa', HEADS + ' body tail flame crown scarf leg-1 leg-2 leg-3 leg-4'],
+ ['mapmo', 'Mập mờ cũ', HEADS + ' torso shorts arml armr shoel shoer pack ball star flame bit'], ['coc', 'Cóc Nói Dối', HEADS + ' torso arm-near arm-far cape crown leg-near leg-far tongue'], ['kynhong', 'Kỳ Nhông Lửa', HEADS + ' body tail flame crown scarf leg-1 leg-2 leg-3 leg-4'],
  ['ran', 'Rắn Đứt Đuôi', HEADS + ' neck coil tip crown tongue'], ['final', 'Giám Khảo Bóng Tối', HEADS + ' torso arm-near arm-far flame scroll sheet spark'],
  ['muc', 'Mực Bốn Vòi', HEADS + ' arm-1 arm-2 arm-3 arm-4 orb'], ['rung', 'Chúa Rừng', HEADS + ' torso arm-near arm-far cape leg-near leg-far'],
  ['bachtuoc', 'Bạch Tuộc Nhiều Mặt', HEADS + ' arm-1 arm-2 arm-3 arm-4 crown happy sad angry'], ['dao', 'Chúa Đảo', HEADS + ' torso arm-near arm-far crown mist-1 mist-2 puff'],
@@ -104,7 +104,6 @@ const HEADS = 'head head-blink head-shout head-hurt';
  ['m07', 'Quái 07', HEADS + ' shell glass legl legr body'],
  ['m09', 'Quái 09', HEADS + ' l1 r1 l3 r3 body cloud apple arml armr'],
  ['m10', 'Quái 10', HEADS + ' legl legr body arml armr'],
- ['m11', 'Quái 11', HEADS + ' body legs arml armr pack ball shoes w1 w2'],
  ['m13', 'Quái 13', HEADS + ' ul ur l r frame c1 c2'],
  ['m14', 'Quái 14', HEADS + ' wingl wingr feet body antl antr'],
  ['m17', 'Quái 17', HEADS + ' quills body arml armr'],

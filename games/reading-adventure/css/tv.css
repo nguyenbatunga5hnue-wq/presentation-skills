@@ -51,7 +51,7 @@
 .whos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:860px;max-height:430px;overflow:auto}.whos button{display:grid;justify-items:center;width:128px;font-size:17px}
 .roll .gone{opacity:.45}
 /* ---------- the take-down ---------- */
-.take{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer;background:#0b0509;animation:takein .35s both,takeout .45s 4.75s both}@keyframes takein{from{opacity:0}}@keyframes takeout{to{opacity:0}}
+.take{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:var(--paw);background:#0b0509;animation:takein .35s both,takeout .45s 4.75s both}@keyframes takein{from{opacity:0}}@keyframes takeout{to{opacity:0}}
 .take .scene{animation:push2 5.2s ease-out both}@keyframes push2{from{transform:scale(1.02)}to{transform:scale(1.14)}}.take:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 60px #000}
 .grabs{position:absolute;left:0;right:0;bottom:-14px;display:flex;justify-content:center;align-items:flex-end}.grab{position:relative;flex:none;width:var(--s);height:var(--s);--d:calc(var(--i)*.09s);animation:squeeze .5s calc(1.45s + var(--d)) 3,under 1s calc(3.55s + var(--d)) cubic-bezier(.6,0,.9,.5) both}
 .n2 .grab{margin:0 -30px}.n3 .grab{margin:0 -22px}.n4 .grab,.n5 .grab{margin:0 -24px}.n6 .grab{margin:0 -40px}

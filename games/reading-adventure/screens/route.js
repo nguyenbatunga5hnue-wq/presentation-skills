@@ -78,7 +78,7 @@ const freshQ = (key, asked = []) => {
   return ((left.length ? left : l.filter(x => x[0] !== asked[asked.length - 1])).sort((a, b) => met(a) - met(b) || seen.filter(t => t === trap(a)).length - seen.filter(t => t === trap(b)).length)[0] || l[0])[0];
 };
 /* a new fight; a question comes back only after every other one of this monster has been asked */
-const newRun = (key, mode, who) => { const i = freshQ(key); return { mode, key, s: 'meet', tip: 0, i, asked: [i], hits: 0, hp: CFG.hunt.hearts, who }; };
+const newRun = (key, mode, who) => { const i = freshQ(key); return { mode, key, s: 'meet', i, asked: [i], hits: 0, hp: CFG.hunt.hearts, who }; };
 const beaten = r => r.lock && r.ok && !(r.hits < CFG.hunt.hits), lostRun = r => r.lock && !r.ok && r.hp <= 0;
 const paper2 = (q, hl) => `<div class="lpaper"><p>${hl ? lit(q.src, [q.hl], 'on') : esc(q.src)}</p></div>`;
 const lclock = () => `<div class="lclock"><span class="clock"></span>${btn('pp', '', 'pp')}${btn('add:30', '+30')}${btn('toff', 'Bỏ giờ')}</div>`;
@@ -99,25 +99,26 @@ function huntView({ sk, r, q, pic }, go) {
 }
 /* a bar in as many pieces as there are blows; the piece just lost drains while the blow lands */
 const hpBar = (c, left, all, gone) => `<div class="${c} pips" role="img" aria-label="${c === 'mhp' ? 'Máu quái' : 'Máu đội'} ${left}/${all}">${Array.from({ length: all }, (_, i) => `<i class="${i < left ? '' : i < left + gone ? 'going' : 'off'}"></i>`).join('')}</div>`;
-/* before the fight: the monster, the one thing to remember, and its traps one at a time */
+/* the traps of a monster, one at a time; the teacher opens them from its entrance (screens/arrive.js) */
 function meetView({ id, sk, r }) {
-  const l = trapsOf(sk, CURR.of(id).find(x => CURR.routes[x].nodes.includes(sk)), S.level), i = Math.min(r.tip || 0, l.length - 1), t = l[i], last = i === l.length - 1;
+  const l = trapsIn(id, sk), i = Math.min(r.tip || 0, l.length - 1), t = l[i], last = i === l.length - 1;
   return `<div class="hunt meet ${i ? '' : 'first'}"><div class="hunter"><div class="prey">${monLive(sk, 380)}</div></div><div class="hq"><h2>${SK(sk).counter}?</h2>${t ? `<div class="trapx" style="--i:${i}"><h3>${l.length > 1 ? `<small>Bẫy ${i + 1}/${l.length}</small>` : ''}${t[1]}</h3><p><small>Trong bài</small><span lang="en">${esc(t[2])}</span></p><p><small>Trong câu hỏi</small><span lang="en">${esc(t[3])}</span></p><p class="why">${t[4]}</p></div>` : ''}</div></div>
     <div class="foot">${i ? btn('ltip:' + (i - 1), 'Bẫy trước') : ''}${last ? '' : btn('ltip:' + (i + 1), 'Bẫy tiếp', 'go')}${btn('lstart', 'Vào đánh', last ? 'go' : '')}</div>`;
 }
+const cryOf = sk => voice(CURR.skillOf(sk), 'cry', .9) || SFX.meet();
 const SLAIN = '<p class="slain">Đã hạ</p>';
 Object.assign(V, {
   lesson() {
-    const c = runOf(), { id, sk, r, q } = c; if (!r || !q) return V.route(id); const dead = beaten(r), gift = r.lock && r.ok && S.cls.st.length ? btn('hxp', `Cộng XP${(r.gave || []).length ? ' ✓' : ''}`, 'gold') : '';
-    return `${scene(id)}${bar(SK(sk).name, { back: dead ? 'ldone' : 'go:route:' + id, label: 'Về đường đi', extra: S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '' })}${r.s === 'meet' ? meetView(c) : huntView(c, (dead, lost) => gift + (dead ? btn('ldone:more', 'Đánh lại') + btn('ldone:next', 'Đi tiếp', 'go') : lost ? btn('lretry', 'Đánh lại', 'go') : btn('lnew', 'Câu tiếp', 'go')))}`;
+    const c = runOf(), { id, sk, r, q } = c; if (!r || !q) return V.route(id); const fresh1 = r.s === 'meet' && r.tip === undefined, dead = beaten(r), gift = r.lock && r.ok && S.cls.st.length ? btn('hxp', `Cộng XP${(r.gave || []).length ? ' ✓' : ''}`, 'gold') : '';
+    return `${scene(id)}${bar(fresh1 ? '' : SK(sk).name, { back: dead ? 'ldone' : 'go:route:' + id, label: 'Về đường đi', extra: S.sand ? '<span class="chip sandy">Lớp chơi thử</span>' : '' })}${fresh1 ? meetMon(c) : r.s === 'meet' ? meetView(c) : huntView(c, (dead, lost) => gift + (dead ? btn('ldone:more', 'Đánh lại') + btn('ldone:next', 'Đi tiếp', 'go') : lost ? btn('lretry', 'Đánh lại', 'go') : btn('lnew', 'Câu tiếp', 'go')))}`;
   }
 });
 /* the blow: the hero leaps and the monster falls when it lands, or the monster leaps at the hero */
 after.lesson = () => {
   calmHunt(); const now = hunt; hunt = null; if (!now) return; const c = foeNow(), dead = beaten(c.r), lost = lostRun(c.r); const hero = $('.hunter .fighter .pup'), foe = $('.hunter .prey .pup'); if (!hero || !foe) return;
   const a = hero.getBoundingClientRect(), b = foe.getBoundingClientRect(), x = (b.left + b.width * .3 - a.left - a.width / 2) / a.width, y = (b.bottom - b.height * .12 - a.bottom) / a.height, later = (s, f) => huntT.push(setTimeout(f, s * 1000)), t = ahead(c.r);
-  if (now === 'kill') { ANIM.play(hero, 'cast', { x, y }); cue(W.skills[t.sp].fx, ANIM.CAST); cue('mhit', ANIM.CAST); later(ANIM.CAST - .48, () => ANIM.play(foe, dead ? 'die' : 'hit')); if (dead) cue('slay', ANIM.CAST + .3); later(ANIM.CAST, () => { const p = $('.hunter .prey'); if (p) p.insertAdjacentHTML('beforeend', A.skill(t.sp, W.skills[t.sp].fx, 'sk') + A.vfx('hunt', 'own')); }); later(dead ? 2.5 : 1.3, () => { const p = $('.hunter .prey'); if (p && dead) p.innerHTML = SLAIN; SFX.ding(); }); }
-  else { ANIM.play(foe, 'pounce', { x: (a.left + a.width * .85 + b.width * .3 - b.left - b.width / 2) / b.width, /* it lands in front of the hero, face to face */ y: -y * a.height / b.height }); cue('hhit', .55); later(.5, () => { const f = $('.hunter .fighter'); if (f && c.sk) f.insertAdjacentHTML('beforeend', A.vfx(A.blowOf('monster/' + c.sk.toLowerCase()), 'own')); }); later(.52, () => ANIM.play(hero, lost ? 'ko' : 'hurt')); if (lost) cue('down', 1.1); else if (c.r.hp === 1) cue('low', 1.1); }
+  if (now === 'kill') { ANIM.play(hero, 'cast', { x, y }); cue('mhit', ANIM.CAST); later(ANIM.CAST - .48, () => ANIM.play(foe, dead ? 'die' : 'hit')); if (dead) voice(c.sk, 'cry', ANIM.CAST + .5, .75) || cue('slay', ANIM.CAST + .3); later(ANIM.CAST, () => { const p = $('.hunter .prey'); if (p) p.insertAdjacentHTML('beforeend', A.skill(t.sp, W.skills[t.sp].fx, 'sk')); }); later(dead ? 2.5 : 1.3, () => { const p = $('.hunter .prey'); if (p && dead) p.innerHTML = SLAIN; }); }
+  else { ANIM.play(foe, 'pounce', { x: (a.left + a.width * .85 + b.width * .3 - b.left - b.width / 2) / b.width, /* it lands in front of the hero, face to face */ y: -y * a.height / b.height }); if (c.sk) voice(c.sk, 'blow', .55); cue('hhit', .55); later(.5, () => { const f = $('.hunter .fighter'); if (f && c.sk) f.insertAdjacentHTML('beforeend', A.vfx(A.blowOf('monster/' + c.sk.toLowerCase()), 'own')); }); later(.52, () => ANIM.play(hero, lost ? 'ko' : 'hurt')); if (lost) cue('down', 1.1); else if (c.r.hp === 1) cue('low', 1.1); }
 };
 after.drill = () => after.lesson();
 
@@ -133,9 +134,9 @@ Object.assign(D, {
     const key = formOf(id, sk); if (!mayPlay(key)) return toast(contentOf(key) ? 'Bài này còn là bản nháp.' : 'Mức này chưa có bài.'); if (stateAt(id, sk) === 'shut') return toast(missing(id, sk) || 'Ải này đang khoá.');
     session(); const n = nodeOf(id, sk), mode = how || 'play', ok = n.run && n.run.key === key && n.run.hp !== undefined && qsOf(contentOf(key).body).some(x => x[0] === n.run.i);
     if (!ok || how && n.run.mode !== mode) { n.run = newRun(key, mode, roadOf(id).indexOf(sk)); if (mode === 'play' && !LEARN.passed(wayOf(id), sk)) n.s = 'on'; }
-    S.met = { ...S.met, [CURR.skillOf(sk)]: S.met[CURR.skillOf(sk)] || Date.now() }; S.last = { id, sk }; T.off = true; T.run = false; go('lesson', id + '~' + sk); if (n.run.s === 'meet') SFX.meet();
+    S.met = { ...S.met, [CURR.skillOf(sk)]: S.met[CURR.skillOf(sk)] || Date.now() }; S.last = { id, sk }; T.off = true; T.run = false; if (n.run.s === 'meet' && n.run.tip === undefined) { fx = { arrive: 1 }; cryOf(sk); } go('lesson', id + '~' + sk);
   },
-  ltip: i => lesMut(r => { r.tip = +i; SFX.turn(); }), lstart: () => lesMut(r => { r.s = 'ask'; SFX.charge(); }),
+  ltip: i => lesMut(r => { r.tip = +i; SFX.turn(); }), lstart: () => lesMut(r => { r.s = 'ask'; }),
   lpick: i => foeMut((r, { q }) => { if (r.lock) return; if (!Array.isArray(q.k)) { r.pick = +i; return; } const l = Array.isArray(r.pick) ? r.pick : []; r.pick = l.includes(+i) ? l.filter(x => x !== +i) : [...l, +i].slice(-q.k.length); }),
   llock() {
     const { sk, r, q, key } = foeNow(); if (!r || r.lock || r.pick === undefined || r.pick === '' || Array.isArray(q.k) && [].concat(r.pick).length < q.k.length) return; const ok = rightOf(q, r.pick);
@@ -145,7 +146,7 @@ Object.assign(D, {
   /* pressed by mistake: the choice is open again, what it told is forgotten, hearts and given XP go back */
   lagain: () => foeMut((r, { key }) => { if (r.told) { S.seenSk = S.seenSk.slice(0, -1); delete S.met[key]; } if (r.hp !== undefined && r.lock) r.ok ? r.hits-- : r.hp++; (r.gave || []).forEach(e => LEARN.undo(S.ledger, e, Date.now())); delete r.gave; r.lock = r.ok = r.told = false; delete r.pick; }),
   lnew: () => lesMut((r, { id, sk, n }) => { if (!r.lock || beaten(r) || lostRun(r)) return; const key = formOf(id, sk), i = freshQ(key, r.asked); n.run = { mode: r.mode, key, s: 'ask', i, asked: [...r.asked, i], hits: r.hits, hp: r.hp, who: (r.who || 0) + 1 }; }),
-  lretry: () => lesMut((r, { id, sk, n }) => { n.run = newRun(formOf(id, sk), r.mode, (r.who || 0) + 1); SFX.meet(); }),
+  lretry: () => lesMut((r, { id, sk, n }) => { n.run = newRun(formOf(id, sk), r.mode, (r.who || 0) + 1); fx = { arrive: 1 }; cryOf(sk); }),
   /* after a right answer the teacher rewards one student, several, or the whole class */
   hxp() { ov = { t: 'hxp', ids: [], eid: newId('h') }; draw(); },
   hxpwho(id) { ov.ids = id === 'all' ? ov.ids.length === S.cls.st.length ? [] : S.cls.st.map(s => s.id) : ov.ids.includes(id) ? ov.ids.filter(x => x !== id) : [...ov.ids, id]; draw(); },

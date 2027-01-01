@@ -25,7 +25,7 @@ const { chromium } = require('playwright'), assert = require('assert'), beat = r
   await ev(sk => { D.lesson('kynhong', sk, 'again'); }, road[0]); await ev(beat); await ev(() => D.ldone()); assert.equal(await ev(id => xpOf(st(id)) - (st(id).xp0 || 0), teams[0][1]), 20);
   await click('rpick:kynhong:' + road[2]); await shot('10-gate'); await click('gate:kynhong');
   const play = async (right, name, bonus) => {
-    const n = await ev(() => S.battle.rec.length), T = 5; let left = right; await shot(name + '-intro');
+    const n = await ev(() => S.battle.rec.length), T = 5; let left = right; await shot(name + '-intro'); await click('bgo');
     for (let i = 0; i < n; i++) {
       await click('open'); if (!i) await shot(name + '-ask'); await click('lkall'); await click('lock'); if (!i) await shot(name + '-lock'); assert(!await ev(() => document.querySelector('.keyn')), 'no key with one screen'); await click('reveal');
       const ok = i === n - 1 ? left : Math.min(T, left - Math.max(0, (n - 1 - i) * 0)); const now = Math.min(T, left); left -= now; for (let k = 0; k < T; k++) await click(`mk:${k}:${k < now ? 1 : 0}`); if (!i) await shot(name + '-mark'); await click('strike'); await ev(() => D.rush && showing && D.rush()); await pg.waitForTimeout(150); await ev(() => showing && D.rush()); if (!i) await shot(name + '-hit');

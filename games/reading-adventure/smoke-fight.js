@@ -17,7 +17,7 @@ const PARTS = {
   },
   async lessontv(h) { /* the lesson too: counterattack answers and solution stay on the teacher's side */
     const { ev, ctx, url, wrap, pg } = h; await setup(h); await ev(() => { S.ways.kynhong = { n: {} }; }); const tv = wrap(await ctx.newPage()); await tv.pg.goto(url + '#tv'); await pg.waitForTimeout(500); await ev(() => { D.showmode('two'); D.lesson('kynhong', 'M13'); });
-    await pg.waitForTimeout(250); await tv.look('tv-meet'); assert(await tv.ev(() => !!document.querySelector('.trapx'))); await ev(() => { D.lstart(); D.lpick(1); }); await pg.waitForTimeout(250); await tv.look('tv-lesson'); assert.equal(await tv.ev(() => runOf().r.pick), undefined, 'a choice stays with the teacher until it is locked'); assert(!await tv.ev(() => document.querySelector('.hq .on')));
+    await pg.waitForTimeout(250); await tv.look('tv-meet'); assert(await tv.ev(() => !!document.querySelector('.arrive'))); await ev(() => D.ltip(0)); await pg.waitForTimeout(250); assert(await tv.ev(() => !!document.querySelector('.trapx'))); await ev(() => { D.lstart(); D.lpick(1); }); await pg.waitForTimeout(250); await tv.look('tv-lesson'); assert.equal(await tv.ev(() => runOf().r.pick), undefined, 'a choice stays with the teacher until it is locked'); assert(!await tv.ev(() => document.querySelector('.hq .on')));
     await ev(() => D.llock()); await pg.waitForTimeout(250); assert.equal(await tv.ev(() => runOf().r.pick), 1); assert(await tv.ev(() => !!document.querySelector('.hq .ok')));
   },
   async vs(h) { /* P0-14: a contest. Same questions in the same order, each team its own boss; only the teams that win are paid */

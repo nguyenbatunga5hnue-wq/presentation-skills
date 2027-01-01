@@ -19,6 +19,7 @@ const channels = (rig, t, act, u, seed, free) => {
   if (act === 'attack') { c.wind = trip(u, 0, .28, .36, .47); c.strike = trip(u, .38, .5, .75, 1.2); c.head = u < 1.1 ? 'shout' : 'calm'; c.walk = c.show = 0; }
   /* a small monster: gathers itself, leaps, strikes at .54 and leaps back */
   if (act === 'pounce') { c.wind = trip(u, 0, .3, .34, .44); c.strike = trip(u, .42, .54, .8, 1.2); c.fly = max(bump(u, .34, .56), bump(u, .86, 1.28)); c.head = u < 1.15 ? 'shout' : 'calm'; c.show = 0; }
+  if (act === 'arrive') { c.fly = 1 - ease(u, .3, .45); c.show = trip(u, .6, .95, 1.4, 1.85); c.walk = 0; c.head = u > .62 && u < 1.5 ? 'shout' : 'calm'; }
   if (act === 'dodge') { c.guard = trip(u, .05, .3, .95, 1.3); c.walk = bump(u, .2, .55) + bump(u, .8, 1.2); c.step = u * 24; }
   if (act === 'hit' || act === 'defeat' || act === 'die') { const v = u - .48; c.shock = whip(v, act === 'hit' ? 3 : 2, 11); if (v > 0 && (v < .85 || act !== 'hit')) c.head = 'hurt'; }
   if (act === 'hurt') { c.shock = whip(u, 2.6, 10); if (u < .8) c.head = 'hurt'; }

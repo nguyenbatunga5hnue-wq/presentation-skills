@@ -61,7 +61,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
     const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); }
-    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { cue(y.def === 'dodge' ? 'dodge' : big(y) ? 'crit' : 'hit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) cue('fall', FALL); }
+    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { if (y.def === 'dodge' || big(y)) cue(y.def === 'dodge' ? 'dodge' : 'crit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) { cue('fall', FALL); voice(guardFoe(S.battle) || S.battle.boss, 'cry', 1.2, .72); } }
   });
 }
 /* why a blow is stronger than usual, the main reason first */
@@ -76,7 +76,7 @@ function flare(kind, who, what, extra = '', art = '') {
 const fewNames = ids => { const a = ids.map(id => esc(brief((st(id) || { name: '?' }).name))); return a.length > 4 ? `${a.slice(0, 3).join(', ')} và ${a.length - 3} em` : a.join(', '); };
 const perk = (i, t, cls = '') => { const q = pupOf(i), f = q && q.closest('.fighter'); if (!f) return; f.classList.add('shine'); f.insertAdjacentHTML('beforeend', `<b class="perk ${cls}">${t}</b>`); const e = f.lastElementChild; at(2.4, () => { e.remove(); f.classList.remove('shine'); }); };
 /* a team was right, but the boss strikes back in the same moment */
-function riposteShow(k, name, y) { flare('counter', name, 'Boss phản đòn!', y.rip ? `−½${A.heart(true)}` : y.slip ? 'Né được' : y.ward ? 'Chặn được' : '', y.ward ? A.pic('bonus/' + y.ward) : ''); cue('counter'); const q = pupOf(k), f = foeEl(k); if (q) ANIM.play(q, y.rip ? 'hurt' : 'dodge'); if (f) ANIM.play(f.querySelector('.bossbox .pup'), 'attack', { dir: sideOf(q, f) }); }
+function riposteShow(k, name, y) { flare('counter', name, 'Boss phản đòn!', y.rip ? `−½${A.heart(true)}` : y.slip ? 'Né được' : y.ward ? 'Chặn được' : '', y.ward ? A.pic('bonus/' + y.ward) : ''); foeBlow(); const q = pupOf(k), f = foeEl(k); if (q) ANIM.play(q, y.rip ? 'hurt' : 'dodge'); if (f) ANIM.play(f.querySelector('.bossbox .pup'), 'attack', { dir: sideOf(q, f) }); }
 function runShow(p) {
   const { b, d } = cur();
   if (p.seq) {
@@ -102,7 +102,7 @@ function runShow(p) {
         const met = k => x.movers.filter(i => d.per[b.i].who[b.present[i]].def === k), dg = met('dodge'), ct = met('counter'), w = i => d.per[b.i].who[b.present[i]], pause = quick() ? .7 : 1.5, from = land + .2 + (lift.length ? pause : 0);
         dg.forEach(i => at(from, () => perk(i, 'Boss né', 'n'))); ct.forEach(i => at(from + (dg.length ? pause : 0), () => { perk(i, w(i).slip ? 'Né!' : w(i).ward ? 'Chặn!' : w(i).rip ? '−½ tim' : 'Trụ vững', 'n'); const q = pupOf(i); if (q) ANIM.play(q, w(i).rip ? 'hurt' : 'dodge'); }));
         if (dg.length) { at(from, () => { flare('dodge', fewNames(dg.map(i => b.present[i])), 'Boss né đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'dodge', { dir: most(dg) }); cue('dodge'); }); t += pause; }
-        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack', { dir: most(ct) }); cue('counter'); }); t += pause; }
+        if (ct.length) { at(from + (dg.length ? pause : 0), () => { flare('counter', fewNames(ct.map(i => b.present[i])), 'Boss phản đòn!'); ANIM.play(foeEl(0).querySelector('.bossbox .pup'), 'attack', { dir: most(ct) }); foeBlow(); }); t += pause; }
       } else {
         const y = x.y, name = b.teams[x.k].name;
         at(land, () => y.def === 'dodge' ? flare('dodge', name, 'Boss né đòn!') : y.def === 'shield' ? flare('shield', name, 'Khiên boss đỡ một nửa', '+' + y.dmg) : y.def === 'counter' ? at(quick() ? .1 : .4, () => riposteShow(x.k, name, y)) : y.times >= 1.4 && (flare(big(y) ? 'crit' : 'power', name, why(y).slice(0, 2).join(', ') + '!', `${times(y.times)}<small>+${y.dmg}</small>`), perk(x.k, times(y.times), big(y) ? 'c' : '')));
@@ -406,7 +406,8 @@ const bossTurn = (was, key) => {
   return { hits, ...(!heal && !back ? {} : vs ? { T: x.map((y, k) => y.healed || y.back ? { heal: y.healed, back: y.back, was: was.T[k].hp } : {}) } : { heal, back, was: was.hp }) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
-const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(S.battle.boss, { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { cue(x.i ? 'roar' : counter ? 'counter' : 'roar', .85 + x.i * GAP); cue(W.bossFx[S.battle.boss], .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
+const foeId = () => guardFoe(S.battle) || S.battle.boss, foeBlow = () => voice(foeId(), 'blow', IMPACT) || cue('counter');
+const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(foeId(), { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { voice(foeId(), 'blow', .85 + x.i * GAP) || cue(counter && !x.i ? 'counter' : 'roar', .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
 /* the dice of a question: one throw for a critical hit, one for a dodge, one for the animal's own talent */
 const dice = b => Object.fromEntries((b.mode === 'solo' ? b.present : b.teams.map((_, k) => k)).map(k => [k, [0, 0, 0].map(() => Math.round(Math.random() * 999) / 1000)]));
 Object.assign(D, {

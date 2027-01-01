@@ -8,30 +8,30 @@ const TOP = .35, SIDE = .25, FOOT = .97; // room around the picture, as a share 
 /* Where a wave acts. h: height above the feet, 0-1. e: distance from the middle, 0-1. */
 const AT = { top: (h, e) => h ** 1.5, low: h => (1 - h) ** 1.3, mid: h => h * (1 - h) * 4, edge: (h, e) => e ** 1.6, all: () => 1 };
 /* breath [size, speed]; float: hovers; x: strips slide sideways, y: columns slide up and down, each [size, speed, waves along the body, where];
-   tic: what it does by itself every few seconds; fx: small lights around it [colour, per second, up speed, kind] */
+   tic: what it does by itself every few seconds */
 const LIFE = {
   sau: { breath: [.035, 2.6], y: [[.02, 3.4, 6, 'all']], x: [[.03, 1.7, 2, 'top']], tic: 'snap' },
-  nhen: { breath: [.02, 3.4], y: [[.03, 7, 9, 'edge']], x: [[.012, 2.2, 1, 'top']], float: [.015, 2.2], tic: 'shiver', fx: ['#ff4a4a', 2, .1] },
+  nhen: { breath: [.02, 3.4], y: [[.03, 7, 9, 'edge']], x: [[.012, 2.2, 1, 'top']], float: [.015, 2.2], tic: 'shiver' },
   cu: { breath: [.03, 2], y: [[-.06, 2.6, 0, 'edge']], x: [[.022, 1.3, 1, 'top']], tic: 'flap' },
   qua: { breath: [.03, 2.4], x: [[.03, 1.8, 1.5, 'top']], y: [[.02, 4, 5, 'edge']], tic: 'hop' },
-  coc: { breath: [.055, 2.2], x: [[.012, 1.2, 1, 'top']], tic: 'hop' },
+  coc: { breath: [.03, 3], x: [[.02, 1.8, 1, 'top']], tic: 'hop' },
   cao: { breath: [.028, 2.6], x: [[.035, 1.9, 1.5, 'top']], y: [[.018, 3.2, 3, 'edge']], tic: 'hop' },
   ran: { breath: [.02, 2.2], x: [[.032, 2.4, 6, 'top'], [.02, 2.4, 9, 'mid']], y: [[.012, 2.4, 6, 'edge']], tic: 'snap' },
-  kynhong: { breath: [.035, 2.8], x: [[.024, 7.5, 9, 'top'], [.02, 1.7, 1, 'top']], y: [[.018, 2.6, 5, 'edge']], tic: 'snap', fx: ['#ff9b2e', 16, .55] },
-  muc: { breath: [.03, 2], x: [[.032, 2.6, 8, 'low'], [.025, 1.3, 1, 'top']], y: [[.02, 2.2, 6, 'edge']], float: [.03, 1.5], tic: 'squirt', fx: ['#b48cff', 4, .25] },
-  bachtuoc: { breath: [.035, 2], x: [[.03, 2.4, 9, 'low'], [.018, 1.4, 2, 'top']], y: [[.035, 2.4, 7, 'edge']], float: [.025, 1.5], tic: 'squirt', fx: ['#c79bff', 4, .25] },
-  rung: { breath: [.014, 1.3], x: [[.022, 1.1, 2, 'top'], [.006, 3.1, 8, 'top']], tic: 'shiver', fx: ['#ff5a3c', 7, .3] },
-  dao: { breath: [.03, 1.2], x: [[.03, 1, 5, 'all']], y: [[.022, .9, 4, 'all']], float: [.025, 1], tic: 'swell', fx: ['#c9c4f0', 7, .12, 'fog'] },
-  hang: { breath: [.022, 1.2], x: [[.008, 1.2, 1, 'top']], tic: 'shiver', fx: ['#ff5a3c', 5, .3] },
-  vuc: { breath: [.03, 1.7], x: [[.02, 2, 7, 'low']], y: [[.04, 2.1, 6, 'edge']], float: [.02, 1.3], tic: 'swell', fx: ['#d77bff', 7, .3] },
-  final: { breath: [.022, 1.6], x: [[.03, 2.4, 7, 'low'], [.018, 5, 9, 'top']], y: [[.02, 2, 5, 'edge']], float: [.035, 1.3], tic: 'swell', fx: ['#c65cff', 14, .5] },
+  kynhong: { breath: [.035, 2.8], x: [[.024, 7.5, 9, 'top'], [.02, 1.7, 1, 'top']], y: [[.018, 2.6, 5, 'edge']], tic: 'snap' },
+  muc: { breath: [.03, 2], x: [[.032, 2.6, 8, 'low'], [.025, 1.3, 1, 'top']], y: [[.02, 2.2, 6, 'edge']], float: [.03, 1.5], tic: 'squirt' },
+  bachtuoc: { breath: [.035, 2], x: [[.03, 2.4, 9, 'low'], [.018, 1.4, 2, 'top']], y: [[.035, 2.4, 7, 'edge']], float: [.025, 1.5], tic: 'squirt' },
+  rung: { breath: [.014, 1.3], x: [[.022, 1.1, 2, 'top'], [.006, 3.1, 8, 'top']], tic: 'shiver' },
+  dao: { breath: [.03, 1.2], x: [[.03, 1, 5, 'all']], y: [[.022, .9, 4, 'all']], float: [.025, 1], tic: 'swell' },
+  hang: { breath: [.022, 1.2], x: [[.008, 1.2, 1, 'top']], tic: 'shiver' },
+  vuc: { breath: [.03, 1.7], x: [[.02, 2, 7, 'low']], y: [[.04, 2.1, 6, 'edge']], float: [.02, 1.3], tic: 'swell' },
+  final: { breath: [.022, 1.6], x: [[.03, 2.4, 7, 'low'], [.018, 5, 9, 'top']], y: [[.02, 2, 5, 'edge']], float: [.035, 1.3], tic: 'swell' },
   /* the small monsters of the road: each moves the way its animal does; often: seconds between two moves of its own */
   'monster/m01': { breath: [.045, 3], x: [[.03, 2.2, 1.5, 'top']], tic: 'snap', often: 2.4 }, 'monster/m02': { breath: [.04, 2.8], x: [[.035, 2.2, 1.5, 'top']], y: [[.02, 3, 3, 'edge']], tic: 'hop', often: 2.6 },
   'monster/m03': { breath: [.02, 2.4], x: [[.05, 3, 7, 'mid']], y: [[.012, 3, 6, 'edge']], tic: 'snap', often: 2.4 }, 'monster/m04': { breath: [.03, 3], y: [[-.07, 5, 0, 'edge']], float: [.06, 2.6], tic: 'flap', often: 2.6 },
   'monster/m05': { breath: [.05, 2.8], x: [[.035, 3.4, 3, 'top']], tic: 'shout', often: 2.2 }, 'monster/m06': { breath: [.045, 2.2], y: [[-.03, 2.6, 0, 'edge']], x: [[.02, 1.6, 1, 'top']], tic: 'flap', often: 3 },
   'monster/m07': { breath: [.03, 1.4], x: [[.025, 1.2, 1, 'top']], tic: 'nod', often: 3.2 }, 'monster/m08': { breath: [.045, 2.2], x: [[.03, 1.9, 1.5, 'top']], tic: 'snap', often: 2.2 },
   'monster/m09': { breath: [.02, 3], y: [[.03, 9, 9, 'edge']], x: [[.04, 2, 2, 'top']], float: [.05, 2.4], tic: 'shiver', often: 2.2 }, 'monster/m10': { breath: [.045, 3.2], y: [[.035, 6, 5, 'edge']], tic: 'prowl', often: 2 },
-  'monster/m11': { breath: [.03, 2], x: [[.05, 2.6, 5, 'low'], [.03, 1.6, 2, 'top']], float: [.08, 1.9], tic: 'swell', often: 2.8, fx: ['#c9c4f0', 5, .15, 'fog'] }, 'monster/m12': { breath: [.045, 2.8], x: [[.025, 2.2, 1, 'top']], tic: 'twitch', often: 2.4 },
+  'monster/m11': { breath: [.055, 2.2], x: [[.012, 1.2, 1, 'top']], tic: 'hop', often: 2.6 }, 'monster/m12': { breath: [.045, 2.8], x: [[.025, 2.2, 1, 'top']], tic: 'twitch', often: 2.4 },
   'monster/m13': { breath: [.04, 2.2], x: [[.035, 2.8, 8, 'low'], [.02, 1.6, 2, 'top']], y: [[.04, 2.6, 6, 'edge']], float: [.05, 1.8], tic: 'squirt', often: 2.8 }, 'monster/m14': { breath: [.02, 3], y: [[-.12, 7, 0, 'edge']], float: [.09, 2.4], tic: 'hop', often: 3 },
   'monster/m15': { breath: [.05, 1.6], x: [[.03, 1.8, 4, 'low']], y: [[.025, 2, 4, 'edge']], float: [.05, 1.5], tic: 'swell', often: 3 }, 'monster/m16': { breath: [.03, 4], x: [[.045, 3.4, 2, 'top']], y: [[.02, 9, 8, 'edge']], tic: 'twitch', often: 2 },
   'monster/m17': { breath: [.06, 2.6], y: [[.02, 8, 9, 'edge']], tic: 'puffs', often: 2.6 }, 'monster/m18': { breath: [.04, 3], y: [[-.035, 3.4, 0, 'edge']], x: [[.03, 2, 1, 'top']], tic: 'flap', often: 2.4 },
@@ -92,6 +92,8 @@ const ACT = {
     return { buzz: .022 * sway, white: .55 * max(0, sin(v * 12)) * sway, sy: (1 + .1 * sway) * (1 - (pose ? .1 : .6) * fall) + spring(v - 1.3, .05, 5, 20), sx: (1 - .05 * sway) * (1 + .2 * fall), r: 5 * sin(v * 9) * sway, bend: .05 * sin(v * 6) * sway, dark: .72 * fall, a: 1 - .15 * fall, pic: v > .85 ? 'defeat' : 'hit' };
   } },
   dead: { len: 0, f() { return { ...ACT.defeat.f.call(this, 9) }; } },
+  /* its entrance: a dark shape drops into the light, lands and shows itself */
+  arrive: { len: 1.9, f(t) { const v = t - .42; return { y: -1.15 * (1 - min(1, t / .42) ** 2), dark: 1 - ease(t, .48, .66), white: .5 * bump(t, .5, .75), sx: 1 + spring(v, .2), sy: 1 - spring(v, .24) + .08 * bump(t, 0, .42), z: 1 + .07 * bump(t, .7, 1.7), buzz: .006 * bump(t, .75, 1.5) }; } },
   /* a small monster: struck, knocked up, gone in a puff */
   die: { len: 1.9, f(t) { if (t < HIT + .32) return ACT.hit.f(t); const v = t - HIT - .32, u = ease(v, .3, .75); return { y: -.3 * bump(v, 0, .6), r: -40 * (this.dir || -1) * ease(v, 0, .7), sx: 1 - .55 * u, sy: 1 - .55 * u, white: .6 * u, dark: .3 * ease(v, 0, .3), a: 1 - u }; } }
 };
@@ -188,7 +190,6 @@ const paint = (m, t, dt) => {
   const f = L.float && live && !rig ? sin(T * L.float[1]) * L.float[0] - L.float[0] : 0, j = a.buzz || 0, y = (a.y || 0) + f, k = a.z || 1;
   m.cv.style.transform = `translate(${((a.x || 0) + rnd(-j, j)) * m.h}px,${(y + rnd(-j, j)) * m.h}px) rotate(${a.r || 0}deg) scale(${k})`; m.cv.style.opacity = a.a === undefined ? 1 : a.a;
   m.el.style.setProperty('--sh', max(.35, 1 + y * 2.2)); 
-  if (L.fx && live && !still) { m.due += L.fx[1] * dt * (m.rage ? 1.8 : 1); while (m.due > 1) { m.due--; const fog = L.fx[3] === 'fog'; puff(m, 1, () => ({ x: rnd(-.45, .45), y: rnd(.02, fog ? .4 : .75), vx: rnd(-.08, .08), vy: L.fx[2] * rnd(.6, 1.3), len: rnd(.9, 1.9), r: fog ? rnd(.09, .17) : rnd(.005, .012), c: L.fx[0], k: L.fx[3] || 'dot' })); } }
   paintBits(m, dt); return true;
 };
 
@@ -206,19 +207,19 @@ const tick = now => {
   }
   if (live.size) requestAnimationFrame(tick); else on = false;
 };
-const jolt = (m, px) => { const a = m.el.closest('.arena,.ped,.hunter'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
+const jolt = (m, px) => { const a = m.el.closest('.arena,.ped,.hunter,.arrive'); if (a && !still) a.animate([0, 1, -.8, .55, -.35, .15, 0].map((k, i) => ({ transform: `translate(${k * px}px,${(i % 2 ? .6 : -.4) * k * px}px)` })), { duration: 380 }); };
 const start = (m, what) => {
-  const c = (m.life.fx || ['#ffd98a'])[0]; m.act = { k: what, t: clock }; m.cues = [];
+  m.act = { k: what, t: clock }; m.cues = [];
   if (still) { m.act = { defeat: 'dead', dead: 'dead', ko: 'down', down: 'down', out: 'out' }[what] ? { k: { defeat: 'dead', ko: 'down' }[what] || what, t: clock } : null; return; }
-  if (what === 'hit') m.cues = [[HIT, () => { burst(m, m.crit); jolt(m, m.crit ? 13 : 7); }]];
+  if (what === 'hit') m.cues = [[HIT, () => { if (m.crit) burst(m, 1); jolt(m, m.crit ? 13 : 7); }]];
   if (what === 'attack') m.cues = [[.52, () => { dust(m, 1.3); jolt(m, 12); }]];
   if (what === 'pounce') m.cues = [[.54, () => jolt(m, 9)], [1.25, () => dust(m, .5)]];
   if (what === 'dodge') m.cues = [[.26, () => dust(m, .9)], [1.15, () => dust(m, .6)]];
-  if (what === 'defeat') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 10); }], [1.15, () => burst(m)], [1.5, () => burst(m, 1)], [2.0, () => { dust(m, 1.5); souls(m, c); jolt(m, 14); }]];
-  if (what === 'ko') m.cues = [[0, () => burst(m)], [.62, () => dust(m, .7)]];
+  if (what === 'defeat') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 10); }], [2.0, () => { dust(m, 1.5); jolt(m, 14); }]];
+  if (what === 'ko') m.cues = [[.62, () => dust(m, .7)]];
   if (what === 'rise') m.cues = [[.1, () => souls(m, '#b8ff8f')], [1.3, () => dust(m, .5)]];
-  if (what === 'cast') m.cues = [[.3, () => dust(m, .4)]];
-  if (what === 'die') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 7); }], [1.25, () => { burst(m); souls(m, '#ffd98a'); }]];
+  if (what === 'die') m.cues = [[HIT, () => { burst(m, 1); jolt(m, 7); }]];
+  if (what === 'arrive') m.cues = [[.42, () => { dust(m, 1.3); jolt(m, 12); }]];
 };
 const mountOne = el => {
   if (el._m || !el.classList.contains('live')) return; const h = el.offsetWidth, scale = min(2, (share > 3 && h < 260 ? .7 : 1) * (el.getBoundingClientRect().width / h || 1) * (devicePixelRatio || 1)), R = min(640, max(80, Math.round(h * scale / 4) * 4)), [cv, sp] = el.children;

@@ -33,7 +33,7 @@ const SFX = (() => {
   let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   const tone = (f, d, { type = 'sine', v = .16, at = 0, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); };
   const noise = (d, { v = .15, at = 0, f = 1200, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.setValueAtTime(f, t); if (to) q.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(q).connect(g).connect(c.destination); s.start(t); };
-  return {
+  return { ctx: C,
     tap: () => tone(420, .1, { to: 640, v: .1 }), ding: () => { tone(1318, .5, { v: .12 }); tone(1976, .4, { v: .07, at: .03 }); },
     no: () => tone(190, .3, { type: 'sawtooth', to: 110, v: .09 }), spin: () => tone(700, .05, { type: 'square', v: .04 }),
     hit: () => { noise(.45, { f: 500, to: 2600, v: .1 }); tone(150, .35, { to: 50, v: .4, at: .5 }); noise(.2, { f: 300, v: .3, at: .5 }); },
@@ -59,8 +59,16 @@ const cue = (k, land) => SFX[k] && SFX[k](land);
 /* the picture lands at .5 s (HIT in anim.js, .vfx in art.css) and a beaten boss drops at 2 s */
 const IMPACT = .5, FALL = 2;
 /* one blow: each weapon's own sound, three at most so a class of teams stays clear, then the blow itself */
-const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window.WEAPON_SOUND || {})[w] || W.fx[w]))].slice(0, 3).forEach((k, i) => cue(k, IMPACT + i * .09)); cue(crit ? 'crit' : 'hit', IMPACT); if (fall) cue('fall', FALL); };
-const sndBoss = (id, { counter, lost } = {}) => { cue(counter ? 'counter' : 'roar', IMPACT); cue(W.bossFx[id], IMPACT + .04); if (lost) cue('hurt', IMPACT + .12); };
+const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window.WEAPON_SOUND || {})[w] || W.fx[w]))].slice(0, 3).forEach((k, i) => cue(k, IMPACT + i * .09)); if (crit) cue('crit', IMPACT); if (fall) cue('fall', FALL); };
+const sndBoss = (id, { counter, lost } = {}) => { voice(id, 'blow', IMPACT) || cue(counter ? 'counter' : 'roar', IMPACT); if (lost) cue('hurt', IMPACT + .12); };
+/* the voice of one monster, guardian or boss: its cry when it appears (slower when it falls) and the sound of its blow, which peaks `land` seconds from now.
+   content/voices.js holds them: VOICES[id][cry|blow] = [mp3 as base64, seconds to the peak]. It is not in the repository; false = no such voice, the caller plays the general sound */
+const heardV = {}, voiceId = id => String(id).replace(/^monster\//, '').replace('/', '-').toLowerCase();
+function voice(id, kind, land = 0, rate = 1) {
+  const k = voiceId(id), v = ((window.VOICES || {})[k] || {})[kind]; if (!v) return false; const c = SFX.ctx(); if (!c) return true; const at = c.currentTime + Math.max(0, land - v[1] / rate);
+  const got = heardV[k + kind] = heardV[k + kind] || c.decodeAudioData(Uint8Array.from(atob(v[0]), x => x.charCodeAt()).buffer);
+  got.then(b => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = .9; s.connect(g).connect(c.destination); s.start(Math.max(at, c.currentTime)); }).catch(() => { }); return true;
+}
 /* ---------- state and saving ---------- */
 const heroAt = i => ({ sp: i % 8, c: (i * 5 + (i / 8 | 0)) % 6 });
 const newStudent = (name, i) => ({ id: 's' + Date.now().toString(36) + i, name, rec: {}, dmg: 0, mvp: 0, hero: heroAt(i) });
@@ -186,7 +194,7 @@ function draw() {
   const at = document.activeElement, was = at && at.matches(':focus-visible') && at.dataset.a; /* a redraw keeps the place of somebody who works by keyboard */
   $('#view').innerHTML = V[S.view](S.arg); $('#ov').innerHTML = ov ? `<div class="over"><div class="panel" role="dialog" aria-modal="true">${O[ov.t]()}</div></div>` : ''; if (guest || held && !heldAsked) $('#ov').innerHTML = guest ? guestBox() : heldBox();
   const pop = !!$('#ov').firstChild; $('#view').inert = $('#ctl').inert = pop; /* a pop-up holds the keyboard */
-  const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
+  const c = $('#ctl'), on = S.view === 'battle' && !unmet(); c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Xem câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Xem câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
   fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view](); if (window.THEME) THEME();
   if (was && document.activeElement === document.body) { const e = document.querySelector(`[data-a="${was}"]:not([disabled])`); if (e) e.focus(); }

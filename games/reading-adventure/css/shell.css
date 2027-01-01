@@ -19,5 +19,7 @@
 .troop.us>span{animation:hopin .9s calc(1.9s + (3 - var(--i))*.16s) both}.troop.them>span{animation:hopout .9s calc(2.3s + var(--i)*.16s) both}@keyframes hopin{from{transform:translateX(-480px)}30%{transform:translate(-300px,-60px)}50%{transform:translateX(-170px)}75%{transform:translate(-60px,-38px)}}@keyframes hopout{from{transform:translateX(520px)}30%{transform:translate(320px,-60px)}50%{transform:translateX(180px)}75%{transform:translate(70px,-38px)}}
 .title>h1{animation:slam .75s 2.5s cubic-bezier(.3,1.5,.5,1) both}@keyframes slam{from{transform:scale(2.6);opacity:0}45%{opacity:1}}.title>:not(h1){animation:rise .5s 3.1s both}.title.set>*{animation:none}
 .prolog.set .far,.prolog.set .troop>span{animation:none}.prolog.set .far{transform:scale(1.03)}.prolog.set .parting{display:none}
-.motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}.motes i{position:absolute;left:var(--x);bottom:-10px;width:var(--z);height:var(--z);border-radius:50%;background:#ff8a4a;box-shadow:0 0 8px 2px rgba(255,90,50,.55);animation:mote var(--l) calc(var(--d)*-1) linear infinite}@keyframes mote{0%{opacity:0}12%{opacity:.9}70%{opacity:.5}to{transform:translate(70px,-640px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.prolog *,.title>*{animation:none!important}.prolog .parting,.motes{display:none}}
+@media (prefers-reduced-motion:reduce){.prolog *,.title>*{animation:none!important}.prolog .parting{display:none}}
+/* the mouse pointer: a bone dagger, a pointing paw over what can be pressed, a fist while the map is dragged; the numbers are the point that presses. Writing fields keep the usual one, the TV window shows none (learn.css) */
+:root{--dagger:url(../art/ui/cursor-dao.png) 11 4,auto;--paw:url(../art/ui/cursor-tay.png) 24 4,pointer;--fist:url(../art/ui/cursor-nam.png) 28 27,grabbing}
+html{cursor:var(--dagger)}:is(button,[data-a],a,select,summary,label):not(:disabled){cursor:var(--paw)}button:disabled{cursor:var(--dagger)}

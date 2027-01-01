@@ -7,3 +7,5 @@ img/fog-*.webp
 # recordings are private too
 sound/
 /-/
+# so are the voices of the monsters (tools/voices.py)
+content/voices.js

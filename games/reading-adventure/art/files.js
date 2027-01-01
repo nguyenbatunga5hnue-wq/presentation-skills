@@ -485,11 +485,6 @@ window.ART_FILES = {
 1536,
 768
 ],
-"vfx/hunt": [
-"vfx/hunt.webp",
-1536,
-768
-],
 "enemy/1": [
 "enemy/1.webp",
 768,
@@ -1012,6 +1007,126 @@ window.ART_FILES = {
 0,
 2,
 2006
+],
+"part/mapmo-head": [
+"sheet/mapmo.webp",
+365,
+317,
+0,
+2,
+2
+],
+"part/mapmo-head-blink": [
+"sheet/mapmo.webp",
+365,
+317,
+0,
+371,
+2
+],
+"part/mapmo-head-shout": [
+"sheet/mapmo.webp",
+365,
+317,
+0,
+371,
+323
+],
+"part/mapmo-head-hurt": [
+"sheet/mapmo.webp",
+365,
+317,
+0,
+2,
+323
+],
+"part/mapmo-torso": [
+"sheet/mapmo.webp",
+267,
+240,
+0,
+538,
+644
+],
+"part/mapmo-shorts": [
+"sheet/mapmo.webp",
+365,
+193,
+0,
+2,
+1146
+],
+"part/mapmo-arml": [
+"sheet/mapmo.webp",
+250,
+182,
+0,
+371,
+1146
+],
+"part/mapmo-armr": [
+"sheet/mapmo.webp",
+240,
+202,
+0,
+524,
+933
+],
+"part/mapmo-shoel": [
+"sheet/mapmo.webp",
+257,
+209,
+0,
+2,
+933
+],
+"part/mapmo-shoer": [
+"sheet/mapmo.webp",
+257,
+207,
+0,
+263,
+933
+],
+"part/mapmo-pack": [
+"sheet/mapmo.webp",
+286,
+285,
+0,
+2,
+644
+],
+"part/mapmo-ball": [
+"sheet/mapmo.webp",
+242,
+252,
+0,
+292,
+644
+],
+"part/mapmo-star": [
+"sheet/mapmo.webp",
+226,
+136,
+0,
+625,
+1146
+],
+"part/mapmo-flame": [
+"sheet/mapmo.webp",
+94,
+223,
+0,
+809,
+644
+],
+"part/mapmo-bit": [
+"sheet/mapmo.webp",
+37,
+72,
+0,
+855,
+1146
 ],
 "part/coc-head": [
 "sheet/coc.webp",
@@ -3501,110 +3616,6 @@ window.ART_FILES = {
 338,
 288
 ],
-"part/m11-head": [
-"sheet/m11.webp",
-322,
-336,
-0,
-652,
-2
-],
-"part/m11-head-blink": [
-"sheet/m11.webp",
-322,
-337,
-0,
-326,
-2
-],
-"part/m11-head-shout": [
-"sheet/m11.webp",
-303,
-336,
-0,
-2,
-344
-],
-"part/m11-head-hurt": [
-"sheet/m11.webp",
-320,
-338,
-0,
-2,
-2
-],
-"part/m11-body": [
-"sheet/m11.webp",
-319,
-324,
-0,
-309,
-344
-],
-"part/m11-legs": [
-"sheet/m11.webp",
-322,
-292,
-0,
-196,
-684
-],
-"part/m11-arml": [
-"sheet/m11.webp",
-190,
-295,
-0,
-2,
-684
-],
-"part/m11-armr": [
-"sheet/m11.webp",
-206,
-284,
-0,
-522,
-684
-],
-"part/m11-pack": [
-"sheet/m11.webp",
-292,
-318,
-0,
-632,
-344
-],
-"part/m11-ball": [
-"sheet/m11.webp",
-204,
-206,
-0,
-137,
-983
-],
-"part/m11-shoes": [
-"sheet/m11.webp",
-235,
-271,
-0,
-732,
-684
-],
-"part/m11-w1": [
-"sheet/m11.webp",
-120,
-149,
-0,
-345,
-983
-],
-"part/m11-w2": [
-"sheet/m11.webp",
-131,
-208,
-0,
-2,
-983
-],
 "part/m13-head": [
 "sheet/m13.webp",
 351,
@@ -5295,7 +5306,7 @@ window.ART_FILES = {
 ],
 "monster/m11": [
 "monster/m11.webp",
-535,
+609,
 640
 ],
 "monster/m13": [

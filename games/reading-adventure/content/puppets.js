@@ -140,12 +140,30 @@ PUPPET.add('qua', -1, {
 /* two arms that lift to both sides. near, far: degrees away from hanging down when nothing happens */
 const arms = (F, near, far) => ({ 'arm-near': { r: -F * near }, 'arm-far': { r: F * far } });
 
-/* Cóc: hops instead of walking, puffs its throat, and shoots its tongue */
+/* Mập mờ cũ: dribbles, its ball and its star burning; winds the ball up over its head and slams it at the heroes. Parts and places from the teacher's own set */
 PUPPET.add('coc', -1, {
+  pack: ['mapmo-pack', 681, 646, 1.15, .5, .5, 'torso', -3], shoel: ['mapmo-shoel', 361, 830, .89, .55, .1], shoer: ['mapmo-shoer', 676, 830, .89, .45, .1], armr: ['mapmo-armr', 625, 621, 1.01, .1, .2, 'torso'],
+  shorts: ['mapmo-shorts', 519, 779, 1.17, .5, .5], torso: ['mapmo-torso', 517, 774, .98, .5, .97, 'shorts'], flame: ['mapmo-flame', 172, 826, 1.29, 1.23, .68], ball: ['mapmo-ball', 172, 826, .79, .5, .5], arml: ['mapmo-arml', 409, 621, 1.25, .89, .24, 'torso', 9],
+  head: ['mapmo-head', 516, 690, 1.8, .5, .92, 'torso'], star: ['mapmo-star', 530, 92, 1.1, .4, .55], b1: ['mapmo-bit', 395, 130, 1, .5, .5], b2: ['mapmo-bit', 672, 150, .8, .5, .5]
+}, { heads: PUPPET.heads('mapmo'), fit: [1, 18, 0], stride: 8, roams: true, every: 5.5, rest: { arml: 9, pack: -3 },
+  move(c, F, art) {
+    const go = c.strike, calm = (1 - c.wind) * (1 - go) * (1 - c.fall) * (1 - min(1, abs(c.shock))), d = abs(sin(c.t * 3.1)), down = (1 - d) * calm, trick = c.show, foot = k => ({ r: 16 * c.walk * sin(c.step + k) + 20 * c.fly * (k ? -1 : 1) + 30 * c.fall * (k ? -1 : 1), y: -30 * c.walk * max(0, cos(c.step + k)) - 20 * c.fly, x: (k ? 40 : -40) * c.fall });
+    const bob = 7 * down - 12 * c.walk * abs(sin(c.step)), up = c.wind;
+    const ball = { y: 72 * down - 150 * trick - 330 * up - 60 * go + 70 * c.fall - 50 * max(0, c.shock), x: 60 * up - 470 * go - 30 * c.walk - 60 * c.fall - 70 * c.shock };
+    return { shoel: foot(0), shoer: foot(PI), shorts: { y: bob + 22 * up + 74 * c.fall, x: 22 * up - 30 * go + 16 * c.shock, r: 2 * c.sway + 5 * up - 7 * go + 8 * c.shock, sy: 1 - .05 * up - .12 * c.fall },
+      torso: { r: 2 * c.sway2 + 5 * up - 8 * go + 6 * c.shock, sy: 1 + .02 * c.breath }, head: { art, r: 3 * c.sway + 4 * c.look + 7 * up - 6 * go + 13 * c.shock - 9 * c.fall - 6 * trick, x: -8 * c.look - 20 * go, y: -4 * c.breath + 8 * up + 46 * c.fall },
+      arml: { r: -9 * down + 62 * up + 34 * go + 40 * c.shock - 26 * c.fall + 18 * trick }, armr: { r: 4 * c.sway2 - 46 * up + 26 * go - 40 * c.shock + 20 * c.fall - 30 * trick }, pack: { r: 3 * c.sway + 6 * down - 8 * up + 12 * go + 14 * c.shock + 16 * c.fall, y: 5 * d * calm },
+      ball: { ...ball, r: -50 * c.t * (1 - c.fall) - 500 * go - 360 * trick, sx: 1 + .1 * down ** 6 + .55 * go, sy: 1 - .13 * down ** 6 + .55 * go },
+flame: { ...ball, a: c.fall > .4 ? 0 : 1, r: 5 * sin(c.t * 7) + 30 * go, sx: 1 + .06 * sin(c.t * 13) + .7 * go, sy: 1 + .1 * sin(c.t * 9) + .5 * go },
+      star: { r: 7 * c.sway2 + 360 * trick * trick - 20 * go + 24 * c.shock + 40 * c.fall, x: 10 * c.sway, y: 10 * sin(c.t * 2.1) - 26 * up + 90 * c.fall, sx: 1 + .12 * up + .2 * go, sy: 1 + .12 * up + .2 * go }, b1: { y: 9 * sin(c.t * 1.7) + 60 * c.fall, r: 8 * c.sway }, b2: { y: 9 * sin(c.t * 2.3 + 1) + 60 * c.fall, r: -8 * c.sway2 } };
+  } });
+
+/* Cóc, a small monster since the swap: hops, puffs its throat, and shoots its tongue */
+PUPPET.add('monster/m11', -1, {
   cape: ['coc-cape', 480, 490, 1.2, .5, .05, 'torso'], 'leg-far': ['coc-leg-far', 640, 845, .8, .7, .16], 'leg-near': ['coc-leg-near', 335, 845, .8, .7, .16],
   'arm-far': ['coc-arm-far', 668, 610, .8, .45, .13, 'torso'], 'arm-near': ['coc-arm-near', 278, 610, .8, .57, .13, 'torso'],
   torso: ['coc-torso', 470, 860, 1.08, .5, .87], head: ['coc-head', 485, 535, 1.2, .5, .88, 'torso'], hat: ['coc-crown', 540, 200, .95, .5, .92, 'head'], tongue: ['coc-tongue', 484, 432, 1.1, .92, .5, 'head']
-}, { heads: PUPPET.heads('coc'), fit: [.97, 6, -10], stride: 7, roams: true,
+}, { heads: PUPPET.heads('coc'), fit: [.97, 6, -10], stride: 7, every: 3.2,
   extra(c, F) {
     const hop = c.walk * max(0, sin(c.step)), sink = c.walk * max(0, -sin(c.step)), puff = max(0, sin(c.t * 1.7)) ** 3, leg = k => ({ y: -70 * hop, r: 26 * hop * k + 12 * c.shock * k + 40 * c.fall * k, sy: 1 + .12 * hop - .12 * sink - .3 * c.wind - .2 * c.fall });
     return { ...arms(F, 58 + 6 * c.breath + 34 * hop + 44 * c.show + 66 * c.wind - 36 * c.strike + 50 * c.shock - 44 * c.fall, 58 + 6 * c.breath + 34 * hop - 30 * c.show + 50 * c.wind - 60 * c.strike + 50 * c.shock - 40 * c.fall),

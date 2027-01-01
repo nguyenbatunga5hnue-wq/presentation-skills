@@ -248,6 +248,16 @@ Người dạy duyệt gộp 24 quái còn 15 và đặt tên Nhà cái (M05), C
 - Trận quái nhỏ: 3 câu đúng hạ quái, lớp có 3 máu, sai trừ 1, hết máu là thua và đánh lại bằng câu khác (`config.hunt`). Câu chưa gặp ra trước.
 - Sau câu đúng: Cộng XP cho một em, nhiều em hoặc cả lớp, mức 5, 10, 15; Chọn lại thì thu về.
 - Màn mở đầu động (`screens/title.js`), chạy một lần mỗi lần mở game; nhạc nền chờ cú bấm đầu tiên.
-- Hình và âm thanh mới do Codex làm: 3 nhân vật (`content/monsters.js`), hiệu ứng `vfx/own-monster-*` và `vfx/hunt`, 16 âm thanh.
+- Hình và âm thanh mới do Codex làm: 3 nhân vật (`content/monsters.js`), hiệu ứng `vfx/own-monster-*`, 16 âm thanh.
 - Claude tự chọn, chờ người dạy xác nhận: 3 câu, 3 máu, mức XP. Câu hỏi và ví dụ là bản nháp do Claude soạn.
 - Kiểm tra: 124 phép thử `node --test` và 13 kịch bản trình duyệt đều đạt. Chưa thử trên TV thật.
+
+## 2027-01-01 chiều: đổi boss, màn ra mắt, tiếng riêng, con trỏ
+
+- Mập mờ cũ là boss chính của True/False và Yes/No/Not Given; Cóc Nói Dối là quái nhỏ M11 "Thiếu thông tin" (bảng phía trên ghi tên cũ của M11). Mã dữ liệu giữ nguyên: boss vẫn là `coc`, quái vẫn là `M11`, nên bản lưu và bài đọc không đổi. Bộ phận của boss mới tên `mapmo-*`, của cóc vẫn là `coc-*`.
+- Hình Mập mờ cũ cắt từ bộ người dạy gửi, khớp nối ở `content/puppets.js`.
+- `screens/arrive.js`, `css/arrive.css`: màn ra mắt trước quái nhỏ, thủ vệ và boss. Không tự chuyển; "Xem bẫy" mở các trang bẫy, "Vào đánh" bắt đầu. `S.battle.entry` = boss chưa ra mắt.
+- Tiếng riêng: `content/voices.js` (không đưa lên repo), đóng gói bằng `python3 tools/voices.py THƯ-MỤC` từ các tệp `<id>-cry`, `<id>-blow`; gửi tệp mới cùng tên là thay được. Hàm phát: `voice()` trong `core.js`.
+- Nhạc sảnh người dạy gửi thay `title-theme.mp3`, phát ở mọi màn ngoài trận đánh, lặp liền mạch.
+- Đã cắt: đốm sáng và sương quanh nhân vật, bụi bay ở màn mở đầu, tia lửa ở đòn thường, hình nổ thứ hai khi trúng quái nhỏ, các tiếng chồng lên nhau trong một đòn.
+- Con trỏ: `art/ui/cursor-*.png`, khai báo ở `css/shell.css`. Hình con trỏ, hình chiêu và 68 tiếng do Codex làm.

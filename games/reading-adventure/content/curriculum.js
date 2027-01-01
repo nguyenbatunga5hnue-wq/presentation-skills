@@ -13,7 +13,7 @@
     M07: {"name":"Rùa Thời Gian","trap":"Time shift","vi":"Đổi thời gian, sai trình tự","mech":"Xếp sự kiện lên trục quá khứ hiện tại dự định","counter":"Việc nào xảy ra lúc nào","room":"r4"},
     M09: {"name":"Nhện Nhân Quả","trap":"False causality","vi":"Nhân quả giả","mech":"Chọn mũi tên nhân quả hoặc liên hệ","counter":"Bài có nói là vì không, cái nào là nguyên nhân","room":"r7","art":"enemy/3"},
     M10: {"name":"Cua Đảo Ngược","trap":"Reversal","vi":"Đảo vai, so sánh ngược","mech":"Ghép người làm hành động và người nhận","counter":"Cái nào ứng với cái nào","room":"r2"},
-    M11: {"name":"Mập mờ cũ","trap":"Missing information","vi":"Thiếu thông tin","mech":"Lật mảnh đã biết và tìm dữ kiện thiếu","counter":"Bài có thật sự nói điều đó không","room":"r7"},
+    M11: {"name":"Cóc Nói Dối","trap":"Missing information","vi":"Thiếu thông tin","mech":"Lật mảnh đã biết và tìm dữ kiện thiếu","counter":"Bài có thật sự nói điều đó không","room":"r7"},
     M13: {"name":"Bạch Tuộc Chi Tiết","trap":"Detail trap","vi":"Heading không khớp đoạn","mech":"Loại xúc tu minh họa rồi tóm tắt chủ đề","counter":"Heading có vừa khít cả đoạn không","room":"r6","art":"boss/bachtuoc"},
     M14: {"name":"Bướm Chuyển Hướng","trap":"Contrast shift","vi":"Chuyển hướng, chốt sớm","mech":"Gắn nhãn bối cảnh chuyển hướng và kết luận","counter":"Đọc tới cuối rồi hãy chọn","room":"r6"},
     M17: {"name":"Nhím Nửa Thật","trap":"Partial truth","vi":"Đúng một nửa, mất điều kiện","mech":"Phá hai lớp giáp bằng kiểm tra từng vế","counter":"Có đúng hết mọi vế không","room":"r7"},

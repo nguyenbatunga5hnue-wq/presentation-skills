@@ -4,7 +4,7 @@
     python3 pack_offline.py OUT_DIR/index.html PACKED.html
 
 Inlines, as data URIs: every local file referenced by src="…" or data-audio="…"
-(images, mp3), and the Google Fonts (latin, latin-ext, vietnamese subsets). Adds the
+(images, mp3, mp4), and the Google Fonts (latin, latin-ext, vietnamese subsets). Adds the
 <!doctype>/<head> skeleton the artifact host normally supplies. Needs network access to
 fonts.googleapis.com once, while packing.
 """
@@ -31,7 +31,7 @@ def inline_js(m):
     mime = mimetypes.guess_type(p)[0] or 'application/octet-stream'
     return q + f'data:{mime};base64,' + base64.b64encode(open(p, 'rb').read()).decode() + q
 # media named only inside JavaScript data, e.g. ['painting','vẽ tranh','ex1-8.jpg']
-src = re.sub(r"""(['"])([\w./-]+\.(?:jpe?g|png|webp|gif|svg|mp3))\1""", inline_js, src)
+src = re.sub(r"""(['"])([\w./-]+\.(?:jpe?g|png|webp|gif|svg|mp3|mp4))\1""", inline_js, src)
 
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 m = re.search(r'<link rel="stylesheet" href="(https://fonts.googleapis.com/css2\?[^"]+)">', src)

@@ -33,7 +33,7 @@ const SFX = (() => {
   let ctx; const C = () => { if (S.mute) return null; const X = window.AudioContext || window.webkitAudioContext; if (!X) return null; ctx = ctx || new X(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   const tone = (f, d, { type = 'sine', v = .16, at = 0, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05); };
   const noise = (d, { v = .15, at = 0, f = 1200, to } = {}) => { const c = C(); if (!c) return; const t = c.currentTime + at, n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.setValueAtTime(f, t); if (to) q.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(q).connect(g).connect(c.destination); s.start(t); };
-  return { ctx: C,
+  return { ctx: C, mist: () => { noise(.9, { f: 380, to: 1500, v: .16 }); noise(.7, { f: 900, to: 300, v: .07, at: .25 }); },
     tap: () => tone(420, .1, { to: 640, v: .1 }), ding: () => { tone(1318, .5, { v: .12 }); tone(1976, .4, { v: .07, at: .03 }); },
     no: () => tone(190, .3, { type: 'sawtooth', to: 110, v: .09 }), spin: () => tone(700, .05, { type: 'square', v: .04 }),
     hit: () => { noise(.45, { f: 500, to: 2600, v: .1 }); tone(150, .35, { to: 50, v: .4, at: .5 }); noise(.2, { f: 300, v: .3, at: .5 }); },
@@ -47,7 +47,7 @@ const SFX = (() => {
 /* moments that only a recording tells apart borrow a stand-in; an empty one stays silent */
 Object.assign(SFX, { lock: SFX.ding, turn: SFX.tap, chest: SFX.loot, unlock: SFX.loot, intro: SFX.roar, crit: SFX.hit, dodge: SFX.no, fall: SFX.win, counter: SFX.roar,
   /* small monsters: it appears, the fight starts, it falls, the class is down to one heart, the class loses; experience for one, for all, a new rank */
-  meet: SFX.roar, charge: SFX.tap, mhit: SFX.hit, hhit: SFX.hit, slay: SFX.hit, low: SFX.bell, down: SFX.lose, xp: SFX.ding, xpall: SFX.loot, rankup: SFX.star });
+  meet: SFX.roar, charge: SFX.tap, mhit: SFX.hit, hhit: SFX.hit, slay: SFX.hit, fog: SFX.mist, low: SFX.bell, down: SFX.lose, xp: SFX.ding, xpall: SFX.loot, rankup: SFX.star });
 /* recordings named in content/sounds.js play in place of the synthesised sounds of the same name.
    With `land`, the loudest point of the recording falls that many seconds from now; stand-ins keep their own timing. */
 for (const [k, [file, v, peak]] of Object.entries(window.SOUNDS || {})) {

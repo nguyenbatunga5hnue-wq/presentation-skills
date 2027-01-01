@@ -8,7 +8,7 @@ window.SOUNDS = {
   no: ['wrong', .6, 0], star: ['hope-star', .7, 0], open: ['sheet-open', .6, 0], spin: ['bonus-spin', .7, 0], lose: ['class-lose', .8, 0], theme: ['title-theme', .22, 0],
   /* buttons and progress */
   tap: ['ui-click', .35, 0], ding: ['answer-correct', .7, 0], lock: ['lock-answer', .7, 0], turn: ['turn-change', .7, 0], bell: ['time-up', .9, 0],
-  loot: ['reward', .7, 0], chest: ['chest-open', .8, 0], unlock: ['region-unlock', .8, 0], step: ['step', .5, 0], win: ['victory', .9, 0],
+  loot: ['reward', .7, 0], chest: ['chest-open', .8, 0], unlock: ['region-unlock', .8, 0], step: ['step', .5, 0], fog: ['fog-open', .45, 0] /* the fog of an island opens under the pointer */, win: ['victory', .9, 0],
   /* the fight */
   intro: ['boss-intro', .9, 0], hit: ['boss-hit', .7, .13], crit: ['critical', .9, .07], dodge: ['dodge', .8, .13], fall: ['boss-defeat', .9, .07],
   roar: ['boss-attack', .8, .05], counter: ['counter', .8, .14], hurt: ['hit', .6, .11], shield: ['shield', .9, .21], heal: ['heal', .8, 0],

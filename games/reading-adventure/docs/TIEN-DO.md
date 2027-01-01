@@ -258,6 +258,7 @@ Người dạy duyệt gộp 24 quái còn 15 và đặt tên Nhà cái (M05), C
 - Hình Mập mờ cũ cắt từ bộ người dạy gửi, khớp nối ở `content/puppets.js`.
 - `screens/arrive.js`, `css/arrive.css`: màn ra mắt trước quái nhỏ, thủ vệ và boss. Không tự chuyển; "Xem bẫy" mở các trang bẫy, "Vào đánh" bắt đầu. `S.battle.entry` = boss chưa ra mắt.
 - Tiếng riêng: `content/voices.js` (không đưa lên repo), đóng gói bằng `python3 tools/voices.py THƯ-MỤC` từ các tệp `<id>-cry`, `<id>-blow`; gửi tệp mới cùng tên là thay được. Hàm phát: `voice()` trong `core.js`.
-- Nhạc sảnh người dạy gửi thay `title-theme.mp3`, phát ở mọi màn ngoài trận đánh, lặp liền mạch.
+- Nhạc sảnh người dạy gửi thay `title-theme.mp3`, chỉ phát ở màn mở đầu và Sảnh, lặp liền mạch.
 - Đã cắt: đốm sáng và sương quanh nhân vật, bụi bay ở màn mở đầu, tia lửa ở đòn thường, hình nổ thứ hai khi trúng quái nhỏ, các tiếng chồng lên nhau trong một đòn.
 - Con trỏ: `art/ui/cursor-*.png`, khai báo ở `css/shell.css`. Hình con trỏ, hình chiêu và 68 tiếng do Codex làm.
+- Sương trên bản đồ: rê chuột vào đảo chưa mở thì sương dạt sang hai bên, kèm tiếng `fog` (`screens/map.js`, `css/map.css`); mỗi lần vào đảo kêu một lần, kéo bản đồ thì không kêu.

@@ -8,8 +8,8 @@ let opened1 = false;
 const openers = () => { const l = S.cls.st.slice(0, 4).map(s => [heroOf(s), rankOf(xpOf(s))]); while (l.length < 4) l.push([{ sp: l.length, c: l.length }, 'C']);
   return `<div class="troop us">${l.map(([h, r], i) => `<span style="--i:${i}">${A.liveHero(h, 84, r)}</span>`).join('')}</div><div class="troop them">${['M14', 'M02', 'M03'].map((m, i) => `<span style="--i:${i}">${monLive(m, 128)}</span>`).join('')}</div>`; };
 after.title = () => { opened1 = true; };
-/* the music of the hall, sent by Tino: on every screen outside the fights and the readings. A browser lets it begin only after the first press; it fades when a fight begins and goes on from there afterwards (core.js calls this after every draw) */
-const CALM = ['title', 'level', 'map', 'hall', 'heroes', 'codex', 'roster', 'route', 'prep', 'trip', 'armory'];
+/* the music of the hall, sent by Tino: on the opening screen and in the hall only, never on the map (Tino, 2027-01-01). A browser lets it begin only after the first press; it fades when the class goes on and continues from there when it comes back (core.js calls this after every draw) */
+const CALM = ['title', 'hall'];
 let song = null, touched = false;
 window.THEME = () => {
   const on = CALM.includes(S.view) && touched && !S.mute && !TV && !guest; if (!song) { if (!on || !(window.SOUNDS || {}).theme) return; song = new Audio(`sound/${SOUNDS.theme[0]}.mp3`); song.loop = true; }

@@ -291,6 +291,6 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 ## 2027-01-01 20:51: boss nói bằng giọng của người dạy
 
 - Mập mờ cũ có hai câu do người dạy thu (`say1`, `say2` trong `content/voices.js`, không đưa lên repo; đóng gói bằng `tools/voices.py`, tệp `<id>-say1`, `<id>-say2`).
-- `content/lines.js`: lời thoại của từng câu và lúc nói (xuất hiện, tung chiêu, bị đòn). Lời để trống thì chỉ có tiếng, không có bong bóng.
+- `content/lines.js`: lúc nói của từng câu (xuất hiện, tung chiêu, bị đòn). Lời để trống theo ý người dạy: chỉ có tiếng, không có bong bóng chữ.
 - `screens/speak.js`: mỗi lúc một câu, mỗi câu hỏi nhiều nhất một lần nói khi bị đòn; boss sắp ra chiêu thì để dành cho chiêu. Màn TV riêng hiện cùng bong bóng.
 - Khớp giọng với động tác (21:00): `tools/voices.py` cắt khoảng lặng hai đầu (trước đó gần 0,8 giây), giữ nguyên chất giọng gốc theo ý người dạy, đo chỗ nhấn cuối câu và độ to từng 0,05 giây. Boss nói trước rồi đòn rơi đúng chỗ nhấn cuối (`windup`, `strikeAt`); miệng, đầu và tay cử động theo giọng (`mouthOf`, `speakUp`). Khi bị đòn, boss nói sau đòn cuối của câu.

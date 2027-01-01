@@ -11,7 +11,8 @@ document.addEventListener('keydown', e => {
   const m = { ' ': 'pp', arrowleft: 'L', arrowright: 'R', g: 'explain', z: 'undo' }[k]; if (!m) return; e.preventDefault();
   m === 'L' ? D.jump(S.battle.i - 1) : m === 'R' ? D.jump(S.battle.i + 1) : D[m]();
 });
-function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${k}) translate(-50%,-50%)`; }
-addEventListener('resize', fit);
+/* innerWidth grows with the 1280 px stage on a phone, the page itself does not */
+function fit() { const p = document.documentElement, k = Math.min(p.clientWidth / 1280, p.clientHeight / 720); $('#stage').style.transform = `scale(${k}) translate(-50%,-50%)`; }
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
 fit();
 TV ? CAST.boot() : draw();

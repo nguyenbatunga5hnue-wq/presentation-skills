@@ -297,3 +297,7 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 - Các câu người dạy chọn từ video 27 câu (23:11): câu 2, 3, 19, 26 = `say7` đến `say10`, câu 16 = `say11`, câu 13 = `say12`, câu 22 và 23 liền nhau = `say13`; các câu còn lại bỏ.
 - Câu `tricked` chỉ nói một lần mỗi câu hỏi, cả khi đáp án No mà đội chọn Yes (`trickLine`). Hai màn hình: game tự biết đội chọn gì. Một màn hình: chấm "Sai" rồi bấm "Chọn True" ở hàng của đội (`D.mt`).
 - Lúc nói và tần suất (23:27, `linesIn`): trong một đợt đánh của các đội, boss nói một câu `hurt` ở đòn đặc biệt đầu tiên (chí mạng, ngôi sao, từ x1,4); đòn thường thì im; đợt kết thúc bằng gục ngã thì chỉ nói câu gục ngã. Mỗi đợt boss gây sát thương nói một câu `blow`, kể cả khi trúng nhiều đội. Thứ tự câu xáo một lần rồi xoay vòng; mỗi câu nhiều nhất `MOST` = 2 lần một trận, hết thì dùng tiếng ra đòn thường.
+
+## 2027-01-01 23:45: mở trên điện thoại
+
+- `fit()` đo bằng `documentElement.clientWidth`, vì trên điện thoại `innerWidth` nở theo sân khấu 1280 px làm game bị phóng to, mất mép. Cầm dọc: cả màn hình thu nhỏ, có dòng nhắc xoay ngang; cầm ngang: đủ nút, chơi được. Mới thử bằng Chromium giả lập iPhone 13, chưa thử trên máy thật.

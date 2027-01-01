@@ -1,7 +1,7 @@
 :root{color-scheme:dark;--ink:#1b0c14;--bg:#1b0c14;--panel:#2c1522;--panel2:#3f2031;--bone:#f6ead3;--dim:#cdb6b0;--red:#d5273e;--gold:#ffd34d;--ok:#8fcf5a;--teal:#58c2ba;
  --head:"Grenze Gotisch",Georgia,serif;--body:"Be Vietnam Pro",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 body{margin:0;background:var(--bg);color:var(--bone);font:500 17px/1.45 var(--body);overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
 #view{position:absolute;inset:0}

@@ -24,7 +24,7 @@ after.heroes = () => {
   l.forEach((s, i) => {
     const from = s.rs || 0, to = rankNo(s); s.rs = to; if (calm) return; const e = document.querySelector(`.heroes [data-h="${s.id}"]`); if (!e) return; const pic = e.querySelector('.hero'), r = e.querySelector('.rank'), now = pic.outerHTML, w = pic.offsetWidth || 62, old = A.RANKS[from], at = (t, f) => upT.push(setTimeout(() => e.isConnected && f(), 500 + i * gap + t));
     pic.outerHTML = A.hero(heroOf(s), w, old); r.textContent = old; e.classList.add('soonup');
-    at(0, () => { e.classList.add('rankup'); if (i < 6) SFX.star(); }); at(650, () => { e.querySelector('.hero').outerHTML = now; r.textContent = A.RANKS[to]; e.classList.add('upnow'); e.insertAdjacentHTML('beforeend', `<span class="upfx">${A.vfx('heal', 'once')}</span><span class="upsay">Lên ${A.RANKS[to]}!</span>`); if (i < 6) SFX.ding(); }); at(2300, () => { e.classList.remove('rankup', 'upnow', 'soonup'); e.querySelectorAll('.upfx,.upsay').forEach(x => x.remove()); });
+    at(0, () => { e.classList.add('rankup'); if (!i) SFX.rankup(); }); at(650, () => { e.querySelector('.hero').outerHTML = now; r.textContent = A.RANKS[to]; e.classList.add('upnow'); e.insertAdjacentHTML('beforeend', `<span class="upfx">${A.vfx('heal', 'once')}</span><span class="upsay">Lên ${A.RANKS[to]}!</span>`); if (i < 6) SFX.ding(); }); at(2300, () => { e.classList.remove('rankup', 'upnow', 'soonup'); e.querySelectorAll('.upfx,.upsay').forEach(x => x.remove()); });
   }); save();
 };
 D.hby = k => { look.by = k; draw(); };

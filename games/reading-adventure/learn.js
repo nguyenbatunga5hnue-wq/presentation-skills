@@ -41,20 +41,20 @@
 
   /* ---------- weak skills: first marked team answers only, by the main skill of the question. seen: [{ sk, ok, t }] ---------- */
   function weak(seen, now = 0) {
-    const L = CURR.config.learning, by = {}; seen.forEach(o => { const x = by[o.sk] = by[o.sk] || { sk: o.sk, n: 0, bad: 0, t: 0 }; x.n++; if (!o.ok) x.bad++; x.t = Math.max(x.t, o.t || 0); });
+    const L = CURR.config.learning, by = {}; seen.forEach(o => { const sk = CURR.skillOf(o.sk), x = by[sk] = by[sk] || { sk, n: 0, bad: 0, t: 0 }; x.n++; if (!o.ok) x.bad++; x.t = Math.max(x.t, o.t || 0); });
     return Object.values(by).map(x => ({ ...x, rate: x.bad / x.n, few: x.n < L.minObservationsForRanking, days: Math.floor((now - x.t) / 864e5), due: now - x.t >= L.reviewAfterDays * 864e5 })).sort((a, b) => a.few - b.few || b.rate - a.rate || b.due - a.due || b.n - a.n);
   }
   /* the seeds of what a class has done before the upgrade: a beaten island keeps everything, its new lessons can be done as extra */
-  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy', br: 3 });
+  const legacyWay = boss => ({ n: Object.fromEntries(CURR.nodesOf(boss).map(id => [id, { s: 'legacy' }])), gate: { s: 'legacy', tries: 0, used: [] }, weapon: 'legacy', br: 4 });
   /* a road from an older save, once. Every result stays written down, also of a monster that has left the road. One that was beaten under a name of its branch (YNNG-M03) counts for the one that is left;
-     key = the name it was paid under, so that it is not paid twice. A fight with a monster that has left the road is dropped */
+     key = the name it was paid under, so that it is not paid twice. A fight that was going on is dropped: it has another shape now */
   function branch(boss, way) {
-    if (way.br >= 3) return way; const from = way.br || 1, n = way.n = way.n || {}, now = CURR.nodesOf(boss); way.br = 3; if (from === 2) return late(boss, way);
-    Object.keys(n).forEach(x => { const k = CURR.skillOf(x), was = n[x]; if (x !== k && now.includes(k) && was && PASSED.includes(was.s) && !(n[k] && PASSED.includes(n[k].s))) { n[k] = { s: was.s, ...(was.rev && { rev: was.rev }), ...(was.at && { at: was.at }), ...(was.dup ? {} : { key: x }) }; } });
-    Object.keys(n).forEach(x => { if (!now.includes(x) && n[x]) { delete n[x].run; if (n[x].s === 'on') delete n[x].s; } }); return late(boss, way);
+    if (way.br >= 4) return way; const from = way.br || 1, n = way.n = way.n || {}, now = CURR.nodesOf(boss); way.br = 4;
+    Object.keys(n).forEach(x => { const k = boss === 'cao' && x === 'M01' ? 'M19' : CURR.skillOf(x), was = n[x]; if (x !== k && (from < 2 || CURR.INTO[x]) && now.includes(k) && was && PASSED.includes(was.s) && !(n[k] && PASSED.includes(n[k].s))) { n[k] = { s: was.s, ...(was.rev && { rev: was.rev }), ...(was.at && { at: was.at }), ...(was.dup ? {} : { key: x }) }; } });
+    Object.keys(n).forEach(x => { if (!n[x]) return; delete n[x].run; if (!now.includes(x) && n[x].s === 'on') delete n[x].s; }); return late(boss, way);
   }
-  /* the spider joined the True/False/Not Given island on 2027-01-01: where the guardian has already fallen it counts as passed, so nobody loses the weapon or the way to the boss; it can still be fought as extra */
-  function late(boss, way) { const n = way.n; if (boss === 'coc' && ['ok', 'legacy'].includes((way.gate || {}).s) && !(n.M09 && PASSED.includes(n.M09.s))) n.M09 = { ...(n.M09 || {}), s: 'legacy' }; return way; }
+  /* where the guardian has already fallen, a monster that came to the island later counts as passed, so nobody loses the weapon or the way to the boss; it can still be fought as extra */
+  function late(boss, way) { const n = way.n; if (['ok', 'legacy'].includes((way.gate || {}).s)) CURR.nodesOf(boss).forEach(x => { if (!(n[x] && PASSED.includes(n[x].s))) n[x] = { ...(n[x] || {}), s: 'legacy' }; }); return way; }
   const api = { branch, G, nodes, road, state, stat, passed, waits, next, pieces, ready, weapon, gatePass, verdict, half, extra, award, undo, undone, gainOf, total, weak, legacyWay };
   if (typeof module !== 'undefined') module.exports = api; root.LEARN = api;
 })(typeof window === 'undefined' ? globalThis : window);

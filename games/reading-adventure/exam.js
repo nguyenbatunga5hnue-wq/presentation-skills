@@ -119,7 +119,7 @@ Chỉ trả về một object JSON.`;
       (Array.isArray(e.spans) ? e.spans : []).slice(0, 4).forEach(s => { const k = str(s && s.paragraphId, 3).toUpperCase(), h = str(s && s.quote, 900), at = [k, ...Object.keys(secs)].find(z => (secs[z] || []).some(p => RD.locate(p, h))); const y = at && secs[at].map(p => RD.locate(p, h)).find(Boolean); y ? spans.push([at, y]) : h && issues.push('Trích dẫn không có trong bài, đã bỏ: “' + h.slice(0, 60) + '”'); });
       const pairs = z => (Array.isArray(z) ? z : []).filter(p => Array.isArray(p) && p.length > 1).slice(0, 4).map(p => [str(p[0], 200), str(p[1], 300)]), got = (Array.isArray(x.suggestedKey) ? x.suggestedKey : [x.suggestedKey]).map(v => label(str(v, 60))).filter(Boolean), a = keys ? got.map(v => keys.find(k => k.toUpperCase() === v)).filter(Boolean).sort().join(',') : str((Array.isArray(x.suggestedKey) ? x.suggestedKey[0] : x.suggestedKey), 60);
       if (q.a && a && (keys ? a !== q.a : !RD.fits(a, [q.a, ...(q.also || [])], 'NO MORE THAN 9 WORDS').ok)) issues.unshift(`Đáp án gốc là ${q.a}, gợi ý là ${a}`);
-      q.tip = { a, et: EV[e.type] ? e.type : '', spans, known: str(e.known), lack: str(e.missing), skill: CURR.skills[x.primarySkill] ? x.primarySkill : '', para: pairs(x.paraphrases), traps: pairs(x.distractors), why: str(x.explanationVi), issues }; n++;
+      q.tip = { a, et: EV[e.type] ? e.type : '', spans, known: str(e.known), lack: str(e.missing), skill: CURR.skills[CURR.skillOf(x.primarySkill)] ? CURR.skillOf(x.primarySkill) : '', para: pairs(x.paraphrases), traps: pairs(x.distractors), why: str(x.explanationVi), issues }; n++;
     }); return n;
   }
   /* the teacher accepts: only what the question still lacks is filled in, the key of the paper stays unless there was none */

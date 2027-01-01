@@ -482,7 +482,7 @@ Object.assign(D, {
     const { b, d } = cur(), grp = b.mode !== 'solo', u = grp ? d.T[who] : d.st[who], full = u.hearts >= (grp ? u.most : u.max), pool = b.law === 2 ? R.pool2(b, who, full, !!b.rec[b.i].res[who].t) : R.bonusPool(b, who, full);
     const draw1 = l => l[Math.random() * l.length | 0], all = Object.keys(W.bonuses);
     pick = null; const k = draw1(pool), tr = R.traitOf(b, who), two = tr.k === 'wise' ? [k] : null; while (two && two.length < tr.x) two.push(draw1(pool.filter(x => !two.includes(x)))); ov = { t: 'spin', show: pool[0], name: grp ? b.teams[who].name : st(who).name, two, who }; let n = 0; hist.push(JSON.stringify(b)); b.rec[b.i].bonus.push({ k, who }); save(); draw();
-    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > (quick() ? 5 : 15)) { clearInterval(spinT); ov.show = k; ov.end = true; cue(two ? 'loot' : BSOUND[k] || 'loot'); } else { ov.show = all[n * 5 % all.length]; SFX.spin(); } draw(); }, 90);
+    spinT = setInterval(() => { if (!ov || ov.t !== 'spin') return clearInterval(spinT); n++; if (n > (quick() ? 5 : 15)) { clearInterval(spinT); ov.show = k; ov.end = true; cue(two ? 'loot' : BSOUND[k] || 'loot'); } else { ov.show = all[n * 5 % all.length]; if (n === 1) SFX.spin(); } draw(); }, 90);
   },
   give() { ov = { t: 'gift' }; draw(); },
   giftnew() { ov = { t: 'gift', who: ov.who, k: ov.show, fresh: true }; draw(); },

@@ -1,7 +1,11 @@
 /* Sounds. name: [file in sound/, volume 0 to 1, seconds from its start to its loudest point].
-   The loudest point lets a blow be heard at the moment it is seen. A name that is missing here, or whose file does not load, plays a synthesised stand-in.
-   Still stand-ins: no (wrong answer), star (hope star on), open (question sheet comes up), spin (bonus wheel), lose (the class is beaten). */
+   The loudest point lets a blow be heard at the moment it is seen. A name that is missing here, or whose file does not load, plays a synthesised stand-in. */
 window.SOUNDS = {
+  /* a small monster: it appears, the fight starts, blows on both sides, one heart left, who falls; experience and ranks (Codex, 2027-01-01) */
+  meet: ['monster-intro', .8, 0], charge: ['hunt-start', .7, 0], mhit: ['monster-hit', .8, .01], hhit: ['hero-hit', .8, .01], slay: ['monster-down', .8, .67], down: ['hero-down', .8, 0], low: ['low-hp', .7, 0],
+  xp: ['xp-gain', .7, 0], xpall: ['xp-class', .8, 0], rankup: ['rank-up', .8, 0],
+  /* wrong answer, hope star, question sheet, bonus wheel, the class is beaten, the opening screen */
+  no: ['wrong', .6, 0], star: ['hope-star', .7, 0], open: ['sheet-open', .6, 0], spin: ['bonus-spin', .7, 0], lose: ['class-lose', .8, 0], theme: ['title-theme', .35, 0],
   /* buttons and progress */
   tap: ['ui-click', .35, 0], ding: ['answer-correct', .7, 0], lock: ['lock-answer', .7, 0], turn: ['turn-change', .7, 0], bell: ['time-up', .9, 0],
   loot: ['reward', .7, 0], chest: ['chest-open', .8, 0], unlock: ['region-unlock', .8, 0], step: ['step', .5, 0], win: ['victory', .9, 0],

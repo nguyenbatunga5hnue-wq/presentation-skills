@@ -220,3 +220,34 @@ Thay bảng đường đi của big update 1. Mỗi dạng chỉ giữ bẫy th�
 - Sau khi hạ quái có nút "Câu khác" để xem mẹo khác của nó; trang quái ở Bách khoa có "Ví dụ khác"; Luyện tập lấy hết các câu.
 - Sửa: Ma Sương Mù có câu TRUE; Ếch Biến Hình ở Matching Sentence Endings không còn đoán được chỉ bằng ngữ pháp.
 - Đã chạy: `node --test` (122) và 14 lượt kiểm tra trình duyệt, đều đạt. Câu hỏi là bản nháp, chưa có giáo viên duyệt; chưa thử trên TV lớp học.
+
+## 15 quái, cách đánh mới (01/01/2027, 10:03)
+
+Người dạy duyệt gộp 24 quái còn 15 và đặt tên Nhà cái (M05), Cú hay lú (M06), Mập mờ cũ (M11). Thay cho bảng quái và luật "một câu đúng là hạ quái" ở trên.
+
+| Dạng | Quái |
+| --- | --- |
+| Sentence Completion | Ếch Biến Hình, Cáo Giả Dạng |
+| Summary Completion | Dơi Che Giấu, Cáo Giả Dạng |
+| Note/Table Completion | Cua Đảo Ngược, Ếch Biến Hình |
+| Flow-chart Completion | Rùa Thời Gian, Nhện Nhân Quả |
+| Diagram Label Completion | Cua Đảo Ngược, Ong Lạc Hướng, Ếch Biến Hình |
+| Short Answer | Ong Lạc Hướng, Cáo Giả Dạng, Ếch Biến Hình |
+| True/False/Not Given | Nhà cái, Rắn Phủ Định, Rùa Thời Gian, Nhện Nhân Quả, Mập mờ cũ |
+| Yes/No/Not Given | Vẹt Đánh Tráo, Cú hay lú |
+| Matching Features | Vẹt Đánh Tráo, Cáo Giả Dạng |
+| Matching Information | Ong Lạc Hướng, Bướm Chuyển Hướng |
+| Matching Sentence Endings | Ếch Biến Hình, Nhím Nửa Thật |
+| Matching Headings | Bạch Tuộc Chi Tiết, Bướm Chuyển Hướng |
+| Multiple Choice Single | Cáo Giả Dạng, Ong Lạc Hướng, Nhím Nửa Thật, Mập mờ cũ |
+| Multiple Choice Multiple | Nhím Nửa Thật, Bướm Chuyển Hướng |
+
+- `CURR.INTO`: quái nào nhập vào quái nào. Bản lưu cũ được đổi một lần (`learn.js`, br 4): kết quả của quái đã gộp tính cho quái nhận, đảo đã qua giữ nguyên vũ khí.
+- `content/more.js`: thêm 164 câu, chuyển câu của 9 quái cũ, gắn bẫy cho từng câu. Tổng 587 câu, mỗi chỗ ít nhất 6 câu.
+- `content/intros.js`: trang giới thiệu, mỗi bẫy một ví dụ ngắn; chỉ hiện bẫy có thật ở dạng bài và độ khó đó.
+- Trận quái nhỏ: 3 câu đúng hạ quái, lớp có 3 máu, sai trừ 1, hết máu là thua và đánh lại bằng câu khác (`config.hunt`). Câu chưa gặp ra trước.
+- Sau câu đúng: Cộng XP cho một em, nhiều em hoặc cả lớp, mức 5, 10, 15; Chọn lại thì thu về.
+- Màn mở đầu động (`screens/title.js`), chạy một lần mỗi lần mở game; nhạc nền chờ cú bấm đầu tiên.
+- Hình và âm thanh mới do Codex làm: 3 nhân vật (`content/monsters.js`), hiệu ứng `vfx/own-monster-*` và `vfx/hunt`, 16 âm thanh.
+- Claude tự chọn, chờ người dạy xác nhận: 3 câu, 3 máu, mức XP. Câu hỏi và ví dụ là bản nháp do Claude soạn.
+- Kiểm tra: 124 phép thử `node --test` và 13 kịch bản trình duyệt đều đạt. Chưa thử trên TV thật.

@@ -22,8 +22,8 @@ test('the task of the boss fits the kind of question, or there is none', () => {
   const mc = { sec: 'A', q: 'What did volunteers do?', o: { A: 'Planted trees', B: 'Opened a park', C: 'Built a cafe' }, a: 'A', hl: 'Local volunteers planted fifty trees along the river.', traps: [['B', 'thị trấn mở']] }; assert.equal(id(ask({ t: 'mcq' }, marked(mc, 'M19'))), 'MC1/M19'); assert.equal(ask({ t: 'mcq' }, marked({ ...mc, traps: [] }, 'M19')), null);
   assert(SPELL.tricks.every(z => CURR.skills[z.skill] && [...CURR.routes[z.type].nodes, ...CURR.routes[z.type].more].includes(z.skill)), 'every task belongs to its route');
 });
-test('the roads: only traps of the kind of question, once on an island, and every one of the 24 somewhere', () => {
-  const R = Object.values(CURR.routes), bosses = [...new Set(R.map(r => r.boss))]; bosses.forEach(b => { const l = CURR.nodesOf(b); assert.equal(new Set(l).size, l.length, b + ' has no monster twice'); assert(l.length >= 3 && l.length <= 7, b + ' ' + l.length); });
+test('the roads: only traps of the kind of question, once on an island, and every one of the 15 somewhere', () => {
+  const R = Object.values(CURR.routes), bosses = [...new Set(R.map(r => r.boss))]; bosses.forEach(b => { const l = CURR.nodesOf(b); assert.equal(new Set(l).size, l.length, b + ' has no monster twice'); assert(l.length >= 2 && l.length <= 7, b + ' ' + l.length); });
   assert.deepEqual([...new Set(R.flatMap(r => r.nodes))].sort(), Object.keys(CURR.skills)); R.forEach(r => assert(r.more.every(x => CURR.skills[x] && !r.nodes.includes(x))));
 });
 test('branches: every kind of question has its own, with its own state', () => {

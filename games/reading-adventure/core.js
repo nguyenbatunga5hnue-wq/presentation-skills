@@ -45,10 +45,13 @@ const SFX = (() => {
   };
 })();
 /* moments that only a recording tells apart borrow a stand-in; an empty one stays silent */
-Object.assign(SFX, { lock: SFX.ding, turn: SFX.tap, chest: SFX.loot, unlock: SFX.loot, intro: SFX.roar, crit: SFX.hit, dodge: SFX.no, fall: SFX.win, counter: SFX.roar });
+Object.assign(SFX, { lock: SFX.ding, turn: SFX.tap, chest: SFX.loot, unlock: SFX.loot, intro: SFX.roar, crit: SFX.hit, dodge: SFX.no, fall: SFX.win, counter: SFX.roar,
+  /* small monsters: it appears, the fight starts, it falls, the class is down to one heart, the class loses; experience for one, for all, a new rank */
+  meet: SFX.roar, charge: SFX.tap, mhit: SFX.hit, hhit: SFX.hit, slay: SFX.hit, low: SFX.bell, down: SFX.lose, xp: SFX.ding, xpall: SFX.loot, rankup: SFX.star });
 /* recordings named in content/sounds.js play in place of the synthesised sounds of the same name.
    With `land`, the loudest point of the recording falls that many seconds from now; stand-ins keep their own timing. */
 for (const [k, [file, v, peak]] of Object.entries(window.SOUNDS || {})) {
+  if (k === 'theme') continue; /* music: screens/title.js */
   const a = new Audio(`sound/${file}.mp3`), synth = SFX[k]; a.preload = 'auto';
   SFX[k] = land => { if (S.mute) return; if (a.error) return synth && synth(); setTimeout(() => { if (S.mute) return; const x = a.paused ? a : a.cloneNode(); x.volume = v; x.currentTime = 0; x.play().catch(() => { }); }, Math.max(0, ((land || 0) - peak) * 1000)); };
 }
@@ -127,7 +130,7 @@ const home = () => S.trip ? { back: 'go:trip:' + S.trip, label: 'Về chặng' }
 /* The weapon that suits a boss. Side questions unlock it for one fight (S.arms), and nothing opens the fight without it.
    S.weps is only the collection: weapons the class has held at some time. */
 /* the road to a boss (learn.js): S.ways[boss] on the difficulty in play. A run made from one reading asks for no road */
-const wayOf = id => S.ways[id] = S.ways[id] || { n: {}, br: 3 }, weaponOf = id => boss(id).w, weaponState = id => S.trip ? 'real' : LEARN.weapon(id, S.ways[id] || {}), hasWeapon = id => !!weaponState(id);
+const wayOf = id => S.ways[id] = S.ways[id] || { n: {}, br: 4 }, weaponOf = id => boss(id).w, weaponState = id => S.trip ? 'real' : LEARN.weapon(id, S.ways[id] || {}), hasWeapon = id => !!weaponState(id);
 const mastered = s => Object.values(s.rec).filter(r => r.ok).length;
 const rankOf = n => W.ranks.filter(r => n >= r[1]).pop()[0], nextRank = n => W.ranks.find(r => n < r[1]);
 /* every student has a hero of their own; the look follows the rank */
@@ -185,7 +188,7 @@ function draw() {
   const pop = !!$('#ov').firstChild; $('#view').inert = $('#ctl').inert = pop; /* a pop-up holds the keyboard */
   const c = $('#ctl'), on = S.view === 'battle'; c.hidden = !on; c.style.display = on ? '' : 'none';
   if (on) { const b = S.battle; c.innerHTML = btn('jump:' + (b.i - 1), 'Xem câu trước', '', b.i ? '' : 'disabled') + btn('jump:' + (b.i + 1), 'Xem câu sau', '', b.i < b.rec.length - 1 ? '' : 'disabled') + btn('skip', b.rec[b.i].skip ? 'Tính lại câu này' : 'Bỏ qua câu') + '<span class="sp"></span>' + btn('pp', '', 'pp') + '<span class="clock"></span>' + btn('add:30', '+30 giây') + btn('add:60', '+1 phút') + btn('toff', 'Bỏ giờ') + '<span class="sp"></span>' + btn('explain', 'Dừng để giảng', 'gold') + btn('undo', 'Hoàn tác', '', hist.length ? '' : 'disabled') + btn('rest', 'Lưu và nghỉ') + btn('mute', icon(S.mute ? 'off' : 'on'), 'sq', `aria-label="${S.mute ? 'Bật tiếng' : 'Tắt tiếng'}"`); }
-  fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view]();
+  fx = null; ANIM.mount($('#view')); paintT(); if (after[S.view]) after[S.view](); if (window.THEME) THEME();
   if (was && document.activeElement === document.body) { const e = document.querySelector(`[data-a="${was}"]:not([disabled])`); if (e) e.focus(); }
   const now = S.view + ':' + S.arg, v = $('#view'); if (now !== shown) { if (shown) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } shown = now; }
 }

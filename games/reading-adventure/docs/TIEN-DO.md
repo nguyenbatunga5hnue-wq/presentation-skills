@@ -262,3 +262,28 @@ Người dạy duyệt gộp 24 quái còn 15 và đặt tên Nhà cái (M05), C
 - Đã cắt: đốm sáng và sương quanh nhân vật, bụi bay ở màn mở đầu, tia lửa ở đòn thường, hình nổ thứ hai khi trúng quái nhỏ, các tiếng chồng lên nhau trong một đòn.
 - Con trỏ: `art/ui/cursor-*.png`, khai báo ở `css/shell.css`. Hình con trỏ, hình chiêu và 68 tiếng do Codex làm.
 - Sương trên bản đồ: rê chuột vào đảo chưa mở thì sương dạt sang hai bên, kèm tiếng `fog` (`screens/map.js`, `css/map.css`); mỗi lần vào đảo kêu một lần, kéo bản đồ thì không kêu.
+
+## 2027-01-01 16:26: một bộ chỉ số chung, mỗi con một nội tại
+
+Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. Nay mọi anh hùng cùng bốn chỉ số, chỉ khác nội tại (`BASE` và `TRAITS` trong `rules.js`). Thay các tính cách cũ.
+
+| Chỉ số | C | S |
+|---|---|---|
+| Máu | 3 tim | 4 tim (từ B+) |
+| Tấn công (một câu đúng của đội) | 45 | 54 |
+| Phản đòn (bị trúng thì trả boss 35) | 10% | 20% |
+| Chí mạng (x2) | 5% | 15% |
+
+| Con | Nội tại | C | S |
+|---|---|---|---|
+| Mèo | thêm cơ hội phản đòn | 30% | 40% |
+| Thỏ | né đòn của boss | 20% | 30% |
+| Gấu | mấy đòn đầu chỉ mất nửa tim | 2 | 3 |
+| Hươu | đúng thì có cơ hội hồi 1 tim | 20% | 30% |
+| Cú | chọn 1 trong mấy bonus | 2 | 3 |
+| Chó | đang mất tim thì sát thương nhân | 1,2 | 1,3 |
+| Ếch | thêm cơ hội chí mạng | 12% | 18% |
+| Chuột | mỗi câu đúng liên tiếp, tối đa 3 câu | 7% | 10% |
+
+- Đo bằng 4000 trận giả lập, 8 câu, đúng 60% và 75%: sát thương mỗi con trong khoảng 0,90 đến 1,09 lần trung bình; gấu ít gục nhất. Các con số là do Claude chọn, chờ người dạy xem.
+- Trận đang đánh dở được tính lại theo chỉ số mới.

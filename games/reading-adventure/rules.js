@@ -11,24 +11,28 @@
   const HEARTS = 5, TEAM_HEARTS = 3, PART = 45, OFF = .8, PASS = .8, FLOOR = .7, WEAK = .2, STAR = { deal: 2, take: 3 }, GUARD = { from: .1, to: .4 }, HEAL = .25, E = 1e-9;
   const COMBO = 1.5, GIFT = 20, BACK = 20;
   const POWER = 1.5, POWER_FOR = 2, ARMOR = 2, CHAIN_MAX = 3, SCRATCH = 2, TEAM_SCRATCH = 35;
-  /* What each animal is good at, in the order of ART.SPECIES, as [at rank C, at rank S]; the ranks between grow evenly (hearts and choices only when a whole one is reached).
-     dodge and crit are chances, hearts are extra ones, x belongs to its own talent.
-     A fight notes who plays which animal in b.sp and at what rank in b.rk ({ student id or team number: 0 to 6 }), and the dice of a question in r.luck ({ same key: [crit, dodge, talent] }), so correcting a mark never rolls again. */
+  /* Every hero has the same four numbers (Tino, 2027-01-01), as [at rank C, at rank S]; the ranks between grow evenly. hearts are on top of the usual three,
+     atk multiplies the damage of a right answer, counter and crit are chances. What sets the animals apart is one passive each, in the order of ART.SPECIES, and x belongs to it.
+     A fight notes who plays which animal in b.sp and at what rank in b.rk ({ student id or team number: 0 to 6 }), and the dice of a question in r.luck ({ same key: [crit, dodge, counter or heal] }), so correcting a mark never rolls again. */
   const TOP = 6, pc = v => Math.round(v * 100) + '%', num = v => String(Math.round(v * 100) / 100).replace('.', ',');
+  const BASE = { hearts: [0, 1], atk: [1, 1.2], counter: [.1, .2], crit: [.05, .15] };
   const TRAITS = [
-    { k: 'claw', name: 'Móng phản đòn', t: v => `Bị đánh trúng thì có ${pc(v.x)} cào trả boss`, hearts: [0, 0], dodge: [.1, .15], crit: [.1, .2], x: [.35, .6] },
-    { k: 'dodge', name: 'Né như gió', t: v => `Có ${pc(v.dodge)} né được đòn của boss`, hearts: [0, 0], dodge: [.35, .55], crit: [.15, .3], x: [0, 0] },
-    { k: 'tough', name: 'Da dày', t: v => `Thêm ${v.hearts} tim, còn hơn nửa số tim thì sát thương x${num(v.x)}`, hearts: [1, 3], dodge: [0, 0], crit: [.05, .15], x: [1.15, 1.25] },
-    { k: 'mend', name: 'Hồi phục', t: v => `Trả lời đúng thì có ${pc(v.x)} hồi 1 tim`, hearts: [0, 0], dodge: [.1, .2], crit: [.15, .3], x: [.35, .6] },
-    { k: 'wise', name: 'Mắt tinh', t: v => `Được tặng bonus thì chọn 1 trong ${v.x}`, hearts: [0, 0], dodge: [.15, .25], crit: [.15, .3], x: [2, 3], whole: 1 },
-    { k: 'rage', name: 'Càng đau càng hăng', t: v => `Đang mất tim thì sát thương x${num(v.x)}`, hearts: [0, 0], dodge: [.05, .15], crit: [.1, .2], x: [1.4, 1.7] },
-    { k: 'crit', name: 'Đòn hiểm', t: v => `Có ${pc(v.crit)} đánh chí mạng, sát thương x2`, hearts: [0, 0], dodge: [.05, .1], crit: [.4, .6], x: [0, 0] },
-    { k: 'chain', name: 'Chuỗi thắng', t: v => `Mỗi câu đúng liên tiếp thêm ${pc(v.x)} sát thương, tối đa ${pc(v.x * CHAIN_MAX)}`, hearts: [0, 0], dodge: [.1, .2], crit: [.1, .2], x: [.15, .25] }
+    { k: 'claw', name: 'Móng vuốt', t: v => `Bị đánh trúng thì thêm ${pc(v.x)} cơ hội phản đòn`, x: [.3, .4] },
+    { k: 'dodge', name: 'Né như gió', t: v => `Có ${pc(v.x)} né được đòn của boss`, x: [.2, .3] },
+    { k: 'tough', name: 'Da dày', t: v => `${v.x} đòn đầu của boss chỉ mất nửa tim`, x: [2, 3], whole: 1 },
+    { k: 'mend', name: 'Hồi phục', t: v => `Trả lời đúng thì có ${pc(v.x)} hồi 1 tim`, x: [.2, .3] },
+    { k: 'wise', name: 'Mắt tinh', t: v => `Được tặng bonus thì chọn 1 trong ${v.x}`, x: [2, 3], whole: 1 },
+    { k: 'rage', name: 'Càng đau càng hăng', t: v => `Đang mất tim thì sát thương x${num(v.x)}`, x: [1.2, 1.3] },
+    { k: 'crit', name: 'Đòn hiểm', t: v => `Thêm ${pc(v.x)} cơ hội chí mạng`, x: [.12, .18] },
+    { k: 'chain', name: 'Chuỗi thắng', t: v => `Mỗi câu đúng liên tiếp thêm ${pc(v.x)} sát thương, tối đa ${CHAIN_MAX} câu`, x: [.07, .1] }
   ];
-  /* the numbers of one animal at one rank */
-  const trait = (sp, rank = 0) => { const t = TRAITS[sp], g = Math.max(0, Math.min(1, rank / TOP)), at = ([c, s]) => Math.round((c + (s - c) * g) * 1000) / 1000, v = { k: t.k, name: t.name, hearts: Math.floor(at(t.hearts)), dodge: at(t.dodge), crit: at(t.crit), x: t.whole ? Math.floor(at(t.x)) : at(t.x) }; v.t = t.t(v); return v; };
-  const NONE = { k: '', hearts: 0, dodge: 0, crit: 0, x: 0 }, traitOf = (b, k) => b.sp && TRAITS[b.sp[k]] ? trait(b.sp[k], (b.rk || {})[k]) : NONE;
+  /* the numbers of one animal at one rank: the shared four, and its passive */
+  const trait = (sp, rank = 0) => { const t = TRAITS[sp], g = Math.max(0, Math.min(1, rank / TOP)), at = ([c, s]) => Math.round((c + (s - c) * g) * 1000) / 1000, v = { k: t.k, name: t.name, hearts: Math.round(at(BASE.hearts)), atk: at(BASE.atk), counter: at(BASE.counter), crit: at(BASE.crit), x: t.whole ? Math.floor(at(t.x)) : at(t.x) }; v.t = t.t(v); return v; };
+  const NONE = { k: '', hearts: 0, atk: 1, counter: 0, crit: 0, x: 0 }, traitOf = (b, k) => b.sp && TRAITS[b.sp[k]] ? trait(b.sp[k], (b.rk || {})[k]) : NONE;
   const lucky = (r, k, j, p) => !!(r.luck && r.luck[k]) && r.luck[k][j] < p;
+  const more = (t, k) => t.k === k ? t.x : 0, dodges = (b, r, k) => lucky(r, k, 1, more(traitOf(b, k), 'dodge'));
+  /* what a blow of the boss costs: the bear takes half of the first ones */
+  const bite = (b, k, u, h, row) => { if ((u.soft || 0) >= more(traitOf(b, k), 'tough')) return Math.min(u.hearts, h); u.soft = (u.soft || 0) + 1; row.soft = true; return Math.min(u.hearts, h / 2); };
   /* Out of hearts means knocked out for the rest of that question. At the next one the hero gets up with one heart and a last chance:
      wrong again, or no answer, and it is out of the fight until the teacher revives it (r.revive: [{ k: team or student, h: hearts, after: pressed once this question was over, safe: pressed after time ran out, so that blow is past }]).
      u: { hearts, ko, last, out }. begin() is what happens when a question starts, end() when it is over; both note it in the row. */
@@ -46,18 +50,18 @@
   const boosted = (b, i, k) => { let n = 0; for (let j = i - 1; j >= 0 && n < POWER_FOR; j--) { if (b.rec[j].skip) continue; n++; if (b.rec[j].done && (b.rec[j].bonus || []).some(x => x.k === 'power' && x.who === k)) return true; } return false; };
   /* how one hero's right answer is multiplied; row notes why, for the screen */
   function blow(b, r, i, k, u, mine, star, row) {
-    const t = traitOf(b, k); row.crit = mine.some(x => x.k === 'crit') || lucky(r, k, 0, t.crit); row.combo = carried(b, i, k).some(x => x.k === 'combo'); row.power = boosted(b, i, k); row.rage = t.k === 'rage' && row.wounded; row.tough = t.k === 'tough' && u.hearts > u.max / 2; row.chain = t.k === 'chain' ? Math.min(CHAIN_MAX, u.streak) : 0;
-    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * (row.rage || row.tough ? t.x : 1) * (1 + (row.chain ? t.x * row.chain : 0)) * (star ? STAR.deal : 1);
+    const t = traitOf(b, k); row.crit = mine.some(x => x.k === 'crit') || lucky(r, k, 0, t.crit + more(t, 'crit')); row.combo = carried(b, i, k).some(x => x.k === 'combo'); row.power = boosted(b, i, k); row.rage = t.k === 'rage' && row.wounded; row.chain = t.k === 'chain' ? Math.min(CHAIN_MAX, u.streak) : 0;
+    return row.times = (row.crit ? 2 : 1) * (row.combo ? COMBO : 1) * (row.power ? POWER : 1) * t.atk * (row.rage ? t.x : 1) * (1 + (row.chain ? t.x * row.chain : 0)) * (star ? STAR.deal : 1);
   }
   const mend = (b, r, k, u, row, max) => { const t = traitOf(b, k); if (t.k === 'mend' && u.hearts < max && !u.last && lucky(r, k, 2, t.x)) { u.hearts++; row.mend = true; } };
-  const scratches = (b, r, k) => { const t = traitOf(b, k); return t.k === 'claw' && lucky(r, k, 2, t.x); };
+  const scratches = (b, r, k) => { const t = traitOf(b, k); return lucky(r, k, 2, t.counter + more(t, 'claw')); };
 
   /* The boss against a blow that is on its way: d is what its dice said (defence). A critical hit always lands, and a stunned boss does nothing, which uses the stun up. */
   const DEF = { dodge: 0, counter: .5, shield: .5 };
   const meets = (d, u, row) => { if (!d || row.crit) return ''; const j = u.block.indexOf('stun'); if (j >= 0 && d !== 'shield') { u.block.splice(j, 1); row.stunned = true; return ''; } return d; };
   const halves = n => n === .5 ? 'nửa' : String(n).replace('.', ',');
   /* a counter takes half a heart from a hero who was right (Tino, 2026-12-30). It never knocks out, and a dodge or a bonus in hand stops it. back: what a mirror returns */
-  const riposte = (b, r, k, u, row) => { if (lucky(r, k, 1, traitOf(b, k).dodge)) row.slip = true; else if (u.block.length) { row.ward = u.block.shift(); if (row.ward === 'mirror') return BACK; } else if (u.hearts > .5) { u.hearts -= .5; row.rip = .5; } return 0; };
+  const riposte = (b, r, k, u, row) => { if (dodges(b, r, k)) row.slip = true; else if (u.block.length) { row.ward = u.block.shift(); if (row.ward === 'mirror') return BACK; } else if (u.hearts > .5) { u.hearts -= .5; row.rip = .5; } return 0; };
   /* a bonus given away from the hand reaches its new owner at the start of question x.at; what is used at once stays with its question */
   const KEEP = [...BLOCKS, 'armor'], put = (u, x) => { if (x.k === 'armor') u.armor++; if (BLOCKS.includes(x.k)) u.block.push(x.k); };
   const gifts = (b, i, of) => b.rec.forEach(r => (r.bonus || []).forEach(x => { if (x.at === i && KEEP.includes(x.k) && of(x.who)) put(of(x.who), x); }));
@@ -85,11 +89,11 @@
       b.present.forEach(id => { out.who[id] = { lost: 0, dmg: 0 }; if (r.done || r.late || i === b.i) begin(st[id], r, id, out.who[id], st[id].max); out.who[id].wounded = st[id].hearts < st[id].max; });
       /* one move of the boss against these students */
       const strike = ids => {
-        const edge = ids.filter(id => st[id].last), rest = ids.filter(id => !st[id].last), hurt = (id, h) => { const u = st[id], l = Math.min(u.hearts, h); u.hearts -= l; out.who[id].lost += l; out.lost += l; if (scratches(b, r, id)) { const d = 10 * SCRATCH; out.who[id].claw = d; u.dmg += d; out.back += d; F.hurt(d); } };
-        edge.forEach(id => hurt(id, st[id].max));
+        const edge = ids.filter(id => st[id].last), rest = ids.filter(id => !st[id].last), hurt = (id, h, all) => { const u = st[id], l = all ? u.hearts : bite(b, id, u, h, out.who[id]); u.hearts -= l; out.who[id].lost += l; out.lost += l; if (scratches(b, r, id)) { const d = 10 * SCRATCH; out.who[id].claw = d; u.dmg += d; out.back += d; F.hurt(d); } };
+        edge.forEach(id => hurt(id, st[id].max, 1));
         if (r.move === 'heal') { if (rest.length) out.healed = F.heal(k); return edge.length ? 'hurt' : 'healed'; }
         rest.forEach(id => {
-          const u = st[id], w = out.who[id]; if (lucky(r, id, 1, traitOf(b, id).dodge)) { w.dodged = true; return; }
+          const u = st[id], w = out.who[id]; if (dodges(b, r, id)) { w.dodged = true; return; }
           if (u.block.length) { w.by = u.block.shift(); if (w.by === 'mirror') { w.back = BACK; u.dmg += BACK; out.back += BACK; F.hurt(BACK); } return; } hurt(id, k);
         });
         return out.lost ? 'hurt' : 'blocked';
@@ -125,12 +129,12 @@
       const row = per[i] = T.map((t, k) => ({ dmg: 0, note: '', star: !!(r.star || [])[k], counter: 'none', by: '', late: '', lost: 0, healed: 0, back: 0 }));
       if (r.done || r.late || i === b.i) T.forEach((t, k) => { begin(t, r, k, row[k], t.max); row[k].wounded = t.hearts < t.max; if (row[k].gone) t.missed++; });
       const strike = (t, out, k) => {
-        const scratch = () => { if (!scratches(b, r, k)) return; const d = TEAM_SCRATCH; out.claw = d; out.back += d; t.dmg += d; t.foe.hurt(d); out.note += `, cào trả ${d}`; };
+        const scratch = () => { if (!scratches(b, r, k)) return; const d = TEAM_SCRATCH; out.claw = d; out.back += d; t.dmg += d; t.foe.hurt(d); out.note += `, phản đòn ${d}`; };
         if (t.last) { out.lost = t.hearts; t.hearts = 0; out.note = 'Hết cơ hội cuối'; return 'hurt'; }
-        if (r.move !== 'heal' && lucky(r, k, 1, traitOf(b, k).dodge)) { out.dodged = true; out.note = 'Né được đòn của boss'; return 'blocked'; }
+        if (r.move !== 'heal' && dodges(b, r, k)) { out.dodged = true; out.note = 'Né được đòn của boss'; return 'blocked'; }
         if (t.block.length) { out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); out.note = `Gương trả lại ${BACK} sát thương`; } return 'blocked'; } const m = out.star ? STAR.take : 1;
         if (r.move === 'heal') { out.healed = t.foe.heal(m); t.healed += out.healed; out.note = `Boss hồi ${out.healed} máu`; return 'healed'; }
-        out.lost = Math.min(t.hearts, m); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; scratch(); return 'hurt';
+        out.lost = bite(b, k, t, m, out); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; scratch(); return 'hurt';
       };
       T.forEach((t, k) => { if (r.late && !row[k].gone && !row[k].safe) row[k].late = t.last ? 'wait' : strike(t, row[k], k); });
       if (!r.done) return;
@@ -196,9 +200,9 @@
         if (out.def === 'counter') { const d = riposte(b, r, k, t, out); if (d) { out.dmg += d; t.dmg += d; t.foe.hurt(d); mirrored(); } out.note += out.slip ? ', đội né được' : out.ward ? ', đã chặn được' : out.rip ? ', mất nửa tim' : ''; }
         if (!ok && !out.down) {
           if (r.shield !== 'fail' && !t.block.length) out.counter = 'pending';
-          else if (lucky(r, k, 1, traitOf(b, k).dodge)) { out.counter = 'blocked'; out.dodged = true; out.note = 'Né được đòn của boss'; }
+          else if (dodges(b, r, k)) { out.counter = 'blocked'; out.dodged = true; out.note = 'Né được đòn của boss'; }
           else if (t.block.length) { out.counter = 'blocked'; out.by = t.block.shift(); out.note = 'Đã chặn đòn của boss'; if (out.by === 'mirror') { out.back = BACK; t.dmg += BACK; t.foe.hurt(BACK); mirrored(); out.note = `Gương trả lại ${BACK} sát thương`; } }
-          else { out.counter = 'hurt'; out.lost = Math.min(t.hearts, out.star ? STAR.take : 1); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; if (scratches(b, r, k)) { out.claw = TEAM_SCRATCH; out.back += TEAM_SCRATCH; t.dmg += TEAM_SCRATCH; t.foe.hurt(TEAM_SCRATCH); out.note += `, cào trả ${TEAM_SCRATCH}`; } if (t.hearts <= 0 && t.armor > 0) { t.armor--; t.hearts = Math.min(ARMOR, t.max); out.armor = true; out.note = 'Giáp hồi sinh cứu cả đội!'; } }
+          else { out.counter = 'hurt'; out.lost = bite(b, k, t, out.star ? STAR.take : 1, out); t.hearts -= out.lost; out.note = `Mất ${halves(out.lost)} tim`; if (scratches(b, r, k)) { out.claw = TEAM_SCRATCH; out.back += TEAM_SCRATCH; t.dmg += TEAM_SCRATCH; t.foe.hurt(TEAM_SCRATCH); out.note += `, phản đòn ${TEAM_SCRATCH}`; } if (t.hearts <= 0 && t.armor > 0) { t.armor--; t.hearts = Math.min(ARMOR, t.max); out.armor = true; out.note = 'Giáp hồi sinh cứu cả đội!'; } }
         }
         lift(t, r, k, true, out); if (t.hearts <= 0 && !out.down) out.ko = true;
       });

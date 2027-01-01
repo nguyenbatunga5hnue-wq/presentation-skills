@@ -104,34 +104,32 @@ test('the boss defends itself more often the less HP it has, up to 40%', () => {
   assert.equal(tm([r(1, 1, 1, { def: ['dodge'] })]).T[0].dmg, 0); assert.equal(tm([r(1, 1, 1, { def: ['shield'], star: [true] })]).T[0].dmg, 45); assert.equal(tm([r(0, 0, 0, { def: ['dodge'], shield: 'ok' })]).per[0][0].def, ''); });
 test('a counter: half the damage and half a heart, but never the last half', () => {
   const c = { def: ['counter'] }; let d = tm([r(1, 1, 1, c), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts], [23, 2.5]); d = tm([...ids(7).map(() => r(1, 1, 1, c)), open]); assert.deepEqual([d.T[0].hearts, d.T[0].ko], [.5, false]);
-  d = tm([r(1, 1, 1, { ...c, bonus: [{ k: 'mirror', who: 0 }] }), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts, d.per[0][0].ward], [43, 3, 'mirror']); d = tm([r(1, 1, 1, { ...c, luck: { 0: [.9, .3, .9] } }), open], { sp: { 0: 1 } }); assert.deepEqual([d.per[0][0].slip, d.T[0].hearts], [true, 3]);
+  d = tm([r(1, 1, 1, { ...c, bonus: [{ k: 'mirror', who: 0 }] }), open]); assert.deepEqual([d.T[0].dmg, d.T[0].hearts, d.per[0][0].ward], [43, 3, 'mirror']); d = tm([r(1, 1, 1, { ...c, luck: { 0: [.9, .1, .9] } }), open], { sp: { 0: 1 } }); assert.deepEqual([d.per[0][0].slip, d.T[0].hearts], [true, 3]);
   d = solo([q({ def: { 0: 'counter', 1: 'dodge' } }), q(todo)]); assert.deepEqual([0, 1, 2].map(i => [d.st[i].dmg, d.st[i].hearts]), [[5, 2.5], [0, 3], [10, 3]]); assert.equal(d.per[0].right, 20); });
 test('a critical hit always lands, a stunned boss does not defend itself once', () => {
   assert.equal(tm([r(1, 1, 1, { def: ['dodge'], bonus: [{ k: 'crit', who: 0 }] })]).T[0].dmg, 90);
   const d = tm([r(1, 1, 1, { bonus: [{ k: 'stun', who: 0 }] }), r(1, 1, 1, { def: ['counter'] }), r(1, 1, 1, { def: ['dodge'] })]); assert.deepEqual(d.per.map(x => x[0].dmg), [45, 45, 0]); assert.equal(d.per[1][0].stunned, true); });
-test('talents grow with the rank and are complete at S', () => {
-  assert.deepEqual([0, 3, 6, 9].map(k => R.trait(1, k).dodge), [.35, .45, .55, .55]); assert.deepEqual([0, 2, 3, 6].map(k => R.trait(2, k).hearts), [1, 1, 2, 3]); assert.deepEqual([R.trait(4, 5).x, R.trait(4, 6).x], [2, 3]); assert.ok(R.trait(6, 6).t.includes('60%'));
-  assert.equal(solo([q(todo)], { sp: { 0: 2 }, rk: { 0: 6 } }).st[0].hearts, 6); assert.equal(solo([q({ luck: { 0: [.5, 0, 0] } }), q(todo)], { sp: { 0: 6 }, rk: { 0: 6 } }).st[0].dmg, 20); });
+test('every hero has the same hearts, attack, counter and critical at a rank; only the passive differs', () => {
+  for (const k of [0, 2, 3, 5, 6, 9]) { const l = R.TRAITS.map((_, i) => R.trait(i, k)).map(t => [t.hearts, t.atk, t.counter, t.crit]); l.forEach(x => assert.deepEqual(x, l[0])); }
+  assert.deepEqual([0, 6, 9].map(k => { const t = R.trait(0, k); return [t.hearts, t.atk, t.counter, t.crit]; }), [[0, 1, .1, .05], [1, 1.2, .2, .15], [1, 1.2, .2, .15]]);
+  assert.equal(new Set(R.TRAITS.map(t => t.name)).size, 8); assert.deepEqual([R.trait(4, 5).x, R.trait(4, 6).x], [2, 3]);
+  for (let i = 0; i < 8; i++) { const d = tm([r(1, 1, 1), open], { sp: { 0: i }, rk: { 0: 6 } }); assert.deepEqual([d.per[0][0].dmg, d.T[0].hearts], [54, 4]); } });
 test('dodging never costs the class the fight', () => { const d = tm(ids(5).map(() => r(1, 1, 1, { def: ['dodge'] }))); assert.equal(d.over, 'win'); assert.ok(d.hp > 0); });
 
-const YES = [0, 0, 0], NO = [.99, .99, .99], sp = n => ({ sp: { 0: n } });
-test('traits: eight animals, each with a talent of its own; without dice nothing happens', () => {
-  assert.equal(new Set(R.TRAITS.map(t => t.k)).size, 8); assert.equal(solo([q(), q(todo)], sp(6)).st[0].dmg, 10); assert.equal(tm([r(1, 1, 1)], sp(6)).T[0].dmg, 45); });
-test('traits: frog strikes twice as hard, rabbit dodges, bear has one heart more and never dodges', () => {
-  assert.equal(solo([q({ luck: { 0: [.3, 0, 0] } }), q(todo)], sp(6)).st[0].dmg, 20); assert.equal(solo([q({ luck: { 0: [.3, 0, 0] } }), q(todo)], sp(1)).st[0].dmg, 10); assert.equal(tm([r(1, 1, 1, { luck: { 0: YES } })], sp(6)).T[0].dmg, 90);
-  let d = solo([low(2, { luck: { 0: [.9, .3, .9] } }), q(todo)], sp(1)); assert.equal(d.per[0].who[0].dodged, true); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]);
-  d = tm([bad({ luck: { 0: [.9, .3, .9] } }), open], sp(1)); assert.equal(d.per[0][0].dodged, true); assert.equal(d.T[0].hearts, 3);
-  d = solo([low(1, { luck: { 0: YES } }), q(todo)], sp(2)); assert.deepEqual([d.st[0].hearts, d.st[0].max], [3, 4]); assert.equal(tm([bad({ luck: { 0: YES } }), open], sp(2)).T[0].hearts, 3); });
-test('traits: cat scratches back, deer heals, dog rages when hurt, mouse builds a chain', () => {
-  let d = solo([low(1, { luck: { 0: [.9, .9, .1] } }), q(todo)], sp(0)); assert.equal(d.per[0].who[0].claw, 20); assert.equal(d.per[0].back, 20); assert.equal(d.st[0].dmg, 20); assert.equal(d.st[0].hearts, 2);
-  d = solo([low(2), q({ luck: { 0: YES } }), q(todo)], sp(3)); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]); assert.equal(solo([low(1), q({ luck: { 0: NO } }), q(todo)], sp(3)).st[0].hearts, 2);
-  d = solo([q(), low(1), q(), q(todo)], sp(5)); assert.deepEqual([0, 2].map(i => d.per[i].who[0].dmg), [10, 14]);
-  d = solo([q(), q(), q(), q(), q(), low(1), q()], sp(7)); assert.deepEqual([0, 1, 2, 3, 4, 6].map(i => d.per[i].who[0].dmg), [10, 12, 13, 15, 15, 10]);
-  assert.equal(tm([r(1, 1, 1), r(1, 1, 1)], sp(7)).T[0].dmg, 97);
-  assert.equal(tm([bad({ luck: { 0: [.9, .9, .1] } }), open], sp(0)).T[0].dmg, 35); });
-test('traits: the bear strikes harder while more than half of its hearts are left', () => {
-  assert.equal(tm([r(1, 1, 1)], sp(2)).T[0].dmg, 52); const d = tm([bad(), bad(), r(1, 1, 1), open], sp(2)); assert.equal(d.per[2][0].dmg, 45); });
-test('the dice of a question are kept when a mark is corrected', () => { const l = { luck: { 0: [.3, .9, .9] } }; assert.equal(solo([low(1, l), q(todo)], sp(6)).st[0].dmg, 0); assert.equal(solo([q(l), q(todo)], sp(6)).st[0].dmg, 20); });
+const NO = [.99, .99, .99], sp = n => ({ sp: { 0: n } });
+test('without dice nothing happens; every animal can strike back and hit hard', () => {
+  for (let i = 0; i < 8; i++) { const x = sp(i); assert.equal(solo([q(), q(todo)], x).st[0].dmg, 10); assert.equal(tm([r(1, 1, 1, { luck: { 0: [.04, .9, .9] } })], x).T[0].dmg, 90); assert.equal(tm([bad({ luck: { 0: [.9, .9, .05] } }), open], x).per[0][0].claw, 35); } });
+test('passives: frog strikes critically more often, rabbit dodges, the bear takes half of the first two blows', () => {
+  const c = { luck: { 0: [.1, .9, .9] } }; assert.equal(tm([r(1, 1, 1, c)], sp(6)).T[0].dmg, 90); assert.equal(tm([r(1, 1, 1, c)], sp(1)).T[0].dmg, 45);
+  const v = { luck: { 0: [.9, .1, .9] } }; let d = tm([bad(v), open], sp(1)); assert.equal(d.per[0][0].dodged, true); assert.equal(d.T[0].hearts, 3); assert.equal(tm([bad(v), open], sp(0)).T[0].hearts, 2);
+  d = solo([low(2, v), q(todo)], sp(1)); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]);
+  assert.deepEqual([1, 2, 3].map(n => tm([...ids(n).map(() => bad()), open], sp(2)).T[0].hearts), [2.5, 2, 1]); assert.equal(solo([low(1), q(todo)], sp(2)).st[0].hearts, 2.5); });
+test('passives: cat strikes back more often, deer heals, dog rages when hurt, mouse builds a chain', () => {
+  const c = { luck: { 0: [.9, .9, .3] } }; assert.equal(tm([bad(c), open], sp(0)).T[0].dmg, 35); assert.equal(tm([bad(c), open], sp(3)).T[0].dmg, 0);
+  let d = solo([low(2), q({ luck: { 0: [.9, .9, .1] } }), q(todo)], sp(3)); assert.deepEqual([d.st[0].hearts, d.st[1].hearts], [3, 2]); assert.equal(solo([low(1), q({ luck: { 0: NO } }), q(todo)], sp(3)).st[0].hearts, 2);
+  d = solo([q(), low(1), q(), q(todo)], sp(5)); assert.deepEqual([0, 2].map(i => d.per[i].who[0].dmg), [10, 12]);
+  assert.deepEqual(tm(ids(5).map(() => r(1, 1, 1)), sp(7)).per.map(x => x[0].dmg), [45, 48, 51, 54, 54]); });
+test('the dice of a question are kept when a mark is corrected', () => { const l = { luck: { 0: [.1, .9, .9] } }; assert.equal(solo([low(1, l), q(todo)], sp(6)).st[0].dmg, 0); assert.equal(solo([q(l), q(todo)], sp(6)).st[0].dmg, 20); });
 test('power: 1.5 times the damage on the next two questions', () => { const p = { bonus: [{ k: 'power', who: 0 }] }; assert.deepEqual(solo([q(p), { skip: true }, q(), q(), q()]).per.map(x => x && x.who[0].dmg), [10, null, 15, 15, 10]); assert.deepEqual(tm([r(1, 1, 1, p), r(1, 1, 1), r(1, 1, 1), r(1, 1, 1)]).per.map(x => x[0].dmg), [45, 68, 68, 45]); });
 test('armour: one free revival, also on a last chance, and only once', () => {
   const a = { bonus: [{ k: 'armor', who: 0 }] }; let d = solo([low(2, a), low(2), low(2), q(todo), q(todo)], { i: 2 }); assert.equal(d.per[2].who[0].armor, true); assert.deepEqual(is(d, 0), [2, false, false, false]); assert.equal(d.st[1].ko, true); assert.equal(d.st[0].armor, 0);

@@ -65,7 +65,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   });
 }
 /* why a blow is stronger than usual, the main reason first */
-const why = y => [y.crit && 'Chí mạng', y.star && 'Ngôi sao', y.power && 'Tăng sát thương', y.rage && 'Càng đau càng hăng', y.tough && 'Da dày', y.combo && 'Liên hoàn', y.chain && 'Chuỗi thắng'].filter(Boolean), big = y => !!(y.crit || y.star || y.times >= 2), times = n => 'x' + String(Math.round(n * 10) / 10).replace('.', ',');
+const why = y => [y.crit && 'Chí mạng', y.star && 'Ngôi sao', y.power && 'Tăng sát thương', y.rage && 'Càng đau càng hăng', y.combo && 'Liên hoàn', y.chain && 'Chuỗi thắng'].filter(Boolean), big = y => !!(y.crit || y.star || y.times >= 2), times = n => 'x' + String(Math.round(n * 10) / 10).replace('.', ',');
 /* a team's blow that gets a highlight needs no number over the boss as well */
 const told = y => S.battle.mode !== 'solo' && !!(y.def || y.times >= 1.4);
 /* the highlight: who did it and what, across the arena. kind sets the colour; art: a picture beside it */
@@ -117,7 +117,8 @@ function runShow(p) {
   (p.hits || []).forEach((x, k) => {
     if (!x) return; const s = x.i * (quick() ? .5 : GAP), spot = !p.all && (x.dodged || x.armor || x.claw || x.by); if (spot) { at(s + .3, () => nearHero(k)); at(s + GAP * 2.2 - .2, () => closeUp()); } last = Math.max(last, s); if (x.fall) fell.push(p.all ? { s: st(b.present[k]), h: heroIn(b, b.present[k], st(b.present[k])), out: x.fall === 'out', name: brief(st(b.present[k]).name) } : { s: captain(b.teams[k]) || S.cls.st[0], h: capHero(b, k), out: x.fall === 'out', name: b.teams[k].name, cls: 'flag t' + k }); const boss = foeEl(k) && foeEl(k).querySelector('.bossbox .pup'); if (x.dodged) dodged.push(k); if (x.armor) saved.push(k);
     if (x.dodged) at(s + .55, () => { const q = pupOf(k); if (q) ANIM.play(q, 'dodge'); perk(k, 'Né!', 'n'); cue('dodge', .2); if (!p.all) flare('hdodge', b.teams[k].name, 'Né được đòn của boss!'); });
-    if (x.claw) at(s + 1, () => { perk(k, `Cào trả ${x.claw}`, 'c'); if (!p.all) flare('power', b.teams[k].name, 'Cào trả boss!', '+' + x.claw); });
+    if (x.claw) at(s + 1, () => { perk(k, `Phản đòn ${x.claw}`, 'c'); if (!p.all) flare('power', b.teams[k].name, 'Phản đòn!', '+' + x.claw); });
+    if (x.soft) at(s + .9, () => perk(k, 'Da dày!', 'n'));
     if (x.armor) at(s + 1.2, () => { const q = pupOf(k); if (q) ANIM.play(q, 'rise'); SFX.heal(); if (!p.all) flare('armor', b.teams[k].name, 'Giáp hồi sinh!', '', A.pic('bonus/armor')); });
     if (boss && !p.all) at(s + .33, () => ANIM.play(boss, 'attack', { dir: sideOf(pupOf(k), foeEl(k)) }));
     if (x.lost) at(s + .85, () => { const q = pupOf(k); if (!q) return; ANIM.play(q, x.fall ? 'ko' : 'hurt'); if (x.fall) { q.closest('.fighter').insertAdjacentHTML('beforeend', `<b class="koed">${x.fall === 'out' ? 'Thua cuộc!' : 'Hạ gục!'}</b>`); cue('earth'); } });
@@ -399,7 +400,7 @@ Object.assign(O, {
 /* teacher actions */
 /* fx for the boss: its strike or its healing, as the rules worked it out. fall: what is written over a hero that goes down */
 const bossTurn = (was, key) => {
-  const { b, d, grp, vs } = cur(), x = d.per[b.i], luck = y => ({ dodged: y.dodged, by: y.by, armor: y.armor, claw: y.claw }), fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'out' : 'ko';
+  const { b, d, grp, vs } = cur(), x = d.per[b.i], luck = y => ({ dodged: y.dodged, by: y.by, armor: y.armor, claw: y.claw, soft: y.soft }), fall = (y, u) => !y.lost || u.hearts ? '' : y.out ? 'out' : 'ko';
   /* solo: one after another in a quick wave, all within three seconds */
   if (!grp) { const met = y => !!y.late === (key === 'late') && !!(y.lost || y.dodged || y.by), hit = b.present.filter(id => met(x.who[id])), step = Math.min(.45, 3 / hit.length) / GAP, moved = x.healed || x.back; return { ...(x.healed ? { heal: x.healed } : { atk: 1, shield: !x.lost, back: x.back }), ...(moved ? { was: was.hp } : {}), lost: x.lost, hits: b.present.map(id => met(x.who[id]) ? { ...luck(x.who[id]), lost: x.who[id].lost, i: hit.indexOf(id) * step, fall: fall(x.who[id], d.st[id]) } : null) }; }
   const on = x.filter(y => y.lost || y.healed || y[key] === 'blocked'), slot = y => y.dodged || y.armor || y.claw || y.by ? 2.2 : 1, hits = x.map((y, k) => on.includes(y) && !y.healed ? { ...luck(y), lost: y.lost, i: on.slice(0, on.indexOf(y)).reduce((a, z) => a + slot(z), 0), fall: fall(y, d.T[k]) } : null), heal = on.reduce((a, y) => a + y.healed, 0), back = on.reduce((a, y) => a + y.back, 0);

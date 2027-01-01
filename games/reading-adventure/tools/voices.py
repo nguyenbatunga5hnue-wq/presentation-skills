@@ -16,7 +16,7 @@ def spoken(path):
     return run('-ss', f'{a / 32000:.3f}', '-t', f'{(z - a) / 32000:.3f}', '-i', path, '-ac', '1', '-ar', '32000', '-f', 's16le', '-')
 for d, _, fs in os.walk(sys.argv[1]):
     for f in sorted(fs):
-        m = re.fullmatch(r'([a-z0-9-]+)-(cry|blow|say\d)\.(wav|mp3|m4a|ogg)', f.lower())
+        m = re.fullmatch(r'([a-z0-9-]+)-(cry|blow|say\d+)\.(wav|mp3|m4a|ogg)', f.lower())
         if not m: print('not used:', f); continue
         raw = spoken(os.path.join(d, f)) if 'say' in m[2] else run('-i', os.path.join(d, f), '-af', trim, '-t', '3', '-ac', '1', '-ar', '32000', '-f', 's16le', '-'); x = struct.unpack(f'<{len(raw) // 2}h', raw)
         if len(x) < 1600: print('empty:', f); continue

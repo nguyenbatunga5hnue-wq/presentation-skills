@@ -81,3 +81,5 @@ button:focus-visible,[data-a]:focus-visible{outline:4px solid var(--gold);outlin
 .rgrid .rn2{min-height:190px}.rgrid.many{grid-template-columns:repeat(5,1fr);gap:9px}.rgrid.many .rn2{min-height:204px;padding:4px 4px 6px}
 .brooms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.brooms button{min-height:44px;font-size:17px;padding:6px 14px}.acts .pow{padding:4px 16px 4px 10px}.acts .pow .wicon{margin:0}
 .quiz .foe>:is(img,.ph){width:300px!important;height:300px!important;object-fit:contain}.book .panel:first-child h3{font-size:22px;margin:8px 0 2px}.book .panel:first-child .wicon{height:150px;width:150px}
+.mrows .mb:has([data-a^="mt:"]){flex-wrap:wrap}
+.o i.flag{display:inline-grid;place-items:center;font-style:normal;line-height:1;color:#fff;padding:0}

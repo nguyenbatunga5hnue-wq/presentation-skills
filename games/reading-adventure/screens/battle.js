@@ -61,7 +61,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
     const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); }
-    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { if (y.def === 'dodge' || big(y)) cue(y.def === 'dodge' ? 'dodge' : 'crit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) { cue('fall', FALL); voice(guardFoe(S.battle) || S.battle.boss, 'cry', 1.2, .72); } }
+    if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { if (y.def === 'dodge' || big(y)) cue(y.def === 'dodge' ? 'dodge' : 'crit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) { cue('fall', FALL); downLine() || voice(foeId(), 'cry', 1.2, .72); } }
   });
 }
 /* why a blow is stronger than usual, the main reason first */
@@ -468,7 +468,7 @@ Object.assign(D, {
   /* runs by itself after the blow; not a step of its own for undo, which goes back to the marking */
   counter() { if (!cur().d.pending || winding || windup(() => D.counter2(), () => S.battle && cur().d.pending)) return; D.counter2(); },
   counter2() { const { d } = cur(); if (!d.pending) return; const b = S.battle, r = b.rec[b.i]; r.shield = 'fail'; r.move = 'atk'; frozen = false; fx = bossTurn(d, 'counter'); noise(fx, true); save(); draw(); },
-  final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { final: 1, T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); save(); draw(); },
+  final() { const { b, d, vs } = cur(); hist.push(JSON.stringify(S.battle)); S.battle.fin = true; fx = vs ? { final: 1, T: d.T.map(t => t.win && t.hp > 0 ? { hit: 1, final: 1, dmg: t.hp, was: t.hp } : {}) } : { hit: 1, final: 1, dmg: d.hp, was: d.hp }; sndStrike([].concat(b.w).filter((w, k) => !vs || d.T[k].win), { crit: true, fall: true }); downLine(); save(); draw(); },
   fix: () => { pick = null; mut((b, r) => { r.done = false; r.shield = null; b.fin = false; b.phase = 'mark'; }); },
   jump(i) { i = +i; if (i < 0 || i >= S.battle.rec.length) return; SFX.turn(); pick = null; settled(S.battle, i); if (!S.battle.rec[i].done) setT(60 + 30 * R.carried(S.battle, i).filter(x => x.k === 'time').length); mut(b => { b.i = i; b.phase = b.rec[i].done ? 'hit' : 'boss'; if (b.rec[i].done || b.rec[i].skip) return; const x = R.derive(cur().p, b).per[i], rise = (b.mode === 'solo' ? b.present.map(id => x && x.who[id] || {}) : x || []).map((y, k) => y.risen ? k : -1).filter(k => k >= 0); if (rise.length) { fx = { rise }; SFX.heal(); } }); },
   next() { const b = S.battle, n = b.rec.length; for (let k = 1; k <= n; k++) { const i = (b.i + k) % n; if (!b.rec[i].done && !b.rec[i].skip) return D.jump(i); } SFX.tap(); go(ending()); },

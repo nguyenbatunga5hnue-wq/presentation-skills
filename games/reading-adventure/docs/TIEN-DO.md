@@ -290,7 +290,9 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 
 ## 2027-01-01 20:51: boss nói bằng giọng của người dạy
 
-- Mập mờ cũ có sáu câu do người dạy thu (bị đánh: `say1` đến `say3`; tấn công: `say4` đến `say6`; lúc xuất hiện dùng tiếng riêng cũ) trong `content/voices.js`, không đưa lên repo; đóng gói bằng `tools/voices.py`, tệp `<id>-say1`, `<id>-say2`).
+- Mập mờ cũ có 13 câu do người dạy thu (bị đánh: `say1` đến `say3`, `say7` đến `say10`; tấn công: `say4` đến `say6`; gục ngã: `say11`; đáp án False mà có đội chọn True: `say12`; xuất hiện: `say13`) trong `content/voices.js`, không đưa lên repo; đóng gói bằng `tools/voices.py`, tệp `<id>-say1`, `<id>-say2`).
 - `content/lines.js`: lúc nói của từng câu (xuất hiện, tung chiêu, bị đòn). Lời để trống theo ý người dạy: chỉ có tiếng, không có bong bóng chữ.
 - `screens/speak.js`: mỗi lúc một câu, mỗi câu hỏi nhiều nhất một lần nói khi bị đòn; boss sắp ra chiêu thì để dành cho chiêu. Màn TV riêng hiện cùng bong bóng.
 - Khớp giọng với động tác (21:00): `tools/voices.py` cắt khoảng lặng hai đầu (trước đó gần 0,8 giây), giữ nguyên chất giọng gốc theo ý người dạy, đo chỗ nhấn cuối câu và độ to từng 0,05 giây. Boss nói trước rồi đòn rơi đúng chỗ nhấn cuối (`windup`, `strikeAt`); miệng, đầu và tay cử động theo giọng (`mouthOf`, `speakUp`). Khi bị đòn, boss nói sau đòn cuối của câu.
+- Các câu người dạy chọn từ video 27 câu (23:11): câu 2, 3, 19, 26 = `say7` đến `say10`, câu 16 = `say11`, câu 13 = `say12`, câu 22 và 23 liền nhau = `say13`; các câu còn lại bỏ.
+- Câu `tricked` chỉ nói một lần mỗi câu hỏi, cả khi đáp án No mà đội chọn Yes (`trickLine`). Hai màn hình: game tự biết đội chọn gì. Một màn hình: chấm "Sai" rồi bấm "Chọn True" ở hàng của đội (`D.mt`).

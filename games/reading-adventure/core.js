@@ -60,7 +60,7 @@ const cue = (k, land) => SFX[k] && SFX[k](land);
 const IMPACT = .5, FALL = 2;
 /* one blow: each weapon's own sound, three at most so a class of teams stays clear, then the blow itself */
 const sndStrike = (ws, { crit, fall } = {}) => { [...new Set(ws.map(w => (window.WEAPON_SOUND || {})[w] || W.fx[w]))].slice(0, 3).forEach((k, i) => cue(k, IMPACT + i * .09)); if (crit) cue('crit', IMPACT); if (fall) cue('fall', FALL); };
-const sndBoss = (id, { counter, lost } = {}) => { voice(id, 'blow', IMPACT) || cue(counter ? 'counter' : 'roar', IMPACT); if (lost) cue('hurt', IMPACT + .12); };
+const sndBoss = (id, { counter, lost } = {}) => { speak(id, 'blow') || voice(id, 'blow', IMPACT) || cue(counter ? 'counter' : 'roar', IMPACT); if (lost) cue('hurt', IMPACT + .12); };
 /* the voice of one monster, guardian or boss: its cry when it appears (slower when it falls) and the sound of its blow, which peaks `land` seconds from now.
    content/voices.js holds them: VOICES[id][cry|blow] = [mp3 as base64, seconds to the peak]. It is not in the repository; false = no such voice, the caller plays the general sound */
 const heardV = {}, voiceId = id => String(id).replace(/^monster\//, '').replace('/', '-').toLowerCase();

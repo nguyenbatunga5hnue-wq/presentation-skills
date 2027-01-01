@@ -287,3 +287,9 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 
 - Đo bằng 4000 trận giả lập, 8 câu, đúng 60% và 75%: sát thương mỗi con trong khoảng 0,90 đến 1,09 lần trung bình; gấu ít gục nhất. Các con số là do Claude chọn, chờ người dạy xem.
 - Trận đang đánh dở được tính lại theo chỉ số mới.
+
+## 2027-01-01 20:51: boss nói bằng giọng của người dạy
+
+- Mập mờ cũ có hai câu do người dạy thu (`say1`, `say2` trong `content/voices.js`, không đưa lên repo; đóng gói bằng `tools/voices.py`, tệp `<id>-say1`, `<id>-say2`).
+- `content/lines.js`: lời thoại của từng câu và lúc nói (xuất hiện, tung chiêu, bị đòn). Lời để trống thì chỉ có tiếng, không có bong bóng.
+- `screens/speak.js`: mỗi lúc một câu, mỗi câu hỏi nhiều nhất một lần nói khi bị đòn; boss sắp ra chiêu thì để dành cho chiêu. Màn TV riêng hiện cùng bong bóng.

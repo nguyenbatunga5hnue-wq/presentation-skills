@@ -7,3 +7,7 @@
 .arrive.run .dusk{animation:dusk .5s both}@keyframes dusk{from{filter:brightness(.9)}}.arrive.run .beam{animation:beamon .35s .45s both}@keyframes beamon{0%{opacity:0}30%{opacity:1}55%{opacity:.35}}
 .arrive.run small{animation:fadein .3s .7s both}.arrive.run h1{animation:namein .38s .75s cubic-bezier(.2,.9,.3,1.1) both}@keyframes namein{from{transform:scale(2.1);opacity:0}60%{transform:scale(.95);opacity:1}}.arrive.run dl div{animation:rise .3s calc(1.05s + var(--n,0)*.1s) both}.arrive.run dl div:nth-child(2){--n:1}.arrive.run dl div:nth-child(3){--n:2}.arrive.run .row{animation:fadein .3s 1.3s both}
 @media (prefers-reduced-motion:reduce){.arrive *{animation:none!important}}
+/* what a boss says (screens/speak.js) */
+.line{position:absolute;z-index:30;left:50%;top:96px;translate:-50% 0;max-width:760px;padding:14px 28px;border:4px solid var(--ink);border-radius:26px;background:#f6ead0;color:#2a1018;font:700 30px/1.3 var(--body);text-align:center;text-wrap:balance;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.55);animation:fadein .2s both}
+.line:after{content:"";position:absolute;left:50%;bottom:-19px;margin-left:-16px;border:16px solid transparent;border-top-color:#f6ead0;border-bottom:0}
+#stage:has(.arrive) .line{left:370px;top:22px;max-width:600px}

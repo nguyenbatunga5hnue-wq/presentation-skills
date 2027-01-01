@@ -60,7 +60,7 @@ function cast(i, k, y, { small, last, fall, mute } = {}) {
   f.classList.add('acting'); ANIM.play(pup, 'cast', to); at(1.9, () => f.classList.remove('acting'));
   at(ANIM.CAST - IMPACT, () => {
     foe.insertAdjacentHTML('beforeend', blowHtml(y, sp, right, (right ? 1 : -1) * way * .8, small)); const el = foe.lastElementChild; at(1.85, () => el.remove());
-    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); }
+    const boss = foe.querySelector('.bossbox .pup'); if (!small || last) { if (boss._m) boss._m.crit = big(y); ANIM.play(boss, y.def === 'dodge' ? 'dodge' : fall ? 'defeat' : 'hit', { dir: right ? 1 : -1 }); if (!fall && y.def !== 'dodge') ouch(); }
     if (!mute) cue(W.skills[sp].fx, IMPACT); if (!small) { if (y.def === 'dodge' || big(y)) cue(y.def === 'dodge' ? 'dodge' : 'crit', IMPACT); if (y.def === 'shield') cue('shield', IMPACT); if (fall) { cue('fall', FALL); voice(guardFoe(S.battle) || S.battle.boss, 'cry', 1.2, .72); } }
   });
 }
@@ -407,8 +407,8 @@ const bossTurn = (was, key) => {
   return { hits, ...(!heal && !back ? {} : vs ? { T: x.map((y, k) => y.healed || y.back ? { heal: y.healed, back: y.back, was: was.T[k].hp } : {}) } : { heal, back, was: was.hp }) };
 };
 const bossMove = d => { const hurt = d.T && !d.max ? d.T.some(t => t.hp < t.max) : d.hp < d.max; return R.nextMove(hurt, Math.random()); };
-const foeId = () => guardFoe(S.battle) || S.battle.boss, foeBlow = () => voice(foeId(), 'blow', IMPACT) || cue('counter');
-const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(foeId(), { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { voice(foeId(), 'blow', .85 + x.i * GAP) || cue(counter && !x.i ? 'counter' : 'roar', .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
+const foeId = () => guardFoe(S.battle) || S.battle.boss, foeBlow = () => speak(foeId(), 'blow') || voice(foeId(), 'blow', IMPACT) || cue('counter');
+const noise = (f, counter) => { const h = (f.hits || []).filter(Boolean), team = S.battle.mode !== 'solo'; if (f.atk && !f.shield) sndBoss(foeId(), { counter, lost: f.lost }); if (f.shield) cue('shield', IMPACT); if (!team && h.length) h.slice(0, 4).forEach(x => cue('hurt', .9 + x.i * GAP)); if (team) h.forEach(x => { if (x.i < 5) { !x.i && speak(foeId(), 'blow', .2) || voice(foeId(), 'blow', .85 + x.i * GAP) || cue(counter && !x.i ? 'counter' : 'roar', .85 + x.i * GAP); cue(x.lost ? 'hurt' : 'shield', .92 + x.i * GAP); } }); if (f.heal || (f.T || []).some(x => x.heal)) SFX.heal(); };
 /* the dice of a question: one throw for a critical hit, one for a dodge, one for the animal's own talent */
 const dice = b => Object.fromEntries((b.mode === 'solo' ? b.present : b.teams.map((_, k) => k)).map(k => [k, [0, 0, 0].map(() => Math.round(Math.random() * 999) / 1000)]));
 Object.assign(D, {

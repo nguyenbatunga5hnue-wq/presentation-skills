@@ -27,7 +27,7 @@ function begin2({ id, kind, mode, pack, key }) {
     sp: Object.fromEntries(teams.map((t, k) => [k, t.sp])), rk: Object.fromEntries(teams.map((t, k) => [k, teamRank(t.all)])), w: teams.map(() => w), cfg, arms: R.armsFor(p.questions.length), i: 0, phase: 'boss', fin: false, saved: false,
     plan: kind === 'guardian' ? [] : R.planSpells(p.questions.length, teams.map((_, k) => k).filter(k => teams[k].all.length > 2), Object.keys(SPELL.spells), t.spells, Math.random, canSpell(p)),
     rec: p.questions.map(() => ({ done: false, skip: false, bonus: [], shield: null, move: 'atk', late: false, power: [], res: teams.map(() => ({ s: 0, t: 0, f: 0 })), star: teams.map(() => false), ans: teams.map(() => ''), def: null, lk: {}, mode: {}, set: {}, help: [] })) };
-  S.battle.entry = true; hist = []; setT(cfg.secs); voice(guardFoe(S.battle) || id, 'cry', .9) || SFX.intro(); fx = { arrive: 1 }; go('battle');
+  S.battle.entry = true; hist = []; setT(cfg.secs); quietLine(); speak(guardFoe(S.battle) || id, 'arrive', .8) || voice(guardFoe(S.battle) || id, 'cry', .9) || SFX.intro(); fx = { arrive: 1 }; go('battle');
 }
 D.start = id => { if (!hasWeapon(id)) return enter('route', id); const p = packOf(id); if (prep.mode === 'solo' || !prep.mode) prep.mode = 'team'; S.trip || (S.last = null); begin2({ id, kind: id === 'final' ? 'final' : isLord(boss(id)) ? 'region' : 'boss', mode: prep.mode, pack: p }); };
 const gatePack = key => { const c = contentOf(key), k = key + '#' + c.rev; return built[k] || (built[k] = { ...RD.build(c.body, c.body.secs, { title: c.body.title }), predator: weaponOf(key.split('~')[1]), good: [weaponOf(key.split('~')[1])] }); };

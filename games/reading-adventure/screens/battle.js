@@ -334,7 +334,7 @@ function cheer() {
     const side = a => `<div class="flank">${a.map(s => `<div>${body(s, w)}${tag(s)}</div>`).join('')}</div>`;
     return `<div class="champ one">${words}${side(mates.slice(0, half))}${cap ? `<div class="chero">${body(cap, 210, capHero(b, k))}<div>${tag(cap)}<small>Đội trưởng</small></div></div>` : ''}${side(mates.slice(half))}</div>`;
   };
-  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${coop ? `Cả lớp đúng ${Math.round(d.c / d.n * 100)}%, ${d.c}/${d.n} lượt<small>${n === b.teams.length ? 'Mọi đội đúng như nhau' : n > 1 ? `${n} đội đúng nhiều nhất` : 'Đội đúng nhiều nhất'}</small>` : n > 1 ? most ? `${n} đội cùng gây nhiều sát thương nhất` : `${n} đội cùng thắng` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
+  return `${A.has('scene/victory') ? A.scene('victory') : scene(b.boss)}<div class="cheer" style="--n:${n}"><p class="chead">${coop ? `Cả lớp đúng ${Math.round(d.c / d.n * 100)}%, ${d.c}/${d.n} lượt<small>${n === b.teams.length ? 'Mọi đội đúng như nhau' : n > 1 ? `${n} đội đúng nhiều nhất` : 'Đội đúng nhiều nhất'}</small>` : n > 1 ? most ? `${n} đội cùng gây nhiều sát thương nhất` : `${n} đội cùng thắng` : most ? 'Đội gây nhiều sát thương nhất' : 'Đội thắng trận'}</p><div class="champs">${ks.map(team).join('')}</div><div class="foot">${b.saved ? '' : btn('resume', 'Quay lại trận')}${btn('rest', 'Thoát về sảnh')}${btn('go:result', 'Xem bảng kết quả', 'go')}</div></div>`;
 }
 /* the damage counts up once, unless the computer asks for less motion */
 after.cheer = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('.cdmg b').forEach(e => { const to = +e.dataset.to, t0 = performance.now(); const f = t => { if (!e.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - 400) / 1300)); e.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); };
@@ -359,7 +359,7 @@ function result() {
   const names = d.mvp ? d.mvp.map(i => st(i) ? st(i).name : '?') : [], lead = vs && champs.length ? st(Object.values(b.teams[d.best[0]].ids).flat()[0]) : d.mvp && st(d.mvp[0]);
   return `${scene(b.boss)}<div class="result"><div class="l"><h1>${title}</h1>${good ? `<div class="podium">${lead ? A.liveHero(vs ? capHero(b, d.best[0]) : heroIn(b, lead.id, lead), 170, rankOf(xpOf(lead)), 'cheer') : A.liveHero({ sp: 0, c: 0 }, 170, 'C', 'cheer')}</div>` : A.boss(b.boss, 220)}
     ${!grp && names.length ? `<p>MVP</p><p class="mvp">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` và ${names.length - 3} em` : ''}</p>` : ''}${vs && champs.length > 1 ? `<p class="mvp">${champs.join(', ')}</p>` : ''}${done && !win && rooms.length ? `<p>Nên ôn lại phòng <b>${rooms.map(r => r.name).join('</b> và <b>')}</b></p>` : ''}
-    <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('go:recap', 'Chốt bài', 'go') + btn('leave', home().label) : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
+    <div class="row" style="justify-content:center">${b.saved ? '' : btn('commit', grp ? 'Ghi kết quả' : 'Ghi vào bản đồ từng em', 'go')}${b.saved ? btn('go:recap', 'Chốt bài', 'go') + btn('leave', home().label) : btn('resume', 'Quay lại trận')}${win ? '' : btn('leave:hall', 'Về sảnh ôn')}${btn('again', 'Đánh lại')}${btn('rest', 'Thoát về sảnh')}</div></div><div class="panel" style="display:grid">${right}</div></div>`;
 }
 /* ---------- overlays ---------- */
 /* no sentence proves a NOT GIVEN; the one shown is only the nearest */
@@ -501,7 +501,8 @@ Object.assign(D, {
   take(k) { const l = S.battle.rec[S.battle.i].bonus; if (!ov || !ov.two || !ov.two.includes(k)) return; l[l.length - 1].k = k; ov.two = null; ov.show = k; cue(BSOUND[k] || 'loot'); save(); draw(); },
   finish() { const to = ending(); to === 'result' && cur().d.over === 'lose' ? SFX.lose() : SFX.win(); go(to); },
   resume: () => go('battle'),
-  rest() { T.run = false; save(); go('title'); toast('Đã lưu.'); },
+  /* out of the fight to the hall at any moment; the fight is kept and goes on from "Tiếp tục" on the map or the first screen */
+  rest() { T.run = false; save(); go('hall'); toast(S.battle && !S.battle.saved ? 'Đã lưu trận. Muốn đánh tiếp thì mở Bản đồ, bấm Tiếp tục.' : 'Đã lưu.'); },
   commit() {
     const { b, p, d } = cur(); if (b.saved) return; const g = b.xp = gains(), ups = []; b.saved = true;
     S.cls.st.forEach(s => { const x = xpOf(s), best = bestOf(s), k = rankNo(s); s.xp = x; s.best = best; if (!g[s.id]) return; s.xp += g[s.id][0]; best[b.boss] = Math.max(best[b.boss] || 0, g[s.id][1]); if (rankNo(s) > k) ups.push(s.id); }); const l = lane(); if (d.over === 'win' || b.trip && b.mode === 'versus' && d.over && d.best.length) l.beaten[b.boss] = true;

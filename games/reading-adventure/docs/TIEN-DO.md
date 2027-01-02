@@ -301,3 +301,7 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 ## 2027-01-01 23:45: mở trên điện thoại
 
 - `fit()` đo bằng `documentElement.clientWidth`, vì trên điện thoại `innerWidth` nở theo sân khấu 1280 px làm game bị phóng to, mất mép. Cầm dọc: cả màn hình thu nhỏ, có dòng nhắc xoay ngang; cầm ngang: đủ nút, chơi được. Mới thử bằng Chromium giả lập iPhone 13, chưa thử trên máy thật.
+
+## 2027-01-02: nút thoát về sảnh
+
+- "Lưu và nghỉ" dưới trận đổi thành "Thoát về sảnh" (`D.rest` đưa về sảnh thay vì màn đầu), thêm cùng nút ở màn ăn mừng và bảng kết quả. Trận được giữ, đánh tiếp bằng "Tiếp tục" ở Bản đồ hoặc màn đầu.

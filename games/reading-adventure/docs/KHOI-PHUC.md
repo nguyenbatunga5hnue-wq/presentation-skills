@@ -24,7 +24,7 @@ Bản cũ là commit `0f7cb4c`. Mở lại bản đó thì game đọc `…:v1` 
 
 ```
 git switch --detach 0f7cb4c     # xem bản cũ, không mất gì
-git switch claude/project-thread-x968zk
+git switch claude/project-thread-4gkzmx
 ```
 
 ## Tắt phần mới khi đang dạy

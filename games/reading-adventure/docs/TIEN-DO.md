@@ -305,3 +305,9 @@ Người dạy yêu cầu: chỉ số cũ quá cao, gấu yếu vì không né. 
 ## 2027-01-02: nút thoát về sảnh
 
 - "Lưu và nghỉ" dưới trận đổi thành "Thoát về sảnh" (`D.rest` đưa về sảnh thay vì màn đầu), thêm cùng nút ở màn ăn mừng và bảng kết quả. Trận được giữ, đánh tiếp bằng "Tiếp tục" ở Bản đồ hoặc màn đầu.
+
+## 2027-01-02 10:20: bản chính thức
+
+- Người dạy chốt. Link chính (riêng tư) nay chạy bản commit `3a9f02e`, phiên bản artifact `1798860036-ff33`, 510 tệp giống hệt bản chơi thử theo sha256. Luật `db`: `saves` và `saves2` chỉ chủ trang đọc và ghi.
+- Trước khi đổi đã tải 3 bản lưu trên tài khoản (`backup-live-2027-01-02/` trong thư mục dự án, không đưa lên repo) và chạy thử chuyển dữ liệu trên bản sao: số học sinh và XP khớp. `saves/` trên bản chính không bị sửa.
+- Quay về: phiên bản artifact `1798560045-83df` (code `0f7cb4c`).
